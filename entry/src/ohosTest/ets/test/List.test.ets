@@ -15,6 +15,7 @@ import detailViewModelTest from './DetailViewModel.test';
 import socialEntityInteractionGuardTest from './SocialEntityInteractionGuard.test';
 import safeAreaControllerTest from './SafeAreaController.test';
 import fullscreenSystemBarControllerTest from './FullscreenSystemBarController.test';
+import composeMediaPolicyTest from './ComposeMediaPolicy.test';
 
 export default function testsuite() {
   settingsOptionsTest();
@@ -34,4 +35,5 @@ export default function testsuite() {
   socialEntityInteractionGuardTest();
   safeAreaControllerTest();
   fullscreenSystemBarControllerTest();
+  composeMediaPolicyTest();
 }

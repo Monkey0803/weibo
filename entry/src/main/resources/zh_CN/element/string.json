@@ -24,6 +24,13 @@
       "name": "tab_images",
       "value": "图片"
     },
+    { "name": "action_add_images", "value": "添加图片" },
+    { "name": "action_remove_image", "value": "移除图片" },
+    { "name": "media_pick_failed", "value": "部分图片无法使用，请重新选择。" },
+    { "name": "media_uploading", "value": "上传中" },
+    { "name": "media_upload_failed_short", "value": "上传失败" },
+    { "name": "media_upload_failed", "value": "图片上传失败，内容已保留，请重试。" },
+    { "name": "media_publishing", "value": "发布中" },
     {
       "name": "home_title",
       "value": "微澜"

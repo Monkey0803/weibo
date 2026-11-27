@@ -17,6 +17,16 @@ import { WeiboHttpClient, weiboHttpClient } from './WeiboHttpClient';
 import { WeiboParser } from './WeiboParser';
 import { WeiboSession } from './WeiboSession';
 import { WeiboRequestPolicy, WeiboWriteRequest } from './WeiboRequestPolicy';
+import { composeImageUploadService, ComposePreparedUploadImage } from './ComposeImageUploadService';
+
+interface WeiboUploadedPicture {
+  pid?: string;
+}
+
+interface WeiboPictureUploadEnvelope {
+  pic?: WeiboUploadedPicture;
+  pic_id?: string;
+}
 
 export class WeiboRepository {
   private readonly client: WeiboHttpClient = weiboHttpClient;
@@ -262,10 +272,55 @@ export class WeiboRepository {
     return this.mutateAt(WeiboSession.DESKTOP_ORIGIN, path, 'id=' + encodeURIComponent(postId));
   }
 
-  async publish(text: string): Promise<Result<WeiboPost>> {
-    const request: WeiboWriteRequest = WeiboRequestPolicy.publish(text);
+  async uploadPicture(filePath: string, fileName: string, contentType: string): Promise<Result<string>> {
+    let prepared: ComposePreparedUploadImage;
+    try {
+      prepared = await composeImageUploadService.prepare(filePath, fileName);
+    } catch (error) {
+      return Result.fail<string>('', false, ApiFailureKind.PARSE);
+    }
+    const response: Result<string> = prepared.contentType === 'image/gif' ?
+      await this.client.postDesktopPicture(prepared.bytes, prepared.contentType) :
+      await this.client.postMobilePicture(prepared.bytes, prepared.fileName, prepared.contentType);
+    if (!response.success || !response.data) {
+      return Result.fail<string>(response.message, response.authRequired,
+        response.failureKind, response.statusCode);
+    }
+    try {
+      const json: string = this.pictureUploadJson(response.data);
+      const root: WeiboPictureUploadEnvelope = JSON.parse(json) as WeiboPictureUploadEnvelope;
+      const desktopPictureId: string = this.desktopPictureId(json);
+      const pictureId: string = root.pic_id ?? root.pic?.pid ?? desktopPictureId;
+      return pictureId.length > 0 ? Result.ok<string>(pictureId) :
+        Result.fail<string>('', false, ApiFailureKind.PARSE);
+    } catch (error) {
+      return Result.fail<string>('', false, ApiFailureKind.PARSE);
+    }
+  }
+
+  private pictureUploadJson(content: string): string {
+    const objectStart: number = content.indexOf('{');
+    const objectEnd: number = content.lastIndexOf('}');
+    return objectStart >= 0 && objectEnd >= objectStart ? content.substring(objectStart, objectEnd + 1) : content;
+  }
+
+  private desktopPictureId(content: string): string {
+    try {
+      const root: Record<string, Object> = JSON.parse(content) as Record<string, Object>;
+      const data: Record<string, Object> = root['data'] as Record<string, Object>;
+      const pictures: Record<string, Object> = data?.['pics'] as Record<string, Object>;
+      const first: Record<string, Object> = pictures?.['pic_1'] as Record<string, Object>;
+      return (first?.['pid'] as string) ?? '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  async publish(text: string, pictureIds: string[] = []): Promise<Result<WeiboPost>> {
+    const request: WeiboWriteRequest = WeiboRequestPolicy.publish(text, pictureIds);
     const response: Result<string> = await this.client.post(
-      WeiboSession.MOBILE_ORIGIN + request.path, request.body, request.referer);
+      WeiboSession.MOBILE_ORIGIN + request.path,
+      request.body, request.referer);
     if (!response.success || !response.data) {
       return Result.fail<WeiboPost>(response.message, response.authRequired,
         response.failureKind, response.statusCode);

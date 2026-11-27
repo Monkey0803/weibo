@@ -14,6 +14,7 @@ export class WeiboRequestPolicy {
   static readonly XSRF_HEADER: string = 'X-XSRF-TOKEN';
   static readonly CSRF_HEADER: string = 'X-CSRF-TOKEN';
   static readonly PAGE_SIZE: number = 20;
+  private static readonly IMAGE_ONLY_CONTENT: string = '\u200B';
   private static readonly MOBILE_ORIGIN: string = 'https://m.weibo.cn';
 
   static followingFeedPath(cursor: string): string {
@@ -32,9 +33,17 @@ export class WeiboRequestPolicy {
     return '/statuses/extend?id=' + encodeURIComponent(postId);
   }
 
-  static publish(text: string): WeiboWriteRequest {
-    return new WeiboWriteRequest('/api/statuses/update',
-      'content=' + encodeURIComponent(text), WeiboRequestPolicy.MOBILE_ORIGIN + '/compose/');
+  static publish(text: string, pictureIds: string[] = []): WeiboWriteRequest {
+    if (pictureIds.length > 0) {
+      const content: string = text.length > 0 ? text : WeiboRequestPolicy.IMAGE_ONLY_CONTENT;
+      const body: string = 'content=' + encodeURIComponent(content) + '&visible=0&_spr=' +
+        encodeURIComponent('screen:412x915') + '&picId=' + encodeURIComponent(pictureIds.join(','));
+      return new WeiboWriteRequest('/api/statuses/update', body,
+        WeiboRequestPolicy.MOBILE_ORIGIN + '/compose/');
+    }
+    let body: string = 'content=' + encodeURIComponent(text);
+    return new WeiboWriteRequest('/api/statuses/update', body,
+      WeiboRequestPolicy.MOBILE_ORIGIN + '/compose/');
   }
 
   static comment(postId: string, text: string): WeiboWriteRequest {

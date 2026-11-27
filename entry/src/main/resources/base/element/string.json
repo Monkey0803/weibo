@@ -24,6 +24,13 @@
       "name": "tab_images",
       "value": "Images"
     },
+    { "name": "action_add_images", "value": "Add images" },
+    { "name": "action_remove_image", "value": "Remove image" },
+    { "name": "media_pick_failed", "value": "Some images could not be used. Please choose again." },
+    { "name": "media_uploading", "value": "Uploading" },
+    { "name": "media_upload_failed_short", "value": "Upload failed" },
+    { "name": "media_upload_failed", "value": "Image upload failed. Your content was kept; please retry." },
+    { "name": "media_publishing", "value": "Publishing" },
     {
       "name": "home_title",
       "value": "Weilan"

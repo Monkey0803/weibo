@@ -29,6 +29,13 @@ export default function weiboRequestPolicyTest() {
       expect(request.referer).assertEqual('https://m.weibo.cn/compose/');
     });
 
+    it('builds_publish_request_with_picture_ids', 0, () => {
+      const request: WeiboWriteRequest = WeiboRequestPolicy.publish('', ['pic-a', 'pic+b']);
+      expect(request.path).assertEqual('/api/statuses/update');
+      expect(request.body).assertEqual('content=%E2%80%8B&visible=0&_spr=screen%3A412x915&picId=pic-a%2Cpic%2Bb');
+      expect(request.referer).assertEqual('https://m.weibo.cn/compose/');
+    });
+
     it('builds_comment_like_and_unlike_requests', 0, () => {
       const comment: WeiboWriteRequest = WeiboRequestPolicy.comment('123', '评论 & ok');
       expect(comment.body).assertEqual('mid=123&content=%E8%AF%84%E8%AE%BA%20%26%20ok');

@@ -24,6 +24,7 @@ export struct ProfileTabView {
   @Local mainHeightVp: number = 0;
   @Local footerHeightVp: number = 0;
   @Local statsHeightVp: number = 0;
+  @Local profileRefreshing: boolean = false;
   async aboutToAppear(): Promise<void> {
     await authViewModel.refresh();
     if (authViewModel.loggedIn) {
@@ -75,10 +76,40 @@ export struct ProfileTabView {
     scrollers.profile.scrollToIndex(0, true, ScrollAlign.START);
   }
 
+  private tryLoadMore(): void {
+    if (!profileTabViewModel.loadMoreFailed) {
+      profileTabViewModel.loadMore();
+    }
+  }
+
+  private async refreshProfile(): Promise<void> {
+    if (this.profileRefreshing) {
+      return;
+    }
+    this.profileRefreshing = true;
+    try {
+      await authViewModel.refresh();
+      if (authViewModel.loggedIn) {
+        await profileTabViewModel.load(authViewModel.userId);
+      }
+    } finally {
+      this.profileRefreshing = false;
+    }
+  }
+
+  private fillShortContent(): void {
+    const contentHeight: number = safeArea.contentTopInsetVp + this.statsHeightVp +
+      this.mainHeightVp + this.footerHeightVp;
+    if (this.viewportHeightVp > 0 && this.mainHeightVp > 0 && contentHeight <= this.viewportHeightVp) {
+      this.tryLoadMore();
+    }
+  }
+
   build() {
     ResponsiveContent() {
       Stack({ alignContent: gripSensor.bottomAlign }) {
-        List({ scroller: scrollers.profile }) {
+        Refresh({ refreshing: this.profileRefreshing, promptText: $r('app.string.pull_to_refresh') }) {
+          List({ scroller: scrollers.profile }) {
           ListItem() { Row().height(safeArea.contentTopInsetVp) }
           if (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
             profileTabViewModel.user.name.length > 0) {
@@ -106,7 +137,10 @@ export struct ProfileTabView {
                 Button($r('app.string.action_login')).onClick(() => this.login())
               }.width('100%').padding($r('app.float.space_xl'))
             }
-            .onAreaChange((_oldArea: Area, newArea: Area) => this.mainHeightVp = Number(newArea.height))
+            .onAreaChange((_oldArea: Area, newArea: Area) => {
+              this.mainHeightVp = Number(newArea.height);
+              this.fillShortContent();
+            })
           } else {
             ListItem() {
               ProfileContent({
@@ -116,7 +150,10 @@ export struct ProfileTabView {
                   profileTabViewModel.user.name.length > 0)
               })
             }
-            .onAreaChange((_oldArea: Area, newArea: Area) => this.mainHeightVp = Number(newArea.height))
+            .onAreaChange((_oldArea: Area, newArea: Area) => {
+              this.mainHeightVp = Number(newArea.height);
+              this.fillShortContent();
+            })
             ListItem() {
               Button($r('app.string.action_logout'))
                 .buttonStyle(ButtonStyleMode.TEXTUAL)
@@ -124,22 +161,34 @@ export struct ProfileTabView {
                 .width('100%')
                 .onClick(() => this.confirmLogout())
             }
-            .onAreaChange((_oldArea: Area, newArea: Area) => this.footerHeightVp = Number(newArea.height))
+            .onAreaChange((_oldArea: Area, newArea: Area) => {
+              this.footerHeightVp = Number(newArea.height);
+              this.fillShortContent();
+            })
           }
+          }
+          .width('100%').height('100%')
+          .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+          .contentEndOffset(Math.max(deviceService.wide ? 0 : safeArea.contentBottomInsetVp,
+            CommonConstants.shortContentEndOffset(this.viewportHeightVp,
+              safeArea.contentTopInsetVp + this.mainHeightVp +
+              (authViewModel.loggedIn ? this.footerHeightVp : 0) +
+              (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
+                profileTabViewModel.user.name.length > 0 ? this.statsHeightVp : 0))))
+          .onAreaChange((_oldArea: Area, newArea: Area) => {
+            this.viewportHeightVp = Number(newArea.height);
+            this.fillShortContent();
+          })
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
+          .onReachEnd(() => this.tryLoadMore())
+          .onDidScroll((_scrollOffset: number, _scrollState: ScrollState) => {
+            this.updateBackToTopVisibility();
+          })
         }
-        .width('100%').height('100%')
-        .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
-        .contentEndOffset(Math.max(deviceService.wide ? 0 : safeArea.contentBottomInsetVp,
-          CommonConstants.shortContentEndOffset(this.viewportHeightVp,
-            safeArea.contentTopInsetVp + this.mainHeightVp +
-            (authViewModel.loggedIn ? this.footerHeightVp : 0) +
-            (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
-              profileTabViewModel.user.name.length > 0 ? this.statsHeightVp : 0))))
-        .onAreaChange((_oldArea: Area, newArea: Area) => this.viewportHeightVp = Number(newArea.height))
-        .scrollBar(BarState.Off)
-        .onDidScroll((_scrollOffset: number, _scrollState: ScrollState) => {
-          this.updateBackToTopVisibility();
-        })
+        .width('100%')
+        .height('100%')
+        .onRefreshing(() => this.refreshProfile())
 
         if (this.showBackToTop) {
           GlassIconButton({
