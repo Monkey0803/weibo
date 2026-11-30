@@ -16,6 +16,7 @@ import socialEntityInteractionGuardTest from './SocialEntityInteractionGuard.tes
 import safeAreaControllerTest from './SafeAreaController.test';
 import fullscreenSystemBarControllerTest from './FullscreenSystemBarController.test';
 import composeMediaPolicyTest from './ComposeMediaPolicy.test';
+import socialCountFormatterTest from './SocialCountFormatter.test';
 
 export default function testsuite() {
   settingsOptionsTest();
@@ -36,4 +37,5 @@ export default function testsuite() {
   safeAreaControllerTest();
   fullscreenSystemBarControllerTest();
   composeMediaPolicyTest();
+  socialCountFormatterTest();
 }

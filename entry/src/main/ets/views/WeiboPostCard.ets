@@ -27,6 +27,7 @@ import { AppVideoPlayer } from '../common/components/AppVideoPlayer';
 import { contentActionService } from '../service/ContentActionService';
 import { SocialRichText } from '../common/components/SocialRichText';
 import { socialEntityInteractionGuard } from '../service/SocialEntityInteractionGuard';
+import { SocialCountFormatter } from '../service/SocialCountFormatter';
 
 @ComponentV2
 export struct WeiboPostCard {
@@ -471,18 +472,25 @@ export struct WeiboPostCard {
         SymbolGlyph(symbol)
           .fontSize($r('app.float.icon_size_small'))
           .fontColor([ThemeColorController.brand()])
+          .flexShrink(0)
         Text(label)
           .fontSize($r('app.float.font_size_metric'))
           .fontColor(ThemeColorController.brand())
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
       } else {
         SymbolGlyph(symbol)
           .fontSize($r('app.float.icon_size_small'))
           .fontColor([$r('app.color.hm_text_secondary')])
+          .flexShrink(0)
         Text(label)
           .fontSize($r('app.float.font_size_metric'))
           .fontColor($r('app.color.hm_text_secondary'))
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
     }
+    .constraintSize({ minWidth: 0 })
   }
 
   @Builder
@@ -561,11 +569,15 @@ export struct WeiboPostCard {
     Row() {
       Button() {
         this.metricItem($r('sys.symbol.repeat'),
-          $r('app.string.post_reposts', postInteractionViewModel.repostsCount(this.post)), false)
+          $r('app.string.post_reposts_compact', SocialCountFormatter.format(
+            postInteractionViewModel.repostsCount(this.post), appSettings.languageMode)), false)
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
+      .layoutWeight(1)
+      .constraintSize({ minWidth: 0 })
       .enabled(!postInteractionViewModel.pending(this.post.id))
-      .accessibilityText($r('app.string.action_repost'))
+      .accessibilityText($r('app.string.post_repost_accessibility',
+        postInteractionViewModel.repostsCount(this.post)))
       .bindMenu(this.repostMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
       .onTouch((event: TouchEvent) => {
         if (event.type === TouchType.Up) {
@@ -574,9 +586,12 @@ export struct WeiboPostCard {
       })
       Button() {
         this.metricItem($r('sys.symbol.ellipsis_bubble'),
-          $r('app.string.post_comments', this.post.commentsCount), false)
+          $r('app.string.post_comments_compact', SocialCountFormatter.format(
+            this.post.commentsCount, appSettings.languageMode)), false)
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
+      .layoutWeight(1)
+      .constraintSize({ minWidth: 0 })
       .accessibilityText($r('app.string.post_comments', this.post.commentsCount))
       .onTouch((event: TouchEvent) => {
         if (event.type === TouchType.Up) {
@@ -587,16 +602,21 @@ export struct WeiboPostCard {
       Button() {
         if (postInteractionViewModel.liked(this.post)) {
           this.metricItem($r('sys.symbol.heart_fill'),
-            $r('app.string.post_likes', postInteractionViewModel.likesCount(this.post)), true)
+            $r('app.string.post_likes_compact', SocialCountFormatter.format(
+              postInteractionViewModel.likesCount(this.post), appSettings.languageMode)), true)
         } else {
           this.metricItem($r('sys.symbol.heart'),
-            $r('app.string.post_likes', postInteractionViewModel.likesCount(this.post)), false)
+            $r('app.string.post_likes_compact', SocialCountFormatter.format(
+              postInteractionViewModel.likesCount(this.post), appSettings.languageMode)), false)
         }
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
+      .layoutWeight(1)
+      .constraintSize({ minWidth: 0 })
       .enabled(!postInteractionViewModel.pending(this.post.id))
       .accessibilityText(postInteractionViewModel.liked(this.post)
-        ? $r('app.string.action_unlike') : $r('app.string.action_like'))
+        ? $r('app.string.post_unlike_accessibility', postInteractionViewModel.likesCount(this.post))
+        : $r('app.string.post_like_accessibility', postInteractionViewModel.likesCount(this.post)))
       .onTouch((event: TouchEvent) => {
         if (event.type === TouchType.Up) {
           event.stopPropagation();
