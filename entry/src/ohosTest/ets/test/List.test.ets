@@ -17,6 +17,7 @@ import safeAreaControllerTest from './SafeAreaController.test';
 import fullscreenSystemBarControllerTest from './FullscreenSystemBarController.test';
 import composeMediaPolicyTest from './ComposeMediaPolicy.test';
 import socialCountFormatterTest from './SocialCountFormatter.test';
+import weiboResponseDiagnosticsTest from './WeiboResponseDiagnostics.test';
 
 export default function testsuite() {
   settingsOptionsTest();
@@ -38,4 +39,5 @@ export default function testsuite() {
   fullscreenSystemBarControllerTest();
   composeMediaPolicyTest();
   socialCountFormatterTest();
+  weiboResponseDiagnosticsTest();
 }

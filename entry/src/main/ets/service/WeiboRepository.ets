@@ -13,8 +13,10 @@ import {
   WeiboPost,
   WeiboUser
 } from '../model/WeiboModels';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 import { WeiboHttpClient, weiboHttpClient } from './WeiboHttpClient';
 import { WeiboParser } from './WeiboParser';
+import { WeiboResponseDiagnostics } from './WeiboResponseDiagnostics';
 import { WeiboSession } from './WeiboSession';
 import { WeiboRequestPolicy, WeiboWriteRequest } from './WeiboRequestPolicy';
 import { composeImageUploadService, ComposePreparedUploadImage } from './ComposeImageUploadService';
@@ -27,6 +29,9 @@ interface WeiboPictureUploadEnvelope {
   pic?: WeiboUploadedPicture;
   pic_id?: string;
 }
+
+const REPOSITORY_DOMAIN: number = 0x0000;
+const REPOSITORY_TAG: string = 'WeiboRepo';
 
 export class WeiboRepository {
   private readonly client: WeiboHttpClient = weiboHttpClient;
@@ -43,7 +48,7 @@ export class WeiboRepository {
     try {
       return Result.ok<SessionInfo>(WeiboParser.parseSession(response.data));
     } catch (error) {
-      return Result.fail<SessionInfo>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<SessionInfo>('session.config', response.data);
     }
   }
 
@@ -58,7 +63,7 @@ export class WeiboRepository {
     if (cursor.length > 0) {
       url += '&since_id=' + encodeURIComponent(cursor);
     }
-    return this.parsePostPage(await this.client.get(url), page);
+    return this.parsePostPage(await this.client.get(url), page, 'feed.hot');
   }
 
   async search(keyword: string, page: number,
@@ -66,7 +71,7 @@ export class WeiboRepository {
     const container: string = '100103type=' + kind.toString() + '&q=' + encodeURIComponent(keyword);
     const url: string = WeiboSession.MOBILE_ORIGIN + '/api/container/getIndex?containerid=' + container +
       '&page_type=searchall&page=' + page.toString();
-    return this.parsePostPage(await this.client.get(url), page);
+    return this.parsePostPage(await this.client.get(url), page, 'search.posts');
   }
 
   async postDetail(postId: string): Promise<Result<WeiboPost>> {
@@ -89,7 +94,7 @@ export class WeiboRepository {
       }
       return Result.ok<WeiboPost>(post);
     } catch (error) {
-      return Result.fail<WeiboPost>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<WeiboPost>('post.detail', response.data);
     }
   }
 
@@ -127,7 +132,7 @@ export class WeiboRepository {
       const normalized: PageResult<WeiboComment> = new PageResult<WeiboComment>(page.items, nextCursor, page.hasMore);
       return Result.ok<CommentPageResult>(new CommentPageResult(normalized, CommentLoadMode.HOT));
     } catch (error) {
-      return Result.fail<CommentPageResult>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<CommentPageResult>('comments.hot', response.data);
     }
   }
 
@@ -146,7 +151,7 @@ export class WeiboRepository {
       const normalized: PageResult<WeiboComment> = new PageResult<WeiboComment>(page.items, nextCursor, page.hasMore);
       return Result.ok<CommentPageResult>(new CommentPageResult(normalized, CommentLoadMode.BASIC));
     } catch (error) {
-      return Result.fail<CommentPageResult>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<CommentPageResult>('comments.basic', response.data);
     }
   }
 
@@ -158,24 +163,29 @@ export class WeiboRepository {
       return Result.fail<WeiboUser>(response.message, response.authRequired,
         response.failureKind, response.statusCode);
     }
+    let user: WeiboUser;
     try {
-      const user: WeiboUser = WeiboParser.parseUser(response.data);
-      const detail: Result<string> = await this.client.get(WeiboSession.DESKTOP_ORIGIN +
-        '/ajax/profile/detail?uid=' + encodeURIComponent(userId));
-      if (detail.success && detail.data) {
-        WeiboParser.mergeUserDetail(user, detail.data);
-      }
-      return Result.ok<WeiboUser>(user);
+      user = WeiboParser.parseUser(response.data);
     } catch (error) {
-      return Result.fail<WeiboUser>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<WeiboUser>('profile.summary', response.data);
     }
+    const detail: Result<string> = await this.client.get(WeiboSession.DESKTOP_ORIGIN +
+      '/ajax/profile/detail?uid=' + encodeURIComponent(userId));
+    if (detail.success && detail.data) {
+      try {
+        WeiboParser.mergeUserDetail(user, detail.data);
+      } catch (error) {
+        this.logResponseDrift('profile.detail', detail.data, 'PARSE_FAILED');
+      }
+    }
+    return Result.ok<WeiboUser>(user);
   }
 
   async userPosts(userId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
     const url: string = WeiboSession.MOBILE_ORIGIN + '/api/container/getIndex?type=uid&value=' +
       encodeURIComponent(userId) + '&containerid=107603' + encodeURIComponent(userId) +
       '&page=' + page.toString();
-    return this.parsePostPage(await this.client.get(url), page);
+    return this.parsePostPage(await this.client.get(url), page, 'profile.posts');
   }
 
   async like(postId: string, liked: boolean): Promise<Result<boolean>> {
@@ -197,9 +207,9 @@ export class WeiboRepository {
     try {
       const comment: WeiboComment = WeiboParser.parseCreatedComment(response.data);
       return comment.id.length > 0 ? Result.ok<WeiboComment>(comment) :
-        Result.fail<WeiboComment>('', false, ApiFailureKind.PARSE);
+        this.parseFailure<WeiboComment>('comment.create', response.data);
     } catch (error) {
-      return Result.fail<WeiboComment>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<WeiboComment>('comment.create', response.data);
     }
   }
 
@@ -220,7 +230,7 @@ export class WeiboRepository {
     try {
       return Result.ok<PageResult<WeiboComment>>(WeiboParser.parseCommentReplies(response.data));
     } catch (error) {
-      return Result.fail<PageResult<WeiboComment>>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<PageResult<WeiboComment>>('comments.replies', response.data);
     }
   }
 
@@ -234,7 +244,7 @@ export class WeiboRepository {
     try {
       return Result.ok<WeiboHotTopic[]>(WeiboParser.parseHotTopics(response.data));
     } catch (error) {
-      return Result.fail<WeiboHotTopic[]>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<WeiboHotTopic[]>('hot.search', response.data);
     }
   }
 
@@ -249,14 +259,14 @@ export class WeiboRepository {
     try {
       return Result.ok<PageResult<WeiboUser>>(WeiboParser.parseUsers(response.data, page));
     } catch (error) {
-      return Result.fail<PageResult<WeiboUser>>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<PageResult<WeiboUser>>('social.users', response.data);
     }
   }
 
   async reposts(postId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
     const url: string = WeiboSession.MOBILE_ORIGIN + '/api/statuses/repostTimeline?id=' +
       encodeURIComponent(postId) + '&page=' + page.toString() + '&count=20';
-    return this.parsePostPage(await this.client.get(url), page);
+    return this.parsePostPage(await this.client.get(url), page, 'post.reposts');
   }
 
   async follow(userId: string, following: boolean): Promise<Result<boolean>> {
@@ -275,6 +285,8 @@ export class WeiboRepository {
     try {
       prepared = await composeImageUploadService.prepare(filePath, fileName);
     } catch (error) {
+      hilog.error(REPOSITORY_DOMAIN, REPOSITORY_TAG,
+        'request diagnostic: code=UPLOAD_PREPARE_FAILED operation=picture.upload');
       return Result.fail<string>('', false, ApiFailureKind.PARSE);
     }
     const response: Result<string> = prepared.contentType === 'image/gif' ?
@@ -290,9 +302,9 @@ export class WeiboRepository {
       const desktopPictureId: string = this.desktopPictureId(json);
       const pictureId: string = root.pic_id ?? root.pic?.pid ?? desktopPictureId;
       return pictureId.length > 0 ? Result.ok<string>(pictureId) :
-        Result.fail<string>('', false, ApiFailureKind.PARSE);
+        this.parseFailure<string>('picture.upload', response.data);
     } catch (error) {
-      return Result.fail<string>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<string>('picture.upload', response.data);
     }
   }
 
@@ -326,9 +338,9 @@ export class WeiboRepository {
     try {
       const post: WeiboPost = WeiboParser.parseCreatedPost(response.data);
       return post.id.length > 0 ? Result.ok<WeiboPost>(post) :
-        Result.fail<WeiboPost>('', false, ApiFailureKind.PARSE);
+        this.parseFailure<WeiboPost>('post.publish', response.data);
     } catch (error) {
-      return Result.fail<WeiboPost>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<WeiboPost>('post.publish', response.data);
     }
   }
 
@@ -359,6 +371,7 @@ export class WeiboRepository {
         post.fullTextUnavailable = true;
       }
     } catch (error) {
+      this.logResponseDrift('post.long_text', response.data, 'PARSE_FAILED');
       if (!this.applyFullText(post, embeddedFallback)) {
         post.fullTextUnavailable = true;
       }
@@ -390,13 +403,15 @@ export class WeiboRepository {
       if (WeiboParser.isSuccessfulMutation(response.data)) {
         return Result.ok<boolean>(true);
       }
+      this.logResponseDrift('mutation' + path, response.data, 'UNEXPECTED_RESULT');
       return Result.fail<boolean>('', false, ApiFailureKind.API_REJECTED);
     } catch (error) {
-      return Result.fail<boolean>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<boolean>('mutation' + path, response.data);
     }
   }
 
-  private parsePostPage(response: Result<string>, page: number): Result<PageResult<WeiboPost>> {
+  private parsePostPage(response: Result<string>, page: number,
+    operation: string): Result<PageResult<WeiboPost>> {
     if (!response.success || !response.data) {
       return Result.fail<PageResult<WeiboPost>>(response.message, response.authRequired,
         response.failureKind, response.statusCode);
@@ -404,7 +419,7 @@ export class WeiboRepository {
     try {
       return Result.ok<PageResult<WeiboPost>>(WeiboParser.parsePosts(response.data, page));
     } catch (error) {
-      return Result.fail<PageResult<WeiboPost>>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<PageResult<WeiboPost>>(operation, response.data);
     }
   }
 
@@ -416,8 +431,19 @@ export class WeiboRepository {
     try {
       return Result.ok<PageResult<WeiboPost>>(WeiboParser.parseFollowingPosts(response.data));
     } catch (error) {
-      return Result.fail<PageResult<WeiboPost>>('', false, ApiFailureKind.PARSE);
+      return this.parseFailure<PageResult<WeiboPost>>('feed.following', response.data);
     }
+  }
+
+  private parseFailure<T>(operation: string, content: string): Result<T> {
+    this.logResponseDrift(operation, content, 'PARSE_FAILED');
+    return Result.fail<T>('', false, ApiFailureKind.PARSE);
+  }
+
+  private logResponseDrift(operation: string, content: string, code: string): void {
+    hilog.error(REPOSITORY_DOMAIN, REPOSITORY_TAG,
+      'response diagnostic: code=%{public}s operation=%{public}s shape=%{public}s',
+      code, operation, WeiboResponseDiagnostics.fingerprint(content));
   }
 }
 

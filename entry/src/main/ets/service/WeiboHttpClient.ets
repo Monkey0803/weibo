@@ -170,24 +170,34 @@ export class WeiboHttpClient {
     hilog.info(DOMAIN, TAG, 'request end: id=%{public}d status=%{public}d bytes=%{public}d',
       requestId, statusCode, content.length);
     if (statusCode === 401) {
+      this.logFailure(requestId, statusCode, ApiFailureKind.AUTH_EXPIRED);
       return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED, statusCode);
     }
     if (statusCode === 403) {
       const forbidden: ApiFailureInfo = this.apiFailure(content);
       const failureKind: ApiFailureKind = forbidden.kind === ApiFailureKind.NONE ?
         ApiFailureKind.HTTP_STATUS : forbidden.kind;
+      this.logFailure(requestId, statusCode, failureKind);
       return Result.fail<string>(forbidden.message, failureKind === ApiFailureKind.AUTH_EXPIRED,
         failureKind, statusCode);
     }
     if (statusCode < 200 || statusCode >= 300) {
+      this.logFailure(requestId, statusCode, ApiFailureKind.HTTP_STATUS);
       return Result.fail<string>('', false, ApiFailureKind.HTTP_STATUS, statusCode);
     }
     const apiFailure: ApiFailureInfo = this.apiFailure(content);
     if (apiFailure.kind !== ApiFailureKind.NONE) {
+      this.logFailure(requestId, statusCode, apiFailure.kind);
       return Result.fail<string>(apiFailure.message, apiFailure.kind === ApiFailureKind.AUTH_EXPIRED,
         apiFailure.kind, statusCode);
     }
     return Result.ok<string>(content);
+  }
+
+  private logFailure(requestId: number, statusCode: number, kind: ApiFailureKind): void {
+    hilog.warn(DOMAIN, TAG,
+      'request diagnostic: id=%{public}d status=%{public}d failureKind=%{public}d',
+      requestId, statusCode, kind);
   }
 
   private options(method: http.RequestMethod, body: string, cookie: string, csrf: string,
