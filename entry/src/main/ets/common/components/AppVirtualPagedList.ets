@@ -1,0 +1,93 @@
+@Builder
+function emptyVirtualListContent() {
+}
+
+@Builder
+function emptyVirtualListItem(_index: number, _scrolling: boolean) {
+}
+
+/**
+ * 长列表的统一容器：只负责虚拟化、预加载、滚动态和分页预取。
+ * 业务状态、文案及具体列表项由页面通过 Builder 注入。
+ */
+@ComponentV2
+export struct AppVirtualPagedList {
+  @Param itemKeys: string[] = [];
+  @Param scroller: Scroller = new Scroller();
+  @Param cachedCount: number = 4;
+  @Param prefetchDistance: number = 3;
+  @Param hasMore: boolean = false;
+  @Param loadingMore: boolean = false;
+  @Param loadMoreBlocked: boolean = false;
+  @Param contentEndOffset: number = 0;
+  @Param springEdgeEffect: boolean = false;
+  @BuilderParam leadingContent: () => void = emptyVirtualListContent;
+  @BuilderParam itemContent: (index: number, scrolling: boolean) => void = emptyVirtualListItem;
+  @BuilderParam trailingContent: () => void = emptyVirtualListContent;
+  @Event onLoadMore: () => void = (): void => {};
+  @Event onScrollingChanged: (scrolling: boolean) => void = (_scrolling: boolean): void => {};
+  @Event onViewportHeightChanged: (heightVp: number) => void = (_heightVp: number): void => {};
+  @Event onViewportChanged: (widthVp: number, heightVp: number) => void =
+    (_widthVp: number, _heightVp: number): void => {};
+  @Local scrolling: boolean = false;
+
+  private maybeLoadMore(index: number): void {
+    if (!this.hasMore || this.loadingMore || this.loadMoreBlocked || this.itemKeys.length === 0) {
+      return;
+    }
+    const triggerIndex: number = Math.max(0, this.itemKeys.length - this.prefetchDistance);
+    if (index >= triggerIndex) {
+      this.onLoadMore();
+    }
+  }
+
+  private updateScrollState(state: ScrollState): void {
+    const scrolling: boolean = state !== ScrollState.Idle;
+    if (this.scrolling === scrolling) {
+      return;
+    }
+    this.scrolling = scrolling;
+    this.onScrollingChanged(scrolling);
+  }
+
+  @Builder
+  private listContent() {
+    List({ scroller: this.scroller }) {
+      this.leadingContent()
+      Repeat<string>(this.itemKeys)
+        .each((repeatItem: RepeatItem<string>) => {
+          if (repeatItem.index >= 0 && repeatItem.index < this.itemKeys.length) {
+            ListItem() {
+              this.itemContent(repeatItem.index, this.scrolling)
+            }
+            .onAppear(() => this.maybeLoadMore(repeatItem.index))
+          }
+        })
+        .key((key: string, _index: number): string => key)
+        .virtualScroll({ reusable: true })
+      this.trailingContent()
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .contentEndOffset(this.contentEndOffset)
+    .cachedCount(this.cachedCount)
+    .scrollBar(BarState.Off)
+    .edgeEffect(this.springEdgeEffect ? EdgeEffect.Spring : EdgeEffect.None,
+      { alwaysEnabled: this.springEdgeEffect })
+    .onReachEnd(() => {
+      if (this.itemKeys.length === 0 && this.hasMore && !this.loadingMore && !this.loadMoreBlocked) {
+        this.onLoadMore();
+      }
+    })
+    .onDidScroll((_scrollOffset: number, state: ScrollState) => this.updateScrollState(state))
+    .onAreaChange((_oldArea: Area, newArea: Area) => {
+      this.onViewportHeightChanged(Number(newArea.height));
+      this.onViewportChanged(Number(newArea.width), Number(newArea.height));
+    })
+  }
+
+  build() {
+    this.listContent()
+  }
+}
