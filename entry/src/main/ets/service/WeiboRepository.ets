@@ -13,6 +13,12 @@ import {
   WeiboPost,
   WeiboUser
 } from '../model/WeiboModels';
+import {
+  NotificationKind,
+  NotificationPageResult,
+  NotificationUnreadCounts,
+  WeiboNotification
+} from '../model/NotificationModels';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { WeiboHttpClient, weiboHttpClient } from './WeiboHttpClient';
 import { WeiboParser } from './WeiboParser';
@@ -20,6 +26,8 @@ import { WeiboResponseDiagnostics } from './WeiboResponseDiagnostics';
 import { WeiboSession } from './WeiboSession';
 import { WeiboRequestPolicy, WeiboWriteRequest } from './WeiboRequestPolicy';
 import { composeImageUploadService, ComposePreparedUploadImage } from './ComposeImageUploadService';
+import { NotificationRequestPolicy } from './NotificationRequestPolicy';
+import { WeiboNotificationParser } from './WeiboNotificationParser';
 
 interface WeiboUploadedPicture {
   pid?: string;
@@ -186,6 +194,82 @@ export class WeiboRepository {
       encodeURIComponent(userId) + '&containerid=107603' + encodeURIComponent(userId) +
       '&page=' + page.toString();
     return this.parsePostPage(await this.client.get(url), page, 'profile.posts');
+  }
+
+  async notifications(kind: NotificationKind, page: number,
+    cursor: string = ''): Promise<Result<NotificationPageResult>> {
+    if (kind === NotificationKind.LIKE) {
+      return this.notificationFromCandidates(NotificationRequestPolicy.likeFallbackPaths(cursor), kind, page);
+    }
+    const primary: Result<NotificationPageResult> = await this.notificationPageAt(
+      NotificationRequestPolicy.listPath(kind, page), kind, page);
+    if (kind !== NotificationKind.MENTION) {
+      return primary;
+    }
+    const comments: Result<NotificationPageResult> = await this.notificationPageAt(
+      NotificationRequestPolicy.commentMentionPath(page), kind, page);
+    if (primary.success && primary.data && comments.success && comments.data) {
+      return Result.ok<NotificationPageResult>(this.mergeNotificationPages(primary.data, comments.data, page));
+    }
+    return primary.success ? primary : comments;
+  }
+
+  private async notificationFromCandidates(paths: string[], kind: NotificationKind,
+    page: number): Promise<Result<NotificationPageResult>> {
+    let last: Result<NotificationPageResult> = Result.fail<NotificationPageResult>('');
+    for (let index: number = 0; index < paths.length; index++) {
+      last = await this.notificationPageAt(paths[index], kind, page);
+      if (last.success || last.authRequired || last.failureKind === ApiFailureKind.NETWORK) {
+        return last;
+      }
+    }
+    return last;
+  }
+
+  private async notificationPageAt(path: string, kind: NotificationKind,
+    page: number): Promise<Result<NotificationPageResult>> {
+    const response: Result<string> = await this.client.get(
+      WeiboSession.DESKTOP_ORIGIN + path, NotificationRequestPolicy.DESKTOP_REFERER);
+    if (!response.success || !response.data) {
+      return Result.fail<NotificationPageResult>(response.message, response.authRequired,
+        response.failureKind, response.statusCode);
+    }
+    try {
+      return Result.ok<NotificationPageResult>(WeiboNotificationParser.parsePage(response.data, kind, page));
+    } catch (error) {
+      return this.parseFailure<NotificationPageResult>('notifications.' + kind.toString() + path, response.data);
+    }
+  }
+
+  private mergeNotificationPages(first: NotificationPageResult, second: NotificationPageResult,
+    page: number): NotificationPageResult {
+    const items: WeiboNotification[] = first.items.slice();
+    const ids: Set<string> = new Set<string>();
+    items.forEach((item: WeiboNotification): void => { ids.add(item.id); });
+    second.items.forEach((item: WeiboNotification): void => {
+      if (!ids.has(item.id)) {
+        ids.add(item.id);
+        items.push(item);
+      }
+    });
+    const hasMore: boolean = first.hasMore || second.hasMore;
+    const nextCursor: string = first.nextCursor.length > 0 ? first.nextCursor : second.nextCursor;
+    return new NotificationPageResult(items, hasMore ? page + 1 : page, hasMore, nextCursor);
+  }
+
+  async notificationUnreadCounts(): Promise<Result<NotificationUnreadCounts>> {
+    const response: Result<string> = await this.client.get(
+      WeiboSession.MOBILE_ORIGIN + NotificationRequestPolicy.unreadPath(),
+      NotificationRequestPolicy.REFERER);
+    if (!response.success || !response.data) {
+      return Result.fail<NotificationUnreadCounts>(response.message, response.authRequired,
+        response.failureKind, response.statusCode);
+    }
+    try {
+      return Result.ok<NotificationUnreadCounts>(WeiboNotificationParser.parseUnread(response.data));
+    } catch (error) {
+      return this.parseFailure<NotificationUnreadCounts>('notifications.unread', response.data);
+    }
   }
 
   async like(postId: string, liked: boolean): Promise<Result<boolean>> {

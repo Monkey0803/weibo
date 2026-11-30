@@ -485,6 +485,16 @@
     { "name": "accounts_empty", "value": "暂无已保存账户" },
     { "name": "accounts_security_notice", "value": "账户会话由系统密钥库加密，仅保存在本机。" },
     { "name": "account_switch_success", "value": "账户已切换" },
-    { "name": "account_session_expired", "value": "该账户登录已失效，请重新登录。" }
+    { "name": "account_session_expired", "value": "该账户登录已失效，请重新登录。" },
+    { "name": "notification_title", "value": "通知中心" },
+    { "name": "notification_tab_comments", "value": "评论" },
+    { "name": "notification_tab_likes", "value": "赞" },
+    { "name": "notification_tab_mentions", "value": "@我" },
+    { "name": "notification_action_commented", "value": "评论了你" },
+    { "name": "notification_action_liked", "value": "赞了你的微博" },
+    { "name": "notification_action_mentioned", "value": "提到了你" },
+    { "name": "notification_empty", "value": "暂无通知" },
+    { "name": "notification_unknown_user", "value": "微博用户" },
+    { "name": "notification_open_failed", "value": "无法打开相关微博。" }
   ]
 }

@@ -485,6 +485,16 @@
     { "name": "accounts_empty", "value": "No saved accounts" },
     { "name": "accounts_security_notice", "value": "Account sessions are encrypted with the system keystore and remain only on this device." },
     { "name": "account_switch_success", "value": "Account switched" },
-    { "name": "account_session_expired", "value": "This session has expired. Sign in again." }
+    { "name": "account_session_expired", "value": "This session has expired. Sign in again." },
+    { "name": "notification_title", "value": "Notifications" },
+    { "name": "notification_tab_comments", "value": "Comments" },
+    { "name": "notification_tab_likes", "value": "Likes" },
+    { "name": "notification_tab_mentions", "value": "Mentions" },
+    { "name": "notification_action_commented", "value": "commented" },
+    { "name": "notification_action_liked", "value": "liked your post" },
+    { "name": "notification_action_mentioned", "value": "mentioned you" },
+    { "name": "notification_empty", "value": "No notifications to show" },
+    { "name": "notification_unknown_user", "value": "Weibo user" },
+    { "name": "notification_open_failed", "value": "The related post could not be opened." }
   ]
 }

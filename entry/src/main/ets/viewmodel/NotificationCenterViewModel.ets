@@ -1,0 +1,149 @@
+import {
+  NotificationKind,
+  NotificationPageResult,
+  NotificationUnreadCounts,
+  WeiboNotification
+} from '../model/NotificationModels';
+import { ApiFailureKind, LoadState, Result } from '../model/WeiboModels';
+import { weiboRepository } from '../service/WeiboRepository';
+
+@ObservedV2
+export class NotificationCenterViewModel {
+  @Trace kind: NotificationKind = NotificationKind.COMMENT;
+  @Trace items: WeiboNotification[] = [];
+  @Trace counts: NotificationUnreadCounts = new NotificationUnreadCounts();
+  @Trace state: LoadState = LoadState.IDLE;
+  @Trace refreshing: boolean = false;
+  @Trace loadingMore: boolean = false;
+  @Trace hasMore: boolean = false;
+  @Trace errorMessage: string = '';
+  @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
+  @Trace loadMoreFailed: boolean = false;
+  @Trace loadMoreErrorMessage: string = '';
+  private nextPage: number = 1;
+  private nextCursor: string = '';
+  private requestSequence: number = 0;
+  private accountId: string = '';
+
+  async activate(accountId: string): Promise<void> {
+    if (accountId !== this.accountId) {
+      this.clear(accountId);
+    }
+    await Promise.all([this.load(false), this.refreshUnread()]);
+  }
+
+  async select(kind: NotificationKind): Promise<void> {
+    if (kind === this.kind && this.state !== LoadState.IDLE) {
+      return;
+    }
+    this.kind = kind;
+    await this.load(false);
+  }
+
+  async refresh(): Promise<void> {
+    await Promise.all([this.load(true), this.refreshUnread()]);
+  }
+
+  async refreshUnread(): Promise<void> {
+    const sequence: number = this.requestSequence;
+    const requestedAccountId: string = this.accountId;
+    const result: Result<NotificationUnreadCounts> = await weiboRepository.notificationUnreadCounts();
+    if (sequence !== this.requestSequence || requestedAccountId !== this.accountId) {
+      return;
+    }
+    if (result.success && result.data) {
+      this.counts = result.data;
+    }
+  }
+
+  async load(refreshing: boolean): Promise<void> {
+    const sequence: number = ++this.requestSequence;
+    const requestedKind: NotificationKind = this.kind;
+    this.refreshing = refreshing;
+    if (!refreshing) {
+      this.state = LoadState.LOADING;
+    }
+    this.errorMessage = '';
+    this.failureKind = ApiFailureKind.NONE;
+    this.loadingMore = false;
+    this.hasMore = false;
+    this.loadMoreFailed = false;
+    this.loadMoreErrorMessage = '';
+    const result: Result<NotificationPageResult> = await weiboRepository.notifications(requestedKind, 1);
+    if (sequence !== this.requestSequence || requestedKind !== this.kind) {
+      return;
+    }
+    this.refreshing = false;
+    if (result.success && result.data) {
+      this.items = result.data.items;
+      this.nextPage = result.data.nextPage;
+      this.nextCursor = result.data.nextCursor;
+      this.hasMore = result.data.hasMore;
+      this.state = this.items.length > 0 ? LoadState.READY : LoadState.EMPTY;
+    } else {
+      this.errorMessage = result.message;
+      this.failureKind = result.failureKind;
+      this.state = LoadState.ERROR;
+    }
+  }
+
+  async loadMore(): Promise<void> {
+    if (this.state !== LoadState.READY || this.loadingMore || !this.hasMore) {
+      return;
+    }
+    const sequence: number = this.requestSequence;
+    const requestedKind: NotificationKind = this.kind;
+    const requestedPage: number = this.nextPage;
+    this.loadingMore = true;
+    this.loadMoreFailed = false;
+    this.loadMoreErrorMessage = '';
+    const result: Result<NotificationPageResult> =
+      await weiboRepository.notifications(requestedKind, requestedPage, this.nextCursor);
+    if (sequence !== this.requestSequence || requestedKind !== this.kind) {
+      return;
+    }
+    if (result.success && result.data) {
+      this.items = this.merge(this.items, result.data.items);
+      this.nextPage = result.data.nextPage;
+      this.nextCursor = result.data.nextCursor;
+      this.hasMore = result.data.hasMore;
+    } else {
+      this.loadMoreFailed = true;
+      this.loadMoreErrorMessage = result.message;
+    }
+    this.loadingMore = false;
+  }
+
+  clear(accountId: string = ''): void {
+    this.requestSequence++;
+    this.accountId = accountId;
+    this.kind = NotificationKind.COMMENT;
+    this.items = [];
+    this.counts = new NotificationUnreadCounts();
+    this.state = LoadState.IDLE;
+    this.refreshing = false;
+    this.loadingMore = false;
+    this.hasMore = false;
+    this.errorMessage = '';
+    this.failureKind = ApiFailureKind.NONE;
+    this.loadMoreFailed = false;
+    this.loadMoreErrorMessage = '';
+    this.nextPage = 1;
+    this.nextCursor = '';
+  }
+
+  private merge(current: WeiboNotification[], incoming: WeiboNotification[]): WeiboNotification[] {
+    const merged: WeiboNotification[] = current.slice();
+    const ids: Set<string> = new Set<string>();
+    current.forEach((item: WeiboNotification): void => { ids.add(item.id); });
+    incoming.forEach((item: WeiboNotification): void => {
+      if (!ids.has(item.id)) {
+        ids.add(item.id);
+        merged.push(item);
+      }
+    });
+    return merged;
+  }
+}
+
+export const notificationCenterViewModel: NotificationCenterViewModel = new NotificationCenterViewModel();

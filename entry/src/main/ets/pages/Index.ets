@@ -62,6 +62,8 @@ import { SocialListPageView } from '../views/SocialListPageView';
 import { RepostListPageView } from '../views/RepostListPageView';
 import { ComposePageView } from '../views/ComposePageView';
 import { EntitySearchPageView } from '../views/EntitySearchPageView';
+import { NotificationCenterPageView } from '../views/NotificationCenterPageView';
+import { notificationCenterViewModel } from '../viewmodel/NotificationCenterViewModel';
 import { SocialRichText } from '../common/components/SocialRichText';
 
 @Entry
@@ -97,6 +99,11 @@ struct Index {
     notificationService.setPresenter((request: NoticeRequest): void => {
       this.presentNotice(request);
     }, (): void => { this.dismissNotice(); });
+  }
+
+  private notificationBadgeText(): string {
+    const total: number = notificationCenterViewModel.counts.total();
+    return total > 99 ? '99+' : total.toString();
   }
 
   aboutToDisappear(): void {
@@ -328,25 +335,28 @@ struct Index {
   @Builder
   homeTitle() {
     Row({ space: $r('app.float.space_s') }) {
-      AppSegmentButton({
-        items: this.feedSegments,
-        selectedIndex: feedViewModel.kind,
-        config: {
-          immersive: appSettings.immersiveOn,
-          inMaterialScope: true,
-          width: $r('app.float.title_segment_width')
-        },
-        onSelectedIndexChange: (index: number) => {
-          feedViewModel.select(index === 0 ? FeedKind.FOLLOWING : FeedKind.HOT);
-        }
-      })
-      Blank()
+      Column() {
+        AppSegmentButton({
+          items: this.feedSegments,
+          selectedIndex: feedViewModel.kind,
+          config: {
+            immersive: appSettings.immersiveOn,
+            inMaterialScope: true
+          },
+          onSelectedIndexChange: (index: number) => {
+            feedViewModel.select(index === 0 ? FeedKind.FOLLOWING : FeedKind.HOT);
+          }
+        })
+      }
+      .layoutWeight(1)
+      .constraintSize({ minWidth: 0 })
       Button({ type: ButtonType.Circle }) {
         SymbolGlyph($r('sys.symbol.flame')).fontSize($r('app.float.icon_size_small'))
           .fontColor([$r('sys.color.font_primary')])
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .width($r('app.float.title_action_size')).height($r('app.float.title_action_size'))
+      .flexShrink(0)
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
       .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
@@ -359,6 +369,7 @@ struct Index {
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .width($r('app.float.title_action_size')).height($r('app.float.title_action_size'))
+      .flexShrink(0)
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
       .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
@@ -372,6 +383,39 @@ struct Index {
         }
       })
       Button({ type: ButtonType.Circle }) {
+        Stack({ alignContent: Alignment.TopEnd }) {
+          SymbolGlyph($r('sys.symbol.bell')).fontSize($r('app.float.icon_size_small'))
+            .fontColor([$r('sys.color.font_primary')])
+          if (notificationCenterViewModel.counts.total() > 0) {
+            Text(this.notificationBadgeText())
+              .fontSize($r('app.float.font_size_metric'))
+              .fontColor(Color.White)
+              .fontWeight(FontWeight.Bold)
+              .constraintSize({ minWidth: 16 }).height(16)
+              .padding({ left: 3, right: 3 })
+              .textAlign(TextAlign.Center)
+              .backgroundColor($r('app.color.hm_error'))
+              .borderRadius(8)
+              .offset({ x: 5, y: -5 })
+          }
+        }
+      }
+      .buttonStyle(ButtonStyleMode.TEXTUAL)
+      .width($r('app.float.title_action_size')).height($r('app.float.title_action_size'))
+      .flexShrink(0)
+      .padding(0)
+      .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
+      .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
+      .systemMaterial(MaterialController.glassInteractiveMaterial(appSettings.immersiveOn, true))
+      .accessibilityText($r('app.string.notification_title'))
+      .onClick(() => {
+        if (authViewModel.loggedIn) {
+          this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_NOTIFICATIONS, ''));
+        } else {
+          this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+        }
+      })
+      Button({ type: ButtonType.Circle }) {
         AppIcon({
           source: $r('app.media.icon_refresh'),
           iconSize: $r('app.float.icon_size_small'),
@@ -380,6 +424,7 @@ struct Index {
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .width($r('app.float.title_action_size')).height($r('app.float.title_action_size'))
+      .flexShrink(0)
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
       .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
@@ -750,6 +795,19 @@ struct Index {
         .backgroundColor($r('app.color.start_window_background'))
       }
         .titleBar(indexTitleOptions($r('app.string.compose_title')))
+      .backgroundColor($r('app.color.start_window_background'))
+    } else if (name === RouterConstants.PAGE_NOTIFICATIONS) {
+      HdsNavDestination() {
+        Stack() {
+          this.BackgroundLayer()
+          NotificationCenterPageView({ navPathStack: this.navPathStack })
+        }
+        .width('100%').height('100%')
+        .backgroundColor($r('app.color.start_window_background'))
+      }
+      .titleBar(indexTitleOptions($r('app.string.notification_title')))
+      .dynamicHideTitleBar(indexDynamicHideParams(appSettings.titleBarAutoHide))
+      .bindToScrollable([scrollers.notifications])
       .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_SETTINGS_APPEARANCE) {
       HdsNavDestination() {

@@ -19,6 +19,8 @@ import composeMediaPolicyTest from './ComposeMediaPolicy.test';
 import socialCountFormatterTest from './SocialCountFormatter.test';
 import weiboResponseDiagnosticsTest from './WeiboResponseDiagnostics.test';
 import accountCookiePolicyTest from './AccountCookiePolicy.test';
+import notificationRequestPolicyTest from './NotificationRequestPolicy.test';
+import weiboNotificationParserTest from './WeiboNotificationParser.test';
 
 export default function testsuite() {
   settingsOptionsTest();
@@ -42,4 +44,6 @@ export default function testsuite() {
   socialCountFormatterTest();
   weiboResponseDiagnosticsTest();
   accountCookiePolicyTest();
+  notificationRequestPolicyTest();
+  weiboNotificationParserTest();
 }

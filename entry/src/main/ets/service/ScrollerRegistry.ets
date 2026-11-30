@@ -19,6 +19,7 @@ export class ScrollerRegistry {
   readonly socialList: Scroller = new Scroller();
   readonly repostList: Scroller = new Scroller();
   readonly entitySearch: Scroller = new Scroller();
+  readonly notifications: Scroller = new Scroller();
   readonly detail: Scroller = new Scroller();
   readonly profilePage: Scroller = new Scroller();
 }

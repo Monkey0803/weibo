@@ -3,6 +3,7 @@ import { weiboRepository } from '../service/WeiboRepository';
 import { common } from '@kit.AbilityKit';
 import { AccountSummary } from '../model/AccountModels';
 import { accountManager } from '../service/AccountManager';
+import { notificationCenterViewModel } from './NotificationCenterViewModel';
 
 @ObservedV2
 export class AuthViewModel {
@@ -31,12 +32,19 @@ export class AuthViewModel {
       this.state = LoadState.READY;
       if (this.loggedIn) {
         await accountManager.captureCurrent(this.userId);
+        notificationCenterViewModel.clear(this.userId);
+        await notificationCenterViewModel.refreshUnread();
+      } else {
+        notificationCenterViewModel.clear();
       }
       this.syncAccounts();
     } else {
       this.errorMessage = result.message;
       this.failureKind = result.failureKind;
       this.state = LoadState.ERROR;
+      if (result.authRequired) {
+        notificationCenterViewModel.clear();
+      }
     }
   }
 
@@ -49,6 +57,7 @@ export class AuthViewModel {
     this.state = LoadState.READY;
     this.errorMessage = '';
     this.failureKind = ApiFailureKind.NONE;
+    notificationCenterViewModel.clear();
     return true;
   }
 
@@ -57,6 +66,7 @@ export class AuthViewModel {
     this.loggedIn = false;
     this.userId = '';
     this.addingAccount = accountManager.addingAccount;
+    notificationCenterViewModel.clear();
     this.syncAccounts();
     return started;
   }
@@ -82,6 +92,7 @@ export class AuthViewModel {
     }
     this.loggedIn = false;
     this.userId = '';
+    notificationCenterViewModel.clear();
     await this.refresh();
     if (this.state === LoadState.ERROR) {
       if (previousUserId.length > 0 && previousUserId !== userId) {
@@ -106,6 +117,7 @@ export class AuthViewModel {
     if (this.userId === userId) {
       this.loggedIn = false;
       this.userId = '';
+      notificationCenterViewModel.clear();
     }
     this.syncAccounts();
   }
