@@ -35,5 +35,10 @@ export struct WeiboMediaGrid {
     .columnsGap($r('app.float.media_grid_gap'))
     .rowsGap($r('app.float.media_grid_gap'))
     .scrollBar(BarState.Off)
+    .enableScrollInteraction(this.imageUrls.length > 3)
+    .nestedScroll({
+      scrollForward: NestedScrollMode.SELF_FIRST,
+      scrollBackward: NestedScrollMode.SELF_FIRST
+    })
   }
 }

@@ -1,7 +1,5 @@
-import { LoadState, Result, SocialListKind, SocialListRouteParam,
-  WeiboPost } from '../model/WeiboModels';
+import { LoadState, Result, SocialListKind, SocialListRouteParam } from '../model/WeiboModels';
 import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
-import { WeiboPostCard } from './WeiboPostCard';
 import { ProfileMenuButton } from './ProfileMenuButton';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { authViewModel } from '../viewmodel/AuthViewModel';
@@ -237,30 +235,6 @@ export struct ProfileContent {
         Button($r('app.string.action_retry'))
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .onClick(() => this.viewModel.retry())
-      }
-      ForEach(this.viewModel.posts, (post: WeiboPost) => {
-        WeiboPostCard({ post: post, navPathStack: this.navPathStack })
-      }, (post: WeiboPost) => post.id)
-      if (this.viewModel.loadingMore) {
-        Row({ space: $r('app.float.space_s') }) {
-          LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-          Text($r('app.string.loading_more')).fontColor($r('app.color.hm_text_secondary'))
-        }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_m'))
-      } else if (this.viewModel.loadMoreFailed) {
-        Column({ space: $r('app.float.space_s') }) {
-          Text(this.viewModel.loadMoreErrorMessage.length > 0
-            ? this.viewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable'))
-            .fontColor($r('app.color.hm_error'))
-            .textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry'))
-            .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => this.viewModel.loadMore())
-        }.width('100%').padding($r('app.float.space_m'))
-      } else if (this.viewModel.hasMore) {
-        Button($r('app.string.action_load_more'))
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .width('100%')
-          .onClick(() => this.viewModel.loadMore())
       }
     }.width('100%')
   }
