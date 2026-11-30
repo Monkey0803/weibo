@@ -12,6 +12,15 @@ export default function weiboRequestPolicyTest() {
       expect(WeiboRequestPolicy.followingFeedReferer()).assertEqual('https://m.weibo.cn/');
     });
 
+    it('builds_social_user_requests_for_the_target_user', 0, () => {
+      const followingPath: string = WeiboRequestPolicy.socialUsersPath('12+34', false, 2);
+      expect(followingPath).assertEqual('/ajax/friendships/friends?uid=12%2B34&page=2');
+      expect(followingPath.includes('relate=fans')).assertFalse();
+
+      const followersPath: string = WeiboRequestPolicy.socialUsersPath('12+34', true, 3);
+      expect(followersPath).assertEqual('/ajax/friendships/friends?uid=12%2B34&page=3&relate=fans');
+    });
+
     it('builds_status_detail_and_long_text_paths', 0, () => {
       expect(WeiboRequestPolicy.statusDetailPath('12+34'))
         .assertEqual('/api/statuses/show?id=12%2B34');

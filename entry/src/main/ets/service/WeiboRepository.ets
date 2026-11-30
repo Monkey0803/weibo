@@ -239,10 +239,8 @@ export class WeiboRepository {
   }
 
   async socialUsers(userId: string, followers: boolean, page: number): Promise<Result<PageResult<WeiboUser>>> {
-    const url: string = followers ? WeiboSession.DESKTOP_ORIGIN + '/ajax/friendships/friends?uid=' +
-      encodeURIComponent(userId) + '&page=' + page.toString() + '&relate=fans' :
-      WeiboSession.MOBILE_ORIGIN + '/api/friendships/friends?uid=' + encodeURIComponent(userId) +
-        '&page=' + page.toString() + '&count=20';
+    const url: string = WeiboSession.DESKTOP_ORIGIN +
+      WeiboRequestPolicy.socialUsersPath(userId, followers, page);
     const response: Result<string> = await this.client.get(url);
     if (!response.success || !response.data) {
       return Result.fail<PageResult<WeiboUser>>(response.message, response.authRequired,

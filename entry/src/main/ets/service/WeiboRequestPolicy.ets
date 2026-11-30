@@ -25,6 +25,12 @@ export class WeiboRequestPolicy {
     return WeiboRequestPolicy.MOBILE_ORIGIN + '/';
   }
 
+  static socialUsersPath(userId: string, followers: boolean, page: number): string {
+    const relation: string = followers ? '&relate=fans' : '';
+    return '/ajax/friendships/friends?uid=' + encodeURIComponent(userId) +
+      '&page=' + page.toString() + relation;
+  }
+
   static statusDetailPath(postId: string): string {
     return '/api/statuses/show?id=' + encodeURIComponent(postId);
   }
