@@ -215,8 +215,9 @@ export class WeiboHttpClient {
           'server-version': 'v2025.01.23.1',
           'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
             '(KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36',
-          'x-requested-with': 'XMLHttpRequest',
-          'x-xsrf-token': csrf
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-XSRF-TOKEN': csrf,
+          'X-CSRF-TOKEN': csrf
         }
       };
       if (body.length > 0) {
@@ -254,6 +255,10 @@ export class WeiboHttpClient {
     let csrf: string = this.csrfFromCookie(cookie);
     if (csrf.length === 0) {
       csrf = await WeiboSession.csrfToken();
+    }
+    if (method === http.RequestMethod.POST && url.startsWith(WeiboSession.DESKTOP_ORIGIN)) {
+      cookie = WeiboRequestPolicy.replaceCookie(cookie, 'XSRF-TOKEN', csrf);
+      return new SessionCredentials(cookie, csrf);
     }
     if (method !== http.RequestMethod.POST || !url.startsWith(WeiboSession.MOBILE_ORIGIN)) {
       return new SessionCredentials(cookie, csrf);

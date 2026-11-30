@@ -30,7 +30,7 @@ export struct DetailPageView {
   @Local commentText: string = '';
   @Local tabsWidthVp: number = 0;
   @Local composerHeightVp: number = 64;
-  @Local focusCommentsPending: boolean = false;
+  @Local scrollToCommentsPending: boolean = false;
   @Local viewportHeightVp: number = 0;
   @Local postHeightVp: number = 0;
   @Local commentsHeaderHeightVp: number = 0;
@@ -38,26 +38,25 @@ export struct DetailPageView {
   private viewModel: DetailViewModel = new DetailViewModel();
 
   aboutToAppear(): void {
-    this.focusCommentsPending = this.routeParam.focusComments;
+    this.scrollToCommentsPending = this.routeParam.focusComments;
     this.viewModel.load(this.routeParam.post);
   }
 
-  private focusCommentsAndComposer(): void {
+  private scrollToComments(): void {
     try {
       scrollers.detail.scrollToIndex(2, true, ScrollAlign.START);
     } catch (_err) {
-      this.focusCommentsPending = true;
+      this.scrollToCommentsPending = true;
       return;
     }
-    setTimeout((): void => this.requestCommentFocus(), 100);
   }
 
   private handleCommentListReady(width: number): void {
-    if (width <= 0 || !this.focusCommentsPending) {
+    if (width <= 0 || !this.scrollToCommentsPending) {
       return;
     }
-    this.focusCommentsPending = false;
-    setTimeout((): void => this.focusCommentsAndComposer(), 0);
+    this.scrollToCommentsPending = false;
+    setTimeout((): void => this.scrollToComments(), 0);
   }
 
   private handleVisibleRange(endIndex: number): void {
@@ -377,7 +376,7 @@ export struct DetailPageView {
           navPathStack: this.navPathStack,
           expanded: true,
           showMetrics: true,
-          onCommentRequested: (): void => this.focusCommentsAndComposer()
+          onCommentRequested: (): void => this.scrollToComments()
         })
       }
       .margin({ bottom: $r('app.float.space_xl') })

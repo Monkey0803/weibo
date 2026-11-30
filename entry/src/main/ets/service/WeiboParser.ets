@@ -94,7 +94,8 @@ interface ApiComment {
   like_counts?: number;
   like_count?: number;
   total_number?: number;
-  comments?: ApiComment[];
+  comment?: ApiComment[] | boolean;
+  comments?: ApiComment[] | boolean;
   user?: ApiUser;
 }
 
@@ -584,10 +585,21 @@ export class WeiboParser {
     comment.textEntities = commentContent.entities;
     comment.createdAt = raw.created_at ?? '';
     comment.likesCount = raw.like_counts ?? raw.like_count ?? 0;
-    comment.replyCount = raw.total_number ?? raw.comments?.length ?? 0;
-    comment.replies = (raw.comments ?? []).map((item: ApiComment) => WeiboParser.toComment(item));
+    const replies: ApiComment[] = WeiboParser.childComments(raw);
+    comment.replyCount = raw.total_number ?? replies.length;
+    comment.replies = replies.map((item: ApiComment) => WeiboParser.toComment(item));
     comment.repliesLoaded = comment.replyCount > 0 && comment.replies.length >= comment.replyCount;
     return comment;
+  }
+
+  private static childComments(raw: ApiComment): ApiComment[] {
+    if (raw.comments instanceof Array) {
+      return raw.comments;
+    }
+    if (raw.comment instanceof Array) {
+      return raw.comment;
+    }
+    return [];
   }
 
   private static cleanText(value: string): string {

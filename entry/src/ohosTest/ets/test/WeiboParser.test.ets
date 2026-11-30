@@ -46,6 +46,21 @@ export default function weiboParserTest() {
       expect(WeiboParser.parseComments(source).nextCursor).assertEqual('7');
     });
 
+    it('parses_hotflow_comment_children_and_false_placeholders', 0, () => {
+      const source: string = '{"data":{"data":[' +
+        '{"idstr":"c1","text":"No replies","comment":false},' +
+        '{"idstr":"c2","text":"Has replies","total_number":2,"comment":[' +
+        '{"idstr":"r1","text":"First reply"}]}' +
+        ']}}';
+      const page: PageResult<WeiboComment> = WeiboParser.parseComments(source);
+      expect(page.items.length).assertEqual(2);
+      expect(page.items[0].replyCount).assertEqual(0);
+      expect(page.items[0].replies.length).assertEqual(0);
+      expect(page.items[1].replyCount).assertEqual(2);
+      expect(page.items[1].replies.length).assertEqual(1);
+      expect(page.items[1].replies[0].id).assertEqual('r1');
+    });
+
     it('parses_basic_comment_pages_and_stops_on_empty_page', 0, () => {
       const first: PageResult<WeiboComment> = WeiboParser.parseBasicComments(
         '{"data":[{"idstr":"c2","text":"Basic","user":{"screen_name":"Carol"}}]}', 1);
