@@ -36,6 +36,10 @@ export struct ProfileTabView {
     this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
   }
 
+  private openAccounts(): void {
+    this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_ACCOUNTS, ''));
+  }
+
   private confirmLogout(): void {
     const params: AlertDialogParamWithButtons = {
       title: $r('app.string.logout_title'),
@@ -135,6 +139,10 @@ export struct ProfileTabView {
                     .onClick(() => authViewModel.refresh())
                 }
                 Button($r('app.string.action_login')).onClick(() => this.login())
+                if (authViewModel.accounts.length > 0) {
+                  Button($r('app.string.action_manage_accounts')).buttonStyle(ButtonStyleMode.TEXTUAL)
+                    .onClick(() => this.openAccounts())
+                }
               }.width('100%').padding($r('app.float.space_xl'))
             }
             .onAreaChange((_oldArea: Area, newArea: Area) => {
@@ -155,11 +163,13 @@ export struct ProfileTabView {
               this.fillShortContent();
             })
             ListItem() {
-              Button($r('app.string.action_logout'))
-                .buttonStyle(ButtonStyleMode.TEXTUAL)
-                .fontColor($r('app.color.hm_error'))
-                .width('100%')
-                .onClick(() => this.confirmLogout())
+              Row({ space: $r('app.float.space_m') }) {
+                Button($r('app.string.action_manage_accounts')).buttonStyle(ButtonStyleMode.TEXTUAL)
+                  .layoutWeight(1).onClick(() => this.openAccounts())
+                Button($r('app.string.action_logout')).buttonStyle(ButtonStyleMode.TEXTUAL)
+                  .fontColor($r('app.color.hm_error')).layoutWeight(1).onClick(() => this.confirmLogout())
+              }
+              .width('100%')
             }
             .onAreaChange((_oldArea: Area, newArea: Area) => {
               this.footerHeightVp = Number(newArea.height);

@@ -12,6 +12,7 @@ export struct LoginPageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Local checking: boolean = false;
   @Local currentUrl: string = '';
+  private completed: boolean = false;
   private controller: webview.WebviewController = new webview.WebviewController();
 
   private async finish(): Promise<void> {
@@ -20,12 +21,20 @@ export struct LoginPageView {
     if (authViewModel.state === LoadState.ERROR) {
       notificationService.showError(this.getUIContext(), $r('app.string.login_check_failed'));
     } else if (authViewModel.loggedIn) {
+      this.completed = true;
+      authViewModel.completeAddAccount();
       notificationService.showSuccess(this.getUIContext(), $r('app.string.login_success_continue'));
       this.navPathStack.pop();
     } else {
       notificationService.showInfo(this.getUIContext(), $r('app.string.login_not_detected'));
     }
     this.checking = false;
+  }
+
+  aboutToDisappear(): void {
+    if (!this.completed && authViewModel.addingAccount) {
+      authViewModel.cancelAddAccount();
+    }
   }
 
   build() {

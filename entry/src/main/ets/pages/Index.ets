@@ -39,6 +39,7 @@ import { SettingsAppearanceView } from '../views/SettingsAppearanceView';
 import { SettingsPrivacyView } from '../views/SettingsPrivacyView';
 import { DetailPageView } from '../views/DetailPageView';
 import { LoginPageView } from '../views/LoginPageView';
+import { AccountsPageView } from '../views/AccountsPageView';
 import { ProfilePageView } from '../views/ProfilePageView';
 import { VideoPageView } from '../views/VideoPageView';
 import { ImagePreviewTitle, ImagePreviewView } from '../views/ImagePreviewView';
@@ -92,7 +93,7 @@ struct Index {
     const context: common.Context | undefined = this.getUIContext().getHostContext();
     settingsViewModel.init(context as common.Context);
     deviceService.start(this.getUIContext());
-    authViewModel.refresh();
+    authViewModel.initialize(context as common.Context);
     notificationService.setPresenter((request: NoticeRequest): void => {
       this.presentNotice(request);
     }, (): void => { this.dismissNotice(); });
@@ -636,6 +637,17 @@ struct Index {
         .backgroundColor($r('app.color.start_window_background'))
       }
       .titleBar(indexTitleOptions($r('app.string.login_title')))
+      .backgroundColor($r('app.color.start_window_background'))
+    } else if (name === RouterConstants.PAGE_ACCOUNTS) {
+      HdsNavDestination() {
+        Stack() {
+          this.BackgroundLayer()
+          AccountsPageView({ navPathStack: this.navPathStack })
+        }
+        .width('100%').height('100%')
+        .backgroundColor($r('app.color.start_window_background'))
+      }
+      .titleBar(indexTitleOptions($r('app.string.accounts_title')))
       .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_PROFILE && pageInfos instanceof UserRouteParam) {
       HdsNavDestination() {

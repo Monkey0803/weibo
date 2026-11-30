@@ -1,6 +1,8 @@
 import { ApiFailureKind, LoadState, Result, SessionInfo } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
-import { WeiboSession } from '../service/WeiboSession';
+import { common } from '@kit.AbilityKit';
+import { AccountSummary } from '../model/AccountModels';
+import { accountManager } from '../service/AccountManager';
 
 @ObservedV2
 export class AuthViewModel {
@@ -9,6 +11,14 @@ export class AuthViewModel {
   @Trace state: LoadState = LoadState.IDLE;
   @Trace errorMessage: string = '';
   @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
+  @Trace accounts: AccountSummary[] = [];
+  @Trace addingAccount: boolean = false;
+
+  async initialize(context: common.Context): Promise<void> {
+    await accountManager.initialize(context);
+    this.syncAccounts();
+    await this.refresh();
+  }
 
   async refresh(): Promise<void> {
     this.state = LoadState.LOADING;
@@ -19,6 +29,10 @@ export class AuthViewModel {
       this.loggedIn = result.data.loggedIn;
       this.userId = result.data.userId;
       this.state = LoadState.READY;
+      if (this.loggedIn) {
+        await accountManager.captureCurrent(this.userId);
+      }
+      this.syncAccounts();
     } else {
       this.errorMessage = result.message;
       this.failureKind = result.failureKind;
@@ -27,7 +41,7 @@ export class AuthViewModel {
   }
 
   async logout(): Promise<boolean> {
-    if (!await WeiboSession.clear()) {
+    if (!await accountManager.logoutActive()) {
       return false;
     }
     this.loggedIn = false;
@@ -36,6 +50,69 @@ export class AuthViewModel {
     this.errorMessage = '';
     this.failureKind = ApiFailureKind.NONE;
     return true;
+  }
+
+  async beginAddAccount(): Promise<boolean> {
+    const started: boolean = await accountManager.beginAdd();
+    this.loggedIn = false;
+    this.userId = '';
+    this.addingAccount = accountManager.addingAccount;
+    this.syncAccounts();
+    return started;
+  }
+
+  async cancelAddAccount(): Promise<void> {
+    await accountManager.cancelAdd();
+    this.addingAccount = accountManager.addingAccount;
+    if (accountManager.activeUserId.length > 0) {
+      await this.refresh();
+    }
+    this.syncAccounts();
+  }
+
+  completeAddAccount(): void {
+    this.addingAccount = false;
+    this.syncAccounts();
+  }
+
+  async switchAccount(userId: string): Promise<boolean> {
+    const previousUserId: string = this.userId;
+    if (!await accountManager.activate(userId)) {
+      return false;
+    }
+    this.loggedIn = false;
+    this.userId = '';
+    await this.refresh();
+    if (this.state === LoadState.ERROR) {
+      if (previousUserId.length > 0 && previousUserId !== userId) {
+        await accountManager.activate(previousUserId);
+      }
+      this.syncAccounts();
+      return false;
+    }
+    if (!this.loggedIn || this.userId !== userId) {
+      await accountManager.remove(userId);
+      this.loggedIn = false;
+      this.userId = '';
+      this.syncAccounts();
+      return false;
+    }
+    this.syncAccounts();
+    return true;
+  }
+
+  async removeAccount(userId: string): Promise<void> {
+    await accountManager.remove(userId);
+    if (this.userId === userId) {
+      this.loggedIn = false;
+      this.userId = '';
+    }
+    this.syncAccounts();
+  }
+
+  private syncAccounts(): void {
+    this.accounts = accountManager.accounts.slice();
+    this.addingAccount = accountManager.addingAccount;
   }
 }
 

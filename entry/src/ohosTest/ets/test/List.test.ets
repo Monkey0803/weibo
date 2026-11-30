@@ -18,6 +18,7 @@ import fullscreenSystemBarControllerTest from './FullscreenSystemBarController.t
 import composeMediaPolicyTest from './ComposeMediaPolicy.test';
 import socialCountFormatterTest from './SocialCountFormatter.test';
 import weiboResponseDiagnosticsTest from './WeiboResponseDiagnostics.test';
+import accountCookiePolicyTest from './AccountCookiePolicy.test';
 
 export default function testsuite() {
   settingsOptionsTest();
@@ -40,4 +41,5 @@ export default function testsuite() {
   composeMediaPolicyTest();
   socialCountFormatterTest();
   weiboResponseDiagnosticsTest();
+  accountCookiePolicyTest();
 }

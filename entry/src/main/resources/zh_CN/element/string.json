@@ -473,6 +473,18 @@
     { "name": "action_watch_on_weibo", "value": "前往微博观看" },
     { "name": "live_accessibility_active", "value": "正在直播，前往微博观看" },
     { "name": "live_accessibility_ended", "value": "直播回放，前往微博观看" },
-    { "name": "live_accessibility_unknown", "value": "微博直播，前往微博观看" }
+    { "name": "live_accessibility_unknown", "value": "微博直播，前往微博观看" },
+    { "name": "accounts_title", "value": "账户管理" },
+    { "name": "action_manage_accounts", "value": "管理账户" },
+    { "name": "action_add_account", "value": "添加账户" },
+    { "name": "action_switch_account", "value": "切换" },
+    { "name": "action_remove_account", "value": "移除" },
+    { "name": "account_user_id", "value": "微博 ID：%s" },
+    { "name": "account_current", "value": "当前账户" },
+    { "name": "account_saved", "value": "已保存在本机" },
+    { "name": "accounts_empty", "value": "暂无已保存账户" },
+    { "name": "accounts_security_notice", "value": "账户会话由系统密钥库加密，仅保存在本机。" },
+    { "name": "account_switch_success", "value": "账户已切换" },
+    { "name": "account_session_expired", "value": "该账户登录已失效，请重新登录。" }
   ]
 }

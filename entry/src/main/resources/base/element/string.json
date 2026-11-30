@@ -473,6 +473,18 @@
     { "name": "action_watch_on_weibo", "value": "Watch on Weibo" },
     { "name": "live_accessibility_active", "value": "Live now. Watch on Weibo" },
     { "name": "live_accessibility_ended", "value": "Live replay. Watch on Weibo" },
-    { "name": "live_accessibility_unknown", "value": "Weibo live. Open on Weibo" }
+    { "name": "live_accessibility_unknown", "value": "Weibo live. Open on Weibo" },
+    { "name": "accounts_title", "value": "Accounts" },
+    { "name": "action_manage_accounts", "value": "Manage accounts" },
+    { "name": "action_add_account", "value": "Add account" },
+    { "name": "action_switch_account", "value": "Switch" },
+    { "name": "action_remove_account", "value": "Remove" },
+    { "name": "account_user_id", "value": "Weibo ID: %s" },
+    { "name": "account_current", "value": "Current account" },
+    { "name": "account_saved", "value": "Saved on this device" },
+    { "name": "accounts_empty", "value": "No saved accounts" },
+    { "name": "accounts_security_notice", "value": "Account sessions are encrypted with the system keystore and remain only on this device." },
+    { "name": "account_switch_success", "value": "Account switched" },
+    { "name": "account_session_expired", "value": "This session has expired. Sign in again." }
   ]
 }
