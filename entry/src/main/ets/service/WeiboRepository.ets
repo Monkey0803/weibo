@@ -350,7 +350,12 @@ export class WeiboRepository {
   async reposts(postId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
     const url: string = WeiboSession.MOBILE_ORIGIN + '/api/statuses/repostTimeline?id=' +
       encodeURIComponent(postId) + '&page=' + page.toString() + '&count=20';
-    return this.parsePostPage(await this.client.get(url), page, 'post.reposts');
+    const response: Result<string> = await this.client.get(url);
+    if (!response.success && !response.authRequired && response.failureKind === ApiFailureKind.API_REJECTED &&
+      WeiboRequestPolicy.isEmptyRepostPageMessage(response.message)) {
+      return Result.ok<PageResult<WeiboPost>>(new PageResult<WeiboPost>([], '', false));
+    }
+    return this.parsePostPage(response, page, 'post.reposts');
   }
 
   async follow(userId: string, following: boolean): Promise<Result<boolean>> {

@@ -74,6 +74,11 @@ export class WeiboRequestPolicy {
       WeiboRequestPolicy.statusReferer(contentId));
   }
 
+  static isEmptyRepostPageMessage(message: string): boolean {
+    const normalized: string = message.trim();
+    return normalized === '还没有人转发过' || normalized === '暂无转发';
+  }
+
   static deletePost(postId: string, mid: string): WeiboWriteRequest {
     const contentId: string = mid.length > 0 ? mid : postId;
     return new WeiboWriteRequest('/profile/delMyblog',

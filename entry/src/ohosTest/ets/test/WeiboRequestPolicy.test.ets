@@ -65,6 +65,13 @@ export default function weiboRequestPolicyTest() {
       expect(request.referer).assertEqual('https://m.weibo.cn/status/post-id');
     });
 
+    it('recognizes_empty_repost_page_messages', 0, () => {
+      expect(WeiboRequestPolicy.isEmptyRepostPageMessage('还没有人转发过')).assertTrue();
+      expect(WeiboRequestPolicy.isEmptyRepostPageMessage('暂无转发')).assertTrue();
+      expect(WeiboRequestPolicy.isEmptyRepostPageMessage('暂无转发权限')).assertFalse();
+      expect(WeiboRequestPolicy.isEmptyRepostPageMessage('操作失败')).assertFalse();
+    });
+
     it('builds_mobile_delete_request', 0, () => {
       const request: WeiboWriteRequest = WeiboRequestPolicy.deletePost('post-id', 'post-mid');
       expect(request.path).assertEqual('/profile/delMyblog');
