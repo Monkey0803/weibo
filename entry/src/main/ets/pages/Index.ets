@@ -64,6 +64,9 @@ import { ComposePageView } from '../views/ComposePageView';
 import { EntitySearchPageView } from '../views/EntitySearchPageView';
 import { NotificationCenterPageView } from '../views/NotificationCenterPageView';
 import { notificationCenterViewModel } from '../viewmodel/NotificationCenterViewModel';
+import { DirectMessageRouteParam } from '../model/DirectMessageModels';
+import { DirectMessageListPageView } from '../views/DirectMessageListPageView';
+import { DirectMessageThreadPageView } from '../views/DirectMessageThreadPageView';
 import { SocialRichText } from '../common/components/SocialRichText';
 
 @Entry
@@ -808,6 +811,31 @@ struct Index {
       .titleBar(indexTitleOptions($r('app.string.notification_title')))
       .dynamicHideTitleBar(indexDynamicHideParams(appSettings.titleBarAutoHide))
       .bindToScrollable([scrollers.notifications])
+      .backgroundColor($r('app.color.start_window_background'))
+    } else if (name === RouterConstants.PAGE_DIRECT_MESSAGES) {
+      HdsNavDestination() {
+        Stack() {
+          this.BackgroundLayer()
+          DirectMessageListPageView({ navPathStack: this.navPathStack })
+        }
+        .width('100%').height('100%')
+        .backgroundColor($r('app.color.start_window_background'))
+      }
+      .titleBar(indexTitleOptions($r('app.string.direct_message_title')))
+      .dynamicHideTitleBar(indexDynamicHideParams(appSettings.titleBarAutoHide))
+      .bindToScrollable([scrollers.directMessages])
+      .backgroundColor($r('app.color.start_window_background'))
+    } else if (name === RouterConstants.PAGE_DIRECT_MESSAGE_THREAD && pageInfos instanceof DirectMessageRouteParam) {
+      HdsNavDestination() {
+        Stack() {
+          this.BackgroundLayer()
+          DirectMessageThreadPageView({ routeParam: pageInfos })
+        }
+        .width('100%').height('100%')
+        .backgroundColor($r('app.color.start_window_background'))
+      }
+      .titleBar(indexTitleOptions(pageInfos.title))
+      .bindToScrollable([scrollers.directMessageThread])
       .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_SETTINGS_APPEARANCE) {
       HdsNavDestination() {

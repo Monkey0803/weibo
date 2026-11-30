@@ -9,6 +9,7 @@ const TAG: string = 'WeiboSession';
 export class WeiboSession {
   static readonly MOBILE_ORIGIN: string = 'https://m.weibo.cn';
   static readonly DESKTOP_ORIGIN: string = 'https://weibo.com';
+  static readonly API_ORIGIN: string = 'https://api.weibo.com';
   static readonly LOGIN_URL: string =
     'https://passport.weibo.cn/signin/login?entry=mweibo&r=https%3A%2F%2Fm.weibo.cn%2F';
 

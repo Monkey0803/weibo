@@ -17,6 +17,8 @@ export class RouterConstants {
   static readonly PAGE_ENTITY_SEARCH: string = 'entitySearch';
   static readonly PAGE_COMPOSE: string = 'compose';
   static readonly PAGE_NOTIFICATIONS: string = 'notifications';
+  static readonly PAGE_DIRECT_MESSAGES: string = 'directMessages';
+  static readonly PAGE_DIRECT_MESSAGE_THREAD: string = 'directMessageThread';
   static readonly PAGE_SETTINGS_APPEARANCE: string = 'settingsAppearance';
   static readonly PAGE_SETTINGS_PRIVACY: string = 'settingsPrivacy';
 }

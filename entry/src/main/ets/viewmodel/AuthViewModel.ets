@@ -4,6 +4,7 @@ import { common } from '@kit.AbilityKit';
 import { AccountSummary } from '../model/AccountModels';
 import { accountManager } from '../service/AccountManager';
 import { notificationCenterViewModel } from './NotificationCenterViewModel';
+import { directMessageListViewModel } from './DirectMessageListViewModel';
 
 @ObservedV2
 export class AuthViewModel {
@@ -33,9 +34,11 @@ export class AuthViewModel {
       if (this.loggedIn) {
         await accountManager.captureCurrent(this.userId);
         notificationCenterViewModel.clear(this.userId);
+        directMessageListViewModel.clear(this.userId);
         await notificationCenterViewModel.refreshUnread();
       } else {
         notificationCenterViewModel.clear();
+        directMessageListViewModel.clear();
       }
       this.syncAccounts();
     } else {
@@ -44,6 +47,7 @@ export class AuthViewModel {
       this.state = LoadState.ERROR;
       if (result.authRequired) {
         notificationCenterViewModel.clear();
+        directMessageListViewModel.clear();
       }
     }
   }
@@ -58,6 +62,7 @@ export class AuthViewModel {
     this.errorMessage = '';
     this.failureKind = ApiFailureKind.NONE;
     notificationCenterViewModel.clear();
+    directMessageListViewModel.clear();
     return true;
   }
 
@@ -67,6 +72,7 @@ export class AuthViewModel {
     this.userId = '';
     this.addingAccount = accountManager.addingAccount;
     notificationCenterViewModel.clear();
+    directMessageListViewModel.clear();
     this.syncAccounts();
     return started;
   }
@@ -93,6 +99,7 @@ export class AuthViewModel {
     this.loggedIn = false;
     this.userId = '';
     notificationCenterViewModel.clear();
+    directMessageListViewModel.clear();
     await this.refresh();
     if (this.state === LoadState.ERROR) {
       if (previousUserId.length > 0 && previousUserId !== userId) {
@@ -118,6 +125,7 @@ export class AuthViewModel {
       this.loggedIn = false;
       this.userId = '';
       notificationCenterViewModel.clear();
+      directMessageListViewModel.clear();
     }
     this.syncAccounts();
   }

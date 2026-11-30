@@ -28,6 +28,13 @@ import { WeiboRequestPolicy, WeiboWriteRequest } from './WeiboRequestPolicy';
 import { composeImageUploadService, ComposePreparedUploadImage } from './ComposeImageUploadService';
 import { NotificationRequestPolicy } from './NotificationRequestPolicy';
 import { WeiboNotificationParser } from './WeiboNotificationParser';
+import {
+  DirectMessage,
+  DirectMessageConversationPage,
+  DirectMessagePage
+} from '../model/DirectMessageModels';
+import { DirectMessageRequestPolicy } from './DirectMessageRequestPolicy';
+import { WeiboDirectMessageParser } from './WeiboDirectMessageParser';
 
 interface WeiboUploadedPicture {
   pid?: string;
@@ -269,6 +276,56 @@ export class WeiboRepository {
       return Result.ok<NotificationUnreadCounts>(WeiboNotificationParser.parseUnread(response.data));
     } catch (error) {
       return this.parseFailure<NotificationUnreadCounts>('notifications.unread', response.data);
+    }
+  }
+
+  async directMessageConversations(cursor: string = ''): Promise<Result<DirectMessageConversationPage>> {
+    const response: Result<string> = await this.client.get(
+      DirectMessageRequestPolicy.API_ORIGIN + DirectMessageRequestPolicy.contactsPath(cursor),
+      DirectMessageRequestPolicy.REFERER);
+    if (!response.success || !response.data) {
+      return Result.fail<DirectMessageConversationPage>(response.message, response.authRequired,
+        response.failureKind, response.statusCode);
+    }
+    this.logResponseShape('direct_messages.contacts', response.data);
+    try {
+      return Result.ok<DirectMessageConversationPage>(
+        WeiboDirectMessageParser.parseConversations(response.data));
+    } catch (error) {
+      return this.parseFailure<DirectMessageConversationPage>('direct_messages.contacts', response.data);
+    }
+  }
+
+  async directMessages(userId: string, currentUserId: string,
+    maxId: string = ''): Promise<Result<DirectMessagePage>> {
+    const response: Result<string> = await this.client.get(
+      DirectMessageRequestPolicy.API_ORIGIN + DirectMessageRequestPolicy.conversationPath(userId, maxId),
+      DirectMessageRequestPolicy.REFERER);
+    if (!response.success || !response.data) {
+      return Result.fail<DirectMessagePage>(response.message, response.authRequired,
+        response.failureKind, response.statusCode);
+    }
+    this.logResponseShape('direct_messages.conversation', response.data);
+    try {
+      return Result.ok<DirectMessagePage>(WeiboDirectMessageParser.parseMessages(response.data, currentUserId));
+    } catch (error) {
+      return this.parseFailure<DirectMessagePage>('direct_messages.conversation', response.data);
+    }
+  }
+
+  async sendDirectMessage(userId: string, currentUserId: string,
+    text: string): Promise<Result<DirectMessage>> {
+    const response: Result<string> = await this.client.post(
+      DirectMessageRequestPolicy.API_ORIGIN + DirectMessageRequestPolicy.sendPath(),
+      DirectMessageRequestPolicy.sendBody(userId, text), DirectMessageRequestPolicy.REFERER);
+    if (!response.success || !response.data) {
+      return Result.fail<DirectMessage>(response.message, response.authRequired,
+        response.failureKind, response.statusCode);
+    }
+    try {
+      return Result.ok<DirectMessage>(WeiboDirectMessageParser.parseSent(response.data, currentUserId));
+    } catch (error) {
+      return this.parseFailure<DirectMessage>('direct_messages.send', response.data);
     }
   }
 
@@ -533,6 +590,12 @@ export class WeiboRepository {
     hilog.error(REPOSITORY_DOMAIN, REPOSITORY_TAG,
       'response diagnostic: code=%{public}s operation=%{public}s shape=%{public}s',
       code, operation, WeiboResponseDiagnostics.fingerprint(content));
+  }
+
+  private logResponseShape(operation: string, content: string): void {
+    hilog.info(REPOSITORY_DOMAIN, REPOSITORY_TAG,
+      'response shape: operation=%{public}s shape=%{public}s',
+      operation, WeiboResponseDiagnostics.fingerprint(content));
   }
 }
 

@@ -90,6 +90,25 @@ export struct NotificationCenterPageView {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
       .margin({ bottom: $r('app.float.space_m') })
     ListItem() {
+      Row({ space: $r('app.float.space_m') }) {
+        SymbolGlyph($r('sys.symbol.ellipsis_bubble'))
+          .fontSize($r('app.float.icon_size')).fontColor([$r('app.color.hm_brand')])
+        Column({ space: $r('app.float.space_xxs') }) {
+          Text($r('app.string.direct_message_title')).fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.hm_text_primary'))
+          Text($r('app.string.direct_message_entry_hint')).fontSize($r('app.float.font_size_caption'))
+            .fontColor($r('app.color.hm_text_secondary'))
+        }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+        SymbolGlyph($r('sys.symbol.chevron_right'))
+          .fontSize($r('app.float.icon_size_small')).fontColor([$r('app.color.hm_text_secondary')])
+      }
+      .width('100%').padding($r('app.float.space_m'))
+      .margin({ bottom: $r('app.float.space_m') })
+      .backgroundColor($r('app.color.hm_card_background'))
+      .borderRadius($r('app.float.radius_card'))
+      .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DIRECT_MESSAGES, '')))
+    }
+    ListItem() {
       Column({ space: $r('app.float.space_m') }) {
         AppSegmentButton({
           items: this.segments,

@@ -21,6 +21,8 @@ import weiboResponseDiagnosticsTest from './WeiboResponseDiagnostics.test';
 import accountCookiePolicyTest from './AccountCookiePolicy.test';
 import notificationRequestPolicyTest from './NotificationRequestPolicy.test';
 import weiboNotificationParserTest from './WeiboNotificationParser.test';
+import directMessageRequestPolicyTest from './DirectMessageRequestPolicy.test';
+import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 
 export default function testsuite() {
   settingsOptionsTest();
@@ -46,4 +48,6 @@ export default function testsuite() {
   accountCookiePolicyTest();
   notificationRequestPolicyTest();
   weiboNotificationParserTest();
+  directMessageRequestPolicyTest();
+  weiboDirectMessageParserTest();
 }

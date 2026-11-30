@@ -495,6 +495,16 @@
     { "name": "notification_action_mentioned", "value": "提到了你" },
     { "name": "notification_empty", "value": "暂无通知" },
     { "name": "notification_unknown_user", "value": "微博用户" },
-    { "name": "notification_open_failed", "value": "无法打开相关微博。" }
+    { "name": "notification_open_failed", "value": "无法打开相关微博。" },
+    { "name": "direct_message_title", "value": "私信" },
+    { "name": "direct_message_entry_hint", "value": "查看会话并发送消息" },
+    { "name": "direct_message_empty", "value": "暂无私信会话" },
+    { "name": "direct_message_no_preview", "value": "暂无消息预览" },
+    { "name": "direct_message_unavailable", "value": "私信暂时不可用，微博网页接口可能已发生变化。" },
+    { "name": "direct_message_thread_empty", "value": "还没有消息" },
+    { "name": "direct_message_load_older", "value": "加载更早消息" },
+    { "name": "direct_message_date_full", "value": "%d年%d月%d日 %s:%s" },
+    { "name": "direct_message_input_hint", "value": "输入私信" },
+    { "name": "direct_message_send_failed", "value": "私信发送失败，输入内容已保留，请重试。" }
   ]
 }

@@ -12,6 +12,8 @@ interface ApiErrorBody {
   ok?: number;
   msg?: string;
   message?: string;
+  error?: string;
+  error_code?: number;
 }
 
 class ApiFailureInfo {
@@ -202,6 +204,35 @@ export class WeiboHttpClient {
 
   private options(method: http.RequestMethod, body: string, cookie: string, csrf: string,
     url: string, refererOverride: string): http.HttpRequestOptions {
+    if (url.startsWith(WeiboSession.API_ORIGIN)) {
+      const apiOptions: http.HttpRequestOptions = {
+        method: method,
+        expectDataType: http.HttpDataType.STRING,
+        connectTimeout: 15000,
+        readTimeout: 20000,
+        usingCache: false,
+        header: {
+          'accept': 'application/json, text/plain, */*',
+          'accept-language': 'zh-CN,zh;q=0.9',
+          'cache-control': 'no-cache',
+          'content-type': 'application/x-www-form-urlencoded',
+          'cookie': cookie,
+          'origin': WeiboSession.API_ORIGIN,
+          'pragma': 'no-cache',
+          'referer': refererOverride.length > 0 ? refererOverride : WeiboSession.API_ORIGIN + '/chat/',
+          'sec-fetch-dest': 'empty',
+          'sec-fetch-mode': 'cors',
+          'sec-fetch-site': 'same-origin',
+          'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
+            '(KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      };
+      if (body.length > 0) {
+        apiOptions.extraData = body;
+      }
+      return apiOptions;
+    }
     if (url.startsWith(WeiboSession.DESKTOP_ORIGIN)) {
       const desktopOptions: http.HttpRequestOptions = {
         method: method,
@@ -338,11 +369,12 @@ export class WeiboHttpClient {
   private apiFailure(content: string): ApiFailureInfo {
     try {
       const body: ApiErrorBody = JSON.parse(content) as ApiErrorBody;
-      if (body.ok !== 0) {
+      if (body.ok !== 0 && body.error_code === undefined && body.error === undefined) {
         return new ApiFailureInfo();
       }
-      const message: string = this.safeMessage(body.msg ?? body.message ?? '');
-      if (message.includes('登录') || message.toLowerCase().includes('login')) {
+      const message: string = this.safeMessage(body.msg ?? body.message ?? body.error ?? '');
+      const lowered: string = message.toLowerCase();
+      if (message.includes('登录') || lowered.includes('login') || lowered.includes('token')) {
         return new ApiFailureInfo(ApiFailureKind.AUTH_EXPIRED, message);
       }
       hilog.warn(DOMAIN, TAG, 'api rejected request: message=%{public}s', message);
