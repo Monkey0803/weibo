@@ -7,6 +7,14 @@ export class ListItemKeys {
     return posts.map((post: WeiboPost): string => post.id);
   }
 
+  static postAtKey(posts: WeiboPost[], index: number, key: string): WeiboPost | undefined {
+    const indexed: WeiboPost | undefined = posts[index];
+    if (indexed?.id === key) {
+      return indexed;
+    }
+    return posts.find((post: WeiboPost): boolean => post.id === key);
+  }
+
   static users(users: WeiboUser[]): string[] {
     return users.map((user: WeiboUser): string => user.id);
   }

@@ -1,5 +1,6 @@
 import { LoadState, PageResult, Result, SearchKind, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
+import { PostTimelineSorter } from '../service/PostTimelineSorter';
 
 @ObservedV2
 export class SearchViewModel {
@@ -35,7 +36,8 @@ export class SearchViewModel {
       return;
     }
     if (result.success && result.data) {
-      this.posts = result.data.items;
+      this.posts = this.kind === SearchKind.REALTIME ?
+        PostTimelineSorter.newestFirst(result.data.items) : result.data.items;
       this.page = 1;
       this.hasMore = result.data.hasMore;
       this.state = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
@@ -56,7 +58,9 @@ export class SearchViewModel {
     const nextPage: number = this.page + 1;
     const result: Result<PageResult<WeiboPost>> = await weiboRepository.search(this.keyword, nextPage, this.kind);
     if (result.success && result.data) {
-      this.posts = this.merge(this.posts, result.data.items);
+      this.posts = this.kind === SearchKind.REALTIME ?
+        PostTimelineSorter.mergeNewestFirst(this.posts, result.data.items) :
+        this.merge(this.posts, result.data.items);
       this.page = nextPage;
       this.hasMore = result.data.hasMore;
     } else {

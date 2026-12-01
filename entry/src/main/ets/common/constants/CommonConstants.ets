@@ -16,6 +16,10 @@ export class CommonConstants {
   static readonly AUTO_LOAD_MORE_THRESHOLD: number = 3;
   /** 复杂微博卡片在可见区域外保留的预加载数量。 */
   static readonly POST_LIST_CACHED_COUNT: number = 4;
+  /** 轻量评论或用户行在可见区域外保留的预加载数量。 */
+  static readonly LIGHT_LIST_CACHED_COUNT: number = 8;
+  /** 轻量列表距末尾达到该数量时预取下一页。 */
+  static readonly LIGHT_LIST_PREFETCH_DISTANCE: number = 6;
 
   /** 信息流滚动超过约一屏后显示返回顶部按钮（vp）。 */
   static readonly BACK_TO_TOP_SHOW_OFFSET_VP: number = 600;

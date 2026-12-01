@@ -31,6 +31,10 @@ export class PostDateDisplay {
 }
 
 export class PostDateFormatter {
+  static twoDigits(value: number): string {
+    return value.toString().padStart(2, '0');
+  }
+
   private static parse(value: string): Date | undefined {
     if (value.length === 0) {
       return undefined;
@@ -41,6 +45,10 @@ export class PostDateFormatter {
       return undefined;
     }
     return new Date(timestamp);
+  }
+
+  static timestamp(value: string): number | undefined {
+    return PostDateFormatter.parse(value)?.getTime();
   }
 
   private static startOfDay(date: Date): number {

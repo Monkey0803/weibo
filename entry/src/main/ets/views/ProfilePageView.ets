@@ -1,4 +1,4 @@
-import { UserRouteParam } from '../model/WeiboModels';
+import { UserRouteParam, WeiboPost } from '../model/WeiboModels';
 import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { scrollers } from '../service/ScrollerRegistry';
@@ -41,9 +41,16 @@ export struct ProfilePageView {
   }
 
   @Builder
-  private postItem(index: number, scrolling: boolean) {
-    WeiboPostCard({ post: this.viewModel.posts[index], navPathStack: this.navPathStack, scrolling: scrolling })
-      .margin({ bottom: $r('app.float.space_m') })
+  private postItem(index: number, scrolling: boolean, key: string) {
+    this.renderPost(ListItemKeys.postAtKey(this.viewModel.posts, index, key), scrolling)
+  }
+
+  @Builder
+  private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
+    if (post) {
+      WeiboPostCard({ post: post, navPathStack: this.navPathStack, scrolling: scrolling })
+        .margin({ bottom: $r('app.float.space_m') })
+    }
   }
 
   @Builder

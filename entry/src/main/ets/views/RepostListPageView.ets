@@ -4,6 +4,9 @@ import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { WeiboPostCard } from './WeiboPostCard';
+import { ResponsiveContent } from './ResponsiveContent';
+import { AppVirtualPagedList } from '../common/components/AppVirtualPagedList';
+import { ListItemKeys } from '../service/ListItemKeys';
 
 @ComponentV2
 export struct RepostListPageView {
@@ -17,42 +20,81 @@ export struct RepostListPageView {
     this.viewModel.load(this.routeParam.postId);
   }
 
+  @Builder
+  private listLeadingContent() {
+    ListItem() { Row().height(safeArea.contentTopInsetVp) }
+      .margin({ bottom: $r('app.float.space_l') })
+    if (this.viewModel.state === LoadState.LOADING) {
+      ListItem() {
+        Row() { LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size')) }
+          .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_xl'))
+      }
+    } else if (this.viewModel.state === LoadState.EMPTY) {
+      ListItem() { Text($r('app.string.empty_reposts')).width('100%').textAlign(TextAlign.Center) }
+    } else if (this.viewModel.state === LoadState.ERROR) {
+      ListItem() { Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+        .width('100%').onClick(() => this.viewModel.load(this.routeParam.postId)) }
+    }
+  }
+
+  @Builder
+  private postItem(index: number, scrolling: boolean, key: string) {
+    this.renderPost(ListItemKeys.postAtKey(this.viewModel.posts, index, key), scrolling)
+  }
+
+  @Builder
+  private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
+    if (post) {
+      WeiboPostCard({ post: post, navPathStack: this.navPathStack, scrolling: scrolling })
+        .margin({ bottom: $r('app.float.space_m') })
+        .onAreaChange((_oldArea: Area, newArea: Area) => this.singlePostHeightVp = Number(newArea.height))
+    }
+  }
+
+  @Builder
+  private listTrailingContent() {
+    if (this.viewModel.posts.length === 0) {
+      ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
+    }
+    if (this.viewModel.loadingMore) {
+      ListItem() {
+        Row({ space: $r('app.float.space_s') }) {
+          LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
+          Text($r('app.string.loading_more')).fontColor($r('app.color.hm_text_secondary'))
+        }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_m'))
+      }
+    } else if (this.viewModel.loadMoreFailed) {
+      ListItem() {
+        Column({ space: $r('app.float.space_s') }) {
+          Text(this.viewModel.loadMoreErrorMessage.length > 0
+            ? this.viewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable'))
+            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
+          Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+            .onClick(() => this.viewModel.loadMore())
+        }.width('100%').padding($r('app.float.space_m'))
+      }
+    }
+  }
+
   build() {
-    List({ scroller: scrollers.repostList }) {
-      ListItem() { Row().height(safeArea.contentTopInsetVp) }
-        .margin({ bottom: $r('app.float.space_l') })
-      if (this.viewModel.state === LoadState.LOADING) {
-        ListItem() {
-          Row() {
-            LoadingProgress()
-              .width($r('app.float.progress_size'))
-              .height($r('app.float.progress_size'))
-          }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_xl'))
-        }
-      } else if (this.viewModel.state === LoadState.EMPTY) {
-        ListItem() { Text($r('app.string.empty_reposts')).width('100%').textAlign(TextAlign.Center) }
-      } else if (this.viewModel.state === LoadState.ERROR) {
-        ListItem() { Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
-          .width('100%').onClick(() => this.viewModel.load(this.routeParam.postId)) }
-      }
-      ForEach(this.viewModel.posts, (post: WeiboPost) => {
-        ListItem() { WeiboPostCard({ post: post, navPathStack: this.navPathStack }) }
-          .margin({ bottom: $r('app.float.space_m') })
-          .onAreaChange((_oldArea: Area, newArea: Area) => this.singlePostHeightVp = Number(newArea.height))
-      }, (post: WeiboPost) => post.id)
-      if (this.viewModel.posts.length === 0) {
-        ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
-      }
-      if (this.viewModel.hasMore) {
-        ListItem() { Button($r('app.string.action_load_more')).buttonStyle(ButtonStyleMode.TEXTUAL)
-          .width('100%').onClick(() => this.viewModel.loadMore()) }
-      }
-    }.width('100%').height('100%').padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
-      .contentEndOffset(this.viewModel.posts.length <= 1
-        ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
+    ResponsiveContent() {
+      AppVirtualPagedList({
+        itemKeys: ListItemKeys.posts(this.viewModel.posts),
+        scroller: scrollers.repostList,
+        cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
+        prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
+        hasMore: this.viewModel.hasMore,
+        loadingMore: this.viewModel.loadingMore,
+        loadMoreBlocked: this.viewModel.loadMoreFailed,
+        contentEndOffset: this.viewModel.posts.length <= 1 ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
           safeArea.contentTopInsetVp + (this.viewModel.posts.length === 1
-            ? this.singlePostHeightVp : CommonConstants.shortContentScrollDistance(this.viewportHeightVp))) : 0)
-      .onAreaChange((_oldArea: Area, newArea: Area) => this.viewportHeightVp = Number(newArea.height))
-      .scrollBar(BarState.Off)
+            ? this.singlePostHeightVp : CommonConstants.shortContentScrollDistance(this.viewportHeightVp))) : 0,
+        leadingContent: this.listLeadingContent.bind(this),
+        itemContent: this.postItem.bind(this),
+        trailingContent: this.listTrailingContent.bind(this),
+        onLoadMore: () => this.viewModel.loadMore(),
+        onViewportHeightChanged: (heightVp: number) => this.viewportHeightVp = heightVp
+      })
+    }
   }
 }

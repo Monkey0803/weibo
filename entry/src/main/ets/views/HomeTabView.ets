@@ -1,4 +1,4 @@
-import { LoadState } from '../model/WeiboModels';
+import { LoadState, WeiboPost } from '../model/WeiboModels';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { feedViewModel } from '../viewmodel/FeedViewModel';
 import { deviceService } from '../service/DeviceService';
@@ -86,11 +86,17 @@ export struct HomeTabView {
   }
 
   @Builder
-  private postItem(index: number, _scrolling: boolean) {
-    if (index >= 0 && index < feedViewModel.posts.length) {
+  private postItem(index: number, scrolling: boolean, key: string) {
+    this.renderPost(ListItemKeys.postAtKey(feedViewModel.posts, index, key), scrolling)
+  }
+
+  @Builder
+  private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
+    if (post) {
       WeiboPostCard({
-        post: feedViewModel.posts[index],
-        navPathStack: this.navPathStack
+        post: post,
+        navPathStack: this.navPathStack,
+        scrolling: scrolling
       })
         .margin({ bottom: $r('app.float.space_m') })
         .onAreaChange((_oldArea: Area, newArea: Area) => this.singlePostHeightVp = Number(newArea.height))

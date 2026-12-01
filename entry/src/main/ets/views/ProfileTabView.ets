@@ -10,11 +10,14 @@ import { AppIcon } from './AppIcon';
 import { gripSensor } from '../service/GripSensor';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { GlassIconButton } from '../common/components/GlassIconButton';
-import { LoadState } from '../model/WeiboModels';
+import { LoadState, WeiboPost } from '../model/WeiboModels';
 import { feedViewModel } from '../viewmodel/FeedViewModel';
 import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel';
 import { notificationService } from '../service/NotificationService';
 import { ThemeColorController } from '../service/ThemeColorController';
+import { AppVirtualPagedList } from '../common/components/AppVirtualPagedList';
+import { ListItemKeys } from '../service/ListItemKeys';
+import { WeiboPostCard } from './WeiboPostCard';
 
 @ComponentV2
 export struct ProfileTabView {
@@ -109,91 +112,124 @@ export struct ProfileTabView {
     }
   }
 
+  @Builder
+  private listLeadingContent() {
+    ListItem() { Row().height(safeArea.contentTopInsetVp) }
+    if (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
+      profileTabViewModel.user.name.length > 0) {
+      ListItem() { Row().height($r('app.float.profile_title_stats_height')) }
+        .onAreaChange((_oldArea: Area, newArea: Area) => this.statsHeightVp = Number(newArea.height))
+    }
+    ListItem() { Row().height($r('app.float.space_l')) }
+    if (!authViewModel.loggedIn) {
+      ListItem() {
+        Column({ space: $r('app.float.space_l') }) {
+          AppIcon({
+            source: $r('app.media.icon_person'),
+            iconSize: $r('app.float.hero_icon_size'),
+            tint: ThemeColorController.brand()
+          })
+          Text(authViewModel.state === LoadState.ERROR
+            ? $r('app.string.login_check_failed') : $r('app.string.profile_login_intro'))
+            .fontColor($r('app.color.hm_text_secondary')).textAlign(TextAlign.Center)
+          if (authViewModel.state === LoadState.ERROR) {
+            Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+              .onClick(() => authViewModel.refresh())
+          }
+          Button($r('app.string.action_login')).onClick(() => this.login())
+          if (authViewModel.accounts.length > 0) {
+            Button($r('app.string.action_manage_accounts')).buttonStyle(ButtonStyleMode.TEXTUAL)
+              .onClick(() => this.openAccounts())
+          }
+        }.width('100%').padding($r('app.float.space_xl'))
+      }
+      .onAreaChange((_oldArea: Area, newArea: Area) => this.mainHeightVp = Number(newArea.height))
+    } else {
+      ListItem() {
+        ProfileContent({
+          viewModel: profileTabViewModel,
+          navPathStack: this.navPathStack,
+          showHeader: !(profileTabViewModel.state === LoadState.READY &&
+            profileTabViewModel.user.name.length > 0)
+        })
+      }
+      .onAreaChange((_oldArea: Area, newArea: Area) => this.mainHeightVp = Number(newArea.height))
+      ListItem() {
+        Row({ space: $r('app.float.space_m') }) {
+          Button($r('app.string.action_manage_accounts')).buttonStyle(ButtonStyleMode.TEXTUAL)
+            .layoutWeight(1).onClick(() => this.openAccounts())
+          Button($r('app.string.action_logout')).buttonStyle(ButtonStyleMode.TEXTUAL)
+            .fontColor($r('app.color.hm_error')).layoutWeight(1).onClick(() => this.confirmLogout())
+        }
+        .width('100%')
+        .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+      }
+    }
+  }
+
+  @Builder
+  private postItem(index: number, scrolling: boolean, key: string) {
+    this.renderPost(ListItemKeys.postAtKey(profileTabViewModel.posts, index, key), scrolling)
+  }
+
+  @Builder
+  private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
+    if (post) {
+      WeiboPostCard({ post: post, navPathStack: this.navPathStack, scrolling: scrolling })
+        .margin({ bottom: $r('app.float.space_m') })
+    }
+  }
+
+  @Builder
+  private listTrailingContent() {
+    if (authViewModel.loggedIn && profileTabViewModel.posts.length === 0) {
+      ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
+    }
+    if (authViewModel.loggedIn && profileTabViewModel.loadingMore) {
+      ListItem() {
+        Row({ space: $r('app.float.space_s') }) {
+          LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
+          Text($r('app.string.loading_more')).fontColor($r('app.color.hm_text_secondary'))
+        }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_m'))
+      }
+    } else if (authViewModel.loggedIn && profileTabViewModel.loadMoreFailed) {
+      ListItem() {
+        Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL).width('100%')
+          .onClick(() => profileTabViewModel.loadMore())
+      }
+    }
+    if (authViewModel.loggedIn) {
+      ListItem() {
+        Button($r('app.string.action_logout')).buttonStyle(ButtonStyleMode.TEXTUAL)
+          .fontColor($r('app.color.hm_error')).width('100%').onClick(() => this.confirmLogout())
+      }
+      .onAreaChange((_oldArea: Area, newArea: Area) => this.footerHeightVp = Number(newArea.height))
+    }
+  }
+
   build() {
     ResponsiveContent() {
       Stack({ alignContent: gripSensor.bottomAlign }) {
         Refresh({ refreshing: this.profileRefreshing, promptText: $r('app.string.pull_to_refresh') }) {
-          List({ scroller: scrollers.profile }) {
-          ListItem() { Row().height(safeArea.contentTopInsetVp) }
-          if (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
-            profileTabViewModel.user.name.length > 0) {
-            ListItem() { Row().height($r('app.float.profile_title_stats_height')) }
-              .onAreaChange((_oldArea: Area, newArea: Area) => this.statsHeightVp = Number(newArea.height))
-          }
-          ListItem() { Row().height($r('app.float.space_l')) }
-          if (!authViewModel.loggedIn) {
-            ListItem() {
-              Column({ space: $r('app.float.space_l') }) {
-                AppIcon({
-                  source: $r('app.media.icon_person'),
-                  iconSize: $r('app.float.hero_icon_size'),
-                  tint: ThemeColorController.brand()
-                })
-                Text(authViewModel.state === LoadState.ERROR
-                  ? $r('app.string.login_check_failed') : $r('app.string.profile_login_intro'))
-                  .fontColor($r('app.color.hm_text_secondary'))
-                  .textAlign(TextAlign.Center)
-                if (authViewModel.state === LoadState.ERROR) {
-                  Button($r('app.string.action_retry'))
-                    .buttonStyle(ButtonStyleMode.TEXTUAL)
-                    .onClick(() => authViewModel.refresh())
-                }
-                Button($r('app.string.action_login')).onClick(() => this.login())
-                if (authViewModel.accounts.length > 0) {
-                  Button($r('app.string.action_manage_accounts')).buttonStyle(ButtonStyleMode.TEXTUAL)
-                    .onClick(() => this.openAccounts())
-                }
-              }.width('100%').padding($r('app.float.space_xl'))
-            }
-            .onAreaChange((_oldArea: Area, newArea: Area) => {
-              this.mainHeightVp = Number(newArea.height);
+          AppVirtualPagedList({
+            itemKeys: authViewModel.loggedIn ? ListItemKeys.posts(profileTabViewModel.posts) : [],
+            scroller: scrollers.profile,
+            cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
+            prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
+            hasMore: authViewModel.loggedIn && profileTabViewModel.hasMore,
+            loadingMore: profileTabViewModel.loadingMore,
+            loadMoreBlocked: profileTabViewModel.loadMoreFailed,
+            springEdgeEffect: true,
+            contentEndOffset: deviceService.wide ? 0 : safeArea.contentBottomInsetVp,
+            leadingContent: this.listLeadingContent.bind(this),
+            itemContent: this.postItem.bind(this),
+            trailingContent: this.listTrailingContent.bind(this),
+            onLoadMore: () => this.tryLoadMore(),
+            onScrollingChanged: (_scrolling: boolean) => this.updateBackToTopVisibility(),
+            onViewportHeightChanged: (heightVp: number) => {
+              this.viewportHeightVp = heightVp;
               this.fillShortContent();
-            })
-          } else {
-            ListItem() {
-              ProfileContent({
-                viewModel: profileTabViewModel,
-                navPathStack: this.navPathStack,
-                showHeader: !(profileTabViewModel.state === LoadState.READY &&
-                  profileTabViewModel.user.name.length > 0)
-              })
             }
-            .onAreaChange((_oldArea: Area, newArea: Area) => {
-              this.mainHeightVp = Number(newArea.height);
-              this.fillShortContent();
-            })
-            ListItem() {
-              Row({ space: $r('app.float.space_m') }) {
-                Button($r('app.string.action_manage_accounts')).buttonStyle(ButtonStyleMode.TEXTUAL)
-                  .layoutWeight(1).onClick(() => this.openAccounts())
-                Button($r('app.string.action_logout')).buttonStyle(ButtonStyleMode.TEXTUAL)
-                  .fontColor($r('app.color.hm_error')).layoutWeight(1).onClick(() => this.confirmLogout())
-              }
-              .width('100%')
-            }
-            .onAreaChange((_oldArea: Area, newArea: Area) => {
-              this.footerHeightVp = Number(newArea.height);
-              this.fillShortContent();
-            })
-          }
-          }
-          .width('100%').height('100%')
-          .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
-          .contentEndOffset(Math.max(deviceService.wide ? 0 : safeArea.contentBottomInsetVp,
-            CommonConstants.shortContentEndOffset(this.viewportHeightVp,
-              safeArea.contentTopInsetVp + this.mainHeightVp +
-              (authViewModel.loggedIn ? this.footerHeightVp : 0) +
-              (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
-                profileTabViewModel.user.name.length > 0 ? this.statsHeightVp : 0))))
-          .onAreaChange((_oldArea: Area, newArea: Area) => {
-            this.viewportHeightVp = Number(newArea.height);
-            this.fillShortContent();
-          })
-          .scrollBar(BarState.Off)
-          .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
-          .onReachEnd(() => this.tryLoadMore())
-          .onDidScroll((_scrollOffset: number, _scrollState: ScrollState) => {
-            this.updateBackToTopVisibility();
           })
         }
         .width('100%')

@@ -1,5 +1,6 @@
 import { FeedKind, LoadState, PageResult, Result, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
+import { PostTimelineSorter } from '../service/PostTimelineSorter';
 
 @ObservedV2
 export class FeedViewModel {
@@ -44,7 +45,8 @@ export class FeedViewModel {
       return;
     }
     if (result.success && result.data) {
-      this.posts = result.data.items;
+      this.posts = this.kind === FeedKind.FOLLOWING ?
+        PostTimelineSorter.newestFirst(result.data.items) : result.data.items;
       this.page = 1;
       this.cursor = result.data.nextCursor;
       this.hasMore = result.data.hasMore;
@@ -68,7 +70,9 @@ export class FeedViewModel {
     const nextPage: number = this.page + 1;
     const result: Result<PageResult<WeiboPost>> = await weiboRepository.feed(this.kind, nextPage, this.cursor);
     if (result.success && result.data) {
-      this.posts = this.merge(this.posts, result.data.items);
+      this.posts = this.kind === FeedKind.FOLLOWING ?
+        PostTimelineSorter.mergeNewestFirst(this.posts, result.data.items) :
+        this.merge(this.posts, result.data.items);
       this.page = nextPage;
       this.cursor = result.data.nextCursor;
       this.hasMore = result.data.hasMore;

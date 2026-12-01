@@ -1,5 +1,6 @@
 import { LoadState, PageResult, Result, WeiboPost, WeiboUser } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
+import { PostTimelineSorter } from '../service/PostTimelineSorter';
 
 @ObservedV2
 export class ProfileViewModel {
@@ -43,7 +44,7 @@ export class ProfileViewModel {
       this.profileState = LoadState.ERROR;
     }
     if (posts.success && posts.data) {
-      this.posts = posts.data.items;
+      this.posts = PostTimelineSorter.newestFirst(posts.data.items);
       this.page = 1;
       this.hasMore = posts.data.hasMore;
       this.postsState = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
@@ -73,7 +74,7 @@ export class ProfileViewModel {
     const nextPage: number = this.page + 1;
     const result: Result<PageResult<WeiboPost>> = await weiboRepository.userPosts(this.userId, nextPage);
     if (result.success && result.data) {
-      this.posts = this.merge(this.posts, result.data.items);
+      this.posts = PostTimelineSorter.mergeNewestFirst(this.posts, result.data.items);
       this.page = nextPage;
       this.hasMore = result.data.hasMore;
       this.postsState = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
@@ -117,18 +118,6 @@ export class ProfileViewModel {
     this.loadMoreFailed = false;
   }
 
-  private merge(current: WeiboPost[], incoming: WeiboPost[]): WeiboPost[] {
-    const merged: WeiboPost[] = current.slice();
-    const ids: Set<string> = new Set<string>();
-    current.forEach((post: WeiboPost) => ids.add(post.id));
-    incoming.forEach((post: WeiboPost) => {
-      if (!ids.has(post.id)) {
-        ids.add(post.id);
-        merged.push(post);
-      }
-    });
-    return merged;
-  }
 }
 
 /** 主“我的”页与外层标题栏共享同一份资料状态。 */

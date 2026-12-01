@@ -3,7 +3,7 @@ function emptyVirtualListContent() {
 }
 
 @Builder
-function emptyVirtualListItem(_index: number, _scrolling: boolean) {
+function emptyVirtualListItem(_index: number, _scrolling: boolean, _key: string) {
 }
 
 /**
@@ -22,7 +22,7 @@ export struct AppVirtualPagedList {
   @Param contentEndOffset: number = 0;
   @Param springEdgeEffect: boolean = false;
   @BuilderParam leadingContent: () => void = emptyVirtualListContent;
-  @BuilderParam itemContent: (index: number, scrolling: boolean) => void = emptyVirtualListItem;
+  @BuilderParam itemContent: (index: number, scrolling: boolean, key: string) => void = emptyVirtualListItem;
   @BuilderParam trailingContent: () => void = emptyVirtualListContent;
   @Event onLoadMore: () => void = (): void => {};
   @Event onScrollingChanged: (scrolling: boolean) => void = (_scrolling: boolean): void => {};
@@ -58,7 +58,7 @@ export struct AppVirtualPagedList {
         .each((repeatItem: RepeatItem<string>) => {
           if (repeatItem.index >= 0 && repeatItem.index < this.itemKeys.length) {
             ListItem() {
-              this.itemContent(repeatItem.index, this.scrolling)
+              this.itemContent(repeatItem.index, this.scrolling, repeatItem.item)
             }
             .onAppear(() => this.maybeLoadMore(repeatItem.index))
           }

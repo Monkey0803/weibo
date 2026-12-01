@@ -4,6 +4,7 @@ import imageSupportTest from './ImageSupport.test';
 import constantsTest from './Constants.test';
 import weiboParserTest from './WeiboParser.test';
 import postDateFormatterTest from './PostDateFormatter.test';
+import postTimelineSorterTest from './PostTimelineSorter.test';
 import sessionCookiePolicyTest from './SessionCookiePolicy.test';
 import menuSpecTest from './MenuSpec.test';
 import contentActionServiceTest from './ContentActionService.test';
@@ -31,6 +32,7 @@ export default function testsuite() {
   constantsTest();
   weiboParserTest();
   postDateFormatterTest();
+  postTimelineSorterTest();
   sessionCookiePolicyTest();
   menuSpecTest();
   contentActionServiceTest();

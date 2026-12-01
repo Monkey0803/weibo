@@ -35,6 +35,7 @@ export struct WeiboPostCard {
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Param expanded: boolean = false;
   @Param showMetrics: boolean = true;
+  @Param scrolling: boolean = false;
   @Event onCommentRequested: () => void = (): void => {};
   @Local repostEditorVisible: boolean = false;
   @Local repostText: string = '';

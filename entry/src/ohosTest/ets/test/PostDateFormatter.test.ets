@@ -18,5 +18,11 @@ export default function postDateFormatterTest() {
       expect(PostDateFormatter.friendly('unknown date', 0).kind).assertEqual(PostDateKind.RAW);
       expect(PostDateFormatter.friendly('unknown date', 0).raw).assertEqual('unknown date');
     });
+    it('exposes_the_same_timestamp_used_by_display_formatting', 0, () => {
+      const timestamp: number | undefined =
+        PostDateFormatter.timestamp('Wed Nov 25 02:03:00 +0800 2026');
+      expect(timestamp).assertEqual(Date.parse('2026-11-25T02:03:00+08:00'));
+      expect(PostDateFormatter.timestamp('unknown date')).assertUndefined();
+    });
   });
 }
