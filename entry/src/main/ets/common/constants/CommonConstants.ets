@@ -24,6 +24,9 @@ export class CommonConstants {
   /** 信息流滚动超过约一屏后显示返回顶部按钮（vp）。 */
   static readonly BACK_TO_TOP_SHOW_OFFSET_VP: number = 600;
 
+  /** 自由窗口连续缩放时合并窗口尺寸事件，避免高频重绘信息流。 */
+  static readonly WINDOW_SIZE_DEBOUNCE_MS: number = 150;
+
   /** HDS 紧凑标题栏（MINI）高度（vp），用于内容顶部占位与动态隐藏距离。 */
   static readonly TITLE_BAR_HEIGHT_VP: number = 56;
 

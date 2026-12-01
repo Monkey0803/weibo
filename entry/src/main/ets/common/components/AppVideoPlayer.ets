@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
 import { common } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -672,36 +673,38 @@ export struct AppVideoPlayer {
 
   @Builder
   TopControls() {
-    Row({ space: $r('app.float.space_xs') }) {
+    Row({ space: $r('app.float.space_4') }) {
       Blank()
       Button() {
         Text(VIDEO_PLAYBACK_RATE_OPTIONS.labelOf(this.videoPlaybackRate()))
-          .fontSize($r('app.float.font_size_caption'))
+          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontWeight(FontWeight.Medium)
           .fontColor($r('sys.color.white'))
       }
-      .width($r('app.float.video_speed_control_width'))
-      .height($r('app.float.preview_control_size'))
+      .constraintSize({ minWidth: $r('app.float.video_speed_control_width'),
+        minHeight: $r('app.float.icon_button_size') })
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .backgroundColor(Color.Transparent)
       .accessibilityText($r('app.string.menu_video_speed'))
       .onClick(() => this.holdControls())
       .bindMenu(this.VideoSpeedMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
         SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_size_small'))
+          .fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([$r('sys.color.white')])
       }
-      .width($r('app.float.preview_control_size'))
-      .height($r('app.float.preview_control_size'))
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .backgroundColor(Color.Transparent)
       .accessibilityText($r('app.string.action_more'))
       .onClick(() => this.holdControls())
       .bindMenu(this.VideoMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
-    .padding({ left: $r('app.float.space_s'), right: $r('app.float.space_s') })
+    .padding({ left: $r('app.float.space_8'), right: $r('app.float.space_8') })
     .linearGradient({
       angle: 180,
       colors: [[$r('app.color.hm_preview_control'), 0.0], [Color.Transparent, 1.0]]
@@ -710,20 +713,20 @@ export struct AppVideoPlayer {
 
   @Builder
   PlaybackControls(fullscreenMode: boolean) {
-    Row({ space: $r('app.float.space_xs') }) {
+    Row({ space: $r('app.float.space_4') }) {
       Button() {
         if (this.playbackActive) {
           SymbolGlyph($r('sys.symbol.pause_fill'))
-            .fontSize($r('app.float.icon_size'))
+            .fontSize($r('app.float.icon_primary_size'))
             .fontColor([$r('sys.color.white')])
         } else {
           SymbolGlyph($r('sys.symbol.play_fill'))
-            .fontSize($r('app.float.icon_size'))
+            .fontSize($r('app.float.icon_primary_size'))
             .fontColor([$r('sys.color.white')])
         }
       }
-      .width($r('app.float.preview_control_size'))
-      .height($r('app.float.preview_control_size'))
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       .padding(0)
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .backgroundColor(Color.Transparent)
@@ -731,8 +734,9 @@ export struct AppVideoPlayer {
       .accessibilityText(this.playbackActive
         ? $r('app.string.action_pause_video') : $r('app.string.action_play_video'))
       .onClick(() => this.togglePlayback())
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Text(formatVideoPlaybackTime(this.playbackTimeSeconds))
-        .fontSize($r('app.float.font_size_metric'))
+        .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
         .fontColor($r('sys.color.white'))
         .fontFeature('tnum')
       Slider({
@@ -754,17 +758,17 @@ export struct AppVideoPlayer {
         .layoutWeight(1)
         .onChange((nextTime: number, mode: SliderChangeMode) => this.changeProgress(nextTime, mode))
       Text(formatVideoPlaybackTime(this.videoDurationSeconds))
-        .fontSize($r('app.float.font_size_metric'))
+        .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
         .fontColor($r('sys.color.white'))
         .fontFeature('tnum')
       if (fullscreenMode) {
         Button() {
           SymbolGlyph($r('sys.symbol.arrow_clockwise'))
-            .fontSize($r('app.float.icon_size'))
+            .fontSize($r('app.float.icon_primary_size'))
             .fontColor([$r('sys.color.white')])
         }
-        .width($r('app.float.preview_control_size'))
-        .height($r('app.float.preview_control_size'))
+        .width($r('app.float.icon_button_size'))
+        .height($r('app.float.icon_button_size'))
         .padding(0)
         .buttonStyle(ButtonStyleMode.TEXTUAL)
         .backgroundColor(Color.Transparent)
@@ -775,20 +779,21 @@ export struct AppVideoPlayer {
           this.holdControls();
           this.toggleFullscreenOrientation();
         })
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }
       Button() {
         if (fullscreenMode) {
           SymbolGlyph($r('sys.symbol.arrow_down_right_and_arrow_up_left'))
-            .fontSize($r('app.float.icon_size'))
+            .fontSize($r('app.float.icon_primary_size'))
             .fontColor([$r('sys.color.white')])
         } else {
           SymbolGlyph($r('sys.symbol.arrow_up_left_and_arrow_down_right'))
-            .fontSize($r('app.float.icon_size'))
+            .fontSize($r('app.float.icon_primary_size'))
             .fontColor([$r('sys.color.white')])
         }
       }
-      .width($r('app.float.preview_control_size'))
-      .height($r('app.float.preview_control_size'))
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       .padding(0)
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .backgroundColor(Color.Transparent)
@@ -801,11 +806,12 @@ export struct AppVideoPlayer {
           this.openFullscreen();
         }
       })
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
     .padding({
-      left: $r('app.float.space_s'),
-      right: $r('app.float.space_s')
+      left: $r('app.float.space_8'),
+      right: $r('app.float.space_8')
     })
     .linearGradient({
       angle: 0,
@@ -837,28 +843,36 @@ export struct AppVideoPlayer {
 
   @Builder
   PlaybackError() {
-    Column({ space: $r('app.float.space_s') }) {
+    Column({ space: $r('app.float.space_8') }) {
       SymbolGlyph($r('sys.symbol.exclamationmark_triangle'))
-        .fontSize($r('app.float.icon_size'))
+        .fontSize($r('app.float.icon_primary_size'))
         .fontColor([$r('sys.color.white')])
       Text($r('app.string.video_error'))
-        .fontSize($r('app.float.font_size_caption'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('sys.color.white'))
         .textAlign(TextAlign.Center)
-      Row({ space: $r('app.float.space_s') }) {
-        Button($r('app.string.action_retry'))
+      Row({ space: $r('app.float.space_8') }) {
+        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .fontColor($r('sys.color.white'))
           .onClick(() => this.retryPlayback())
-        Button($r('app.string.action_open_browser'))
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        Button($r('app.string.action_open_browser')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .fontColor($r('sys.color.white'))
           .onClick(() => this.openVideoLink())
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }
     }
-    .padding($r('app.float.space_m'))
+    .padding($r('app.float.space_12'))
     .backgroundColor($r('app.color.hm_scrim'))
-    .borderRadius($r('app.float.radius_small'))
+    .borderRadius($r('app.float.radius_media'))
     .onTouch((event: TouchEvent) => {
       if (event.type === TouchType.Up) {
         event.stopPropagation();

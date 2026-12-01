@@ -9,19 +9,19 @@ export struct VideoPageView {
 
   build() {
     ResponsiveContent() {
-      Column({ space: $r('app.float.space_l') }) {
+      Column({ space: $r('app.float.space_16') }) {
         Row().height(safeArea.contentTopInsetVp)
         AppVideoPlayer({
           videoUrl: this.routeParam.videoUrl,
           posterUrl: this.routeParam.posterUrl,
           playerHeight: $r('app.float.video_height'),
-          playerRadius: $r('app.float.radius_card'),
+          playerRadius: $r('app.float.radius_content_card'),
           coordinateInlinePlayback: true
         })
       }
       .width('100%')
       .height('100%')
-      .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+      .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
     }
   }
 }

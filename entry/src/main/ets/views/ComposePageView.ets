@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { common } from '@kit.AbilityKit';
 import {
   ComposeMediaAttachment,
@@ -26,46 +27,48 @@ struct ComposeMediaThumbnail {
         .width('100%')
         .height('100%')
         .objectFit(ImageFit.Cover)
-        .borderRadius($r('app.float.radius_small'))
+        .borderRadius($r('app.float.radius_media'))
       if (this.uploadState === ComposeMediaUploadState.UPLOADING) {
-        Column({ space: $r('app.float.space_xs') }) {
+        Column({ space: $r('app.float.space_4') }) {
           LoadingProgress()
-            .width($r('app.float.icon_size'))
-            .height($r('app.float.icon_size'))
+            .width($r('app.float.icon_primary_size'))
+            .height($r('app.float.icon_primary_size'))
           Text($r('app.string.media_uploading'))
-            .fontSize($r('app.float.font_size_metric'))
+            .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
             .fontColor(Color.White)
         }
         .width('100%')
         .height('100%')
         .justifyContent(FlexAlign.Center)
         .backgroundColor($r('app.color.hm_scrim'))
-        .borderRadius($r('app.float.radius_small'))
+        .borderRadius($r('app.float.radius_media'))
       } else if (this.uploadState === ComposeMediaUploadState.FAILED) {
         Text($r('app.string.media_upload_failed_short'))
           .width('100%')
-          .padding($r('app.float.space_xs'))
-          .fontSize($r('app.float.font_size_metric'))
+          .padding($r('app.float.space_4'))
+          .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
           .fontColor(Color.White)
           .backgroundColor($r('app.color.hm_error'))
       }
       Button() {
         Text('×')
-          .fontSize($r('app.float.font_size_body'))
+          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontWeight(FontWeight.Bold)
           .fontColor(Color.White)
-          .textShadow({ radius: 3, color: '#CC000000', offsetX: 0, offsetY: 1 })
+          .textShadow({ radius: $r('app.float.compose_remove_shadow_radius'),
+            color: $r('app.color.hm_scrim'), offsetX: 0, offsetY: $r('app.float.stroke_width') })
       }
-        .width(28)
-        .height(28)
-        .margin($r('app.float.space_xs'))
+        .width($r('app.float.compose_remove_hit_size'))
+        .height($r('app.float.compose_remove_hit_size'))
+        .margin($r('app.float.space_4'))
         .backgroundColor(Color.Transparent)
         .enabled(this.removalEnabled)
         .accessibilityText($r('app.string.action_remove_image'))
         .onClick(() => this.onRemove())
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
-    .height(96)
+    .height($r('app.float.compose_attachment_height'))
   }
 }
 
@@ -115,15 +118,19 @@ export struct ComposePageView {
 
   build() {
     ResponsiveContent() {
-      Column({ space: $r('app.float.space_m') }) {
+      Column({ space: $r('app.float.space_12') }) {
         Row().height(safeArea.contentTopInsetVp)
         TextArea({ text: this.viewModel.text, placeholder: $r('app.string.compose_hint') })
+          .fontSize($r('app.float.type_body_size'))
+          .lineHeight($r('app.float.type_body_line_height'))
+          .placeholderFont({ size: $r('app.float.type_secondary_size') })
+          .constraintSize({ minHeight: $r('app.float.input_min_height') })
           .onChange((value: string) => this.viewModel.text = value)
           .layoutWeight(1)
           .width('100%')
           .backgroundColor($r('app.color.hm_card_background'))
-          .borderRadius($r('app.float.radius_card'))
-          .padding($r('app.float.space_l'))
+          .borderRadius($r('app.float.radius_content_card'))
+          .padding($r('app.float.space_16'))
           .enabled(!this.viewModel.sending)
         if (this.viewModel.attachments.length > 0) {
           Grid() {
@@ -145,16 +152,16 @@ export struct ComposePageView {
           .width('100%')
           .scrollBar(BarState.Off)
         }
-        Row({ space: $r('app.float.space_s') }) {
+        Row({ space: $r('app.float.space_8') }) {
           Button() {
-            Row({ space: $r('app.float.space_xs') }) {
+            Row({ space: $r('app.float.space_4') }) {
               Image($r('app.media.icon_image'))
-                .width($r('app.float.icon_size'))
-                .height($r('app.float.icon_size'))
+                .width($r('app.float.icon_primary_size'))
+                .height($r('app.float.icon_primary_size'))
                 .fillColor($r('app.color.hm_brand'))
               Text(this.viewModel.attachments.length.toString() + ' / ' +
                 ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
-                .fontSize($r('app.float.font_size_metric'))
+                .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
                 .fontColor($r('app.color.hm_text_secondary'))
             }
           }
@@ -162,24 +169,33 @@ export struct ComposePageView {
           .enabled(this.viewModel.canAddImages())
           .accessibilityText($r('app.string.action_add_images'))
           .onClick(() => this.pickImages())
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
           Text(this.viewModel.text.length.toString() + ' / 2000')
-            .fontSize($r('app.float.font_size_metric'))
+            .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
             .fontColor($r('app.color.hm_text_secondary'))
           Blank()
           if (this.viewModel.sending) {
-            Button($r('app.string.media_publishing'))
+            Button($r('app.string.media_publishing')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
               .enabled(false)
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
           } else {
-            Button($r('app.string.action_publish'))
+            Button($r('app.string.action_publish')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
               .enabled(this.viewModel.canSend())
               .onClick(() => this.send())
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
           }
         }
         .width('100%')
       }
       .width('100%')
       .height('100%')
-      .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l'),
+      .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
         bottom: safeArea.contentBottomInsetVp })
     }
   }

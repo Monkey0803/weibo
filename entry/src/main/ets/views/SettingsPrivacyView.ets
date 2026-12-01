@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /* 交互与隐私：设备能力相关的开关与就近提示。 */
 import { common } from '@kit.AbilityKit';
 import { appSettings } from '../model/AppSettings';
@@ -23,32 +24,35 @@ export struct SettingsPrivacyView {
   @Builder
   SectionTitle(title: ResourceStr) {
     Text(title)
-      .fontSize($r('app.float.font_size_section'))
+      .attributeModifier(new AppTextStyle(AppTextRole.SECTION))
       .fontColor($r('app.color.hm_text_secondary'))
-      .margin({ top: $r('app.float.space_xl'), bottom: $r('app.float.space_s'), left: $r('app.float.space_xs') })
+      .margin({ top: $r('app.float.section_gap'), bottom: $r('app.float.space_8'), left: $r('app.float.space_4') })
   }
 
   @Builder
   SwitchRow(icon: Resource, title: ResourceStr, isOn: boolean, toggle: (value: boolean) => void) {
-    Row() {
-      Row({ space: $r('app.float.space_m') }) {
+    Row({ space: $r('app.float.icon_text_gap') }) {
+      Row({ space: $r('app.float.space_12') }) {
         AppIcon({
           source: icon,
-          iconSize: $r('app.float.icon_size'),
+          iconSize: $r('app.float.icon_primary_size'),
           tint: isOn ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')
         })
         Text(title)
-          .fontSize($r('app.float.font_size_body'))
+          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_text_primary'))
-      }
-      Blank()
+          .layoutWeight(1)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }.layoutWeight(1)
       Toggle({ type: ToggleType.Switch, isOn: isOn })
         .selectedColor(ThemeColorController.brand())
         .onChange((value: boolean) => toggle(value))
     }
     .width('100%')
-    .height($r('app.float.row_height'))
-    .padding({ left: $r('app.float.space_m'), right: $r('app.float.space_m') })
+    .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
+    .padding({ left: $r('app.float.list_card_padding'), right: $r('app.float.list_card_padding'),
+      top: $r('app.float.space_12'), bottom: $r('app.float.space_12') })
   }
 
   build() {
@@ -64,12 +68,12 @@ export struct SettingsPrivacyView {
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
-            .borderRadius($r('app.float.radius_card'))
+            .borderRadius($r('app.float.radius_content_card'))
             if (!gripSensor.supported) {
               Text($r('app.string.aux_grip_unsupported'))
-                .fontSize($r('app.float.font_size_caption'))
+                .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
                 .fontColor($r('app.color.hm_text_secondary'))
-                .margin({ top: $r('app.float.space_s'), left: $r('app.float.space_xs') })
+                .margin({ top: $r('app.float.space_8'), left: $r('app.float.space_4') })
             }
 
             this.SectionTitle($r('app.string.section_privacy'))
@@ -80,18 +84,18 @@ export struct SettingsPrivacyView {
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
-            .borderRadius($r('app.float.radius_card'))
+            .borderRadius($r('app.float.radius_content_card'))
             if (!antiPeep.supported) {
               Text($r('app.string.aux_antipeep_unsupported'))
-                .fontSize($r('app.float.font_size_caption'))
+                .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
                 .fontColor($r('app.color.hm_text_secondary'))
-                .margin({ top: $r('app.float.space_s'), left: $r('app.float.space_xs') })
+                .margin({ top: $r('app.float.space_8'), left: $r('app.float.space_4') })
             }
-            Blank().height($r('app.float.space_l'))
+            Blank().height($r('app.float.space_16'))
             Blank().height(safeArea.bottomInsetVp)
           }
           .width('100%')
-          .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
           .alignItems(HorizontalAlign.Start)
           .onAreaChange((_oldArea: Area, newArea: Area) => this.contentHeightVp = Number(newArea.height))
           Blank().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))

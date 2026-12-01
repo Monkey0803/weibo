@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { EntitySearchRouteParam, LoadState, WeiboPost } from '../model/WeiboModels';
 import { SearchViewModel } from '../viewmodel/SearchViewModel';
 import { scrollers } from '../service/ScrollerRegistry';
@@ -25,32 +26,40 @@ export struct EntitySearchPageView {
   @Builder
   private listLeadingContent() {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
-      .margin({ bottom: $r('app.float.space_l') })
+      .margin({ bottom: $r('app.float.space_16') })
     if (this.viewModel.state === LoadState.LOADING) {
       ListItem() {
         Row() { LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size')) }
-          .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_xl'))
+          .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_20'))
       }
     } else if (this.viewModel.state === LoadState.EMPTY) {
       ListItem() {
-        Column({ space: $r('app.float.space_s') }) {
-          Text($r('app.string.empty_search')).width('100%').textAlign(TextAlign.Center)
+        Column({ space: $r('app.float.space_8') }) {
+          Text($r('app.string.empty_search')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).width('100%').textAlign(TextAlign.Center)
             .fontColor($r('app.color.hm_text_secondary'))
           if (this.viewModel.manualMoreRequired) {
-            Button($r('app.string.search_continue_topic'))
+            Button($r('app.string.search_continue_topic')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
               .buttonStyle(ButtonStyleMode.TEXTUAL)
               .onClick(() => this.viewModel.continueFilteredSearch())
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
           }
         }.width('100%')
       }
     } else if (this.viewModel.state === LoadState.ERROR) {
       ListItem() {
-        Column({ space: $r('app.float.space_s') }) {
+        Column({ space: $r('app.float.space_8') }) {
           Text(this.viewModel.errorMessage.length > 0 ?
-            this.viewModel.errorMessage : $r('app.string.error_api_unavailable'))
+            this.viewModel.errorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
             .onClick(() => this.viewModel.search(this.routeParam.query))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
         }.width('100%')
       }
     }
@@ -65,7 +74,7 @@ export struct EntitySearchPageView {
   private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
     if (post) {
       WeiboPostCard({ post: post, navPathStack: this.navPathStack, scrolling: scrolling })
-        .margin({ bottom: $r('app.float.space_m') })
+        .margin({ bottom: $r('app.float.space_12') })
         .onAreaChange((_oldArea: Area, newArea: Area) => this.singlePostHeightVp = Number(newArea.height))
     }
   }
@@ -78,14 +87,22 @@ export struct EntitySearchPageView {
     if (this.viewModel.loadingMore) {
       ListItem() {
         Row() { LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size')) }
-          .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_l'))
+          .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_16'))
       }
     } else if (this.viewModel.loadMoreFailed) {
-      ListItem() { Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
-        .width('100%').onClick(() => this.viewModel.loadMore()) }
+      ListItem() { Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+                     .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+                     .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                       top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+        .width('100%').onClick(() => this.viewModel.loadMore())
+                   .constraintSize({ minHeight: $r('app.float.control_min_height') }) }
     } else if (this.viewModel.manualMoreRequired && this.viewModel.posts.length > 0) {
-      ListItem() { Button($r('app.string.search_continue_topic')).buttonStyle(ButtonStyleMode.TEXTUAL)
-        .width('100%').onClick(() => this.viewModel.continueFilteredSearch()) }
+      ListItem() { Button($r('app.string.search_continue_topic')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+                     .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+                     .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                       top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+        .width('100%').onClick(() => this.viewModel.continueFilteredSearch())
+                   .constraintSize({ minHeight: $r('app.float.control_min_height') }) }
     }
   }
 

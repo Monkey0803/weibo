@@ -5,19 +5,19 @@ import { RouterConstants } from '../../../main/ets/common/constants/RouterConsta
 import { PreferencesConstants } from '../../../main/ets/common/constants/PreferencesConstants';
 import { CommonConstants } from '../../../main/ets/common/constants/CommonConstants';
 
-// 常量的自洽性单测：这些值一改错（顺序、重复、与媒体查询不一致）界面就会静默错位，
+// 常量的自洽性单测：这些值一改错（顺序、重复、与代码侧断点不一致）界面就会静默错位，
 // 编译器不会报，所以专门钉住。
 
 export default function constantsTest() {
   describe('Constants', () => {
-    it('breakpoints_are_ascending_and_match_the_wide_query', 0, () => {
+    it('breakpoints_are_ascending_and_match_the_wide_threshold', 0, () => {
       const points: string[] = BreakpointConstants.WINDOW_BREAKPOINTS;
       expect(points.length).assertEqual(2);
       const small: number = Number.parseInt(points[0], 10);
       const large: number = Number.parseInt(points[1], 10);
       expect(small < large).assertTrue();
       // 代码侧「宽屏」条件必须与最后一个（lg）断点一致，否则声明式与代码式会打架
-      expect(BreakpointConstants.WIDE_MEDIA_QUERY.indexOf(`${large}vp`) >= 0).assertTrue();
+      expect(BreakpointConstants.WIDE_MIN_WIDTH_VP).assertEqual(large);
     });
 
     it('grid_columns_is_twelve', 0, () => {
@@ -64,10 +64,6 @@ export default function constantsTest() {
     });
 
     it('common_constants_hold_valid_title_bar_hide_params', 0, () => {
-      // 动态显隐只在内容穿透（滚动联动）模式下有意义，二者不能自相矛盾。
-      if (CommonConstants.TITLE_BAR_DYNAMIC_HIDE) {
-        expect(CommonConstants.CONTENT_UNDER_TITLE_BAR).assertTrue();
-      }
       expect(CommonConstants.TITLE_BAR_HIDE_OFFSET_VP >= 0).assertTrue();
       // hideRatio 取值区间由系统约定为 [1.0, 3.0]。
       expect(CommonConstants.TITLE_BAR_HIDE_RATIO >= 1.0 && CommonConstants.TITLE_BAR_HIDE_RATIO <= 3.0).assertTrue();

@@ -1,138 +1,444 @@
 {
   "float": [
     {
-      "name": "space_xxs",
-      "value": "2"
+      "name": "space_2",
+      "value": "2vp"
     },
     {
-      "name": "space_xs",
-      "value": "4"
+      "name": "space_4",
+      "value": "4vp"
     },
     {
-      "name": "space_s",
-      "value": "8"
+      "name": "space_6",
+      "value": "6vp"
     },
     {
-      "name": "space_m",
-      "value": "12"
+      "name": "space_8",
+      "value": "8vp"
     },
     {
-      "name": "space_l",
-      "value": "16"
+      "name": "space_12",
+      "value": "12vp"
     },
     {
-      "name": "space_xl",
-      "value": "20"
+      "name": "space_16",
+      "value": "16vp"
     },
     {
-      "name": "row_height",
-      "value": "56"
+      "name": "space_20",
+      "value": "20vp"
+    },
+    {
+      "name": "space_24",
+      "value": "24vp"
+    },
+    {
+      "name": "space_32",
+      "value": "32vp"
+    },
+    {
+      "name": "page_gutter",
+      "value": "16vp"
+    },
+    {
+      "name": "content_card_padding",
+      "value": "16vp"
+    },
+    {
+      "name": "list_card_padding",
+      "value": "12vp"
+    },
+    {
+      "name": "content_card_gap",
+      "value": "12vp"
+    },
+    {
+      "name": "list_card_gap",
+      "value": "8vp"
+    },
+    {
+      "name": "section_gap",
+      "value": "24vp"
+    },
+    {
+      "name": "label_gap",
+      "value": "4vp"
+    },
+    {
+      "name": "icon_text_gap",
+      "value": "8vp"
+    },
+    {
+      "name": "avatar_text_gap",
+      "value": "12vp"
+    },
+    {
+      "name": "radius_tag",
+      "value": "8vp"
+    },
+    {
+      "name": "radius_media",
+      "value": "8vp"
+    },
+    {
+      "name": "radius_control",
+      "value": "12vp"
+    },
+    {
+      "name": "radius_list_card",
+      "value": "12vp"
+    },
+    {
+      "name": "radius_content_card",
+      "value": "16vp"
+    },
+    {
+      "name": "radius_overlay",
+      "value": "20vp"
+    },
+    {
+      "name": "control_min_height",
+      "value": "44vp"
+    },
+    {
+      "name": "icon_button_size",
+      "value": "44vp"
+    },
+    {
+      "name": "icon_button_radius",
+      "value": "22vp"
+    },
+    {
+      "name": "input_min_height",
+      "value": "48vp"
+    },
+    {
+      "name": "search_min_height",
+      "value": "44vp"
+    },
+    {
+      "name": "search_title_height",
+      "value": "40vp"
+    },
+    {
+      "name": "row_single_min_height",
+      "value": "56vp"
+    },
+    {
+      "name": "row_double_min_height",
+      "value": "72vp"
+    },
+    {
+      "name": "row_social_min_height",
+      "value": "80vp"
+    },
+    {
+      "name": "avatar_title_size",
+      "value": "32vp"
+    },
+    {
+      "name": "avatar_comment_size",
+      "value": "40vp"
+    },
+    {
+      "name": "avatar_list_size",
+      "value": "48vp"
+    },
+    {
+      "name": "avatar_profile_size",
+      "value": "80vp"
+    },
+    {
+      "name": "icon_navigation_size",
+      "value": "24vp"
+    },
+    {
+      "name": "icon_primary_size",
+      "value": "20vp"
+    },
+    {
+      "name": "icon_disclosure_size",
+      "value": "18vp"
+    },
+    {
+      "name": "icon_hero_size",
+      "value": "48vp"
+    },
+    {
+      "name": "badge_size",
+      "value": "20vp"
+    },
+    {
+      "name": "badge_radius",
+      "value": "10vp"
+    },
+    {
+      "name": "badge_compact_size",
+      "value": "16vp"
+    },
+    {
+      "name": "badge_compact_radius",
+      "value": "8vp"
+    },
+    {
+      "name": "badge_padding",
+      "value": "6vp"
+    },
+    {
+      "name": "badge_compact_padding",
+      "value": "4vp"
+    },
+    {
+      "name": "progress_size",
+      "value": "32vp"
+    },
+    {
+      "name": "type_title_size",
+      "value": "20fp"
+    },
+    {
+      "name": "type_title_line_height",
+      "value": "28fp"
+    },
+    {
+      "name": "type_section_size",
+      "value": "18fp"
+    },
+    {
+      "name": "type_section_line_height",
+      "value": "26fp"
+    },
+    {
+      "name": "type_body_size",
+      "value": "16fp"
+    },
+    {
+      "name": "type_body_line_height",
+      "value": "24fp"
+    },
+    {
+      "name": "type_secondary_size",
+      "value": "14fp"
+    },
+    {
+      "name": "type_secondary_line_height",
+      "value": "20fp"
+    },
+    {
+      "name": "type_metadata_size",
+      "value": "12fp"
+    },
+    {
+      "name": "type_metadata_line_height",
+      "value": "16fp"
+    },
+    {
+      "name": "type_compact_size",
+      "value": "11fp"
+    },
+    {
+      "name": "type_compact_line_height",
+      "value": "16fp"
+    },
+    {
+      "name": "direct_message_meta_min_height",
+      "value": "44vp"
     },
     {
       "name": "tab_item_height",
-      "value": "48"
-    },
-    {
-      "name": "tab_icon_size",
-      "value": "24"
-    },
-    {
-      "name": "tab_font_size",
-      "value": "11"
-    },
-    {
-      "name": "icon_size",
-      "value": "22"
-    },
-    {
-      "name": "icon_size_small",
-      "value": "18"
-    },
-    {
-      "name": "hero_icon_size",
-      "value": "48"
-    },
-    {
-      "name": "font_size_section",
-      "value": "14"
-    },
-    {
-      "name": "font_size_body",
-      "value": "16"
-    },
-    {
-      "name": "font_size_caption",
-      "value": "13"
-    },
-    {
-      "name": "radius_card",
-      "value": "16"
-    },
-    {
-      "name": "image_preview_height",
-      "value": "320"
+      "value": "48vp"
     },
     {
       "name": "tab_clearance",
-      "value": "64"
+      "value": "64vp"
     },
     {
       "name": "rail_min_width",
-      "value": "200"
+      "value": "200vp"
     },
     {
       "name": "rail_max_width",
-      "value": "280"
+      "value": "280vp"
     },
-    { "name": "avatar_size", "value": "44" },
-    { "name": "avatar_size_large", "value": "76" },
-    { "name": "media_height", "value": "220" },
-    { "name": "video_height", "value": "260" },
-    { "name": "button_height", "value": "44" },
-    { "name": "input_height", "value": "48" },
-    { "name": "font_size_title", "value": "18" },
-    { "name": "font_size_metric", "value": "12" },
-    { "name": "radius_small", "value": "10" },
-    { "name": "stroke_width", "value": "1" },
-    { "name": "progress_size", "value": "32" },
-    { "name": "media_single_height", "value": "240" },
-    { "name": "media_double_height", "value": "176" },
-    { "name": "media_grid_row_height", "value": "112" },
-    { "name": "media_grid_two_rows_height", "value": "228" },
-    { "name": "media_grid_three_rows_height", "value": "344" },
-    { "name": "media_grid_gap", "value": "4" },
-    { "name": "card_glow_radius_soft", "value": "8" },
-    { "name": "card_glow_radius_standard", "value": "14" },
-    { "name": "card_glow_radius_vivid", "value": "20" },
-    { "name": "card_glow_shadow_offset", "value": "4" },
-    { "name": "preview_control_size", "value": "44" },
-    { "name": "video_speed_control_width", "value": "56" },
-    { "name": "video_progress_track_height", "value": "3" },
-    { "name": "video_progress_thumb_size", "value": "16" },
-    { "name": "preview_action_bar_width", "value": "136" },
-    { "name": "preview_action_bar_height", "value": "64" },
-    { "name": "action_glass_size", "value": "48" },
-    { "name": "action_glass_radius", "value": "24" },
-    { "name": "action_glass_icon_size", "value": "22" },
-    { "name": "action_glass_stroke", "value": "1" },
-    { "name": "action_glass_shadow_radius", "value": "10" },
-    { "name": "action_glass_shadow_offset", "value": "4" },
-    { "name": "segment_button_padding", "value": "2" },
-    { "name": "segment_button_item_radius", "value": "14" },
-    { "name": "title_segment_width", "value": "216" },
-    { "name": "title_action_size", "value": "40" },
-    { "name": "title_search_height", "value": "40" },
-    { "name": "search_title_segment_height", "value": "52" },
-    { "name": "title_avatar_size", "value": "32" },
-    { "name": "profile_title_stats_height", "value": "52" },
-    { "name": "profile_follow_button_width", "value": "112" },
-    { "name": "profile_detail_label_width", "value": "64" },
-    { "name": "detail_comment_avatar_size", "value": "40" },
-    { "name": "detail_comment_indent", "value": "52" },
-    { "name": "detail_comment_input_max_height", "value": "104" },
-    { "name": "menu_item_height", "value": "48" },
-    { "name": "menu_width", "value": "184" },
-    { "name": "choice_menu_width", "value": "216" },
-    { "name": "radius_menu", "value": "20" }
+    {
+      "name": "video_height",
+      "value": "260vp"
+    },
+    {
+      "name": "stroke_width",
+      "value": "1vp"
+    },
+    {
+      "name": "media_single_height",
+      "value": "240vp"
+    },
+    {
+      "name": "media_double_height",
+      "value": "176vp"
+    },
+    {
+      "name": "media_grid_row_height",
+      "value": "112vp"
+    },
+    {
+      "name": "media_grid_two_rows_height",
+      "value": "228vp"
+    },
+    {
+      "name": "media_grid_three_rows_height",
+      "value": "344vp"
+    },
+    {
+      "name": "media_grid_gap",
+      "value": "4vp"
+    },
+    {
+      "name": "card_glow_radius_soft",
+      "value": "8vp"
+    },
+    {
+      "name": "card_glow_radius_standard",
+      "value": "14vp"
+    },
+    {
+      "name": "card_glow_radius_vivid",
+      "value": "20vp"
+    },
+    {
+      "name": "card_glow_shadow_offset",
+      "value": "4vp"
+    },
+    {
+      "name": "video_speed_control_width",
+      "value": "56vp"
+    },
+    {
+      "name": "video_progress_track_height",
+      "value": "3vp"
+    },
+    {
+      "name": "video_progress_thumb_size",
+      "value": "16vp"
+    },
+    {
+      "name": "preview_action_bar_width",
+      "value": "136vp"
+    },
+    {
+      "name": "preview_action_bar_height",
+      "value": "64vp"
+    },
+    {
+      "name": "action_glass_stroke",
+      "value": "1vp"
+    },
+    {
+      "name": "action_glass_shadow_radius",
+      "value": "10vp"
+    },
+    {
+      "name": "action_glass_shadow_offset",
+      "value": "4vp"
+    },
+    {
+      "name": "segment_button_padding",
+      "value": "2vp"
+    },
+    {
+      "name": "segment_button_item_radius",
+      "value": "14vp"
+    },
+    {
+      "name": "search_title_segment_height",
+      "value": "52vp"
+    },
+    {
+      "name": "profile_title_stats_height",
+      "value": "52vp"
+    },
+    {
+      "name": "profile_detail_label_width",
+      "value": "64vp"
+    },
+    {
+      "name": "detail_comment_indent",
+      "value": "52vp"
+    },
+    {
+      "name": "detail_comment_input_max_height",
+      "value": "104vp"
+    },
+    {
+      "name": "menu_item_height",
+      "value": "48vp"
+    },
+    {
+      "name": "menu_width",
+      "value": "184vp"
+    },
+    {
+      "name": "choice_menu_width",
+      "value": "216vp"
+    },
+    {
+      "name": "dialog_max_width",
+      "value": "480vp"
+    },
+    {
+      "name": "notice_max_width",
+      "value": "600vp"
+    },
+    {
+      "name": "hot_search_rank_width",
+      "value": "28vp"
+    },
+    {
+      "name": "hot_search_row_min_height",
+      "value": "68vp"
+    },
+    {
+      "name": "hot_search_badge_max_width",
+      "value": "56vp"
+    },
+    {
+      "name": "hot_search_divider_width",
+      "value": "0.5vp"
+    },
+    {
+      "name": "hot_search_divider_inset",
+      "value": "52vp"
+    },
+    {
+      "name": "compose_remove_hit_size",
+      "value": "44vp"
+    },
+    {
+      "name": "compose_attachment_height",
+      "value": "96vp"
+    },
+    {
+      "name": "notification_badge_offset",
+      "value": "4vp"
+    },
+    {
+      "name": "input_max_height",
+      "value": "144vp"
+    },
+    {
+      "name": "menu_divider_inset",
+      "value": "12vp"
+    },
+    {
+      "name": "notification_badge_offset_top",
+      "value": "-4vp"
+    },
+    {
+      "name": "compose_remove_shadow_radius",
+      "value": "3vp"
+    },
+    {
+      "name": "media_text_shadow_radius",
+      "value": "3vp"
+    }
   ]
 }

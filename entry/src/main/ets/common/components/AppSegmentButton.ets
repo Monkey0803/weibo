@@ -44,7 +44,7 @@ export struct AppSegmentButton {
   }
 
   private buttonRadius(): LengthMetrics {
-    return LengthMetrics.resource($r('app.float.radius_card'));
+    return LengthMetrics.resource($r('app.float.radius_content_card'));
   }
 
   private buttonPadding(): LengthMetrics {

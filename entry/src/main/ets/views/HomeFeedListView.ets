@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { FeedKind, LoadState, WeiboPost } from '../model/WeiboModels';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { feedViewModel, FeedTimelineState } from '../viewmodel/FeedViewModel';
@@ -85,29 +86,37 @@ export struct HomeFeedListView {
   @Builder
   statusContent() {
     if (this.timeline.state === LoadState.LOADING) {
-      Column({ space: $r('app.float.space_m') }) {
+      Column({ space: $r('app.float.space_12') }) {
         LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-        Text($r('app.string.loading'))
+        Text($r('app.string.loading')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
       }.width('100%')
     } else if (this.timeline.state === LoadState.ERROR) {
-      Column({ space: $r('app.float.space_m') }) {
+      Column({ space: $r('app.float.space_12') }) {
         if (this.timeline.authRequired) {
-          Text($r('app.string.error_login_required')).fontColor($r('app.color.hm_error'))
+          Text($r('app.string.error_login_required')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         } else if (this.timeline.posts.length > 0) {
-          Text($r('app.string.refresh_failed_showing_previous')).fontColor($r('app.color.hm_error'))
+          Text($r('app.string.refresh_failed_showing_previous')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         } else if (this.timeline.errorMessage.length > 0) {
-          Text(this.timeline.errorMessage).fontColor($r('app.color.hm_error'))
+          Text(this.timeline.errorMessage).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         } else {
-          Text($r('app.string.error_api_unavailable')).fontColor($r('app.color.hm_error'))
+          Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         }
         if (this.timeline.authRequired) {
-          Button($r('app.string.action_login')).onClick(() => this.login())
+          Button($r('app.string.action_login')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).onClick(() => this.login())
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
         }
-        Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
           .onClick(() => feedViewModel.refresh(this.feedKind))
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }.width('100%')
     } else if (this.timeline.state === LoadState.EMPTY) {
-      Text($r('app.string.empty_feed'))
+      Text($r('app.string.empty_feed')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('app.color.hm_text_secondary'))
         .width('100%')
     }
@@ -116,8 +125,8 @@ export struct HomeFeedListView {
   @Builder
   private listLeadingContent() {
     ListItem() {
-      Column({ space: $r('app.float.space_m') }) {
-        Row().height(safeArea.contentTopInsetVp).margin({ bottom: $r('app.float.space_xs') })
+      Column({ space: $r('app.float.space_12') }) {
+        Row().height(safeArea.contentTopInsetVp).margin({ bottom: $r('app.float.space_4') })
         this.statusContent()
       }.width('100%')
     }
@@ -137,7 +146,7 @@ export struct HomeFeedListView {
         navPathStack: this.navPathStack,
         scrolling: scrolling
       })
-        .margin({ bottom: $r('app.float.space_m') })
+        .margin({ bottom: $r('app.float.space_12') })
         .onAreaChange((_oldArea: Area, newArea: Area) => this.singlePostHeightVp = Number(newArea.height))
     }
   }
@@ -149,11 +158,11 @@ export struct HomeFeedListView {
     }
     if (this.timeline.loadingMore) {
       ListItem() {
-        Row({ space: $r('app.float.space_s') }) {
+        Row({ space: $r('app.float.space_8') }) {
           LoadingProgress()
             .width($r('app.float.progress_size'))
             .height($r('app.float.progress_size'))
-          Text($r('app.string.loading_more'))
+          Text($r('app.string.loading_more')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_text_secondary'))
         }
         .width('100%')
@@ -161,20 +170,28 @@ export struct HomeFeedListView {
       }
     } else if (this.timeline.loadMoreFailed || this.timeline.loadMoreAuthRequired) {
       ListItem() {
-        Column({ space: $r('app.float.space_s') }) {
+        Column({ space: $r('app.float.space_8') }) {
           Text(this.timeline.loadMoreAuthRequired
             ? $r('app.string.error_login_required')
             : (this.timeline.loadMoreErrorMessage.length > 0
-              ? this.timeline.loadMoreErrorMessage : $r('app.string.error_api_unavailable')))
+              ? this.timeline.loadMoreErrorMessage : $r('app.string.error_api_unavailable'))).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error'))
             .textAlign(TextAlign.Center)
           if (this.timeline.loadMoreAuthRequired) {
-            Button($r('app.string.action_login')).onClick(() => this.login())
+            Button($r('app.string.action_login')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).onClick(() => this.login())
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
           }
-          Button($r('app.string.action_retry'))
+          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .onClick(() => feedViewModel.loadMore(this.feedKind))
-        }.width('100%').padding($r('app.float.space_m'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        }.width('100%').padding($r('app.float.space_12'))
       }
     }
   }
@@ -220,9 +237,9 @@ export struct HomeFeedListView {
             onTap: () => this.scrollToTop()
           })
             .margin({
-              left: $r('app.float.space_l'),
-              right: $r('app.float.space_l'),
-              bottom: deviceService.wide ? $r('app.float.space_l') : safeArea.contentBottomInsetVp
+              left: $r('app.float.space_16'),
+              right: $r('app.float.space_16'),
+              bottom: deviceService.wide ? $r('app.float.space_16') : safeArea.contentBottomInsetVp
             })
         }
       }

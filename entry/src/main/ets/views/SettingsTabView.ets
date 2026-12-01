@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /* 设置首页：常用选项与二级设置入口。 */
 import { common } from '@kit.AbilityKit';
 import { appSettings } from '../model/AppSettings';
@@ -26,33 +27,37 @@ export struct SettingsTabView {
   @Builder
   SectionTitle(title: ResourceStr) {
     Text(title)
-      .fontSize($r('app.float.font_size_section'))
+      .attributeModifier(new AppTextStyle(AppTextRole.SECTION))
       .fontColor($r('app.color.hm_text_secondary'))
-      .margin({ top: $r('app.float.space_xl'), bottom: $r('app.float.space_s'), left: $r('app.float.space_xs') })
+      .margin({ top: $r('app.float.section_gap'), bottom: $r('app.float.space_8'), left: $r('app.float.space_4') })
   }
 
   @Builder
   Leading(icon: Resource, title: ResourceStr) {
-    Row({ space: $r('app.float.space_m') }) {
-      AppIcon({ source: icon, iconSize: $r('app.float.icon_size'), tint: ThemeColorController.brand() })
+    Row({ space: $r('app.float.space_12') }) {
+      AppIcon({ source: icon, iconSize: $r('app.float.icon_primary_size'), tint: ThemeColorController.brand() })
       Text(title)
-        .fontSize($r('app.float.font_size_body'))
+        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('app.color.hm_text_primary'))
-    }
+        .layoutWeight(1)
+        .maxLines(2)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+    }.layoutWeight(1)
   }
 
   @Builder
   LinkRow(icon: Resource, title: ResourceStr, route: string) {
-    Row() {
+    Row({ space: $r('app.float.icon_text_gap') }) {
       this.Leading(icon, title)
-      Blank()
+
       SymbolGlyph($r('sys.symbol.chevron_right'))
-        .fontSize($r('app.float.icon_size_small'))
+        .fontSize($r('app.float.icon_disclosure_size'))
         .fontColor([$r('app.color.hm_text_secondary')])
     }
     .width('100%')
-    .height($r('app.float.row_height'))
-    .padding({ left: $r('app.float.space_m'), right: $r('app.float.space_m') })
+    .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
+    .padding({ left: $r('app.float.list_card_padding'), right: $r('app.float.list_card_padding'),
+      top: $r('app.float.space_12'), bottom: $r('app.float.space_12') })
     .onClick(() => this.navPathStack.pushPath(new NavPathInfo(route, '')))
   }
 
@@ -90,7 +95,7 @@ export struct SettingsTabView {
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
-            .borderRadius($r('app.float.radius_card'))
+            .borderRadius($r('app.float.radius_content_card'))
 
             this.SectionTitle($r('app.string.section_more_settings'))
             Column() {
@@ -102,11 +107,11 @@ export struct SettingsTabView {
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
-            .borderRadius($r('app.float.radius_card'))
+            .borderRadius($r('app.float.radius_content_card'))
             Blank().height(safeArea.contentBottomInsetVp)
           }
           .width('100%')
-          .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
           .alignItems(HorizontalAlign.Start)
           .onAreaChange((_oldArea: Area, newArea: Area) => this.contentHeightVp = Number(newArea.height))
           Blank().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))

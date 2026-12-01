@@ -2,6 +2,8 @@
 
 HarmonyOS stage 模型应用，骨架由 `create-harmonyos-hds-app` 生成。**改动界面/功能前先读本文件**。
 
+UI 开发先遵循根目录 `AGENTS.md` 与 `docs/UI_SPEC.md`；尺寸资源和公共样式为统一实现入口。
+
 ## Must-read files（一次批量读）
 
 | File | Why |
@@ -42,8 +44,8 @@ entry/src/main/ets/
   `gripSensor` / `backgroundViewModel` / `scrollers`），不层层传参。
 - 状态管理**只用 V2**（`@ComponentV2`/`@Local`/`@Param`/`@Event`/`@Monitor`/`@ObservedV2`/`@Trace`），不要和 V1 装饰器混用。
 - 页面内容用 `ResponsiveContent() { ... }` 包住，宽屏自动收窄居中；不要写死内容宽度。
-- 需要**按断点改结构**时用 `service/DeviceService.ets`（`deviceService.wide`，UIContext 的 mediaquery vp 断点）；
-  **只由外壳 `Index` 持有订阅**（`start(this.getUIContext())` / `stop()`），子页面只读 `wide`，别在子页面 stop。
+- 需要**按断点改结构**时用 `service/DeviceService.ets`（`deviceService.wide`，主窗口像素经 UIContext 转为 vp）；
+  **只由 `EntryAbility` 持有窗口订阅**（`attach(mainWindow)` / `detach()`），子页面只读窗口尺寸与 `wide`，不解除全局订阅。
   `pages/Index.ets` 就是范例：窄屏 `tabShell()`（底部 HdsTabs）、宽屏 `wideShell()`（HdsSideBar + HdsSideMenu 侧栏，无底部页签）；
   两套外壳共用 `homeContent()` / `settingsContent()` / `imagesContent()` 这三个 `@Builder`。
 

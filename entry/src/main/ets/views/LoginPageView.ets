@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { webview } from '@kit.ArkWeb';
 import { WeiboSession } from '../service/WeiboSession';
 import { authViewModel } from '../viewmodel/AuthViewModel';
@@ -39,32 +40,35 @@ export struct LoginPageView {
 
   build() {
     ResponsiveContent() {
-      Column({ space: $r('app.float.space_m') }) {
+      Column({ space: $r('app.float.space_12') }) {
         Row().height(safeArea.contentTopInsetVp)
         Text($r('app.string.login_intro'))
-          .fontSize($r('app.float.font_size_caption'))
+          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor($r('app.color.hm_text_secondary'))
           .width('100%')
         Text($r('app.string.web_login_notice'))
-          .fontSize($r('app.float.font_size_caption'))
+          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor(ThemeColorController.brand())
         Web({ src: WeiboSession.LOGIN_URL, controller: this.controller })
           .javaScriptAccess(true)
           .domStorageAccess(true)
           .layoutWeight(1)
           .width('100%')
-          .borderRadius($r('app.float.radius_card'))
+          .borderRadius($r('app.float.radius_content_card'))
           .onPageEnd((event: OnPageEndEvent) => {
             this.currentUrl = event.url;
           })
-        Button(this.checking ? $r('app.string.loading') : $r('app.string.login_finished'))
+        Button(this.checking ? $r('app.string.loading') : $r('app.string.login_finished')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .width('100%')
-          .height($r('app.float.button_height'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
           .enabled(!this.checking)
           .onClick(() => this.finish())
       }
       .width('100%').height('100%')
-      .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l'), bottom: $r('app.float.space_l') })
+      .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'), bottom: $r('app.float.space_16') })
     }
   }
 }

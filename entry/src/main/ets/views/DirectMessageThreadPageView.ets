@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { DirectMessage, DirectMessageRouteParam } from '../model/DirectMessageModels';
 import { LoadState, Result } from '../model/WeiboModels';
 import { DirectMessageThreadViewModel } from '../viewmodel/DirectMessageThreadViewModel';
@@ -83,26 +84,26 @@ export struct DirectMessageThreadPageView {
         if (item.outgoing) {
           Blank().layoutWeight(1)
         }
-        Column({ space: $r('app.float.space_xxs') }) {
+        Column({ space: $r('app.float.label_gap') }) {
           Text(item.text)
-            .fontSize($r('app.float.font_size_body')).fontColor($r('app.color.hm_text_primary'))
+            .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_primary'))
             .copyOption(CopyOptions.LocalDevice)
           if (item.createdAt.length > 0) {
-            Text(this.dateText(item.createdAt)).fontSize($r('app.float.font_size_metric'))
+            Text(this.dateText(item.createdAt)).attributeModifier(new AppTextStyle(AppTextRole.METADATA))
               .fontColor($r('app.color.hm_text_secondary'))
           }
         }
         .alignItems(item.outgoing ? HorizontalAlign.End : HorizontalAlign.Start)
-        .padding($r('app.float.space_m'))
+        .padding($r('app.float.space_12'))
         .constraintSize({ maxWidth: '78%' })
         .backgroundColor(item.outgoing ? $r('app.color.hm_card_glass') : $r('app.color.hm_card_background'))
-        .borderRadius($r('app.float.radius_card'))
+        .borderRadius($r('app.float.radius_list_card'))
         if (!item.outgoing) {
           Blank().layoutWeight(1)
         }
       }
-      .width('100%').padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l'),
-        bottom: $r('app.float.space_s') })
+      .width('100%').padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
+        bottom: $r('app.float.space_8') })
     }
   }
 
@@ -113,67 +114,82 @@ export struct DirectMessageThreadPageView {
       if (this.viewModel.loadingOlder) {
         ListItem() {
           Row() { LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size')) }
-            .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_m'))
+            .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_12'))
         }
       } else if (this.viewModel.hasOlder) {
         ListItem() {
-          Button($r('app.string.direct_message_load_older')).buttonStyle(ButtonStyleMode.TEXTUAL)
+          Button($r('app.string.direct_message_load_older')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
             .width('100%').onClick(() => this.viewModel.loadOlder())
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
         }
       }
       if (this.viewModel.state === LoadState.LOADING) {
         ListItem() {
           Row() { LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size')) }
-            .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_xl'))
+            .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_20'))
         }
       } else if (this.viewModel.state === LoadState.ERROR) {
         ListItem() {
-          Column({ space: $r('app.float.space_m') }) {
+          Column({ space: $r('app.float.space_12') }) {
             Text(this.viewModel.errorMessage.length > 0 ? this.viewModel.errorMessage :
-              $r('app.string.direct_message_unavailable')).fontColor($r('app.color.hm_error'))
-            Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+              $r('app.string.direct_message_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
+            Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
               .enabled(!this.viewModel.sending)
               .onClick(() => this.load(this.generation))
-          }.width('100%').alignItems(HorizontalAlign.Center).padding($r('app.float.space_xl'))
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          }.width('100%').alignItems(HorizontalAlign.Center).padding($r('app.float.space_20'))
         }
       } else if (this.viewModel.state === LoadState.EMPTY) {
         ListItem() {
-          Text($r('app.string.direct_message_thread_empty')).width('100%').textAlign(TextAlign.Center)
-            .fontColor($r('app.color.hm_text_secondary')).padding($r('app.float.space_xl'))
+          Text($r('app.string.direct_message_thread_empty')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).width('100%').textAlign(TextAlign.Center)
+            .fontColor($r('app.color.hm_text_secondary')).padding($r('app.float.space_20'))
         }
       }
       ForEach(this.viewModel.items, (item: DirectMessage) => {
         this.messageBubble(item)
       }, (item: DirectMessage): string => item.id)
-      ListItem() { Row().height($r('app.float.space_s')) }
+      ListItem() { Row().height($r('app.float.space_8')) }
     }
     .width('100%').layoutWeight(1).edgeEffect(EdgeEffect.Spring)
   }
 
   @Builder
   private composer() {
-    Row({ space: $r('app.float.space_s') }) {
+    Row({ space: $r('app.float.space_8') }) {
       TextInput({ text: this.viewModel.draft, placeholder: $r('app.string.direct_message_input_hint') })
         .onChange((value: string): void => { this.viewModel.draft = value; })
+        .fontSize($r('app.float.type_body_size'))
+        .placeholderFont({ size: $r('app.float.type_secondary_size') })
+        .constraintSize({ minHeight: $r('app.float.input_min_height') })
+        .borderRadius($r('app.float.radius_control'))
         .maxLength(1000).layoutWeight(1)
         .enabled(!this.viewModel.sending)
         .backgroundColor($r('app.color.hm_card_background'))
       Button() {
         if (this.viewModel.sending) {
-          LoadingProgress().width($r('app.float.icon_size')).height($r('app.float.icon_size'))
+          LoadingProgress().width($r('app.float.icon_primary_size')).height($r('app.float.icon_primary_size'))
         } else {
-          SymbolGlyph($r('sys.symbol.paperplane_fill')).fontSize($r('app.float.icon_size'))
+          SymbolGlyph($r('sys.symbol.paperplane_fill')).fontSize($r('app.float.icon_primary_size'))
             .fontColor([this.viewModel.canSend() ? Color.White : $r('app.color.hm_text_secondary')])
         }
       }
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       .enabled(this.viewModel.canSend())
       .backgroundColor(this.viewModel.canSend() ? $r('app.color.hm_brand') : $r('app.color.hm_card_background'))
       .accessibilityText($r('app.string.action_send'))
       .onClick(() => this.send())
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l'),
-      top: $r('app.float.space_s'), bottom: safeArea.contentBottomInsetVp + 8 })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
+      top: $r('app.float.space_8'), bottom: safeArea.contentBottomInsetVp })
     .backgroundColor($r('app.color.hm_card_glass'))
   }
 

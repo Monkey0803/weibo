@@ -20,7 +20,7 @@ export struct ResponsiveContent {
   build() {
     GridRow({
       columns: BreakpointConstants.GRID_COLUMNS,
-      gutter: { x: $r('app.float.space_l') },
+      gutter: { x: $r('app.float.space_16') },
       breakpoints: {
         value: BreakpointConstants.WINDOW_BREAKPOINTS,
         reference: BreakpointsReference.WindowSize

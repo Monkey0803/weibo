@@ -1,8 +1,9 @@
+import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
 import { LengthMetrics } from '@kit.ArkUI';
 import { MenuItemSpec, MenuSectionSpec, MenuSpec } from './MenuSpec';
 import { ThemeColorController } from '../../service/ThemeColorController';
 
-const APP_MENU_DIVIDER_INSET: LengthMetrics = LengthMetrics.vp(12);
+const APP_MENU_DIVIDER_INSET: LengthMetrics = LengthMetrics.resource($r('app.float.menu_divider_inset'));
 
 function appMenuItemColor(item: MenuItemSpec): ResourceColor {
   if (item.selected) {
@@ -18,29 +19,29 @@ function appMenuIconColor(item: MenuItemSpec): ResourceColor {
 @Builder
 function AppMenuRow(item: MenuItemSpec) {
   Stack() {
-    Row({ space: $r('app.float.space_s') }) {
+    Row({ space: $r('app.float.space_8') }) {
       if (item.icon !== undefined) {
         SymbolGlyph(item.icon)
-          .fontSize($r('app.float.icon_size'))
+          .fontSize($r('app.float.icon_primary_size'))
           .fontColor([appMenuIconColor(item)])
       }
       Text(item.label)
-        .fontSize($r('app.float.font_size_body'))
+        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontWeight(item.selected ? FontWeight.Medium : FontWeight.Regular)
         .fontColor(appMenuItemColor(item))
-        .maxLines(1)
+        .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .layoutWeight(1)
     }
     .width('100%')
-    .height('100%')
-    .padding({ left: $r('app.float.space_m'), right: $r('app.float.space_m') })
+    .padding({ top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+    .padding({ left: $r('app.float.space_12'), right: $r('app.float.space_12') })
     .alignItems(VerticalAlign.Center)
     .backgroundColor(item.selected ? ThemeColorController.soft() : $r('app.color.hm_page_transparent'))
-    .borderRadius($r('app.float.radius_card'))
+    .borderRadius($r('app.float.radius_control'))
   }
   .width('100%')
-  .height($r('app.float.menu_item_height'))
+  .constraintSize({ minHeight: $r('app.float.menu_item_height') })
   .onClick(() => {
     if (item.itemEnabled) {
       item.action();
@@ -72,7 +73,7 @@ export function AppMenu(spec: MenuSpec) {
     }
   }
   .width(spec.menuWidth === undefined ? $r('app.float.menu_width') : spec.menuWidth)
-  .radius($r('app.float.radius_menu'))
+  .radius($r('app.float.radius_overlay'))
   .menuItemGroupDivider({
     color: $r('app.color.hm_divider'),
     startMargin: APP_MENU_DIVIDER_INSET,

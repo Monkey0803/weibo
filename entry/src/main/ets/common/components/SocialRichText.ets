@@ -19,9 +19,9 @@ class SocialRichTextPart {
 export struct SocialRichText {
   @Param text: string = '';
   @Param entities: SocialTextEntity[] = [];
-  @Param fontSize: Resource = $r('app.float.font_size_body');
+  @Param fontSize: Resource = $r('app.float.type_body_size');
   @Param fontColor: ResourceColor = $r('app.color.hm_text_primary');
-  @Param lineHeight: Resource = $r('app.float.space_xl');
+  @Param lineHeight: Resource = $r('app.float.type_body_line_height');
   @Param maxLines: number = 100000;
   @Param brandColor: ResourceColor = $r('app.color.hm_brand');
   @Param navPathStack: NavPathStack = new NavPathStack();

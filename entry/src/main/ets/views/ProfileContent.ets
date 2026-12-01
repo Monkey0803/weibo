@@ -1,3 +1,5 @@
+import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, Result, SocialListKind, SocialListRouteParam } from '../model/WeiboModels';
 import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
 import { ProfileMenuButton } from './ProfileMenuButton';
@@ -32,22 +34,28 @@ export struct ProfileContent {
 
   @Builder
   profileStat(count: number, label: ResourceStr, kind: number) {
-    Column({ space: $r('app.float.space_xs') }) {
+    Column({ space: $r('app.float.space_4') }) {
       Text(SocialCountFormatter.format(count, appSettings.languageMode))
-        .fontSize($r('app.float.font_size_title'))
-        .minFontSize($r('app.float.font_size_metric'))
-        .maxFontSize($r('app.float.font_size_title'))
+        .width('100%')
+        .textAlign(TextAlign.Center)
+        .attributeModifier(new AppTextStyle(AppTextRole.TITLE))
+        .minFontSize($r('app.float.type_metadata_size'))
+        .maxFontSize($r('app.float.type_title_size'))
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.hm_text_primary'))
       Text(label)
-        .fontSize($r('app.float.font_size_metric'))
+        .width('100%')
+        .textAlign(TextAlign.Center)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
         .fontColor($r('app.color.hm_text_secondary'))
     }
     .layoutWeight(1)
-    .constraintSize({ minHeight: $r('app.float.button_height') })
-    .padding({ top: $r('app.float.space_xs'), bottom: $r('app.float.space_xs') })
+    .constraintSize({ minHeight: $r('app.float.control_min_height') })
+    .padding({ top: $r('app.float.space_4'), bottom: $r('app.float.space_4') })
     .alignItems(HorizontalAlign.Center)
     .accessibilityText(kind === SocialListKind.FOLLOWING ? $r('app.string.profile_following', count) :
       kind === SocialListKind.FOLLOWERS ? $r('app.string.profile_followers', count) :
@@ -61,7 +69,7 @@ export struct ProfileContent {
 
   @Builder
   profileStats() {
-    Row() {
+    Row({ space: $r('app.float.icon_text_gap') }) {
       this.profileStat(this.viewModel.user.followingCount, $r('app.string.profile_following_label'),
         SocialListKind.FOLLOWING)
       this.profileStat(this.viewModel.user.followersCount, $r('app.string.profile_followers_label'),
@@ -74,14 +82,14 @@ export struct ProfileContent {
 
   @Builder
   detailRow(label: ResourceStr, value: string) {
-    Row({ space: $r('app.float.space_m') }) {
+    Row({ space: $r('app.float.space_12') }) {
       Text(label)
         .width($r('app.float.profile_detail_label_width'))
-        .fontSize($r('app.float.font_size_caption'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('app.color.hm_text_secondary'))
       Text(value)
         .layoutWeight(1)
-        .fontSize($r('app.float.font_size_caption'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('app.color.hm_text_primary'))
         .textAlign(TextAlign.Start)
     }
@@ -94,21 +102,21 @@ export struct ProfileContent {
     if (this.viewModel.user.verifiedReason.trim().length > 0) {
       Text(this.viewModel.user.verifiedReason)
         .width('100%')
-        .fontSize($r('app.float.font_size_caption'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor(ThemeColorController.brand())
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .padding({ left: $r('app.float.space_m'), right: $r('app.float.space_m'),
-          top: $r('app.float.space_s'), bottom: $r('app.float.space_s') })
+        .padding({ left: $r('app.float.space_12'), right: $r('app.float.space_12'),
+          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
         .backgroundColor(ThemeColorController.soft())
-        .borderRadius($r('app.float.radius_small'))
+        .borderRadius($r('app.float.radius_media'))
     }
     if (this.viewModel.user.ipLocation.trim().length > 0 || this.hasProfileDetails()) {
-      Row({ space: $r('app.float.space_s') }) {
+      Row({ space: $r('app.float.space_8') }) {
         if (this.viewModel.user.ipLocation.trim().length > 0) {
           Text(this.viewModel.user.ipLocation)
             .layoutWeight(1)
-            .fontSize($r('app.float.font_size_caption'))
+            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('app.color.hm_text_secondary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -117,11 +125,14 @@ export struct ProfileContent {
         }
         if (this.hasProfileDetails()) {
           Button(this.detailsExpanded ? $r('app.string.profile_details_collapse') :
-            $r('app.string.profile_details_expand'))
+            $r('app.string.profile_details_expand')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
             .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .fontSize($r('app.float.font_size_caption'))
+            .fontSize($r('app.float.type_secondary_size'))
             .fontColor(ThemeColorController.brand())
-            .constraintSize({ minHeight: $r('app.float.button_height') })
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
             .flexShrink(1)
             .onClick((): void => {
               this.detailsExpanded = !this.detailsExpanded;
@@ -132,7 +143,7 @@ export struct ProfileContent {
       .alignItems(VerticalAlign.Center)
     }
     if (this.detailsExpanded && this.hasProfileDetails()) {
-      Column({ space: $r('app.float.space_m') }) {
+      Column({ space: $r('app.float.space_12') }) {
         if (this.viewModel.user.location.trim().length > 0) {
           this.detailRow($r('app.string.profile_location_label'), this.viewModel.user.location)
         }
@@ -154,12 +165,15 @@ export struct ProfileContent {
 
   @Builder
   profileActions() {
-    Row({ space: $r('app.float.space_s') }) {
+    Row({ space: $r('app.float.space_8') }) {
       if (authViewModel.loggedIn && this.viewModel.user.id !== authViewModel.userId) {
         Button(this.viewModel.user.following ? $r('app.string.profile_followed') :
-          $r('app.string.action_follow'))
+          $r('app.string.action_follow')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .layoutWeight(1)
-          .height($r('app.float.button_height'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
           .fontColor(this.viewModel.user.following ? ThemeColorController.brand() : $r('sys.color.white'))
           .backgroundColor(this.viewModel.user.following ? ThemeColorController.soft() :
             ThemeColorController.brand())
@@ -178,12 +192,13 @@ export struct ProfileContent {
 
   @Builder
   profileHeader() {
-    Column({ space: $r('app.float.space_m') }) {
+    Column({ space: $r('app.float.space_12') }) {
       if (this.viewModel.user.description.trim().length > 0) {
         SocialRichText({
           text: this.viewModel.user.description,
           entities: this.viewModel.user.descriptionEntities,
-          fontSize: $r('app.float.font_size_caption'),
+          fontSize: $r('app.float.type_secondary_size'),
+          lineHeight: $r('app.float.type_secondary_line_height'),
           fontColor: $r('app.color.hm_text_secondary'),
           maxLines: 2,
           brandColor: ThemeColorController.brand(),
@@ -196,41 +211,49 @@ export struct ProfileContent {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
-    .padding($r('app.float.space_l'))
+    .attributeModifier(new AppCardStyle(AppCardRole.CONTENT))
     .backgroundColor($r('app.color.hm_card_background'))
-    .borderRadius($r('app.float.radius_card'))
+    .borderRadius($r('app.float.radius_content_card'))
   }
 
   build() {
-    Column({ space: $r('app.float.space_m') }) {
+    Column({ space: $r('app.float.space_12') }) {
       if (this.viewModel.profileState === LoadState.LOADING && this.viewModel.posts.length === 0) {
         LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
       }
       if (this.viewModel.profileState === LoadState.ERROR) {
         if (this.viewModel.errorMessage.length > 0) {
-          Text(this.viewModel.errorMessage).fontColor($r('app.color.hm_error'))
+          Text(this.viewModel.errorMessage).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         } else {
-          Text($r('app.string.error_api_unavailable')).fontColor($r('app.color.hm_error'))
+          Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         }
-        Button($r('app.string.action_retry'))
+        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .onClick(() => this.viewModel.retry())
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       } else if (this.showHeader && this.viewModel.profileState === LoadState.READY) {
         this.profileHeader()
       }
       if (this.viewModel.postsState === LoadState.EMPTY) {
-        Text($r('app.string.empty_profile_posts'))
+        Text($r('app.string.empty_profile_posts')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_text_secondary'))
           .textAlign(TextAlign.Center)
           .width('100%')
-          .padding($r('app.float.space_xl'))
+          .padding($r('app.float.space_20'))
       } else if (this.viewModel.postsState === LoadState.ERROR) {
         Text(this.viewModel.postsErrorMessage.length > 0
-          ? this.viewModel.postsErrorMessage : $r('app.string.error_api_unavailable'))
+          ? this.viewModel.postsErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_error'))
-        Button($r('app.string.action_retry'))
+        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .onClick(() => this.viewModel.retry())
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }
     }.width('100%')
   }

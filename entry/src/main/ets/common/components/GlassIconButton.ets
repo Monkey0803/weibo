@@ -30,11 +30,11 @@ export struct GlassIconButton {
       stateEffect: !this.disabled
     }) {
       SymbolGlyph(this.icon)
-        .fontSize($r('app.float.action_glass_icon_size'))
+        .fontSize($r('app.float.icon_primary_size'))
         .fontColor([this.glyphColor()])
     }
-    .width($r('app.float.action_glass_size'))
-    .height($r('app.float.action_glass_size'))
+    .width($r('app.float.icon_button_size'))
+    .height($r('app.float.icon_button_size'))
     .padding(0)
     .backgroundColor($r('app.color.hm_action_glass_fill'))
     .backdropBlur(BlurStyle.COMPONENT_THICK)
@@ -42,7 +42,7 @@ export struct GlassIconButton {
       width: $r('app.float.action_glass_stroke'),
       color: $r('app.color.hm_action_glass_stroke')
     })
-    .borderRadius($r('app.float.action_glass_radius'))
+    .borderRadius($r('app.float.icon_button_radius'))
     .shadow({
       radius: $r('app.float.action_glass_shadow_radius'),
       color: $r('app.color.hm_action_glass_shadow'),
@@ -57,5 +57,6 @@ export struct GlassIconButton {
       }
     })
     .id(this.controlId)
+    .constraintSize({ minHeight: $r('app.float.control_min_height') })
   }
 }

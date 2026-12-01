@@ -1,50 +1,105 @@
 /*
- * DeviceService.ets — 代码侧的多设备断点（@ObservedV2）。
+ * DeviceService.ets — 主窗口尺寸与代码侧断点（@ObservedV2）。
  *
- * `ResponsiveContent` 用 GridRow/GridCol 断点做**声明式**收窄；但在**代码里**要按断点切换结构
- * （例如宽屏用侧栏替掉底部页签）就需要一个可观察的布尔值 —— 用 UIContext 的 mediaquery 监听
- * 宽屏条件，以 vp 为单位，免去 px/vp 换算。
- *
- * 注意用 `uiContext.getMediaQuery().matchMediaSync(...)`：全局 `@ohos.mediaquery.matchMediaSync`
- * 自 API 18 起已废弃。由**外壳（Index）单独持有** start/stop，其他页面只读 `wide`，
- * 避免子页面 stop() 把外壳的订阅停掉。
+ * `ResponsiveContent` 继续使用 GridRow 声明式断点；需要在代码中切换结构或按窗口高度
+ * 约束媒体时，统一读取这里的 vp 尺寸。订阅由 EntryAbility 持有，旋转、折叠、分屏和
+ * 悬浮窗缩放都走同一条 windowSizeChange 更新链路。
  */
 
-import { UIContext, mediaquery } from '@kit.ArkUI';
+import { window } from '@kit.ArkUI';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BreakpointConstants } from '../common/constants/BreakpointConstants';
+import { CommonConstants } from '../common/constants/CommonConstants';
+
+const DOMAIN: number = 0x0000;
+const TAG: string = 'DeviceService';
 
 @ObservedV2
 export class DeviceService {
+  @Trace windowWidthVp: number = 0;
+  @Trace windowHeightVp: number = 0;
   /** 窗口是否达到「宽屏」断点（>= 840vp：平板 / 横屏 / 折叠展开）。 */
   @Trace wide: boolean = false;
-  private listener: mediaquery.MediaQueryListener | undefined = undefined;
+  private mainWindow: window.Window | undefined = undefined;
+  private resizeTimer: number | undefined = undefined;
 
-  /** 只应由外壳调用一次。 */
-  start(uiContext: UIContext): void {
-    if (this.listener !== undefined) {
-      return;
+  /** 只应由 EntryAbility 对主窗口调用。 */
+  attach(mainWindow: window.Window): void {
+    this.detach();
+    this.mainWindow = mainWindow;
+    try {
+      const rect: window.Rect = mainWindow.getWindowProperties().windowRect;
+      this.applyWindowSize({ width: rect.width, height: rect.height });
+    } catch (err) {
+      const error: BusinessError = err as BusinessError;
+      hilog.error(DOMAIN, TAG, 'read initial window size failed: %{public}d', error.code);
     }
-    const listener: mediaquery.MediaQueryListener =
-      uiContext.getMediaQuery().matchMediaSync(BreakpointConstants.WIDE_MEDIA_QUERY);
-    this.listener = listener;
-    this.wide = listener.matches;
-    listener.on('change', onWideChange);
+    try {
+      mainWindow.on('windowSizeChange', onWindowSizeChange);
+    } catch (err) {
+      const error: BusinessError = err as BusinessError;
+      hilog.error(DOMAIN, TAG, 'windowSizeChange listen failed: %{public}d', error.code);
+    }
   }
 
-  /** 与 start 成对，只应由外壳调用。 */
-  stop(): void {
-    const listener: mediaquery.MediaQueryListener | undefined = this.listener;
-    if (listener !== undefined) {
-      listener.off('change');
-      this.listener = undefined;
+  /** 与 attach 成对，只应由 EntryAbility 调用。 */
+  detach(): void {
+    if (this.resizeTimer !== undefined) {
+      clearTimeout(this.resizeTimer);
+      this.resizeTimer = undefined;
+    }
+    const mainWindow: window.Window | undefined = this.mainWindow;
+    if (mainWindow !== undefined) {
+      try {
+        mainWindow.off('windowSizeChange', onWindowSizeChange);
+      } catch (err) {
+        const error: BusinessError = err as BusinessError;
+        hilog.error(DOMAIN, TAG, 'windowSizeChange off failed: %{public}d', error.code);
+      }
+    }
+    this.mainWindow = undefined;
+  }
+
+  /** 连续拖拽自由窗口时合并高频事件。 */
+  scheduleWindowSize(size: window.Size): void {
+    if (this.resizeTimer !== undefined) {
+      clearTimeout(this.resizeTimer);
+    }
+    const pendingSize: window.Size = { width: size.width, height: size.height };
+    this.resizeTimer = setTimeout(() => {
+      this.resizeTimer = undefined;
+      this.applyWindowSize(pendingSize);
+    }, CommonConstants.WINDOW_SIZE_DEBOUNCE_MS);
+  }
+
+  private applyWindowSize(size: window.Size): void {
+    const mainWindow: window.Window | undefined = this.mainWindow;
+    if (mainWindow === undefined) {
+      return;
+    }
+    try {
+      const widthVp: number = mainWindow.getUIContext().px2vp(size.width);
+      const heightVp: number = mainWindow.getUIContext().px2vp(size.height);
+      const nextWide: boolean = widthVp >= BreakpointConstants.WIDE_MIN_WIDTH_VP;
+      if (this.windowWidthVp !== widthVp) {
+        this.windowWidthVp = widthVp;
+      }
+      if (this.windowHeightVp !== heightVp) {
+        this.windowHeightVp = heightVp;
+      }
+      if (this.wide !== nextWide) {
+        this.wide = nextWide;
+      }
+    } catch (err) {
+      const error: BusinessError = err as BusinessError;
+      hilog.error(DOMAIN, TAG, 'convert window size failed: %{public}d', error.code);
     }
   }
 }
 
-/** 全局唯一实例。 */
 export const deviceService: DeviceService = new DeviceService();
 
-/** 回调写在类外，避免模块级函数里的 this。 */
-function onWideChange(result: mediaquery.MediaQueryResult): void {
-  deviceService.wide = result.matches;
+function onWindowSizeChange(size: window.Size): void {
+  deviceService.scheduleWindowSize(size);
 }

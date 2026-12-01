@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { ImagePreviewRouteParam } from '../model/WeiboModels';
 import { safeArea } from '../service/SafeAreaController';
 import { CommonConstants } from '../common/constants/CommonConstants';
@@ -56,13 +57,17 @@ struct WeiboPreviewImageItem {
   build() {
     Stack({ alignContent: Alignment.Center }) {
       if (this.loadFailed || this.imageUrl.length === 0) {
-        Column({ space: $r('app.float.space_m') }) {
+        Column({ space: $r('app.float.space_12') }) {
           Text($r('app.string.media_load_failed'))
-            .fontSize($r('app.float.font_size_body'))
+            .attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('sys.color.white'))
-          Button($r('app.string.image_retry'))
+          Button($r('app.string.image_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
             .buttonStyle(ButtonStyleMode.NORMAL)
             .onClick(() => this.retry())
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
         }
       } else {
         if (this.animationEnabled && AnimatedImageService.isCandidate(this.imageUrl)) {
@@ -189,27 +194,29 @@ export struct ImagePreviewTitle {
 
   build() {
     Row() {
-      Blank().width($r('app.float.preview_control_size'))
+      Blank().width($r('app.float.icon_button_size'))
       Blank()
       Text($r('app.string.image_preview_position', this.currentIndex + 1, this.routeParam.imageUrls.length))
-        .fontSize($r('app.float.font_size_caption'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('sys.color.white'))
-        .textShadow({ radius: 3, color: '#B3000000', offsetX: 0, offsetY: 1 })
+        .textShadow({ radius: $r('app.float.media_text_shadow_radius'),
+          color: $r('app.color.hm_scrim'), offsetX: 0, offsetY: $r('app.float.stroke_width') })
       Blank()
       Button() {
         SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_size_small'))
+          .fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([$r('sys.color.white')])
       }
-      .width($r('app.float.preview_control_size'))
-      .height($r('app.float.preview_control_size'))
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .backgroundColor(Color.Transparent)
       .accessibilityText($r('app.string.action_more'))
       .bindMenu(this.ImageMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
   }
 }
 
@@ -318,7 +325,7 @@ export struct ImagePreviewView {
       })
     } else {
       Text($r('app.string.media_load_failed'))
-        .fontSize($r('app.float.font_size_body'))
+        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('sys.color.white'))
         .textAlign(TextAlign.Center)
         .width('100%')
@@ -353,28 +360,29 @@ export struct ImagePreviewView {
 
   @Builder
   BottomControls() {
-    Row({ space: $r('app.float.space_l') }) {
+    Row({ space: $r('app.float.space_16') }) {
       Button() {
         SymbolGlyph($r('sys.symbol.xmark'))
-          .fontSize($r('app.float.action_glass_icon_size'))
+          .fontSize($r('app.float.icon_primary_size'))
           .fontColor([ThemeColorController.brand()])
       }
-      .width($r('app.float.action_glass_size'))
-      .height($r('app.float.action_glass_size'))
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       .padding(0)
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .backgroundColor(Color.Transparent)
       .accessibilityText($r('app.string.action_close'))
       .onClick(() => this.close())
       .id('image-preview-close')
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
         SymbolGlyph($r('sys.symbol.square_and_arrow_down'))
-          .fontSize($r('app.float.action_glass_icon_size'))
+          .fontSize($r('app.float.icon_primary_size'))
           .fontColor([this.currentUrl().length === 0 || this.mediaActions.busy()
             ? $r('app.color.hm_text_secondary') : ThemeColorController.brand()])
       }
-      .width($r('app.float.action_glass_size'))
-      .height($r('app.float.action_glass_size'))
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       .padding(0)
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .backgroundColor(Color.Transparent)
@@ -382,6 +390,7 @@ export struct ImagePreviewView {
       .enabled(this.currentUrl().length > 0 && !this.mediaActions.busy())
       .onClick(() => this.saveImage())
       .id('image-preview-save')
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width($r('app.float.preview_action_bar_width'))
     .height($r('app.float.preview_action_bar_height'))

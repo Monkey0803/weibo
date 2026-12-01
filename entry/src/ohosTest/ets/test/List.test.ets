@@ -1,3 +1,4 @@
+import uiTypographyMetricsTest from './UiTypographyMetrics.test';
 import settingsOptionsTest from './SettingsOptions.test';
 import materialMapTest from './MaterialMap.test';
 import imageSupportTest from './ImageSupport.test';
@@ -60,4 +61,5 @@ export default function testsuite() {
   directMessageRequestPolicyTest();
   weiboDirectMessageParserTest();
   feedViewModelTest();
+  uiTypographyMetricsTest();
 }

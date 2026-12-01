@@ -60,14 +60,15 @@ export struct ProfileMenuButton {
   build() {
     Button() {
       SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-        .fontSize($r('app.float.icon_size_small'))
+        .fontSize($r('app.float.icon_disclosure_size'))
         .fontColor([$r('app.color.hm_text_secondary')])
     }
     .buttonStyle(ButtonStyleMode.TEXTUAL)
-    .width($r('app.float.button_height'))
-    .height($r('app.float.button_height'))
+    .width($r('app.float.control_min_height'))
+    .height($r('app.float.control_min_height'))
     .accessibilityText($r('app.string.action_more'))
     .bindMenu(this.ProfileMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
     .bindContextMenu(this.ProfileMenu(), ResponseType.LongPress)
+    .constraintSize({ minHeight: $r('app.float.control_min_height') })
   }
 }

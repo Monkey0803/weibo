@@ -20,12 +20,14 @@ export struct AppSearch {
 
   private searchSymbol(): SymbolGlyphModifier {
     const symbol: SymbolGlyphModifier = new SymbolGlyphModifier($r('sys.symbol.magnifyingglass'));
+    symbol.fontSize($r('app.float.icon_primary_size'));
     symbol.fontColor([this.materialActive() ? $r('sys.color.font_secondary') : ThemeColorController.brand()]);
     return symbol;
   }
 
   private clearSymbol(): SymbolGlyphModifier {
     const symbol: SymbolGlyphModifier = new SymbolGlyphModifier($r('sys.symbol.xmark_circle_fill'));
+    symbol.fontSize($r('app.float.icon_primary_size'));
     symbol.fontColor([this.materialActive() ? $r('sys.color.font_primary') : ThemeColorController.brand()]);
     return symbol;
   }
@@ -34,11 +36,13 @@ export struct AppSearch {
   SearchField(background: ResourceColor) {
     Search({ value: this.text, placeholder: this.placeholder, controller: this.controller })
       .width('100%')
-      .height($r('app.float.title_search_height'))
-      .borderRadius($r('app.float.radius_card'))
+      .constraintSize({ minHeight: this.useImmersiveMaterial ? $r('app.float.search_title_height') :
+        $r('app.float.search_min_height') })
+      .borderRadius($r('app.float.radius_control'))
       .backgroundColor(background)
       .placeholderColor(this.materialActive() ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary'))
-      .textFont({ size: $r('app.float.font_size_body') })
+      .textFont({ size: $r('app.float.type_body_size') })
+      .placeholderFont({ size: $r('app.float.type_secondary_size') })
       .fontColor(this.materialActive() ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'))
       .caretStyle({ color: ThemeColorController.brand() })
       .selectedBackgroundColor(ThemeColorController.soft())
@@ -56,9 +60,10 @@ export struct AppSearch {
         this.SearchField(Color.Transparent)
       }
       .width('100%')
-      .height($r('app.float.title_search_height'))
+      .constraintSize({ minHeight: this.useImmersiveMaterial ? $r('app.float.search_title_height') :
+        $r('app.float.search_min_height') })
       .backgroundColor($r('app.color.hm_search_background'))
-      .borderRadius($r('app.float.radius_card'))
+      .borderRadius($r('app.float.radius_control'))
       .systemMaterial(MaterialController.glassMaterial(appSettings.immersiveOn))
     } else {
       this.SearchField($r('app.color.hm_search_background'))

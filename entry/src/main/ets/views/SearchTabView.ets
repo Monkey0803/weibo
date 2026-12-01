@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, WeiboPost } from '../model/WeiboModels';
 import { searchViewModel } from '../viewmodel/SearchViewModel';
 import { scrollers } from '../service/ScrollerRegistry';
@@ -37,37 +38,45 @@ export struct SearchTabView {
       Column() {
         Row().height(safeArea.contentTopInsetVp)
         Row().height($r('app.float.search_title_segment_height'))
-          .margin({ bottom: $r('app.float.space_l') })
+          .margin({ bottom: $r('app.float.space_16') })
         if (searchViewModel.state === LoadState.LOADING) {
-          Row({ space: $r('app.float.space_s') }) {
+          Row({ space: $r('app.float.space_8') }) {
             LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
             Text(searchViewModel.showingPreviousResults
-              ? $r('app.string.search_showing_previous') : $r('app.string.loading'))
+              ? $r('app.string.search_showing_previous') : $r('app.string.loading')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
               .fontColor($r('app.color.hm_text_secondary'))
           }
         } else if (searchViewModel.state === LoadState.EMPTY) {
-          Column({ space: $r('app.float.space_s') }) {
-            Text($r('app.string.empty_search')).fontColor($r('app.color.hm_text_secondary')).width('100%')
+          Column({ space: $r('app.float.space_8') }) {
+            Text($r('app.string.empty_search')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary')).width('100%')
             if (searchViewModel.manualMoreRequired) {
-              Button($r('app.string.search_continue_topic'))
+              Button($r('app.string.search_continue_topic')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+                .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+                .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                  top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
                 .buttonStyle(ButtonStyleMode.TEXTUAL)
                 .onClick(() => searchViewModel.continueFilteredSearch())
+              .constraintSize({ minHeight: $r('app.float.control_min_height') })
             }
           }.width('100%')
         } else if (searchViewModel.state === LoadState.ERROR) {
           if (searchViewModel.errorMessage.length > 0) {
-            Text(searchViewModel.errorMessage).fontColor($r('app.color.hm_error')).width('100%')
+            Text(searchViewModel.errorMessage).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error')).width('100%')
           } else {
-            Text($r('app.string.error_api_unavailable')).fontColor($r('app.color.hm_error')).width('100%')
+            Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error')).width('100%')
           }
           if (searchViewModel.showingPreviousResults) {
-            Text($r('app.string.search_previous_results'))
+            Text($r('app.string.search_previous_results')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
               .fontColor($r('app.color.hm_text_secondary'))
               .width('100%')
           }
-          Button($r('app.string.action_retry'))
+          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .onClick(() => searchViewModel.search(searchViewModel.keyword))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
         }
       }.width('100%')
     }
@@ -83,7 +92,7 @@ export struct SearchTabView {
   private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
     if (post) {
       WeiboPostCard({ post: post, navPathStack: this.navPathStack, scrolling: scrolling })
-        .margin({ bottom: $r('app.float.space_m') })
+        .margin({ bottom: $r('app.float.space_12') })
         .onAreaChange((_oldArea: Area, newArea: Area) => this.singlePostHeightVp = Number(newArea.height))
     }
   }
@@ -95,28 +104,36 @@ export struct SearchTabView {
     }
     if (searchViewModel.loadingMore) {
       ListItem() {
-        Row({ space: $r('app.float.space_s') }) {
+        Row({ space: $r('app.float.space_8') }) {
           LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-          Text($r('app.string.loading_more')).fontColor($r('app.color.hm_text_secondary'))
+          Text($r('app.string.loading_more')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary'))
         }.width('100%').justifyContent(FlexAlign.Center)
       }
     } else if (searchViewModel.loadMoreFailed) {
       ListItem() {
-        Column({ space: $r('app.float.space_s') }) {
+        Column({ space: $r('app.float.space_8') }) {
           Text(searchViewModel.loadMoreErrorMessage.length > 0
-            ? searchViewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable'))
+            ? searchViewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error'))
             .textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
             .onClick(() => searchViewModel.loadMore())
-        }.width('100%').padding($r('app.float.space_m'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        }.width('100%').padding($r('app.float.space_12'))
       }
     } else if (searchViewModel.manualMoreRequired && searchViewModel.posts.length > 0) {
       ListItem() {
-        Button($r('app.string.search_continue_topic'))
+        Button($r('app.string.search_continue_topic')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .width('100%')
           .onClick(() => searchViewModel.continueFilteredSearch())
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }
     }
   }
@@ -153,9 +170,9 @@ export struct SearchTabView {
             onTap: () => this.scrollToTop()
           })
             .margin({
-              left: $r('app.float.space_l'),
-              right: $r('app.float.space_l'),
-              bottom: deviceService.wide ? $r('app.float.space_l') : safeArea.contentBottomInsetVp
+              left: $r('app.float.space_16'),
+              right: $r('app.float.space_16'),
+              bottom: deviceService.wide ? $r('app.float.space_16') : safeArea.contentBottomInsetVp
             })
         }
       }

@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { UserRouteParam, WeiboPost } from '../model/WeiboModels';
 import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
 import { CommonConstants } from '../common/constants/CommonConstants';
@@ -29,15 +30,15 @@ export struct ProfilePageView {
   @Builder
   private listLeadingContent() {
     ListItem() {
-      Column({ space: $r('app.float.space_m') }) {
-        Row().height(safeArea.contentTopInsetVp).margin({ bottom: $r('app.float.space_xs') })
+      Column({ space: $r('app.float.space_12') }) {
+        Row().height(safeArea.contentTopInsetVp).margin({ bottom: $r('app.float.space_4') })
         ProfileContent({
           viewModel: this.viewModel,
           navPathStack: this.navPathStack
         })
       }.width('100%')
     }
-    .margin({ bottom: $r('app.float.space_m') })
+    .margin({ bottom: $r('app.float.space_12') })
   }
 
   @Builder
@@ -49,7 +50,7 @@ export struct ProfilePageView {
   private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
     if (post) {
       WeiboPostCard({ post: post, navPathStack: this.navPathStack, scrolling: scrolling })
-        .margin({ bottom: $r('app.float.space_m') })
+        .margin({ bottom: $r('app.float.space_12') })
     }
   }
 
@@ -60,15 +61,19 @@ export struct ProfilePageView {
     }
     if (this.viewModel.loadingMore) {
       ListItem() {
-        Row({ space: $r('app.float.space_s') }) {
+        Row({ space: $r('app.float.space_8') }) {
           LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-          Text($r('app.string.loading_more')).fontColor($r('app.color.hm_text_secondary'))
-        }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_m'))
+          Text($r('app.string.loading_more')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary'))
+        }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_12'))
       }
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() {
-        Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL).width('100%')
+        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL).width('100%')
           .onClick(() => this.viewModel.loadMore())
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }
     }
   }

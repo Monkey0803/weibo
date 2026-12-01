@@ -1,3 +1,7 @@
+import { AdaptiveLayoutMetrics } from '../../service/AdaptiveLayoutMetrics';
+import { deviceService } from '../../service/DeviceService';
+import { appTypographyMetrics } from '../styles/AppTypographyMetrics';
+import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
 /** 可复用的确认弹窗内容，由调用方通过 PromptAction 放入系统弹窗背板。 */
 @ComponentV2
 export struct AppConfirmDialog {
@@ -10,29 +14,44 @@ export struct AppConfirmDialog {
   @Local actionTaken: boolean = false;
 
   build() {
-    Column({ space: $r('app.float.space_l') }) {
+    Column({ space: $r('app.float.space_16') }) {
       Text(this.title)
-        .fontSize($r('app.float.font_size_title'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECTION))
         .fontWeight(FontWeight.Medium)
+        .maxLines(2)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .fontColor($r('app.color.hm_text_primary'))
         .width('100%')
-      Text(this.message)
-        .fontSize($r('app.float.font_size_body'))
-        .fontColor($r('app.color.hm_text_secondary'))
-        .width('100%')
-      Row({ space: $r('app.float.space_m') }) {
-        Button(this.cancelLabel)
+      Scroll() {
+        Text(this.message)
+          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
+          .fontColor($r('app.color.hm_text_secondary'))
+          .width('100%')
+      }
+      .width('100%')
+      .constraintSize({ maxHeight: appTypographyMetrics.dialogMessageMaxHeight(this.getUIContext(),
+        AdaptiveLayoutMetrics.dialogMaxHeight(deviceService.windowHeightVp)) })
+      .scrollBar(BarState.Auto)
+      .align(Alignment.TopStart)
+      Row({ space: $r('app.float.space_12') }) {
+        Button(this.cancelLabel).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .layoutWeight(1)
-          .height($r('app.float.button_height'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
           .onClick(() => {
             if (!this.actionTaken) {
               this.actionTaken = true;
               this.onCancel();
             }
           })
-        Button(this.confirmLabel)
+        Button(this.confirmLabel).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .layoutWeight(1)
-          .height($r('app.float.button_height'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
           .onClick(() => {
             if (!this.actionTaken) {
               this.actionTaken = true;
@@ -43,6 +62,6 @@ export struct AppConfirmDialog {
       .width('100%')
     }
     .width('100%')
-    .padding($r('app.float.space_xl'))
+    .padding($r('app.float.space_20'))
   }
 }

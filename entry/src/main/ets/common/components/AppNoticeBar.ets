@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
 import { NoticeKind, noticeIcon } from '../../service/NotificationService';
 import { ThemeColorController } from '../../service/ThemeColorController';
 
@@ -18,41 +19,46 @@ export struct AppNoticeBar {
   }
 
   build() {
-    Row({ space: $r('app.float.space_m') }) {
+    Row({ space: $r('app.float.space_12') }) {
       Stack({ alignContent: Alignment.Center }) {
         SymbolGlyph(noticeIcon(this.kind))
-          .fontSize($r('app.float.icon_size'))
+          .fontSize($r('app.float.icon_primary_size'))
           .fontColor([this.iconColor()])
       }
-      .width($r('app.float.preview_control_size'))
-      .height($r('app.float.preview_control_size'))
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       Text(this.message)
-        .fontSize($r('app.float.font_size_body'))
+        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('app.color.hm_text_primary'))
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .layoutWeight(1)
       if (this.actionText !== undefined) {
-        Button(this.actionText)
+        Button(this.actionText).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .fontColor(ThemeColorController.brand())
           .onClick(() => { this.onAction(); })
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }
       Button() {
         SymbolGlyph($r('sys.symbol.xmark'))
-          .fontSize($r('app.float.icon_size_small'))
+          .fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([$r('app.color.hm_text_secondary')])
       }
-      .width($r('app.float.preview_control_size'))
-      .height($r('app.float.preview_control_size'))
+      .width($r('app.float.icon_button_size'))
+      .height($r('app.float.icon_button_size'))
       .padding(0)
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .backgroundColor(Color.Transparent)
       .accessibilityText($r('app.string.action_close'))
       .onClick(() => { this.onClose(); })
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
-    .padding($r('app.float.space_m'))
+    .padding($r('app.float.space_12'))
     .alignItems(VerticalAlign.Center)
   }
 }

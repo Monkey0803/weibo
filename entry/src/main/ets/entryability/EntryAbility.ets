@@ -1,9 +1,11 @@
+import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { safeArea } from '../service/SafeAreaController';
 import { fullscreenSystemBars } from '../service/FullscreenSystemBarController';
+import { deviceService } from '../service/DeviceService';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'HdsEntry';
@@ -27,6 +29,7 @@ export default class EntryAbility extends UIAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    appTypographyMetrics.fontScale = this.context.config.fontSizeScale ?? 1;
     // 主题由设置页控制；这里先跟随系统，恢复订阅后由 ThemeController 覆盖。
     try {
       this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
@@ -49,12 +52,14 @@ export default class EntryAbility extends UIAbility {
       });
       // 全屏沉浸：读取系统状态栏 / 导航条高度，供页面内容与悬浮页签栏动态避让。
       safeArea.attach(this.context, mainWindow);
+      deviceService.attach(mainWindow);
       // 窗口底色与页面主题一致，避免启动和页面切换时闪出错误颜色。
       this.updateWindowBackground();
     });
   }
 
-  onConfigurationUpdate(_newConfig: Configuration): void {
+  onConfigurationUpdate(configuration: Configuration): void {
+    appTypographyMetrics.fontScale = configuration.fontSizeScale ?? appTypographyMetrics.fontScale;
     this.updateWindowBackground();
   }
 
@@ -63,8 +68,15 @@ export default class EntryAbility extends UIAbility {
     this.onWindowStageCreate(windowStage);
   }
 
+  onWindowStageDestroy(): void {
+    deviceService.detach();
+    safeArea.detach();
+    this.mainWindow = undefined;
+  }
+
   onDestroy(): void {
     fullscreenSystemBars.reset();
+    deviceService.detach();
     safeArea.detach();
     this.mainWindow = undefined;
     hilog.info(DOMAIN, TAG, 'onDestroy');

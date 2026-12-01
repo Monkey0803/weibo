@@ -99,7 +99,7 @@ export class SafeAreaController {
   /** 界面尺寸不硬编码在 .ets 里：从 resources 的 float 读取。 */
   private readFloat(context: common.Context, res: Resource): number {
     try {
-      return context.resourceManager.getNumber(res.id);
+      return this.mainWindow?.getUIContext().px2vp(context.resourceManager.getNumber(res.id)) ?? 0;
     } catch (err) {
       const error: BusinessError = err as BusinessError;
       hilog.error(DOMAIN, TAG, 'read float failed: %{public}d', error.code);

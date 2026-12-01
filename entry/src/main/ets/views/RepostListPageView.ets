@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, RepostListRouteParam, WeiboPost } from '../model/WeiboModels';
 import { RepostListViewModel } from '../viewmodel/RepostListViewModel';
 import { scrollers } from '../service/ScrollerRegistry';
@@ -23,17 +24,21 @@ export struct RepostListPageView {
   @Builder
   private listLeadingContent() {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
-      .margin({ bottom: $r('app.float.space_l') })
+      .margin({ bottom: $r('app.float.space_16') })
     if (this.viewModel.state === LoadState.LOADING) {
       ListItem() {
         Row() { LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size')) }
-          .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_xl'))
+          .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_20'))
       }
     } else if (this.viewModel.state === LoadState.EMPTY) {
-      ListItem() { Text($r('app.string.empty_reposts')).width('100%').textAlign(TextAlign.Center) }
+      ListItem() { Text($r('app.string.empty_reposts')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).width('100%').textAlign(TextAlign.Center) }
     } else if (this.viewModel.state === LoadState.ERROR) {
-      ListItem() { Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
-        .width('100%').onClick(() => this.viewModel.load(this.routeParam.postId)) }
+      ListItem() { Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+                     .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+                     .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                       top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+        .width('100%').onClick(() => this.viewModel.load(this.routeParam.postId))
+                   .constraintSize({ minHeight: $r('app.float.control_min_height') }) }
     }
   }
 
@@ -46,7 +51,7 @@ export struct RepostListPageView {
   private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
     if (post) {
       WeiboPostCard({ post: post, navPathStack: this.navPathStack, scrolling: scrolling })
-        .margin({ bottom: $r('app.float.space_m') })
+        .margin({ bottom: $r('app.float.space_12') })
         .onAreaChange((_oldArea: Area, newArea: Area) => this.singlePostHeightVp = Number(newArea.height))
     }
   }
@@ -58,20 +63,24 @@ export struct RepostListPageView {
     }
     if (this.viewModel.loadingMore) {
       ListItem() {
-        Row({ space: $r('app.float.space_s') }) {
+        Row({ space: $r('app.float.space_8') }) {
           LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-          Text($r('app.string.loading_more')).fontColor($r('app.color.hm_text_secondary'))
-        }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_m'))
+          Text($r('app.string.loading_more')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary'))
+        }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_12'))
       }
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() {
-        Column({ space: $r('app.float.space_s') }) {
+        Column({ space: $r('app.float.space_8') }) {
           Text(this.viewModel.loadMoreErrorMessage.length > 0
-            ? this.viewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable'))
+            ? this.viewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
             .onClick(() => this.viewModel.loadMore())
-        }.width('100%').padding($r('app.float.space_m'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        }.width('100%').padding($r('app.float.space_12'))
       }
     }
   }

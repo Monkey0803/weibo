@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { CommentLoadMode, LoadState, PostRouteParam,
   UserRouteParam, WeiboComment,
   WeiboPost, WeiboUser } from '../model/WeiboModels';
@@ -156,7 +157,7 @@ export struct DetailPageView {
     };
     const style: HdsTabsFloatingStyle = {
       barWidth: barWidth,
-      barSideMargin: $r('app.float.space_l'),
+      barSideMargin: $r('app.float.space_16'),
       barBottomMargin: safeArea.bottomInsetVp,
       gradientMask: { maskColor: Color.Transparent },
       lightColor: ThemeColorController.brand(),
@@ -168,7 +169,7 @@ export struct DetailPageView {
 
   @Builder
   commentComposer() {
-    Row({ space: $r('app.float.space_s') }) {
+    Row({ space: $r('app.float.space_8') }) {
       Stack({ alignContent: Alignment.End }) {
         TextArea({ text: this.commentText, placeholder: $r('app.string.comment_hint') })
           .id(COMMENT_INPUT_ID)
@@ -180,34 +181,34 @@ export struct DetailPageView {
           .textOverflow(TextOverflow.Clip)
           .maxLines(4, { overflowMode: MaxLinesMode.SCROLL })
           .barState(BarState.Auto)
-          .fontSize($r('app.float.font_size_body'))
+          .fontSize($r('app.float.type_body_size'))
           .fontColor(this.materialActive() ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'))
           .placeholderColor(this.materialActive()
             ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary'))
           .caretColor(ThemeColorController.brand())
           .padding({
-            left: $r('app.float.space_m'),
-            right: $r('app.float.button_height'),
-            top: $r('app.float.space_s'),
-            bottom: $r('app.float.space_s')
+            left: $r('app.float.space_12'),
+            right: $r('app.float.control_min_height'),
+            top: $r('app.float.space_8'),
+            bottom: $r('app.float.space_8')
           })
           .constraintSize({
-            minHeight: $r('app.float.input_height'),
+            minHeight: $r('app.float.input_min_height'),
             maxHeight: $r('app.float.detail_comment_input_max_height')
           })
           .width('100%')
           .backgroundColor(this.materialActive() ? Color.Transparent : $r('app.color.hm_card_background'))
-          .borderRadius($r('app.float.radius_small'))
+          .borderRadius($r('app.float.radius_media'))
         if (this.commentText.length > 0) {
           Button() {
             SymbolGlyph($r('sys.symbol.xmark_circle_fill'))
-              .fontSize($r('app.float.icon_size_small'))
+              .fontSize($r('app.float.icon_disclosure_size'))
               .fontColor([this.materialActive()
                 ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary')])
           }
           .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .width($r('app.float.button_height'))
-          .height($r('app.float.button_height'))
+          .width($r('app.float.control_min_height'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
           .accessibilityText($r('app.string.action_clear_comment'))
           .onClick(() => this.commentText = '')
         }
@@ -215,21 +216,21 @@ export struct DetailPageView {
       .layoutWeight(1)
       Button() {
         SymbolGlyph($r('sys.symbol.paperplane_fill'))
-          .fontSize($r('app.float.icon_size_small'))
+          .fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([this.canSendComment()
             ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')])
       }
         .buttonStyle(ButtonStyleMode.TEXTUAL)
-        .width($r('app.float.button_height'))
-        .height($r('app.float.button_height'))
+        .width($r('app.float.control_min_height'))
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
         .enabled(this.canSendComment())
         .accessibilityText($r('app.string.action_send'))
         .onClick(() => this.sendComment())
     }
     .width('100%')
-    .padding($r('app.float.space_s'))
+    .padding($r('app.float.space_8'))
     .alignItems(VerticalAlign.Center)
-    .borderRadius($r('app.float.radius_small'))
+    .borderRadius($r('app.float.radius_media'))
     .onAreaChange((_oldArea: Area, newArea: Area) => {
       const height: number = Number(newArea.height);
       if (height > 0 && height !== this.composerHeightVp) {
@@ -247,16 +248,16 @@ export struct DetailPageView {
 
   @Builder
   commentRow(comment: WeiboComment) {
-    Row({ space: $r('app.float.space_m') }) {
+    Row({ space: $r('app.float.space_12') }) {
       Image(comment.user.avatarUrl)
-        .width($r('app.float.detail_comment_avatar_size'))
-        .height($r('app.float.detail_comment_avatar_size'))
-        .borderRadius($r('app.float.detail_comment_avatar_size'))
+        .width($r('app.float.avatar_comment_size'))
+        .height($r('app.float.avatar_comment_size'))
+        .borderRadius('50%')
         .objectFit(ImageFit.Cover)
         .onClick(() => this.openUser(comment.user))
-      Column({ space: $r('app.float.space_xs') }) {
+      Column({ space: $r('app.float.space_4') }) {
         Text(comment.user.name)
-          .fontSize($r('app.float.font_size_caption'))
+          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.hm_text_secondary'))
           .onClick(() => this.openUser(comment.user))
@@ -267,101 +268,110 @@ export struct DetailPageView {
           navPathStack: this.navPathStack
         })
         Text(comment.createdAt)
-          .fontSize($r('app.float.font_size_metric'))
+          .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
           .fontColor($r('app.color.hm_text_secondary'))
         if (comment.replyCount > 0 || comment.replies.length > 0) {
           Button(comment.repliesLoaded ? (comment.repliesHasMore ? $r('app.string.action_load_more_replies') :
-            $r('app.string.replies_loaded')) : $r('app.string.action_view_replies', comment.replyCount))
+            $r('app.string.replies_loaded')) : $r('app.string.action_view_replies', comment.replyCount)).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .enabled(!comment.repliesLoading && (!comment.repliesLoaded || comment.repliesHasMore))
             .onClick(() => this.viewModel.loadReplies(comment))
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
         }
         ForEach(comment.replies, (reply: WeiboComment) => {
-          Column({ space: $r('app.float.space_xs') }) {
-            Text(reply.user.name).fontSize($r('app.float.font_size_metric'))
+          Column({ space: $r('app.float.space_4') }) {
+            Text(reply.user.name).attributeModifier(new AppTextStyle(AppTextRole.METADATA))
               .fontColor(ThemeColorController.brand())
               .onClick(() => this.openUser(reply.user))
             SocialRichText({
               text: reply.text,
               entities: reply.textEntities,
-              fontSize: $r('app.float.font_size_caption'),
+              fontSize: $r('app.float.type_secondary_size'),
+          lineHeight: $r('app.float.type_secondary_line_height'),
               fontColor: $r('app.color.hm_text_primary'),
               brandColor: ThemeColorController.brand(),
               navPathStack: this.navPathStack
             })
-          }.width('100%').alignItems(HorizontalAlign.Start).padding($r('app.float.space_s'))
-            .backgroundColor($r('app.color.hm_search_background')).borderRadius($r('app.float.radius_small'))
+          }.width('100%').alignItems(HorizontalAlign.Start).padding($r('app.float.space_8'))
+            .backgroundColor($r('app.color.hm_search_background')).borderRadius($r('app.float.radius_media'))
         }, (reply: WeiboComment) => reply.id)
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       Button() {
         SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_size_small'))
+          .fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([$r('app.color.hm_text_secondary')])
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.button_height'))
-      .height($r('app.float.button_height'))
+      .width($r('app.float.control_min_height'))
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       .accessibilityText($r('app.string.action_more'))
       .bindMenu(this.CommentMenu(comment), MaterialController.menuOptions(appSettings.immersiveOn))
     }
     .width('100%')
-    .padding({ top: $r('app.float.space_m'), bottom: $r('app.float.space_m') })
+    .padding({ top: $r('app.float.space_12'), bottom: $r('app.float.space_12') })
     .alignItems(VerticalAlign.Top)
     .bindContextMenu(this.CommentMenu(comment), ResponseType.LongPress)
   }
 
   @Builder
   commentsHeader() {
-    Column({ space: $r('app.float.space_xs') }) {
+    Column({ space: $r('app.float.space_4') }) {
       Row() {
         Text($r('app.string.comments_title'))
-          .fontSize($r('app.float.font_size_title'))
+          .attributeModifier(new AppTextStyle(AppTextRole.TITLE))
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.hm_text_primary'))
         Blank()
         Text(this.viewModel.post.commentsCount.toString())
-          .fontSize($r('app.float.font_size_caption'))
+          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor($r('app.color.hm_text_secondary'))
       }
       .width('100%')
       if (this.viewModel.commentLoadMode === CommentLoadMode.BASIC &&
         this.viewModel.commentsState !== LoadState.ERROR) {
         Text($r('app.string.comments_basic_sort_notice'))
-        .fontSize($r('app.float.font_size_caption'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('app.color.hm_text_secondary'))
         .width('100%')
       }
     }
     .width('100%')
-    .padding({ top: $r('app.float.space_s'), bottom: $r('app.float.space_s') })
+    .padding({ top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
   }
 
   @Builder
   commentsState() {
     if (this.viewModel.commentsState === LoadState.LOADING) {
-      Column({ space: $r('app.float.space_s') }) {
+      Column({ space: $r('app.float.space_8') }) {
         LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-        Text($r('app.string.loading')).fontColor($r('app.color.hm_text_secondary'))
+        Text($r('app.string.loading')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary'))
       }
       .width('100%')
-      .padding($r('app.float.space_xl'))
+      .padding($r('app.float.space_20'))
     } else if (this.viewModel.commentsState === LoadState.EMPTY) {
-      Text($r('app.string.empty_comments'))
+      Text($r('app.string.empty_comments')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('app.color.hm_text_secondary'))
         .textAlign(TextAlign.Center)
         .width('100%')
-        .padding($r('app.float.space_xl'))
+        .padding($r('app.float.space_20'))
     } else if (this.viewModel.commentsState === LoadState.ERROR) {
-      Column({ space: $r('app.float.space_s') }) {
-        Text($r('app.string.error_api_unavailable'))
+      Column({ space: $r('app.float.space_8') }) {
+        Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_error'))
           .textAlign(TextAlign.Center)
-        Button($r('app.string.action_retry'))
+        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .onClick(() => this.viewModel.loadComments())
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }
       .width('100%')
-      .padding($r('app.float.space_xl'))
+      .padding($r('app.float.space_20'))
     }
   }
 
@@ -369,7 +379,7 @@ export struct DetailPageView {
   commentList() {
     List({ scroller: scrollers.detail }) {
       ListItem() { Row().height(safeArea.contentTopInsetVp) }
-        .margin({ bottom: $r('app.float.space_l') })
+        .margin({ bottom: $r('app.float.space_16') })
       ListItem() {
         WeiboPostCard({
           post: this.viewModel.post,
@@ -379,7 +389,7 @@ export struct DetailPageView {
           onCommentRequested: (): void => this.scrollToComments()
         })
       }
-      .margin({ bottom: $r('app.float.space_xl') })
+      .margin({ bottom: $r('app.float.space_20') })
       .onAreaChange((_oldArea: Area, newArea: Area) => this.postHeightVp = Number(newArea.height))
       ListItem() { this.commentsHeader() }
         .onAreaChange((_oldArea: Area, newArea: Area) => this.commentsHeaderHeightVp = Number(newArea.height))
@@ -397,28 +407,32 @@ export struct DetailPageView {
       }, (comment: WeiboComment) => comment.id)
       if (this.viewModel.loadingMoreComments) {
         ListItem() {
-          Row({ space: $r('app.float.space_s') }) {
+          Row({ space: $r('app.float.space_8') }) {
             LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-            Text($r('app.string.loading_more')).fontColor($r('app.color.hm_text_secondary'))
-          }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_m'))
+            Text($r('app.string.loading_more')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary'))
+          }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_12'))
         }
       } else if (this.viewModel.loadMoreCommentsFailed) {
         ListItem() {
-          Column({ space: $r('app.float.space_s') }) {
+          Column({ space: $r('app.float.space_8') }) {
             Text(this.viewModel.loadMoreCommentsError.length > 0
-              ? this.viewModel.loadMoreCommentsError : $r('app.string.error_api_unavailable'))
+              ? this.viewModel.loadMoreCommentsError : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
               .fontColor($r('app.color.hm_error'))
               .textAlign(TextAlign.Center)
-            Button($r('app.string.action_retry'))
+            Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
               .buttonStyle(ButtonStyleMode.TEXTUAL)
               .onClick(() => this.viewModel.loadMoreComments())
-          }.width('100%').padding($r('app.float.space_m'))
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          }.width('100%').padding($r('app.float.space_12'))
         }
       }
     }
     .width('100%')
     .height('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
     .contentEndOffset(Math.max(this.composerHeightVp + safeArea.bottomInsetVp,
       this.viewModel.comments.length === 0
         ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
@@ -464,8 +478,8 @@ export struct DetailPageView {
       }
       .width('100%')
       .padding({
-        left: $r('app.float.space_l'),
-        right: $r('app.float.space_l'),
+        left: $r('app.float.space_16'),
+        right: $r('app.float.space_16'),
         bottom: safeArea.bottomInsetVp
       })
     }

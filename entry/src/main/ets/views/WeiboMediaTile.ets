@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { AnimatedImageService } from '../service/AnimatedImageService';
 import { AnimatedNetworkImage } from './AnimatedNetworkImage';
 
@@ -25,13 +26,17 @@ export struct WeiboMediaTile {
   build() {
     Stack({ alignContent: Alignment.Center }) {
       if (this.loadFailed || this.imageUrl.length === 0) {
-        Column({ space: $r('app.float.space_s') }) {
+        Column({ space: $r('app.float.space_8') }) {
           Text($r('app.string.media_load_failed'))
-            .fontSize($r('app.float.font_size_caption'))
+            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('app.color.hm_text_secondary'))
-          Button($r('app.string.image_retry'))
+          Button($r('app.string.image_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .onClick(() => this.retry())
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
         }
         .width('100%')
         .height('100%')
@@ -58,7 +63,7 @@ export struct WeiboMediaTile {
       }
       if (this.remainingCount > 0) {
         Text($r('app.string.post_image_more', this.remainingCount))
-          .fontSize($r('app.float.font_size_title'))
+          .attributeModifier(new AppTextStyle(AppTextRole.TITLE))
           .fontWeight(FontWeight.Bold)
           .fontColor($r('sys.color.white'))
           .width('100%')
@@ -71,7 +76,7 @@ export struct WeiboMediaTile {
     .width('100%')
     .height('100%')
     .clip(true)
-    .borderRadius($r('app.float.radius_small'))
+    .borderRadius($r('app.float.radius_media'))
     .onVisibleAreaChange([0.0, 0.25], (isVisible: boolean, currentRatio: number) => {
       this.imageVisible = isVisible && currentRatio >= 0.25;
     })

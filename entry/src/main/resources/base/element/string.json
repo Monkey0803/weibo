@@ -1,5 +1,7 @@
 {
   "string": [
+    { "name": "unread_count_accessibility", "value": "%d unread messages" },
+    { "name": "direct_message_unread_count", "value": "%d unread messages" },
     {
       "name": "module_desc",
       "value": "HDS app entry module"

@@ -1,3 +1,7 @@
+import { SocialCountFormatter } from '../service/SocialCountFormatter';
+import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
+import { AppUnreadBadge } from '../common/components/AppUnreadBadge';
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { common } from '@kit.AbilityKit';
 import { SegmentButtonV2Items, SymbolGlyphModifier, promptAction } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -97,23 +101,16 @@ struct Index {
   aboutToAppear(): void {
     const context: common.Context | undefined = this.getUIContext().getHostContext();
     settingsViewModel.init(context as common.Context);
-    deviceService.start(this.getUIContext());
     authViewModel.initialize(context as common.Context);
     notificationService.setPresenter((request: NoticeRequest): void => {
       this.presentNotice(request);
     }, (): void => { this.dismissNotice(); });
   }
 
-  private notificationBadgeText(): string {
-    const total: number = notificationCenterViewModel.counts.total();
-    return total > 99 ? '99+' : total.toString();
-  }
-
   aboutToDisappear(): void {
     tabBarScrollController.detach();
     antiPeep.stop();
     gripSensor.stop();
-    deviceService.stop();
     notificationService.setPresenter(undefined);
     this.dismissNotice();
   }
@@ -215,7 +212,7 @@ struct Index {
       if (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
         profileTabViewModel.user.name.length > 0) {
         return indexCustomTitleWithBottomOptions(() => { this.profileTitle(); },
-          () => { this.profileStatsTitle(); }, $r('app.float.profile_title_stats_height'));
+          () => { this.profileStatsTitle(); }, appTypographyMetrics.profileStatsHeight(this.getUIContext()));
       }
       return indexCustomTitleOptions(() => { this.profileTitle(); });
     }
@@ -327,17 +324,17 @@ struct Index {
   settingsTitle() {
     Row() {
       Text($r('app.string.settings_title'))
-        .fontSize($r('app.float.font_size_title'))
+        .attributeModifier(new AppTextStyle(AppTextRole.TITLE))
         .fontWeight(FontWeight.Bold)
         .fontColor($r('app.color.hm_text_primary'))
     }
     .width('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
   }
 
   @Builder
   homeTitle() {
-    Row({ space: $r('app.float.space_s') }) {
+    Row({ space: $r('app.float.space_8') }) {
       Column() {
         AppSegmentButton({
           items: this.feedSegments,
@@ -354,11 +351,11 @@ struct Index {
       .layoutWeight(1)
       .constraintSize({ minWidth: 0 })
       Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.flame')).fontSize($r('app.float.icon_size_small'))
+        SymbolGlyph($r('sys.symbol.flame')).fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([$r('sys.color.font_primary')])
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.title_action_size')).height($r('app.float.title_action_size'))
+      .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
       .flexShrink(0)
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
@@ -366,12 +363,13 @@ struct Index {
       .systemMaterial(MaterialController.glassInteractiveMaterial(appSettings.immersiveOn, true))
       .accessibilityText($r('app.string.hot_search_title'))
       .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')))
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.square_and_pencil')).fontSize($r('app.float.icon_size_small'))
+        SymbolGlyph($r('sys.symbol.square_and_pencil')).fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([$r('sys.color.font_primary')])
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.title_action_size')).height($r('app.float.title_action_size'))
+      .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
       .flexShrink(0)
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
@@ -385,26 +383,20 @@ struct Index {
           this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
         }
       })
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button({ type: ButtonType.Circle }) {
         Stack({ alignContent: Alignment.TopEnd }) {
-          SymbolGlyph($r('sys.symbol.bell')).fontSize($r('app.float.icon_size_small'))
+          SymbolGlyph($r('sys.symbol.bell')).fontSize($r('app.float.icon_disclosure_size'))
             .fontColor([$r('sys.color.font_primary')])
           if (notificationCenterViewModel.counts.total() > 0) {
-            Text(this.notificationBadgeText())
-              .fontSize($r('app.float.font_size_metric'))
-              .fontColor(Color.White)
-              .fontWeight(FontWeight.Bold)
-              .constraintSize({ minWidth: 16 }).height(16)
-              .padding({ left: 3, right: 3 })
-              .textAlign(TextAlign.Center)
-              .backgroundColor($r('app.color.hm_error'))
-              .borderRadius(8)
-              .offset({ x: 5, y: -5 })
+            AppUnreadBadge({ count: notificationCenterViewModel.counts.total(), compact: true,
+              tint: $r('app.color.hm_error') })
+              .offset({ x: $r('app.float.notification_badge_offset'), y: $r('app.float.notification_badge_offset_top') })
           }
         }
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.title_action_size')).height($r('app.float.title_action_size'))
+      .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
       .flexShrink(0)
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
@@ -418,15 +410,16 @@ struct Index {
           this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
         }
       })
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button({ type: ButtonType.Circle }) {
         AppIcon({
           source: $r('app.media.icon_refresh'),
-          iconSize: $r('app.float.icon_size_small'),
+          iconSize: $r('app.float.icon_disclosure_size'),
           tint: $r('sys.color.font_primary')
         })
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.title_action_size')).height($r('app.float.title_action_size'))
+      .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
       .flexShrink(0)
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
@@ -434,9 +427,10 @@ struct Index {
       .systemMaterial(MaterialController.glassInteractiveMaterial(appSettings.immersiveOn, true))
       .accessibilityText($r('app.string.action_refresh'))
       .onClick(() => feedViewModel.refresh())
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_s') })
+    .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_8') })
   }
 
   @Builder
@@ -461,7 +455,7 @@ struct Index {
       })
     }
     .width('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
   }
 
   @Builder
@@ -476,31 +470,32 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
   }
 
   @Builder
   profileTitle() {
-    Row({ space: $r('app.float.space_m') }) {
+    Row({ space: $r('app.float.space_12') }) {
       if (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
         profileTabViewModel.user.name.length > 0) {
         Image(profileTabViewModel.user.avatarUrl)
-          .width($r('app.float.title_avatar_size'))
-          .height($r('app.float.title_avatar_size'))
-          .borderRadius($r('app.float.title_avatar_size'))
+          .width($r('app.float.avatar_title_size'))
+          .height($r('app.float.avatar_title_size'))
+          .borderRadius('50%')
           .objectFit(ImageFit.Cover)
-        Column({ space: $r('app.float.space_xxs') }) {
+        Column({ space: $r('app.float.label_gap') }) {
           Text(profileTabViewModel.user.name)
-            .fontSize($r('app.float.font_size_title'))
+            .attributeModifier(new AppTextStyle(AppTextRole.TITLE))
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.hm_text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (profileTabViewModel.user.description.length > 0) {
+          if (appTypographyMetrics.fontScale <= 1 && profileTabViewModel.user.description.length > 0) {
             SocialRichText({
               text: profileTabViewModel.user.description,
               entities: profileTabViewModel.user.descriptionEntities,
-              fontSize: $r('app.float.font_size_metric'),
+              fontSize: $r('app.float.type_metadata_size'),
+          lineHeight: $r('app.float.type_metadata_line_height'),
               fontColor: $r('app.color.hm_text_secondary'),
               maxLines: 1,
               brandColor: ThemeColorController.brand(),
@@ -513,27 +508,36 @@ struct Index {
         ProfileMenuButton({ user: profileTabViewModel.user })
       } else {
         Text($r('app.string.profile_title'))
-          .fontSize($r('app.float.font_size_title'))
+          .attributeModifier(new AppTextStyle(AppTextRole.TITLE))
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.hm_text_primary'))
       }
     }
     .width('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
   }
 
   @Builder
   profileStat(count: number, label: ResourceStr, kind: number) {
-    Column({ space: $r('app.float.space_xxs') }) {
-      Text(count.toString())
-        .fontSize($r('app.float.font_size_body'))
+    Column({ space: $r('app.float.label_gap') }) {
+      Text(SocialCountFormatter.format(count, appSettings.languageMode))
+        .attributeModifier(new AppTextStyle(AppTextRole.TITLE))
+        .minFontSize($r('app.float.type_metadata_size'))
+        .maxFontSize($r('app.float.type_title_size'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.hm_text_primary'))
       Text(label)
-        .fontSize($r('app.float.font_size_metric'))
+        .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .fontColor($r('app.color.hm_text_secondary'))
     }
     .layoutWeight(1)
+    .accessibilityText(kind === SocialListKind.FOLLOWING ? $r('app.string.profile_following', count) :
+      kind === SocialListKind.FOLLOWERS ? $r('app.string.profile_followers', count) :
+        $r('app.string.profile_posts', count))
     .alignItems(HorizontalAlign.Center)
     .justifyContent(FlexAlign.Center)
     .onClick(() => {
@@ -555,7 +559,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
     .alignItems(VerticalAlign.Center)
   }
 
@@ -646,17 +650,17 @@ struct Index {
 
   @Builder
   barBuilder(icon: Resource, label: ResourceStr, active: boolean) {
-    Column({ space: $r('app.float.space_xxs') }) {
+    Column({ space: $r('app.float.label_gap') }) {
       AppIcon({
         source: icon,
-        iconSize: $r('app.float.tab_icon_size'),
+        iconSize: $r('app.float.icon_navigation_size'),
         tint: active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')
       })
       Text(label)
-        .fontSize($r('app.float.tab_font_size'))
+        .attributeModifier(new AppTextStyle(AppTextRole.COMPACT))
         .fontColor(active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary'))
     }
-    .width('100%').height($r('app.float.tab_item_height'))
+    .width('100%').constraintSize({ minHeight: $r('app.float.tab_item_height') })
     .justifyContent(FlexAlign.Center)
   }
 

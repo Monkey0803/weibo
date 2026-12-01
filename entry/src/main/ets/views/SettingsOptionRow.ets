@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { ChoiceSet, THEME_OPTIONS } from '../model/SettingsOptions';
 import { appSettings } from '../model/AppSettings';
 import { MaterialController } from '../service/MaterialController';
@@ -22,30 +23,36 @@ export struct SettingsOptionRow {
   @Event onPick: (id: string) => void = (_id: string): void => {};
 
   build() {
-    Row() {
-      Row({ space: $r('app.float.space_m') }) {
+    Row({ space: $r('app.float.icon_text_gap') }) {
+      Row({ space: $r('app.float.space_12') }) {
         AppIcon({
           source: this.icon,
-          iconSize: $r('app.float.icon_size'),
+          iconSize: $r('app.float.icon_primary_size'),
           tint: ThemeColorController.brand()
         })
         Text(this.title)
-          .fontSize($r('app.float.font_size_body'))
+          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_text_primary'))
-      }
-      Blank()
+          .layoutWeight(1)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }.layoutWeight(1)
       Text(this.choice.labelOf(this.currentId))
-        .fontSize($r('app.float.font_size_body'))
+        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('app.color.hm_text_secondary'))
+        .constraintSize({ maxWidth: '40%' })
+        .maxLines(2)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
       AppIcon({
         source: $r('app.media.icon_chevron_down'),
-        iconSize: $r('app.float.icon_size_small'),
+        iconSize: $r('app.float.icon_disclosure_size'),
         tint: $r('app.color.hm_text_secondary')
       })
     }
     .width('100%')
-    .height($r('app.float.row_height'))
-    .padding({ left: $r('app.float.space_m'), right: $r('app.float.space_m') })
+    .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
+    .padding({ left: $r('app.float.list_card_padding'), right: $r('app.float.list_card_padding'),
+      top: $r('app.float.space_12'), bottom: $r('app.float.space_12') })
     .bindMenu(AppMenu(choiceMenu(this.choice, this.currentId, this.onPick)),
       settingsChoiceMenuOptions(appSettings.immersiveOn))
   }

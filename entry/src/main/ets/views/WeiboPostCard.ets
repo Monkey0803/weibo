@@ -1,3 +1,5 @@
+import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import {
   ApiFailureKind,
   ImagePreviewRouteParam,
@@ -294,27 +296,27 @@ export struct WeiboPostCard {
 
   @Builder
   userHeader() {
-    Row({ space: $r('app.float.space_m') }) {
+    Row({ space: $r('app.float.space_12') }) {
       Image(this.post.user.avatarUrl)
-        .width($r('app.float.avatar_size'))
-        .height($r('app.float.avatar_size'))
-        .borderRadius($r('app.float.avatar_size'))
+        .width($r('app.float.avatar_list_size'))
+        .height($r('app.float.avatar_list_size'))
+        .borderRadius('50%')
         .objectFit(ImageFit.Cover)
-      Column({ space: $r('app.float.space_xs') }) {
+      Column({ space: $r('app.float.space_4') }) {
         Text(this.post.user.name)
-          .fontSize($r('app.float.font_size_body'))
+          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.hm_text_primary'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Row({ space: $r('app.float.space_s') }) {
+        Row({ space: $r('app.float.space_8') }) {
           Text(this.createdAtText())
-            .fontSize($r('app.float.font_size_caption'))
+            .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
             .fontColor($r('app.color.hm_text_secondary'))
             .maxLines(1)
           if (this.post.source.length > 0) {
             Text(this.post.source)
-              .fontSize($r('app.float.font_size_caption'))
+              .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
               .fontColor($r('app.color.hm_text_secondary'))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -325,12 +327,12 @@ export struct WeiboPostCard {
       .alignItems(HorizontalAlign.Start)
       Button() {
         SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_size_small'))
+          .fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([$r('app.color.hm_text_secondary')])
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.button_height'))
-      .height($r('app.float.button_height'))
+      .width($r('app.float.control_min_height'))
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       .accessibilityText($r('app.string.action_more'))
       .bindMenu(this.PostMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
       .onTouch((event: TouchEvent) => {
@@ -354,7 +356,7 @@ export struct WeiboPostCard {
       videoUrl: this.post.media.videoUrl,
       posterUrl: this.post.media.videoPosterUrl,
       playerHeight: $r('app.float.media_single_height'),
-      playerRadius: $r('app.float.radius_small'),
+      playerRadius: $r('app.float.radius_media'),
       coordinateInlinePlayback: true,
       pauseWhenHidden: true
     })
@@ -424,9 +426,9 @@ export struct WeiboPostCard {
   @Builder
   repostContent() {
     if (this.post.repost) {
-      Column({ space: $r('app.float.space_s') }) {
+      Column({ space: $r('app.float.space_8') }) {
         Text($r('app.string.post_repost_author', this.post.repost.user.name))
-          .fontSize($r('app.float.font_size_caption'))
+          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontWeight(FontWeight.Medium)
           .fontColor(ThemeColorController.brand())
           .width('100%')
@@ -434,7 +436,8 @@ export struct WeiboPostCard {
           SocialRichText({
             text: this.post.repost.text,
             entities: this.post.repost.textEntities,
-            fontSize: $r('app.float.font_size_caption'),
+            fontSize: $r('app.float.type_secondary_size'),
+          lineHeight: $r('app.float.type_secondary_line_height'),
             fontColor: $r('app.color.hm_text_secondary'),
             brandColor: ThemeColorController.brand(),
             navPathStack: this.navPathStack,
@@ -444,7 +447,8 @@ export struct WeiboPostCard {
           SocialRichText({
             text: this.post.repost.text,
             entities: this.post.repost.textEntities,
-            fontSize: $r('app.float.font_size_caption'),
+            fontSize: $r('app.float.type_secondary_size'),
+          lineHeight: $r('app.float.type_secondary_line_height'),
             fontColor: $r('app.color.hm_text_secondary'),
             maxLines: 3,
             brandColor: ThemeColorController.brand(),
@@ -454,9 +458,9 @@ export struct WeiboPostCard {
         }
       }
       .width('100%')
-      .padding($r('app.float.space_m'))
+      .padding($r('app.float.space_12'))
       .backgroundColor(ThemeColorController.soft())
-      .borderRadius($r('app.float.radius_small'))
+      .borderRadius($r('app.float.radius_media'))
       .onTouch((event: TouchEvent) => {
         if (event.type === TouchType.Up) {
           event.stopPropagation();
@@ -468,24 +472,24 @@ export struct WeiboPostCard {
 
   @Builder
   metricItem(symbol: Resource, label: ResourceStr, active: boolean) {
-    Row({ space: $r('app.float.space_xs') }) {
+    Row({ space: $r('app.float.space_4') }) {
       if (active) {
         SymbolGlyph(symbol)
-          .fontSize($r('app.float.icon_size_small'))
+          .fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([ThemeColorController.brand()])
           .flexShrink(0)
         Text(label)
-          .fontSize($r('app.float.font_size_metric'))
+          .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
           .fontColor(ThemeColorController.brand())
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       } else {
         SymbolGlyph(symbol)
-          .fontSize($r('app.float.icon_size_small'))
+          .fontSize($r('app.float.icon_disclosure_size'))
           .fontColor([$r('app.color.hm_text_secondary')])
           .flexShrink(0)
         Text(label)
-          .fontSize($r('app.float.font_size_metric'))
+          .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
           .fontColor($r('app.color.hm_text_secondary'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -497,41 +501,41 @@ export struct WeiboPostCard {
   @Builder
   repostEditor() {
     if (this.repostEditorVisible) {
-      Column({ space: $r('app.float.space_s') }) {
+      Column({ space: $r('app.float.space_8') }) {
         Stack({ alignContent: Alignment.TopEnd }) {
           TextArea({ text: this.repostText, placeholder: $r('app.string.repost_hint') })
             .onChange((value: string) => this.repostText = value)
             .maxLines(4, { overflowMode: MaxLinesMode.SCROLL })
-            .padding({ right: $r('app.float.button_height') })
+            .padding({ right: $r('app.float.control_min_height') })
             .width('100%')
             .backgroundColor($r('app.color.hm_search_background'))
-            .borderRadius($r('app.float.radius_small'))
+            .borderRadius($r('app.float.radius_media'))
           if (this.repostText.length > 0) {
             Button() {
               SymbolGlyph($r('sys.symbol.xmark_circle_fill'))
-                .fontSize($r('app.float.icon_size_small'))
+                .fontSize($r('app.float.icon_disclosure_size'))
                 .fontColor([$r('app.color.hm_text_secondary')])
             }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
-            .width($r('app.float.button_height'))
-            .height($r('app.float.button_height'))
+            .width($r('app.float.control_min_height'))
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
             .accessibilityText($r('app.string.action_clear_repost'))
             .onClick(() => this.repostText = '')
           }
         }
         .width('100%')
-        Row({ space: $r('app.float.space_s') }) {
+        Row({ space: $r('app.float.space_8') }) {
           Blank()
           Button() {
             SymbolGlyph($r('sys.symbol.xmark'))
-              .fontSize($r('app.float.icon_size_small'))
+              .fontSize($r('app.float.icon_disclosure_size'))
               .fontColor([$r('app.color.hm_text_secondary')])
           }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
-            .width($r('app.float.button_height'))
-            .height($r('app.float.button_height'))
+            .width($r('app.float.control_min_height'))
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
             .accessibilityText($r('app.string.action_cancel'))
             .onClick(() => {
               this.repostEditorVisible = false;
@@ -539,14 +543,14 @@ export struct WeiboPostCard {
             })
           Button() {
             SymbolGlyph($r('sys.symbol.paperplane_fill'))
-              .fontSize($r('app.float.icon_size_small'))
+              .fontSize($r('app.float.icon_disclosure_size'))
               .fontColor([this.canSendEditedRepost()
                 ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')])
           }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
-            .width($r('app.float.button_height'))
-            .height($r('app.float.button_height'))
+            .width($r('app.float.control_min_height'))
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
             .enabled(this.canSendEditedRepost())
             .accessibilityText($r('app.string.action_repost_send'))
             .onClick(() => this.submitEditedRepost())
@@ -554,9 +558,9 @@ export struct WeiboPostCard {
         .width('100%')
       }
       .width('100%')
-      .padding($r('app.float.space_m'))
+      .padding($r('app.float.space_12'))
       .backgroundColor($r('app.color.hm_card_background'))
-      .borderRadius($r('app.float.radius_small'))
+      .borderRadius($r('app.float.radius_media'))
       .onTouch((event: TouchEvent) => {
         if (event.type === TouchType.Up) {
           event.stopPropagation();
@@ -585,6 +589,7 @@ export struct WeiboPostCard {
           event.stopPropagation();
         }
       })
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
         this.metricItem($r('sys.symbol.ellipsis_bubble'),
           $r('app.string.post_comments_compact', SocialCountFormatter.format(
@@ -600,6 +605,7 @@ export struct WeiboPostCard {
         }
       })
       .onClick(() => this.openPost(true))
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
         if (postInteractionViewModel.liked(this.post)) {
           this.metricItem($r('sys.symbol.heart_fill'),
@@ -624,6 +630,7 @@ export struct WeiboPostCard {
         }
       })
       .onClick(() => this.toggleLike())
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
     .justifyContent(FlexAlign.SpaceBetween)
@@ -650,7 +657,7 @@ export struct WeiboPostCard {
       })
       if (this.post.isLongText || this.post.text.length > 120) {
         Text($r('app.string.post_read_more'))
-          .fontSize($r('app.float.font_size_caption'))
+          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor(ThemeColorController.brand())
       }
     }
@@ -659,7 +666,7 @@ export struct WeiboPostCard {
   build() {
     if (!postInteractionViewModel.deleted(this.post)) {
       Stack() {
-      Column({ space: $r('app.float.space_m') }) {
+      Column({ space: $r('app.float.space_12') }) {
         this.userHeader()
         this.bodyText()
         this.mediaContent()
@@ -667,7 +674,7 @@ export struct WeiboPostCard {
         this.repostEditor()
         if (this.expanded && this.post.fullTextUnavailable) {
           Text($r('app.string.post_full_text_unavailable'))
-            .fontSize($r('app.float.font_size_caption'))
+            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('app.color.hm_error'))
             .width('100%')
         }
@@ -677,7 +684,7 @@ export struct WeiboPostCard {
         }
       }
       .width('100%')
-      .padding($r('app.float.space_l'))
+      .attributeModifier(new AppCardStyle(AppCardRole.CONTENT))
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
@@ -690,7 +697,7 @@ export struct WeiboPostCard {
       offsetX: 0,
       offsetY: $r('app.float.card_glow_shadow_offset')
     })
-    .borderRadius($r('app.float.radius_card'))
+    .borderRadius($r('app.float.radius_content_card'))
     .bindContextMenu(this.PostMenu(), ResponseType.LongPress)
       .onClick(() => this.openPost())
     }

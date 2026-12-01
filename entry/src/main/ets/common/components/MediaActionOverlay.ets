@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
 import { MediaActionController, MediaActionStage } from '../../service/MediaActionService';
 import { ThemeColorController } from '../../service/ThemeColorController';
 
@@ -14,28 +15,29 @@ export struct MediaActionOverlay {
   }
 
   build() {
-    Column({ space: $r('app.float.space_m') }) {
+    Column({ space: $r('app.float.space_12') }) {
       LoadingProgress()
         .width($r('app.float.progress_size'))
         .height($r('app.float.progress_size'))
       Text(this.progressText())
-        .fontSize($r('app.float.font_size_body'))
+        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('sys.color.white'))
       Button() {
         SymbolGlyph($r('sys.symbol.stop_circle'))
-          .fontSize($r('app.float.icon_size'))
+          .fontSize($r('app.float.icon_primary_size'))
           .fontColor([ThemeColorController.brand()])
       }
-        .width($r('app.float.preview_control_size'))
-        .height($r('app.float.preview_control_size'))
+        .width($r('app.float.icon_button_size'))
+        .height($r('app.float.icon_button_size'))
         .padding(0)
         .buttonStyle(ButtonStyleMode.TEXTUAL)
         .backgroundColor(Color.Transparent)
         .accessibilityText($r('app.string.action_cancel'))
         .onClick(() => this.onCancel())
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
-    .padding($r('app.float.space_l'))
+    .padding($r('app.float.space_16'))
     .backgroundColor($r('app.color.hm_scrim'))
-    .borderRadius($r('app.float.radius_card'))
+    .borderRadius($r('app.float.radius_content_card'))
   }
 }

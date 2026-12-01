@@ -1,3 +1,4 @@
+import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /*
  * PrivacyVeil.ets — 防窥遮罩（纯展示）。
  *
@@ -10,17 +11,17 @@ import { AppIcon } from './AppIcon';
 @ComponentV2
 export struct PrivacyVeil {
   build() {
-    Column({ space: $r('app.float.space_l') }) {
+    Column({ space: $r('app.float.space_16') }) {
       AppIcon({
         source: $r('app.media.icon_eye_closed'),
-        iconSize: $r('app.float.hero_icon_size'),
+        iconSize: $r('app.float.icon_hero_size'),
         tint: $r('app.color.hm_text_primary')
       })
       Text($r('app.string.veil_message'))
-        .fontSize($r('app.float.font_size_body'))
+        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('app.color.hm_text_primary'))
       Text($r('app.string.veil_dismiss'))
-        .fontSize($r('app.float.font_size_section'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('app.color.hm_text_secondary'))
     }
     .width('100%')

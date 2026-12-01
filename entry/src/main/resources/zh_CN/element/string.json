@@ -1,5 +1,7 @@
 {
   "string": [
+    { "name": "unread_count_accessibility", "value": "%d 条未读消息" },
+    { "name": "direct_message_unread_count", "value": "%d 条未读消息" },
     {
       "name": "module_desc",
       "value": "HDS 应用入口模块"

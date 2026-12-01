@@ -71,7 +71,7 @@ export struct AppVirtualPagedList {
     }
     .width('100%')
     .height('100%')
-    .padding({ left: $r('app.float.space_l'), right: $r('app.float.space_l') })
+    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
     .contentEndOffset(this.contentEndOffset)
     .cachedCount(this.cachedCount)
     .scrollBar(BarState.Off)
