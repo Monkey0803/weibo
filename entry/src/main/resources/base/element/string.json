@@ -445,6 +445,7 @@
     { "name": "search_kind_realtime", "value": "Latest" },
     { "name": "search_kind_hot", "value": "Popular" },
     { "name": "search_kind_video", "value": "Video" },
+    { "name": "profile_followed", "value": "Following" },
     { "name": "action_follow", "value": "Follow" },
     { "name": "action_unfollow", "value": "Unfollow" },
     { "name": "profile_location", "value": "Location: %s" },

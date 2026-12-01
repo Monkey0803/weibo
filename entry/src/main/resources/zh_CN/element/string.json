@@ -445,6 +445,7 @@
     { "name": "search_kind_realtime", "value": "实时" },
     { "name": "search_kind_hot", "value": "热门" },
     { "name": "search_kind_video", "value": "视频" },
+    { "name": "profile_followed", "value": "已关注" },
     { "name": "action_follow", "value": "关注" },
     { "name": "action_unfollow", "value": "取消关注" },
     { "name": "profile_location", "value": "所在地：%s" },
