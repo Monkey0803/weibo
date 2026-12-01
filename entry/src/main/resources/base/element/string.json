@@ -344,6 +344,7 @@
     { "name": "loading_more", "value": "Loading more…" },
     { "name": "empty_feed", "value": "No posts yet" },
     { "name": "empty_search", "value": "No matching posts" },
+    { "name": "search_continue_topic", "value": "Search more posts" },
     { "name": "empty_comments", "value": "No comments yet" },
     { "name": "empty_profile_posts", "value": "This user has no visible posts." },
     { "name": "search_hint", "value": "Search posts" },

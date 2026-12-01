@@ -344,6 +344,7 @@
     { "name": "loading_more", "value": "正在加载更多…" },
     { "name": "empty_feed", "value": "暂时没有微博" },
     { "name": "empty_search", "value": "没有找到相关微博" },
+    { "name": "search_continue_topic", "value": "继续查找" },
     { "name": "empty_comments", "value": "还没有评论" },
     { "name": "empty_profile_posts", "value": "该用户暂时没有可见微博" },
     { "name": "search_hint", "value": "搜索微博内容" },

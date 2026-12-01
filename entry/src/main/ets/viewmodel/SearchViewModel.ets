@@ -1,9 +1,16 @@
 import { LoadState, PageResult, Result, SearchKind, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { PostTimelineSorter } from '../service/PostTimelineSorter';
+import { SearchPostMatcher } from '../service/SearchPostMatcher';
+import { TopicPostMatcher } from '../service/TopicPostMatcher';
+
+export interface SearchRepository {
+  search(keyword: string, page: number, kind: SearchKind): Promise<Result<PageResult<WeiboPost>>>;
+}
 
 @ObservedV2
 export class SearchViewModel {
+  private static readonly SEARCH_PAGE_BATCH_SIZE: number = 3;
   @Trace query: string = '';
   @Trace focused: boolean = false;
   @Trace keyword: string = '';
@@ -16,8 +23,15 @@ export class SearchViewModel {
   @Trace loadMoreFailed: boolean = false;
   @Trace showingPreviousResults: boolean = false;
   @Trace kind: SearchKind = SearchKind.COMPREHENSIVE;
+  @Trace exactTopic: string = '';
+  @Trace manualMoreRequired: boolean = false;
   private page: number = 1;
   private requestSequence: number = 0;
+  private readonly repository: SearchRepository;
+
+  constructor(repository: SearchRepository = weiboRepository) {
+    this.repository = repository;
+  }
 
   async search(keyword: string): Promise<void> {
     const normalized: string = keyword.trim();
@@ -31,42 +45,68 @@ export class SearchViewModel {
     this.errorMessage = '';
     this.loadMoreErrorMessage = '';
     this.loadMoreFailed = false;
-    const result: Result<PageResult<WeiboPost>> = await weiboRepository.search(normalized, 1, this.kind);
-    if (sequence !== this.requestSequence) {
-      return;
-    }
-    if (result.success && result.data) {
-      this.posts = this.kind === SearchKind.REALTIME ?
-        PostTimelineSorter.newestFirst(result.data.items) : result.data.items;
-      this.page = 1;
-      this.hasMore = result.data.hasMore;
-      this.state = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
-      this.showingPreviousResults = false;
-    } else {
-      this.errorMessage = result.message;
-      this.state = LoadState.ERROR;
-    }
+    this.loadingMore = false;
+    this.manualMoreRequired = false;
+    this.hasMore = false;
+    await this.searchFilteredBatch(sequence, 1, true);
   }
 
   async loadMore(): Promise<void> {
-    if (this.loadingMore || !this.hasMore || this.keyword.length === 0) {
+    if (this.loadingMore || !this.hasMore || this.manualMoreRequired || this.keyword.length === 0) {
       return;
     }
+    const sequence: number = this.requestSequence;
     this.loadingMore = true;
     this.loadMoreErrorMessage = '';
     this.loadMoreFailed = false;
     const nextPage: number = this.page + 1;
-    const result: Result<PageResult<WeiboPost>> = await weiboRepository.search(this.keyword, nextPage, this.kind);
-    if (result.success && result.data) {
-      this.posts = this.kind === SearchKind.REALTIME ?
-        PostTimelineSorter.mergeNewestFirst(this.posts, result.data.items) :
-        this.merge(this.posts, result.data.items);
-      this.page = nextPage;
-      this.hasMore = result.data.hasMore;
-    } else {
-      this.loadMoreFailed = true;
-      this.loadMoreErrorMessage = result.message;
+    await this.searchFilteredBatch(sequence, nextPage, false);
+  }
+
+  async continueFilteredSearch(): Promise<void> {
+    if (!this.manualMoreRequired || this.loadingMore) {
+      return;
     }
+    this.manualMoreRequired = false;
+    await this.loadMore();
+  }
+
+  private async searchFilteredBatch(sequence: number, firstPage: number, initial: boolean): Promise<void> {
+    let collected: WeiboPost[] = initial ? [] : this.posts.slice();
+    let found: boolean = false;
+    for (let offset: number = 0; offset < SearchViewModel.SEARCH_PAGE_BATCH_SIZE; offset += 1) {
+      const page: number = firstPage + offset;
+      const result: Result<PageResult<WeiboPost>> = await this.repository.search(this.keyword, page, this.kind);
+      if (sequence !== this.requestSequence) {
+        return;
+      }
+      if (!result.success || result.data === undefined) {
+        if (initial) {
+          this.errorMessage = result.message;
+          this.state = LoadState.ERROR;
+        } else {
+          this.loadMoreFailed = true;
+          this.loadMoreErrorMessage = result.message;
+        }
+        this.loadingMore = false;
+        return;
+      }
+      const filtered: WeiboPost[] = this.exactTopic.length > 0 ?
+        TopicPostMatcher.filter(result.data.items, this.exactTopic) :
+        SearchPostMatcher.filter(result.data.items, this.keyword);
+      const before: number = collected.length;
+      collected = this.merge(collected, filtered);
+      this.page = page;
+      this.hasMore = result.data.hasMore;
+      found = collected.length > before;
+      if (found || !this.hasMore) {
+        break;
+      }
+    }
+    this.posts = this.kind === SearchKind.REALTIME ? PostTimelineSorter.newestFirst(collected) : collected;
+    this.manualMoreRequired = !found && this.hasMore;
+    this.state = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
+    this.showingPreviousResults = false;
     this.loadingMore = false;
   }
 

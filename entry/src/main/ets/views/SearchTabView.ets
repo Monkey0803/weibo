@@ -46,7 +46,14 @@ export struct SearchTabView {
               .fontColor($r('app.color.hm_text_secondary'))
           }
         } else if (searchViewModel.state === LoadState.EMPTY) {
-          Text($r('app.string.empty_search')).fontColor($r('app.color.hm_text_secondary')).width('100%')
+          Column({ space: $r('app.float.space_s') }) {
+            Text($r('app.string.empty_search')).fontColor($r('app.color.hm_text_secondary')).width('100%')
+            if (searchViewModel.manualMoreRequired) {
+              Button($r('app.string.search_continue_topic'))
+                .buttonStyle(ButtonStyleMode.TEXTUAL)
+                .onClick(() => searchViewModel.continueFilteredSearch())
+            }
+          }.width('100%')
         } else if (searchViewModel.state === LoadState.ERROR) {
           if (searchViewModel.errorMessage.length > 0) {
             Text(searchViewModel.errorMessage).fontColor($r('app.color.hm_error')).width('100%')
@@ -104,6 +111,13 @@ export struct SearchTabView {
             .onClick(() => searchViewModel.loadMore())
         }.width('100%').padding($r('app.float.space_m'))
       }
+    } else if (searchViewModel.manualMoreRequired && searchViewModel.posts.length > 0) {
+      ListItem() {
+        Button($r('app.string.search_continue_topic'))
+          .buttonStyle(ButtonStyleMode.TEXTUAL)
+          .width('100%')
+          .onClick(() => searchViewModel.continueFilteredSearch())
+      }
     }
   }
 
@@ -115,7 +129,7 @@ export struct SearchTabView {
           scroller: scrollers.search,
           cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
           prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
-          hasMore: searchViewModel.hasMore,
+          hasMore: searchViewModel.hasMore && !searchViewModel.manualMoreRequired,
           loadingMore: searchViewModel.loadingMore,
           loadMoreBlocked: searchViewModel.loadMoreFailed,
           contentEndOffset: Math.max(deviceService.wide ? 0 : safeArea.contentBottomInsetVp,

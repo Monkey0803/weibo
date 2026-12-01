@@ -12,6 +12,8 @@ import mediaActionPolicyTest from './MediaActionPolicy.test';
 import videoPlayerSupportTest from './VideoPlayerSupport.test';
 import socialTextParserTest from './SocialTextParser.test';
 import weiboRequestPolicyTest from './WeiboRequestPolicy.test';
+import searchPostMatcherTest from './SearchPostMatcher.test';
+import searchViewModelTest from './SearchViewModel.test';
 import detailViewModelTest from './DetailViewModel.test';
 import socialEntityInteractionGuardTest from './SocialEntityInteractionGuard.test';
 import safeAreaControllerTest from './SafeAreaController.test';
@@ -40,6 +42,8 @@ export default function testsuite() {
   videoPlayerSupportTest();
   socialTextParserTest();
   weiboRequestPolicyTest();
+  searchPostMatcherTest();
+  searchViewModelTest();
   detailViewModelTest();
   socialEntityInteractionGuardTest();
   safeAreaControllerTest();
