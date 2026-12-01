@@ -11,7 +11,6 @@ import { gripSensor } from '../service/GripSensor';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { GlassIconButton } from '../common/components/GlassIconButton';
 import { LoadState, WeiboPost } from '../model/WeiboModels';
-import { feedViewModel } from '../viewmodel/FeedViewModel';
 import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel';
 import { notificationService } from '../service/NotificationService';
 import { ThemeColorController } from '../service/ThemeColorController';
@@ -66,7 +65,6 @@ export struct ProfileTabView {
       return;
     }
     profileTabViewModel.clear();
-    feedViewModel.clearProtected();
     postInteractionViewModel.clear();
     notificationService.showSuccess(this.getUIContext(), $r('app.string.logout_success'));
   }

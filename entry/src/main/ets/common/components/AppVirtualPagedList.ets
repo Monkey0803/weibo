@@ -15,6 +15,7 @@ export struct AppVirtualPagedList {
   @Param itemKeys: string[] = [];
   @Param scroller: Scroller = new Scroller();
   @Param cachedCount: number = 4;
+  @Param reuseItems: boolean = true;
   @Param prefetchDistance: number = 3;
   @Param hasMore: boolean = false;
   @Param loadingMore: boolean = false;
@@ -26,6 +27,7 @@ export struct AppVirtualPagedList {
   @BuilderParam trailingContent: () => void = emptyVirtualListContent;
   @Event onLoadMore: () => void = (): void => {};
   @Event onScrollingChanged: (scrolling: boolean) => void = (_scrolling: boolean): void => {};
+  @Event onScrollOffsetChanged: (offsetVp: number) => void = (_offsetVp: number): void => {};
   @Event onViewportHeightChanged: (heightVp: number) => void = (_heightVp: number): void => {};
   @Event onViewportChanged: (widthVp: number, heightVp: number) => void =
     (_widthVp: number, _heightVp: number): void => {};
@@ -64,7 +66,7 @@ export struct AppVirtualPagedList {
           }
         })
         .key((key: string, _index: number): string => key)
-        .virtualScroll({ reusable: true })
+        .virtualScroll({ reusable: this.reuseItems })
       this.trailingContent()
     }
     .width('100%')
@@ -80,7 +82,10 @@ export struct AppVirtualPagedList {
         this.onLoadMore();
       }
     })
-    .onDidScroll((_scrollOffset: number, state: ScrollState) => this.updateScrollState(state))
+    .onDidScroll((_scrollOffset: number, state: ScrollState) => {
+      this.updateScrollState(state);
+      this.onScrollOffsetChanged(this.scroller.currentOffset().yOffset);
+    })
     .onAreaChange((_oldArea: Area, newArea: Area) => {
       this.onViewportHeightChanged(Number(newArea.height));
       this.onViewportChanged(Number(newArea.width), Number(newArea.height));

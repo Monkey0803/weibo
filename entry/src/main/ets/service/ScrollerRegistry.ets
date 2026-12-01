@@ -6,9 +6,16 @@
  * 因此做成模块级单例：页面绑定、各页取用同一份实例。
  */
 
+import { FeedKind } from '../model/WeiboModels';
+
 export class ScrollerRegistry {
   /** 首页列表示例滚动控制器。 */
   readonly home: Scroller = new Scroller();
+  readonly homeFollowing: Scroller = new Scroller();
+
+  homeFor(kind: FeedKind): Scroller {
+    return kind === FeedKind.FOLLOWING ? this.homeFollowing : this.home;
+  }
   readonly search: Scroller = new Scroller();
   readonly profile: Scroller = new Scroller();
   /** 设置页滚动控制器。 */

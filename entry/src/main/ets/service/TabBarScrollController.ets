@@ -23,6 +23,7 @@ export class TabBarScrollController {
     }
     if (enabled && !this.bound) {
       uiContext.bindTabsToScrollable(tabsController, scrollers.home);
+      uiContext.bindTabsToScrollable(tabsController, scrollers.homeFollowing);
       uiContext.bindTabsToScrollable(tabsController, scrollers.search);
       uiContext.bindTabsToScrollable(tabsController, scrollers.profile);
       uiContext.bindTabsToScrollable(tabsController, scrollers.settings);
@@ -52,6 +53,7 @@ export class TabBarScrollController {
 
   private unbind(uiContext: UIContext, tabsController: HdsTabsController): void {
     uiContext.unbindTabsFromScrollable(tabsController, scrollers.home);
+    uiContext.unbindTabsFromScrollable(tabsController, scrollers.homeFollowing);
     uiContext.unbindTabsFromScrollable(tabsController, scrollers.search);
     uiContext.unbindTabsFromScrollable(tabsController, scrollers.profile);
     uiContext.unbindTabsFromScrollable(tabsController, scrollers.settings);

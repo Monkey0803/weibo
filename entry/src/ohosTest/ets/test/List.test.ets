@@ -27,6 +27,7 @@ import notificationRequestPolicyTest from './NotificationRequestPolicy.test';
 import weiboNotificationParserTest from './WeiboNotificationParser.test';
 import directMessageRequestPolicyTest from './DirectMessageRequestPolicy.test';
 import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
+import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
   settingsOptionsTest();
@@ -58,4 +59,5 @@ export default function testsuite() {
   weiboNotificationParserTest();
   directMessageRequestPolicyTest();
   weiboDirectMessageParserTest();
+  feedViewModelTest();
 }

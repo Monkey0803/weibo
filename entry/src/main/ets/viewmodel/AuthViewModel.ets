@@ -5,6 +5,7 @@ import { AccountSummary } from '../model/AccountModels';
 import { accountManager } from '../service/AccountManager';
 import { notificationCenterViewModel } from './NotificationCenterViewModel';
 import { directMessageListViewModel } from './DirectMessageListViewModel';
+import { feedViewModel } from './FeedViewModel';
 
 @ObservedV2
 export class AuthViewModel {
@@ -30,6 +31,7 @@ export class AuthViewModel {
     if (result.success && result.data) {
       this.loggedIn = result.data.loggedIn;
       this.userId = result.data.userId;
+      feedViewModel.setAccount(this.loggedIn ? this.userId : '');
       this.state = LoadState.READY;
       if (this.loggedIn) {
         await accountManager.captureCurrent(this.userId);
@@ -46,6 +48,7 @@ export class AuthViewModel {
       this.failureKind = result.failureKind;
       this.state = LoadState.ERROR;
       if (result.authRequired) {
+        feedViewModel.setAccount('');
         notificationCenterViewModel.clear();
         directMessageListViewModel.clear();
       }
@@ -58,6 +61,7 @@ export class AuthViewModel {
     }
     this.loggedIn = false;
     this.userId = '';
+    feedViewModel.setAccount('');
     this.state = LoadState.READY;
     this.errorMessage = '';
     this.failureKind = ApiFailureKind.NONE;
@@ -71,6 +75,7 @@ export class AuthViewModel {
     this.loggedIn = false;
     this.userId = '';
     this.addingAccount = accountManager.addingAccount;
+    feedViewModel.setAccount('');
     notificationCenterViewModel.clear();
     directMessageListViewModel.clear();
     this.syncAccounts();
@@ -105,6 +110,7 @@ export class AuthViewModel {
       if (previousUserId.length > 0 && previousUserId !== userId) {
         await accountManager.activate(previousUserId);
       }
+      feedViewModel.clearProtected();
       this.syncAccounts();
       return false;
     }
@@ -112,6 +118,7 @@ export class AuthViewModel {
       await accountManager.remove(userId);
       this.loggedIn = false;
       this.userId = '';
+      feedViewModel.setAccount('');
       this.syncAccounts();
       return false;
     }
@@ -124,6 +131,7 @@ export class AuthViewModel {
     if (this.userId === userId) {
       this.loggedIn = false;
       this.userId = '';
+      feedViewModel.setAccount('');
       notificationCenterViewModel.clear();
       directMessageListViewModel.clear();
     }

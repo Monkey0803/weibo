@@ -2,7 +2,6 @@ import { AccountSummary } from '../model/AccountModels';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { profileTabViewModel } from '../viewmodel/ProfileViewModel';
-import { feedViewModel } from '../viewmodel/FeedViewModel';
 import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel';
 import { notificationService } from '../service/NotificationService';
 import { ResponsiveContent } from './ResponsiveContent';
@@ -16,7 +15,6 @@ export struct AccountsPageView {
 
   private clearSessionContent(): void {
     profileTabViewModel.clear();
-    feedViewModel.clearProtected();
     postInteractionViewModel.clear();
   }
 

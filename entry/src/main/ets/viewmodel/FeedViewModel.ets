@@ -2,11 +2,16 @@ import { FeedKind, LoadState, PageResult, Result, WeiboPost } from '../model/Wei
 import { weiboRepository } from '../service/WeiboRepository';
 import { PostTimelineSorter } from '../service/PostTimelineSorter';
 
+export interface FeedRepository {
+  feed(kind: FeedKind, page: number, cursor: string): Promise<Result<PageResult<WeiboPost>>>;
+}
+
+/** 每个分类独立拥有数据、分页、请求代次与阅读位置。 */
 @ObservedV2
-export class FeedViewModel {
-  @Trace kind: FeedKind = FeedKind.HOT;
+export class FeedTimelineState {
   @Trace posts: WeiboPost[] = [];
   @Trace state: LoadState = LoadState.IDLE;
+  @Trace visited: boolean = false;
   @Trace loadingMore: boolean = false;
   @Trace refreshing: boolean = false;
   @Trace hasMore: boolean = false;
@@ -15,87 +20,156 @@ export class FeedViewModel {
   @Trace loadMoreErrorMessage: string = '';
   @Trace loadMoreAuthRequired: boolean = false;
   @Trace loadMoreFailed: boolean = false;
-  private page: number = 1;
-  private cursor: string = '';
-  private requestSequence: number = 0;
+  @Trace resetSequence: number = 0;
+  page: number = 1;
+  cursor: string = '';
+  requestSequence: number = 0;
+  // 滚动位置不参与渲染，避免每帧滚动触发列表重建。
+  scrollOffsetVp: number = 0;
+}
+
+@ObservedV2
+export class FeedViewModel {
+  @Trace kind: FeedKind = FeedKind.HOT;
+  readonly hot: FeedTimelineState = new FeedTimelineState();
+  readonly following: FeedTimelineState = new FeedTimelineState();
+  private readonly repository: FeedRepository;
+  private accountId: string = '';
+
+  constructor(repository: FeedRepository = weiboRepository) {
+    this.repository = repository;
+  }
+
+  @Computed
+  get current(): FeedTimelineState {
+    return this.timeline(this.kind);
+  }
+
+  // 保留现有调用方读取当前分类的接口。
+  get posts(): WeiboPost[] { return this.current.posts; }
+  get state(): LoadState { return this.current.state; }
+  get loadingMore(): boolean { return this.current.loadingMore; }
+  get refreshing(): boolean { return this.current.refreshing; }
+  get hasMore(): boolean { return this.current.hasMore; }
+  get errorMessage(): string { return this.current.errorMessage; }
+  get authRequired(): boolean { return this.current.authRequired; }
+  get loadMoreErrorMessage(): string { return this.current.loadMoreErrorMessage; }
+  get loadMoreAuthRequired(): boolean { return this.current.loadMoreAuthRequired; }
+  get loadMoreFailed(): boolean { return this.current.loadMoreFailed; }
+
+  timeline(kind: FeedKind): FeedTimelineState {
+    return kind === FeedKind.FOLLOWING ? this.following : this.hot;
+  }
 
   async select(kind: FeedKind): Promise<void> {
-    if (this.kind === kind && this.posts.length > 0) {
-      return;
-    }
     this.kind = kind;
-    this.posts = [];
-    this.hasMore = false;
-    this.cursor = '';
-    this.page = 1;
-    await this.refresh();
+    await this.ensureLoaded(kind);
   }
 
-  async refresh(): Promise<void> {
-    const sequence: number = ++this.requestSequence;
-    this.refreshing = this.posts.length > 0;
-    this.state = LoadState.LOADING;
-    this.errorMessage = '';
-    this.authRequired = false;
-    this.loadMoreErrorMessage = '';
-    this.loadMoreAuthRequired = false;
-    this.loadMoreFailed = false;
-    const result: Result<PageResult<WeiboPost>> = await weiboRepository.feed(this.kind, 1, '');
-    if (sequence !== this.requestSequence) {
+  async ensureLoaded(kind: FeedKind = this.kind): Promise<void> {
+    const timeline: FeedTimelineState = this.timeline(kind);
+    timeline.visited = true;
+    if (timeline.state === LoadState.IDLE) {
+      await this.refresh(kind);
+    }
+  }
+
+  async refresh(kind: FeedKind = this.kind): Promise<void> {
+    const timeline: FeedTimelineState = this.timeline(kind);
+    const sequence: number = ++timeline.requestSequence;
+    timeline.visited = true;
+    timeline.loadingMore = false;
+    timeline.refreshing = timeline.posts.length > 0;
+    timeline.state = LoadState.LOADING;
+    timeline.errorMessage = '';
+    timeline.authRequired = false;
+    timeline.loadMoreErrorMessage = '';
+    timeline.loadMoreAuthRequired = false;
+    timeline.loadMoreFailed = false;
+    const result: Result<PageResult<WeiboPost>> = await this.repository.feed(kind, 1, '');
+    if (sequence !== timeline.requestSequence) {
       return;
     }
     if (result.success && result.data) {
-      this.posts = this.kind === FeedKind.FOLLOWING ?
+      timeline.posts = kind === FeedKind.FOLLOWING ?
         PostTimelineSorter.newestFirst(result.data.items) : result.data.items;
-      this.page = 1;
-      this.cursor = result.data.nextCursor;
-      this.hasMore = result.data.hasMore;
-      this.state = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
+      timeline.page = 1;
+      timeline.cursor = result.data.nextCursor;
+      timeline.hasMore = result.data.hasMore;
+      timeline.state = timeline.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
-      this.errorMessage = result.message;
-      this.authRequired = result.authRequired;
-      this.state = LoadState.ERROR;
+      timeline.errorMessage = result.message;
+      timeline.authRequired = result.authRequired;
+      timeline.state = LoadState.ERROR;
     }
-    this.refreshing = false;
+    timeline.refreshing = false;
   }
 
-  async loadMore(): Promise<void> {
-    if (this.loadingMore || !this.hasMore || this.state !== LoadState.READY) {
+  async loadMore(kind: FeedKind = this.kind): Promise<void> {
+    const timeline: FeedTimelineState = this.timeline(kind);
+    if (kind !== this.kind || timeline.loadingMore || !timeline.hasMore || timeline.state !== LoadState.READY) {
       return;
     }
-    this.loadingMore = true;
-    this.loadMoreErrorMessage = '';
-    this.loadMoreAuthRequired = false;
-    this.loadMoreFailed = false;
-    const nextPage: number = this.page + 1;
-    const result: Result<PageResult<WeiboPost>> = await weiboRepository.feed(this.kind, nextPage, this.cursor);
-    if (result.success && result.data) {
-      this.posts = this.kind === FeedKind.FOLLOWING ?
-        PostTimelineSorter.mergeNewestFirst(this.posts, result.data.items) :
-        this.merge(this.posts, result.data.items);
-      this.page = nextPage;
-      this.cursor = result.data.nextCursor;
-      this.hasMore = result.data.hasMore;
-    } else {
-      this.loadMoreFailed = true;
-      this.loadMoreErrorMessage = result.message;
-      this.loadMoreAuthRequired = result.authRequired;
+    timeline.loadingMore = true;
+    const sequence: number = timeline.requestSequence;
+    const cursor: string = timeline.cursor;
+    timeline.loadMoreErrorMessage = '';
+    timeline.loadMoreAuthRequired = false;
+    timeline.loadMoreFailed = false;
+    const nextPage: number = timeline.page + 1;
+    const result: Result<PageResult<WeiboPost>> = await this.repository.feed(kind, nextPage, cursor);
+    if (sequence !== timeline.requestSequence) {
+      return;
     }
-    this.loadingMore = false;
+    if (result.success && result.data) {
+      const merged: WeiboPost[] = kind === FeedKind.FOLLOWING ?
+        PostTimelineSorter.mergeNewestFirst(timeline.posts, result.data.items) :
+        this.merge(timeline.posts, result.data.items);
+      const newPostCount: number = merged.length - timeline.posts.length;
+      if (newPostCount > 0) {
+        timeline.posts = merged;
+      }
+      timeline.page = nextPage;
+      timeline.cursor = result.data.nextCursor;
+      timeline.hasMore = kind === FeedKind.FOLLOWING ?
+        result.data.hasMore && newPostCount > 0 && timeline.cursor !== cursor : result.data.hasMore;
+    } else {
+      timeline.loadMoreFailed = true;
+      timeline.loadMoreErrorMessage = result.message;
+      timeline.loadMoreAuthRequired = result.authRequired;
+    }
+    timeline.loadingMore = false;
+  }
+
+  rememberScrollOffset(kind: FeedKind, offsetVp: number): void {
+    this.timeline(kind).scrollOffsetVp = Number.isFinite(offsetVp) ? Math.max(0, offsetVp) : 0;
+  }
+
+  setAccount(userId: string): void {
+    if (this.accountId === userId) {
+      return;
+    }
+    this.accountId = userId;
+    this.clearProtected();
   }
 
   clearProtected(): void {
-    if (this.kind !== FeedKind.FOLLOWING) {
-      return;
-    }
-    this.posts = [];
-    this.state = LoadState.IDLE;
-    this.hasMore = false;
-    this.page = 1;
-    this.cursor = '';
-    this.errorMessage = '';
-    this.loadMoreErrorMessage = '';
-    this.loadMoreFailed = false;
+    const timeline: FeedTimelineState = this.following;
+    timeline.requestSequence += 1;
+    timeline.posts = [];
+    timeline.loadingMore = false;
+    timeline.refreshing = false;
+    timeline.state = LoadState.IDLE;
+    timeline.hasMore = false;
+    timeline.page = 1;
+    timeline.cursor = '';
+    timeline.errorMessage = '';
+    timeline.authRequired = false;
+    timeline.loadMoreErrorMessage = '';
+    timeline.loadMoreAuthRequired = false;
+    timeline.loadMoreFailed = false;
+    timeline.scrollOffsetVp = 0;
+    timeline.resetSequence += 1;
   }
 
   private merge(current: WeiboPost[], incoming: WeiboPost[]): WeiboPost[] {

@@ -294,7 +294,7 @@ struct Index {
     if (this.currentTab === TabIndex.SETTINGS) {
       return [scrollers.settings];
     }
-    return [scrollers.home];
+    return [scrollers.homeFor(feedViewModel.kind)];
   }
 
   private selectTab(index: number): void {
