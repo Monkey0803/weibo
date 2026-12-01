@@ -17,6 +17,7 @@ export struct EntitySearchPageView {
   @Local singlePostHeightVp: number = 0;
 
   aboutToAppear(): void {
+    this.viewModel.exactTopic = this.routeParam.topicName;
     this.viewModel.query = this.routeParam.query;
     this.viewModel.search(this.routeParam.query);
   }
@@ -32,8 +33,15 @@ export struct EntitySearchPageView {
       }
     } else if (this.viewModel.state === LoadState.EMPTY) {
       ListItem() {
-        Text($r('app.string.empty_search')).width('100%').textAlign(TextAlign.Center)
-          .fontColor($r('app.color.hm_text_secondary'))
+        Column({ space: $r('app.float.space_s') }) {
+          Text($r('app.string.empty_search')).width('100%').textAlign(TextAlign.Center)
+            .fontColor($r('app.color.hm_text_secondary'))
+          if (this.viewModel.manualMoreRequired) {
+            Button($r('app.string.search_continue_topic'))
+              .buttonStyle(ButtonStyleMode.TEXTUAL)
+              .onClick(() => this.viewModel.continueFilteredSearch())
+          }
+        }.width('100%')
       }
     } else if (this.viewModel.state === LoadState.ERROR) {
       ListItem() {
@@ -75,6 +83,9 @@ export struct EntitySearchPageView {
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() { Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
         .width('100%').onClick(() => this.viewModel.loadMore()) }
+    } else if (this.viewModel.manualMoreRequired && this.viewModel.posts.length > 0) {
+      ListItem() { Button($r('app.string.search_continue_topic')).buttonStyle(ButtonStyleMode.TEXTUAL)
+        .width('100%').onClick(() => this.viewModel.continueFilteredSearch()) }
     }
   }
 
@@ -85,7 +96,7 @@ export struct EntitySearchPageView {
         scroller: scrollers.entitySearch,
         cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
         prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
-        hasMore: this.viewModel.hasMore,
+        hasMore: this.viewModel.hasMore && !this.viewModel.manualMoreRequired,
         loadingMore: this.viewModel.loadingMore,
         loadMoreBlocked: this.viewModel.loadMoreFailed,
         contentEndOffset: this.viewModel.posts.length <= 1 ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,

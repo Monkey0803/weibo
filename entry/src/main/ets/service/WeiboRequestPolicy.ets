@@ -25,6 +25,12 @@ export class WeiboRequestPolicy {
     return WeiboRequestPolicy.MOBILE_ORIGIN + '/';
   }
 
+  static searchPath(keyword: string, page: number, kind: number): string {
+    const container: string = '100103type=' + kind.toString() + '&q=' + keyword;
+    return '/api/container/getIndex?containerid=' + encodeURIComponent(container) +
+      '&page_type=searchall&page=' + page.toString();
+  }
+
   static socialUsersPath(userId: string, followers: boolean, page: number): string {
     const relation: string = followers ? '&relate=fans' : '';
     return '/ajax/friendships/friends?uid=' + encodeURIComponent(userId) +

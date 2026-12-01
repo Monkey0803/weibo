@@ -3,6 +3,14 @@ import { WeiboRequestPolicy, WeiboWriteRequest } from '../../../main/ets/service
 
 export default function weiboRequestPolicyTest() {
   describe('WeiboRequestPolicy', () => {
+    it('keeps_the_full_search_query_inside_containerid', 0, () => {
+      const path: string = WeiboRequestPolicy.searchPath('#微博国际文化交流之夜#', 2, 1);
+      expect(path).assertEqual('/api/container/getIndex?containerid=' +
+        '100103type%3D1%26q%3D%23%E5%BE%AE%E5%8D%9A%E5%9B%BD%E9%99%85%E6%96%87%E5%8C%96' +
+        '%E4%BA%A4%E6%B5%81%E4%B9%8B%E5%A4%9C%23&page_type=searchall&page=2');
+      expect(path.includes('&q=')).assertFalse();
+    });
+
     it('builds_following_feed_requests_with_cursor_pagination', 0, () => {
       expect(WeiboRequestPolicy.followingFeedPath('')).assertEqual('/feed/friends');
       const nextPath: string = WeiboRequestPolicy.followingFeedPath('12+34');

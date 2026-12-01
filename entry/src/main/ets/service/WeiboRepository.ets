@@ -83,9 +83,7 @@ export class WeiboRepository {
 
   async search(keyword: string, page: number,
     kind: SearchKind = SearchKind.COMPREHENSIVE): Promise<Result<PageResult<WeiboPost>>> {
-    const container: string = '100103type=' + kind.toString() + '&q=' + encodeURIComponent(keyword);
-    const url: string = WeiboSession.MOBILE_ORIGIN + '/api/container/getIndex?containerid=' + container +
-      '&page_type=searchall&page=' + page.toString();
+    const url: string = WeiboSession.MOBILE_ORIGIN + WeiboRequestPolicy.searchPath(keyword, page, kind);
     return this.parsePostPage(await this.client.get(url), page, 'search.posts');
   }
 

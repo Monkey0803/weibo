@@ -12,6 +12,7 @@ import mediaActionPolicyTest from './MediaActionPolicy.test';
 import videoPlayerSupportTest from './VideoPlayerSupport.test';
 import socialTextParserTest from './SocialTextParser.test';
 import weiboRequestPolicyTest from './WeiboRequestPolicy.test';
+import topicPostMatcherTest from './TopicPostMatcher.test';
 import searchPostMatcherTest from './SearchPostMatcher.test';
 import searchViewModelTest from './SearchViewModel.test';
 import detailViewModelTest from './DetailViewModel.test';
@@ -42,6 +43,7 @@ export default function testsuite() {
   videoPlayerSupportTest();
   socialTextParserTest();
   weiboRequestPolicyTest();
+  topicPostMatcherTest();
   searchPostMatcherTest();
   searchViewModelTest();
   detailViewModelTest();

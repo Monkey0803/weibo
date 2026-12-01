@@ -25,7 +25,9 @@ export class SocialEntityActionService {
       return;
     }
     navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_ENTITY_SEARCH,
-      new EntitySearchRouteParam(entity.query, entity.displayText)));
+      entity.kind === SocialTextEntityKind.TOPIC ?
+        EntitySearchRouteParam.forTopic(entity.query, entity.displayText) :
+        new EntitySearchRouteParam(entity.query, entity.displayText)));
   }
 }
 

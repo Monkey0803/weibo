@@ -255,10 +255,18 @@ export class RepostListRouteParam {
 export class EntitySearchRouteParam {
   readonly query: string;
   readonly title: string;
+  readonly topicName: string;
 
-  constructor(query: string, title: string) {
+  constructor(query: string, title: string, topicName: string = '') {
     this.query = query;
     this.title = title;
+    this.topicName = topicName;
+  }
+
+  static forTopic(name: string, title: string = ''): EntitySearchRouteParam {
+    const topicName: string = name.trim().replace(/^#|#$/g, '').trim();
+    const label: string = '#' + topicName + '#';
+    return new EntitySearchRouteParam(label, title.length > 0 ? title : label, topicName);
   }
 }
 

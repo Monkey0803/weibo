@@ -18,7 +18,7 @@ export struct HotSearchPageView {
 
   private openTopic(topic: WeiboHotTopic): void {
     this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_ENTITY_SEARCH,
-      new EntitySearchRouteParam(topic.word, '#' + topic.word + '#')));
+      EntitySearchRouteParam.forTopic(topic.word)));
   }
 
   build() {
