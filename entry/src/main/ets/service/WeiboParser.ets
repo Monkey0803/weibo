@@ -48,10 +48,10 @@ interface ApiUser {
   profile_image_url?: string;
   avatar_hd?: string;
   description?: string;
-  followers_count?: number;
-  follow_count?: number;
-  friends_count?: number;
-  statuses_count?: number;
+  followers_count?: number | string;
+  follow_count?: number | string;
+  friends_count?: number | string;
+  statuses_count?: number | string;
   verified?: boolean;
   following?: boolean;
   follow_me?: boolean;
@@ -465,6 +465,23 @@ export class WeiboParser {
     return '';
   }
 
+  /** 移动接口可能返回带万/亿单位的字符串，先归一化再交给计数格式化器。 */
+  private static userCount(raw: number | string | undefined): number {
+    if (typeof raw === 'number') {
+      return Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
+    }
+    if (typeof raw !== 'string') {
+      return 0;
+    }
+    const match: RegExpExecArray | null = /^(\d+(?:\.\d+)?)\s*([万亿]?)$/.exec(raw.trim().replace(/[,，]/g, ''));
+    if (match === null) {
+      return 0;
+    }
+    const multiplier: number = match[2] === '亿' ? 100000000 : (match[2] === '万' ? 10000 : 1);
+    const count: number = Number(match[1]) * multiplier;
+    return Number.isFinite(count) ? Math.max(0, Math.round(count)) : 0;
+  }
+
   private static toUser(raw: ApiUser): WeiboUser {
     const user: WeiboUser = new WeiboUser();
     user.id = raw.idstr ?? raw.id?.toString() ?? '';
@@ -473,9 +490,9 @@ export class WeiboParser {
     const description: SocialTextContent = SocialTextParser.parse(raw.description ?? '');
     user.description = description.text;
     user.descriptionEntities = description.entities;
-    user.followersCount = raw.followers_count ?? 0;
-    user.followingCount = raw.follow_count ?? raw.friends_count ?? 0;
-    user.statusesCount = raw.statuses_count ?? 0;
+    user.followersCount = WeiboParser.userCount(raw.followers_count);
+    user.followingCount = WeiboParser.userCount(raw.follow_count ?? raw.friends_count);
+    user.statusesCount = WeiboParser.userCount(raw.statuses_count);
     user.verified = raw.verified ?? false;
     user.following = raw.following ?? false;
     user.followedBy = raw.follow_me ?? false;

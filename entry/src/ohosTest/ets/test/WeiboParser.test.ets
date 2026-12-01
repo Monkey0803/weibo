@@ -133,6 +133,43 @@ export default function weiboParserTest() {
       expect(topics[0].heat).assertEqual(123);
     });
 
+    it('normalizes_string_profile_counts_before_display', 0, () => {
+      const user: WeiboUser = WeiboParser.parseUser('{"data":{"userInfo":{' +
+        '"followers_count":"479.2万","follow_count":"1044","statuses_count":"6.8万"}}}');
+      expect(user.followersCount).assertEqual(4792000);
+      expect(user.followingCount).assertEqual(1044);
+      expect(user.statusesCount).assertEqual(68000);
+    });
+
+    it('preserves_numeric_profile_counts_and_string_friend_fallback', 0, () => {
+      const user: WeiboUser = WeiboParser.parseUser('{"data":{"userInfo":{' +
+        '"followers_count":4791595,"friends_count":"2,253","statuses_count":0}}}');
+      expect(user.followersCount).assertEqual(4791595);
+      expect(user.followingCount).assertEqual(2253);
+      expect(user.statusesCount).assertEqual(0);
+    });
+
+    it('normalizes_compact_counts_for_social_list_users', 0, () => {
+      const page: PageResult<WeiboUser> = WeiboParser.parseUsers(
+        '{"users":[{"idstr":"u1","followers_count":"1.2亿","follow_count":0}]}', 1);
+      expect(page.items[0].followersCount).assertEqual(120000000);
+      expect(page.items[0].followingCount).assertEqual(0);
+    });
+
+    it('rejects_invalid_profile_counts', 0, () => {
+      const user: WeiboUser = WeiboParser.parseUser('{"data":{"userInfo":{' +
+        '"followers_count":"未知","follow_count":-1,"statuses_count":"12abc"}}}');
+      expect(user.followersCount).assertEqual(0);
+      expect(user.followingCount).assertEqual(0);
+      expect(user.statusesCount).assertEqual(0);
+      expect(WeiboParser.parseUser('{"data":{"userInfo":{}}}').followersCount).assertEqual(0);
+      const empty: WeiboUser = WeiboParser.parseUser('{"data":{"userInfo":{' +
+        '"followers_count":null,"follow_count":null,"friends_count":"12","statuses_count":null}}}');
+      expect(empty.followersCount).assertEqual(0);
+      expect(empty.followingCount).assertEqual(12);
+      expect(empty.statusesCount).assertEqual(0);
+    });
+
     it('parses_desktop_social_users_and_profile_fields', 0, () => {
       const page: PageResult<WeiboUser> = WeiboParser.parseUsers(
         '{"ok":1,"users":[{"idstr":"u1","screen_name":"Alice","avatar_hd":"https://example.com/a.jpg",' +
