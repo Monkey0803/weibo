@@ -1,0 +1,98 @@
+12-02 16:42:00.403 15379 15379 I A00000/com.example.weibo/VideoNativeQA: disappear full=false time=-1 phase=2 active=true owner=1 owns=true target=-1 disposed=false viewport=744/440 nav=false
+12-02 16:42:00.403 15379 15379 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:03536a0991d8 pos=16 dur=52 done=false
+12-02 16:42:00.404 15379 15379 I A00000/com.example.weibo/VideoProgress: release owner=1
+12-02 16:42:00.404 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.stop full=false time=-1 phase=4 active=true owner=0 owns=false target=-1 disposed=true viewport=744/440 nav=false
+12-02 16:42:00.404 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.stop full=true time=-1 phase=4 active=true owner=0 owns=false target=-1 disposed=true viewport=744/440 nav=false
+12-02 16:42:00.404 15379 15379 I A00000/com.example.weibo/VideoNativeQA: window.restore full=false time=-1 phase=4 active=true owner=0 owns=false target=-1 disposed=true viewport=744/440 nav=false
+12-02 16:42:00.405 15379 15379 I A00000/com.example.weibo/VideoNativeQA: disappear.cleaned full=false time=-1 phase=4 active=true owner=0 owns=false target=-1 disposed=true viewport=744/440 nav=false
+12-02 16:42:00.405 15379 15379 I A00000/com.example.weibo/VideoNativeQA: fullscreen.exit full=false time=-1 phase=4 active=true owner=0 owns=false target=-1 disposed=true viewport=744/440 nav=false
+12-02 16:42:00.405 15379 15379 I A00000/com.example.weibo/VideoNativeQA: fullscreen.disappeared full=false time=-1 phase=4 active=true owner=0 owns=false target=-1 disposed=true viewport=744/440 nav=false
+12-02 16:42:00.417 15379 15379 I A00000/com.example.weibo/VideoNativeQA: window.restored full=false time=-1 phase=4 active=true owner=0 owns=false target=-1 disposed=true viewport=744/440 nav=false
+12-02 16:42:01.240   727 15551 I C02B2B/media_service/PlayerServer: #2331 instance: 0x32EA40 change state to stopped_state
+12-02 16:42:01.240   727 15550 I C02B2B/media_service/PlayerServer: #2331 instance: 0x32EA40 change state to idle_state
+12-02 16:42:01.248   727 15883 I C02B2B/media_service/PlayerServer: #956 HandleReset: create new thread
+12-02 16:42:01.258   727 15883 I C02B2B/media_service/PlayerServer: #959 HandleReset: thread finished
+12-02 16:42:01.513   727 15752 I C02B2B/media_service/PlayerServer: #2331 instance: 0x43EA40 change state to stopped_state
+12-02 16:42:01.514   727 15751 I C02B2B/media_service/PlayerServer: #2331 instance: 0x43EA40 change state to idle_state
+12-02 16:42:01.514   727 15886 I C02B2B/media_service/PlayerServer: #956 HandleReset: create new thread
+12-02 16:42:01.514   727 15886 I C02B2B/media_service/PlayerServer: #959 HandleReset: thread finished
+12-02 16:42:18.666 15379 15379 I A00000/com.example.weibo/VideoNativeQA: appear full=false time=-1 phase=0 active=false owner=0 owns=false target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:18.678 15379 15379 I A00000/com.example.weibo/VideoProgress: bind key=o:03536a0991d8 aliases=o:03536a0991d8,u:81f4a3719a51 pos=16 dur=52 done=false
+12-02 16:42:18.770 15379 15379 I A00000/com.example.weibo/VideoProgress: slider mode=2 user=false ready=false value=0.100000
+12-02 16:42:18.864   727 16117 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to inited_state
+12-02 16:42:18.919   727 16121 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to preparing_state
+12-02 16:42:20.079   727 16122 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to prepared_state
+12-02 16:42:20.084 15379 15379 I A00000/com.example.weibo/VideoNativeQA: native.prepared full=false time=52 phase=0 active=false owner=0 owns=false target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:20.085 15379 15379 I A00000/com.example.weibo/VideoProgress: prepared key=o:03536a0991d8 owner=0 dur=52 saved=16
+12-02 16:42:20.085 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.seek full=false time=16 phase=0 active=false owner=0 owns=false target=16 disposed=false viewport=440/744 nav=false
+12-02 16:42:21.058 15379 15379 I A00000/com.example.weibo/VideoProgress: slider mode=0 user=false ready=true value=26
+12-02 16:42:21.159 15379 15379 I A00000/com.example.weibo/VideoProgress: slider mode=3 user=true ready=true value=26
+12-02 16:42:21.159 15379 15379 I A00000/com.example.weibo/VideoProgress: begin owner=2 key=o:03536a0991d8 pos=16
+12-02 16:42:21.159 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.seek full=false time=26 phase=0 active=false owner=2 owns=true target=26 disposed=false viewport=440/744 nav=false
+12-02 16:42:21.160 15379 15379 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:03536a0991d8 pos=26 dur=52 done=false
+12-02 16:42:21.161 15379 15379 I A00000/com.example.weibo/VideoProgress: slider mode=2 user=false ready=true value=26
+12-02 16:42:21.907 15379 15379 I A00000/com.example.weibo/VideoNativeQA: native.update full=false time=16 phase=0 active=false owner=2 owns=true target=26 disposed=false viewport=440/744 nav=false
+12-02 16:42:21.907 15379 15379 I A00000/com.example.weibo/VideoNativeQA: restore.check full=false time=16 phase=0 active=false owner=2 owns=true target=26 disposed=false viewport=440/744 nav=false
+12-02 16:42:21.909   727 16117 I C02B2B/media_service/PlayerServer: #1109 Queue seekTask end, position 26000, seek mode is 3
+12-02 16:42:21.910   727 16121 I C02B2B/media_service/PlayerServer: #1128 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 26000, mode: 3
+12-02 16:42:23.170 15379 15379 I A00000/com.example.weibo/VideoNativeQA: native.update full=false time=26 phase=0 active=false owner=2 owns=true target=26 disposed=false viewport=440/744 nav=false
+12-02 16:42:23.170 15379 15379 I A00000/com.example.weibo/VideoNativeQA: restore.check full=false time=26 phase=0 active=false owner=2 owns=true target=26 disposed=false viewport=440/744 nav=false
+12-02 16:42:23.170 15379 15379 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:03536a0991d8 pos=26 dur=52 done=false
+12-02 16:42:23.170 15379 15379 I A00000/com.example.weibo/VideoNativeQA: native.update full=false time=26 phase=0 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:23.170 15379 15379 I A00000/com.example.weibo/VideoNativeQA: restore.check full=false time=26 phase=0 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:23.170 15379 15379 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:03536a0991d8 pos=26 dur=52 done=false
+12-02 16:42:24.395 15379 15379 I A00000/com.example.weibo/VideoNativeQA: fullscreen.open full=false time=-1 phase=0 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:24.395 15379 15379 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:03536a0991d8 pos=26 dur=52 done=false
+12-02 16:42:24.396 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.pause full=false time=-1 phase=1 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:24.440   727 16218 I C02B2B/media_service/PlayerServer: #2331 instance: 0x43F440 change state to inited_state
+12-02 16:42:24.464   727 16220 I C02B2B/media_service/PlayerServer: #2331 instance: 0x43F440 change state to preparing_state
+12-02 16:42:25.144   727 16221 I C02B2B/media_service/PlayerServer: #2331 instance: 0x43F440 change state to prepared_state
+12-02 16:42:25.148 15379 15379 I A00000/com.example.weibo/VideoNativeQA: native.prepared full=true time=52 phase=1 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:25.148 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.seek full=true time=26 phase=2 active=false owner=2 owns=true target=26 disposed=false viewport=440/744 nav=false
+12-02 16:42:25.160   727 16218 I C02B2B/media_service/PlayerServer: #1109 Queue seekTask end, position 26000, seek mode is 3
+12-02 16:42:25.160   727 16220 I C02B2B/media_service/PlayerServer: #1128 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 26000, mode: 3
+12-02 16:42:26.391 15379 15379 I A00000/com.example.weibo/VideoNativeQA: native.update full=true time=26 phase=2 active=false owner=2 owns=true target=26 disposed=false viewport=440/744 nav=false
+12-02 16:42:26.391 15379 15379 I A00000/com.example.weibo/VideoNativeQA: restore.check full=true time=26 phase=2 active=false owner=2 owns=true target=26 disposed=false viewport=440/744 nav=false
+12-02 16:42:26.391 15379 15379 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:03536a0991d8 pos=26 dur=52 done=false
+12-02 16:42:26.392 15379 15379 I A00000/com.example.weibo/VideoNativeQA: native.update full=true time=26 phase=2 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:26.392 15379 15379 I A00000/com.example.weibo/VideoNativeQA: restore.check full=true time=26 phase=2 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:26.392 15379 15379 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:03536a0991d8 pos=26 dur=52 done=false
+12-02 16:42:31.740 15379 15379 I A00000/com.example.weibo/VideoNativeQA: fullscreen.exit full=false time=-1 phase=2 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:31.740 15379 15379 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:03536a0991d8 pos=26 dur=52 done=false
+12-02 16:42:31.740 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.pause full=true time=-1 phase=3 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:31.752 15379 15379 I A00000/com.example.weibo/VideoNativeQA: fullscreen.exit full=false time=-1 phase=3 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:32.093 15379 15379 I A00000/com.example.weibo/VideoNativeQA: fullscreen.disappeared full=false time=-1 phase=3 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:32.093 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.stop full=true time=-1 phase=3 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:32.094 15379 15379 I A00000/com.example.weibo/VideoNativeQA: window.restore full=false time=-1 phase=3 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:32.122 15379 15379 I A00000/com.example.weibo/VideoNativeQA: window.restored full=false time=-1 phase=3 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:32.123 15379 15379 I A00000/com.example.weibo/VideoNativeQA: command.seek full=false time=26 phase=3 active=false owner=2 owns=true target=-1 disposed=false viewport=440/744 nav=false
+12-02 16:42:32.125   727 16117 I C02B2B/media_service/PlayerServer: #1109 Queue seekTask end, position 26000, seek mode is 3
+12-02 16:42:32.125   727 16121 I C02B2B/media_service/PlayerServer: #1128 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 26000, mode: 3
+12-02 16:42:32.161   727 16220 I C02B2B/media_service/PlayerServer: #2331 instance: 0x43F440 change state to idle_state
+12-02 16:42:32.161   727 16342 I C02B2B/media_service/PlayerServer: #956 HandleReset: create new thread
+12-02 16:42:32.161   727 16342 I C02B2B/media_service/PlayerServer: #959 HandleReset: thread finished
+12-02 16:42:50.556   727 16122 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to stopped_state
+12-02 16:42:50.556   727 16121 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to idle_state
+12-02 16:42:50.556   727 16588 I C02B2B/media_service/PlayerServer: #956 HandleReset: create new thread
+12-02 16:42:50.556   727 16588 I C02B2B/media_service/PlayerServer: #959 HandleReset: thread finished
+12-02 16:42:51.492 16601 16601 I A00000/com.example.weibo/VideoProgress: bind key=o:03536a0991d8 aliases=o:03536a0991d8,u:81f4a3719a51 pos=26 dur=52 done=false
+12-02 16:42:51.538   727 16763 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to inited_state
+12-02 16:42:51.552 16601 16601 I A00000/com.example.weibo/VideoProgress: slider mode=2 user=false ready=false value=0.100000
+12-02 16:42:51.568   727 16766 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to preparing_state
+12-02 16:42:52.060   727 16767 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to prepared_state
+12-02 16:42:52.061 16601 16601 I A00000/com.example.weibo/VideoProgress: prepared key=o:03536a0991d8 owner=0 dur=52 saved=26
+12-02 16:42:52.062   727 16763 I C02B2B/media_service/PlayerServer: #1109 Queue seekTask end, position 26000, seek mode is 3
+12-02 16:42:52.062   727 16766 I C02B2B/media_service/PlayerServer: #1128 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 26000, mode: 3
+12-02 16:42:54.295 16601 16601 I A00000/com.example.weibo/VideoProgress: begin owner=1 key=o:03536a0991d8 pos=26
+12-02 16:42:54.299   727 16763 I C02B2B/media_service/PlayerServer: #1109 Queue seekTask end, position 26000, seek mode is 3
+12-02 16:42:54.299   727 16766 I C02B2B/media_service/PlayerServer: #1128 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 26000, mode: 3
+12-02 16:42:54.370   727 16767 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to playing_state
+12-02 16:42:55.150 16601 16601 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:03536a0991d8 pos=27 dur=52 done=false
+12-02 16:42:56.056 16601 16601 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:03536a0991d8 pos=28 dur=52 done=false
+12-02 16:42:57.163 16601 16601 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:03536a0991d8 pos=29 dur=52 done=false
+12-02 16:42:58.171 16601 16601 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:03536a0991d8 pos=30 dur=52 done=false
+12-02 16:42:59.019 16601 16601 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:03536a0991d8 pos=30 dur=52 done=false
+12-02 16:42:59.052   727 16938 I C02B2B/media_service/PlayerServer: #2331 instance: 0x441C40 change state to inited_state
+12-02 16:42:59.055   727 16940 I C02B2B/media_service/PlayerServer: #2331 instance: 0x441C40 change state to preparing_state
+12-02 16:42:59.099   727 16767 I C02B2B/media_service/PlayerServer: #2331 instance: 0x442640 change state to paused_state
+12-02 16:42:59.541   727 16941 I C02B2B/media_service/PlayerServer: #2331 instance: 0x441C40 change state to prepared_state

@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-02",
+  "base_commit": "2d253886052c8cd0f760e526af7a9641976a2471",
+  "device": {
+    "emulator": "Codex_Weibo_VideoQA6",
+    "api": 26,
+    "image": "OpenHarmony-7.0.0.105",
+    "portrait_px": [
+      1320,
+      2232
+    ],
+    "landscape_px": [
+      2232,
+      1320
+    ],
+    "viewport_vp": [
+      [
+        440,
+        744
+      ],
+      [
+        744,
+        440
+      ]
+    ]
+  },
+  "fixture": {
+    "url": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+    "duration_seconds_ffprobe": 52.208333,
+    "duration_seconds_native": 52,
+    "reference_download_sha256": "b670602fa00934ca27c4351bb0efe7ea7a07fae57284e44226025eeed7c51254"
+  },
+  "production_player_sha256": "b9b28e53c962932444afe06d7e49a56ef61658efc6acb4225858734fe010db36",
+  "qa_hap_final_sha256": "314e981947f85d3b9a484e9ceb943120360e3916a392207432d7b0f890bdc108",
+  "build_final": "BUILD SUCCESSFUL in 4 s 807 ms",
+  "independent_onSeeked_callback_observed": false,
+  "frame_comparison": {
+    "crop_px": [
+      150,
+      820,
+      1170,
+      1220
+    ],
+    "final_original_rgb_mean_difference": [
+      84.69938235294117,
+      78.65905147058824,
+      60.72353921568627
+    ]
+  },
+  "files": {
+    "after-active-leave-remount.jpeg": "f88b1f7a9ee2551cb48031c27edc09af374a03fb3aaa09f21f721e8b23d21cfe",
+    "after-active-leave-remount.json": "bebb6accd83aa0a013df6e75993d71bf638c2b64755d201fbb48a98d66c85fc7",
+    "final-original-exited-confirmed.jpeg": "76f62064e0eb42f092f56edf83990c0ee452d1fe4d5d71e5fcbd7780bec07ff8",
+    "final-original-motion-a.jpeg": "3b1751315deac8592ef95639f4ac209ba6183f7411bb3303d5b7f65cfb140585",
+    "final-original-motion-b.jpeg": "8af0a7a387b5130e1731b6b2f40fed1238b42d693ac79818b9b7d4b2a6f149ee",
+    "final-original-playing-exit-confirmed.jpeg": "0c7d5b381ff9b6b0f9214d3d73a35b557fe8f2c6c9723081d0ea4f0f2dbdbdab",
+    "final-original-playing-exit-confirmed.json": "67921800a1c8fc2d214149a73a3643eddddb287635aab685216159d1957a5a0b",
+    "final-original-remounted-confirmed.jpeg": "b7f69be01d6b0dd684811cf2eb395ec2dcf3c16fb5eda812f9cbb383a247e2a0",
+    "final-original-remounted-confirmed.json": "3104d8f6daa434d201b4c38817c5b86cad33dda222a76bd87ed88ec9632e8029",
+    "final-original-stopped.jpeg": "f5f9bca9baa66b471936f73cf26e558a1d0bf2a17d01490a43b9ba4313ed81b7",
+    "final-original-stopped.json": "87fa78d891137000d0bd14e1cc74196246da203e63b14c957be8591d84574e98",
+    "fullscreen-before-host-destroy.jpeg": "30ffe8d392a26f2db1d47081a11565afa5ec3df0dbeac698a8a0b047a599f09a",
+    "fullscreen-host-destroyed.jpeg": "d61ab16365f593cb906f00b68d8d5b68388591f1147457a307814a44b188f315",
+    "fullscreen-host-destroyed.json": "0cce31c54242473ce44b68dd3acdd1d2d6415816475fa891fc29fa3959178366",
+    "inline-playing-a.jpeg": "3c39d391fb27b2c6fd0d21650b4edc1d389f940a26ed88673b25e6c753e52a16",
+    "inline-playing-b.jpeg": "3f38148d00c901344f53f4cc8ae22b959b361330c9bbf0be5c810ac7da49c1d2",
+    "landscape-verified.jpeg": "0ea7814ae7ee77e1dad3e03c5a24ac5766e8d6e052cea987c646ae111a82ad40",
+    "landscape-verified.json": "f7cd59fe9a96da3980cbf6b98b79e51510571d76a5374e65eb7ed61a29a7dcbc",
+    "native-events.txt": "2cf849d8b1b56cd5637df7f3f6b3717f2f28207cd22858a51988dfa1d02684f7",
+    "portrait-after-paused-exit.jpeg": "817577be92d195f6785c2b7498114b036850f4b3f5cb4d405976c6621009d736",
+    "portrait-after-paused-exit.json": "05a7a265471bc8e1bd1179dbe31457abe5968a2e4bea23bea93c6514f34e0450",
+    "process-restart-restored.jpeg": "45af2b6e92d043094ade1f765694635f7b37ffccf161c1a39029244383c95ebd",
+    "process-restart-restored.json": "0b6996878a218894c6f59a7db905b75bafaeb22dc8b933b168e5c866fa887e4a",
+    "root-after-destination.jpeg": "88dca7bf010c996b2df450b8bcf47c27b628f8371792d88fd2fddc5b1c3cd8ea",
+    "root-after-destination.json": "54b0358bf735dae8e43667c77fc29e60c8ea1e8597616fb1f57220223863825f",
+    "final-original-full-landscape.jpeg": "a014a448fcdc150d8a30857ae5b1f76eeb646b33deb58b55851e32f688d25241"
+  }
+}
