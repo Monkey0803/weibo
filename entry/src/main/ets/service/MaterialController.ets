@@ -33,14 +33,27 @@ import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
 import { MaterialKind, MaterialGrade } from '../common/constants/SettingsConstants';
 import { ThemeColorController } from './ThemeColorController';
 
+export enum WeiboMaterialRuntimeState {
+  DEFAULT = 0,
+  ENABLE = 1,
+  DISABLE = 2
+}
+
+export enum WeiboMaterialComputeLevel {
+  EXQUISITE = 0,
+  GENTLE = 1,
+  SMOOTH = 2
+}
+
 export class MaterialController {
   private static cachedTypes: hdsMaterial.MaterialType[] | undefined = undefined;
+  private static cachedComponentApiAvailable: boolean | undefined = undefined;
   private static cachedGlassSupported: boolean | undefined = undefined;
   private static cachedGlassMaterial: uiMaterial.Material | undefined = undefined;
   private static cachedSegmentMaterial: uiMaterial.Material | undefined = undefined;
   private static cachedDialogMaterial: uiMaterial.Material | undefined = undefined;
-  private static cachedState: uiMaterial.MaterialState | undefined = undefined;
-  private static cachedLevel: uiMaterial.MaterialLevel | undefined = undefined;
+  private static cachedState: WeiboMaterialRuntimeState | undefined = undefined;
+  private static cachedLevel: WeiboMaterialComputeLevel | undefined = undefined;
 
   /** 强调色变化后丢弃包含旧光效颜色的材质对象。 */
   static invalidateThemeColor(): void {
@@ -84,19 +97,27 @@ export class MaterialController {
    *
    * 该接口 26.0.0 起才有，且只在 **entry** 模块的配置会被读取；低版本 / 异常一律兜底成 DEFAULT。
    */
-  static materialState(): uiMaterial.MaterialState {
-    const cached: uiMaterial.MaterialState | undefined = MaterialController.cachedState;
+  static materialState(): WeiboMaterialRuntimeState {
+    const cached: WeiboMaterialRuntimeState | undefined = MaterialController.cachedState;
     if (cached !== undefined) {
       return cached;
     }
-    let state: uiMaterial.MaterialState = uiMaterial.MaterialState.DEFAULT;
+    let state: WeiboMaterialRuntimeState = WeiboMaterialRuntimeState.DEFAULT;
+    if (!MaterialController.componentApiAvailable()) {
+      MaterialController.cachedState = state;
+      return state;
+    }
     try {
       const info: uiMaterial.MaterialInfo = uiMaterial.getMaterialInfo();
-      state = info.state;
+      if (info.state === uiMaterial.MaterialState.ENABLE) {
+        state = WeiboMaterialRuntimeState.ENABLE;
+      } else if (info.state === uiMaterial.MaterialState.DISABLE) {
+        state = WeiboMaterialRuntimeState.DISABLE;
+      }
     } catch (err) {
       const error: BusinessError = err as BusinessError;
       console.error('uiMaterial.getMaterialInfo failed: ' + error.code.toString());
-      state = uiMaterial.MaterialState.DEFAULT;
+      state = WeiboMaterialRuntimeState.DEFAULT;
     }
     MaterialController.cachedState = state;
     return state;
@@ -104,7 +125,7 @@ export class MaterialController {
 
   /** 应用级是否没被显式禁用（DEFAULT / ENABLE 都算"可开"）。 */
   static appMaterialOn(): boolean {
-    return MaterialController.materialState() !== uiMaterial.MaterialState.DISABLE;
+    return MaterialController.materialState() !== WeiboMaterialRuntimeState.DISABLE;
   }
 
   /** HDS 轨道（HdsTabs / HdsNavigation）当前是否真的会渲染材质。 */
@@ -122,19 +143,28 @@ export class MaterialController {
    * 查不到时（低版本 / 异常）按最低算力 SMOOTH 处理：宁可让 hdsMaterial 退回 ADAPTIVE，
    * 也不在高等级上冒险。
    */
-  static globalLevel(): uiMaterial.MaterialLevel {
-    const cached: uiMaterial.MaterialLevel | undefined = MaterialController.cachedLevel;
+  static globalLevel(): WeiboMaterialComputeLevel {
+    const cached: WeiboMaterialComputeLevel | undefined = MaterialController.cachedLevel;
     if (cached !== undefined) {
       return cached;
     }
-    let level: uiMaterial.MaterialLevel = uiMaterial.MaterialLevel.SMOOTH;
+    let level: WeiboMaterialComputeLevel = WeiboMaterialComputeLevel.SMOOTH;
+    if (!MaterialController.componentApiAvailable()) {
+      MaterialController.cachedLevel = level;
+      return level;
+    }
     if (MaterialController.glassSupported()) {
       try {
-        level = uiMaterial.getGlobalMaterialLevel();
+        const systemLevel: uiMaterial.MaterialLevel = uiMaterial.getGlobalMaterialLevel();
+        if (systemLevel === uiMaterial.MaterialLevel.EXQUISITE) {
+          level = WeiboMaterialComputeLevel.EXQUISITE;
+        } else if (systemLevel === uiMaterial.MaterialLevel.GENTLE) {
+          level = WeiboMaterialComputeLevel.GENTLE;
+        }
       } catch (err) {
         const error: BusinessError = err as BusinessError;
         console.error('uiMaterial.getGlobalMaterialLevel failed: ' + error.code.toString());
-        level = uiMaterial.MaterialLevel.SMOOTH;
+        level = WeiboMaterialComputeLevel.SMOOTH;
       }
     }
     MaterialController.cachedLevel = level;
@@ -143,12 +173,31 @@ export class MaterialController {
 
   /** 设备是否低算力（材质只有简化的背景色 / 边框 / 阴影实现）。 */
   static lowCompute(): boolean {
-    return MaterialController.globalLevel() === uiMaterial.MaterialLevel.SMOOTH;
+    return MaterialController.globalLevel() === WeiboMaterialComputeLevel.SMOOTH;
   }
 
   /** 组件级材质此刻是否**有意义**：设备支持，且应用级没被 DISABLE 掉。 */
   static materialUsable(): boolean {
-    return MaterialController.glassSupported() && MaterialController.appMaterialOn();
+    return MaterialController.componentApiAvailable() && MaterialController.glassSupported() &&
+      MaterialController.appMaterialOn();
+  }
+
+  /** API 26 组件级材质接口是否可以安全访问。 */
+  static componentApiAvailable(): boolean {
+    const cached: boolean | undefined = MaterialController.cachedComponentApiAvailable;
+    if (cached !== undefined) {
+      return cached;
+    }
+    let available: boolean = false;
+    try {
+      available = deviceInfo.apiAvailable('26.0.0');
+    } catch (err) {
+      const error: BusinessError = err as BusinessError;
+      console.error('deviceInfo.apiAvailable failed: ' + error.code.toString());
+      available = false;
+    }
+    MaterialController.cachedComponentApiAvailable = available;
+    return available;
   }
 
   /**
@@ -165,7 +214,7 @@ export class MaterialController {
     }
     let supported: boolean = false;
     try {
-      supported = deviceInfo.apiAvailable('26.0.0') && uiMaterial.isImmersiveMaterialSupported();
+      supported = MaterialController.componentApiAvailable() && uiMaterial.isImmersiveMaterialSupported();
     } catch (err) {
       const error: BusinessError = err as BusinessError;
       console.error('uiMaterial.isImmersiveMaterialSupported failed: ' + error.code.toString());
@@ -196,6 +245,9 @@ export class MaterialController {
    *                组件退回自身已设置的通用属性样式（文档 §7 的降级方式）。
    */
   static glassMaterial(enabled: boolean): uiMaterial.Material | undefined {
+    if (!MaterialController.componentApiAvailable() || !deviceInfo.apiAvailable('26.0.0')) {
+      return undefined;
+    }
     if (!MaterialController.materialUsable()) {
       // 设备不支持 / 应用级 DISABLE：不挂材质，组件回到自己设置的通用属性样式。
       return undefined;
@@ -203,7 +255,10 @@ export class MaterialController {
     if (!enabled) {
       // 用户关掉了沉浸光感：必须用 Material.empty **显式关闭**。
       // 传 undefined 只是"恢复默认"，应用级 ENABLE 下会把默认材质放回来（文档 §11.5 / Q2）。
-      return uiMaterial.Material.empty;
+      if (deviceInfo.apiAvailable('26.0.0')) {
+        return uiMaterial.Material.empty;
+      }
+      return undefined;
     }
     const cached: uiMaterial.Material | undefined = MaterialController.cachedGlassMaterial;
     if (cached !== undefined) {
@@ -233,11 +288,17 @@ export class MaterialController {
    * 上有反馈，其余设备静默降级，不需要额外分支。
    */
   static glassInteractiveMaterial(enabled: boolean, lightEnabled: boolean): uiMaterial.Material | undefined {
+    if (!MaterialController.componentApiAvailable() || !deviceInfo.apiAvailable('26.0.0')) {
+      return undefined;
+    }
     if (!MaterialController.materialUsable()) {
       return undefined;
     }
     if (!enabled) {
-      return uiMaterial.Material.empty;
+      if (deviceInfo.apiAvailable('26.0.0')) {
+        return uiMaterial.Material.empty;
+      }
+      return undefined;
     }
     if (!lightEnabled) {
       // 光感反馈关掉：就是普通透通玻璃（复用同一个缓存材质）。
@@ -262,11 +323,17 @@ export class MaterialController {
 
   /** 标题栏内 SegmentButton 使用的可交互沉浸材质。 */
   static segmentMaterial(enabled: boolean): uiMaterial.Material | undefined {
+    if (!MaterialController.componentApiAvailable() || !deviceInfo.apiAvailable('26.0.0')) {
+      return undefined;
+    }
     if (!MaterialController.materialUsable()) {
       return undefined;
     }
     if (!enabled) {
-      return uiMaterial.Material.empty;
+      if (deviceInfo.apiAvailable('26.0.0')) {
+        return uiMaterial.Material.empty;
+      }
+      return undefined;
     }
     const cached: uiMaterial.Material | undefined = MaterialController.cachedSegmentMaterial;
     if (cached !== undefined) {
@@ -328,12 +395,17 @@ export class MaterialController {
    */
   static menuOptions(enabled: boolean): MenuOptions {
     const options: MenuOptions = { mask: false };
+    if (!MaterialController.componentApiAvailable() || !deviceInfo.apiAvailable('26.0.0')) {
+      return options;
+    }
     if (!MaterialController.materialUsable()) {
       return options;
     }
     if (!enabled) {
       // 菜单在应用级 ENABLE 下是"默认开材质"的组件，关闭只能靠 Material.empty。
-      options.systemMaterial = uiMaterial.Material.empty;
+      if (deviceInfo.apiAvailable('26.0.0')) {
+        options.systemMaterial = uiMaterial.Material.empty;
+      }
       return options;
     }
     try {
@@ -354,11 +426,17 @@ export class MaterialController {
 
   /** 自定义弹窗背板材质；关闭总开关时显式覆盖应用级默认材质。 */
   static dialogMaterial(enabled: boolean): uiMaterial.Material | undefined {
+    if (!MaterialController.componentApiAvailable() || !deviceInfo.apiAvailable('26.0.0')) {
+      return undefined;
+    }
     if (!MaterialController.materialUsable()) {
       return undefined;
     }
     if (!enabled) {
-      return uiMaterial.Material.empty;
+      if (deviceInfo.apiAvailable('26.0.0')) {
+        return uiMaterial.Material.empty;
+      }
+      return undefined;
     }
     const cached: uiMaterial.Material | undefined = MaterialController.cachedDialogMaterial;
     if (cached !== undefined) {

@@ -2,6 +2,7 @@ import { SymbolGlyphModifier } from '@kit.ArkUI';
 import { appSettings } from '../../model/AppSettings';
 import { MaterialController } from '../../service/MaterialController';
 import { ThemeColorController } from '../../service/ThemeColorController';
+import { WeiboStackSystemMaterialModifier } from '../modifiers/SystemMaterialModifiers';
 
 @ComponentV2
 export struct AppSearch {
@@ -64,7 +65,7 @@ export struct AppSearch {
         $r('app.float.search_min_height') })
       .backgroundColor($r('app.color.hm_search_background'))
       .borderRadius($r('app.float.radius_control'))
-      .systemMaterial(MaterialController.glassMaterial(appSettings.immersiveOn))
+      .attributeModifier(new WeiboStackSystemMaterialModifier(appSettings.immersiveOn))
     } else {
       this.SearchField($r('app.color.hm_search_background'))
     }

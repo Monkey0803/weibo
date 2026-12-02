@@ -1,12 +1,34 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { hdsMaterial } from '@kit.UIDesignKit';
-import { uiMaterial } from '@kit.ArkUI';
-import { MaterialController } from '../../../main/ets/service/MaterialController';
+import { promptAction, uiMaterial } from '@kit.ArkUI';
+import { deviceInfo } from '@kit.BasicServicesKit';
+import { applyWeiboDialogSystemMaterial } from '../../../main/ets/common/modifiers/SystemMaterialModifiers';
+import { MaterialController, WeiboMaterialComputeLevel,
+  WeiboMaterialRuntimeState } from '../../../main/ets/service/MaterialController';
 
 // 语义 id -> hdsMaterial 枚举 的纯映射单测（不触发设备能力探测）+ 玻璃开关语义。
 
 export default function materialMapTest() {
   describe('MaterialController', () => {
+    it('component_api_probe_matches_runtime_version_guard', 0, () => {
+      expect(MaterialController.componentApiAvailable()).assertEqual(deviceInfo.apiAvailable('26.0.0'));
+    });
+
+    it('dialog_bridge_preserves_options_and_forwards_both_switch_states', 0, () => {
+      const on: promptAction.CustomDialogOptions = { builder: (): void => {}, autoCancel: false };
+      const off: promptAction.CustomDialogOptions = { builder: (): void => {}, autoCancel: true };
+      applyWeiboDialogSystemMaterial(on, true);
+      applyWeiboDialogSystemMaterial(off, false);
+      expect(on.autoCancel).assertFalse();
+      expect(off.autoCancel).assertTrue();
+      const usable: boolean = MaterialController.materialUsable();
+      expect(on.systemMaterial !== undefined).assertEqual(usable);
+      expect(off.systemMaterial !== undefined).assertEqual(usable);
+      if (usable) {
+        expect(on.systemMaterial === MaterialController.dialogMaterial(true)).assertTrue();
+      }
+    });
+
     it('maps_material_type_ids', 0, () => {
       expect(MaterialController.typeOf('immersive')).assertEqual(hdsMaterial.MaterialType.IMMERSIVE);
       expect(MaterialController.typeOf('none')).assertEqual(hdsMaterial.MaterialType.NONE);
@@ -39,13 +61,16 @@ export default function materialMapTest() {
     it('params_uses_none_when_immersive_is_off', 0, () => {
       const off = MaterialController.params('immersive', 'exquisite', false);
       expect(off.materialType).assertEqual(hdsMaterial.MaterialType.NONE);
-      expect(off.materialLevel).assertEqual(hdsMaterial.MaterialLevel.EXQUISITE);
+      expect(off.materialLevel).assertEqual(MaterialController.lowCompute()
+        ? hdsMaterial.MaterialLevel.ADAPTIVE : hdsMaterial.MaterialLevel.EXQUISITE);
     });
 
     it('params_keeps_the_selected_type_when_immersive_is_on', 0, () => {
       const on = MaterialController.params('immersive', 'smooth', true);
-      expect(on.materialType).assertEqual(hdsMaterial.MaterialType.IMMERSIVE);
-      expect(on.materialLevel).assertEqual(hdsMaterial.MaterialLevel.SMOOTH);
+      expect(on.materialType).assertEqual(MaterialController.appMaterialOn()
+        ? hdsMaterial.MaterialType.IMMERSIVE : hdsMaterial.MaterialType.NONE);
+      expect(on.materialLevel).assertEqual(MaterialController.lowCompute()
+        ? hdsMaterial.MaterialLevel.ADAPTIVE : hdsMaterial.MaterialLevel.SMOOTH);
     });
 
     it('glass_material_closes_with_empty_when_switched_off', 0, () => {
@@ -71,25 +96,25 @@ export default function materialMapTest() {
     });
 
     it('material_state_is_one_of_three_values', 0, () => {
-      const state: uiMaterial.MaterialState = MaterialController.materialState();
-      const known: boolean = state === uiMaterial.MaterialState.DEFAULT
-        || state === uiMaterial.MaterialState.ENABLE
-        || state === uiMaterial.MaterialState.DISABLE;
+      const state: WeiboMaterialRuntimeState = MaterialController.materialState();
+      const known: boolean = state === WeiboMaterialRuntimeState.DEFAULT
+        || state === WeiboMaterialRuntimeState.ENABLE
+        || state === WeiboMaterialRuntimeState.DISABLE;
       expect(known).assertTrue();
     });
 
     it('global_material_level_is_one_of_three_grades', 0, () => {
       // 三档、只读：不存在 ADAPTIVE（那是 hdsMaterial 的档位），也没有 setMaterialLevel。
-      const level: uiMaterial.MaterialLevel = MaterialController.globalLevel();
-      const known: boolean = level === uiMaterial.MaterialLevel.EXQUISITE
-        || level === uiMaterial.MaterialLevel.GENTLE
-        || level === uiMaterial.MaterialLevel.SMOOTH;
+      const level: WeiboMaterialComputeLevel = MaterialController.globalLevel();
+      const known: boolean = level === WeiboMaterialComputeLevel.EXQUISITE
+        || level === WeiboMaterialComputeLevel.GENTLE
+        || level === WeiboMaterialComputeLevel.SMOOTH;
       expect(known).assertTrue();
       // 三档之外没有第四档：ADAPTIVE 只存在于 hdsMaterial，uiMaterial 天然自适应、不可设置。
       const three: Set<number> = new Set<number>();
-      three.add(uiMaterial.MaterialLevel.EXQUISITE);
-      three.add(uiMaterial.MaterialLevel.GENTLE);
-      three.add(uiMaterial.MaterialLevel.SMOOTH);
+      three.add(WeiboMaterialComputeLevel.EXQUISITE);
+      three.add(WeiboMaterialComputeLevel.GENTLE);
+      three.add(WeiboMaterialComputeLevel.SMOOTH);
       expect(three.size).assertEqual(3);
     });
 
@@ -111,10 +136,10 @@ export default function materialMapTest() {
     });
 
     it('glass_material_follows_device_support', 0, () => {
-      // 开关打开时：能不能拿到材质必须与 isImmersiveMaterialSupported() 完全一致，
+      // 开关打开时：能不能拿到材质须同时考虑设备支持及应用级 DISABLE，
       // 避免出现"设了 systemMaterial 却静默无效"的假成功。
       const material: uiMaterial.Material | undefined = MaterialController.glassMaterial(true);
-      expect(material === undefined).assertEqual(!MaterialController.glassSupported());
+      expect(material === undefined).assertEqual(!MaterialController.materialUsable());
     });
   });
 }

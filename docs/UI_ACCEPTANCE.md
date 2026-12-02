@@ -241,3 +241,12 @@ node scripts/capture-ui-spec.mjs --screens profile --matrix --output /tmp/weibo-
 最终主包/测试包隔离构建及 Hypium **284/284**，Node 10 项、UI 自测与全量 141 个 ArkTS/110 项资源检查通过。原生 PixelMap 释放路径有回归，但真实 CDN 中止、真机动图滚动性能与系统 Picker 时序未验，不冒充真实服务验收。
 
 证据：`/Users/huxiaohui/.codex/visualizations/2026/12/02/weibo-followup-p2/`；修复、同类排查和测试边界见 [P2_FOLLOWUP_FIX_VERIFICATION.md](P2_FOLLOWUP_FIX_VERIFICATION.md)。已恢复正常应用/测试包，保留其他工作区内容，未提交。
+
+
+### 材质 API 兼容与公共桥接（2026-12-02）
+
+复核 7 个材质文件，通知按钮补齐公共兼容 Modifier；搜索框、按钮和自定义弹窗复用 MaterialController，不改尺寸或布局。独立候选主包/测试包构建通过，模拟器与 PLR-AL00 真机各 **280/280** 原生测试通过；新增 2 项回归，已有低算力及 DISABLE 断言同步补齐；Node 10 项、UI 自测与全量 139 个 ArkTS/110 个资源检查通过。
+
+原生夹具在 Navigation 标题栏使用生产搜索组件/按钮 Modifier，复用生产弹窗组件与桥接：模拟器 6 场景覆盖 320/440/600/840vp、大字体、浅深色及英文环境，真机 2 场景覆盖默认及窄屏大字体深色。保存开/关及 4 个弹窗交互共 20 张截图/UI 树；两种开关状态按钮均可点击，弹窗可取消。合成中英并列确认标签的两行省略、平台自动分栏及验收边界如实记录，不声称全产品布局或全部材质视效已验收。
+
+24 组受控源码探针覆盖 API/支持/应用三态/算力；没有 API 23、不支持或低算力原生设备验收，也未完成复杂背景的光斑、模糊和功耗测量。完整结果与证据见 [MATERIAL_COMPAT_VERIFICATION.md](MATERIAL_COMPAT_VERIFICATION.md)。

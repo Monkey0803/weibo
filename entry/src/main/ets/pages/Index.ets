@@ -72,6 +72,8 @@ import { DirectMessageRouteParam } from '../model/DirectMessageModels';
 import { DirectMessageListPageView } from '../views/DirectMessageListPageView';
 import { DirectMessageThreadPageView } from '../views/DirectMessageThreadPageView';
 import { SocialRichText } from '../common/components/SocialRichText';
+import { applyWeiboDialogSystemMaterial,
+  WeiboButtonSystemMaterialModifier } from '../common/modifiers/SystemMaterialModifiers';
 
 @Entry
 @ComponentV2
@@ -144,7 +146,6 @@ struct Index {
       autoCancel: false,
       alignment: DialogAlignment.Bottom,
       offset: { dx: 0, dy: -safeArea.contentBottomInsetVp },
-      systemMaterial: MaterialController.dialogMaterial(true),
       onDidDisappear: () => {
         if (generation === this.noticeGeneration) {
           this.noticeDialogId = undefined;
@@ -155,6 +156,7 @@ struct Index {
         }
       }
     };
+    applyWeiboDialogSystemMaterial(options, true);
     try {
       const dialogId: number = await this.getUIContext().getPromptAction().openCustomDialog(options);
       if (generation !== this.noticeGeneration) {
@@ -360,7 +362,7 @@ struct Index {
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
       .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
-      .systemMaterial(MaterialController.glassInteractiveMaterial(appSettings.immersiveOn, true))
+      .attributeModifier(new WeiboButtonSystemMaterialModifier(appSettings.immersiveOn, true))
       .accessibilityText($r('app.string.hot_search_title'))
       .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')))
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
@@ -374,7 +376,7 @@ struct Index {
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
       .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
-      .systemMaterial(MaterialController.glassInteractiveMaterial(appSettings.immersiveOn, true))
+      .attributeModifier(new WeiboButtonSystemMaterialModifier(appSettings.immersiveOn, true))
       .accessibilityText($r('app.string.compose_title'))
       .onClick(() => {
         if (authViewModel.loggedIn) {
@@ -401,7 +403,7 @@ struct Index {
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
       .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
-      .systemMaterial(MaterialController.glassInteractiveMaterial(appSettings.immersiveOn, true))
+      .attributeModifier(new WeiboButtonSystemMaterialModifier(appSettings.immersiveOn, true))
       .accessibilityText($r('app.string.notification_title'))
       .onClick(() => {
         if (authViewModel.loggedIn) {
@@ -424,7 +426,7 @@ struct Index {
       .padding(0)
       .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
       .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
-      .systemMaterial(MaterialController.glassInteractiveMaterial(appSettings.immersiveOn, true))
+      .attributeModifier(new WeiboButtonSystemMaterialModifier(appSettings.immersiveOn, true))
       .accessibilityText($r('app.string.action_refresh'))
       .onClick(() => feedViewModel.refresh())
       .constraintSize({ minHeight: $r('app.float.control_min_height') })

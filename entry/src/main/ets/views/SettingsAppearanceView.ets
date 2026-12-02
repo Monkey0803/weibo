@@ -7,7 +7,6 @@ import { appSettings } from '../model/AppSettings';
 import { THEME_COLOR_OPTIONS, MATERIAL_TYPE_OPTIONS, MATERIAL_LEVEL_OPTIONS, CARD_GLOW_INTENSITY_OPTIONS,
   CARD_GLOW_PALETTE_OPTIONS } from '../model/SettingsOptions';
 import { settingsViewModel } from '../viewmodel/SettingsViewModel';
-import { MaterialController } from '../service/MaterialController';
 import { ResponsiveContent } from './ResponsiveContent';
 import { safeArea } from '../service/SafeAreaController';
 import { CommonConstants } from '../common/constants/CommonConstants';
@@ -17,6 +16,7 @@ import { AppConfirmDialog } from '../common/components/AppConfirmDialog';
 import { BackgroundPickOutcome } from '../common/constants/SettingsConstants';
 import { ThemeColorController } from '../service/ThemeColorController';
 import { SettingsOptionRow } from './SettingsOptionRow';
+import { applyWeiboDialogSystemMaterial } from '../common/modifiers/SystemMaterialModifiers';
 
 @ComponentV2
 export struct SettingsAppearanceView {
@@ -53,13 +53,13 @@ export struct SettingsAppearanceView {
     const options: promptAction.CustomDialogOptions = {
       builder: () => { this.PreviewDialogContent(); },
       autoCancel: true,
-      systemMaterial: MaterialController.dialogMaterial(appSettings.immersiveOn),
       onDidDisappear: () => {
         this.previewDialogActive = false;
         this.previewDialogId = undefined;
         this.previewCloseRequested = false;
       }
     };
+    applyWeiboDialogSystemMaterial(options, appSettings.immersiveOn);
     try {
       const dialogId: number = await this.getUIContext().getPromptAction().openCustomDialog(options);
       if (!this.previewDialogActive) {

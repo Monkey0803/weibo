@@ -5,12 +5,11 @@
  */
 
 import { common } from '@kit.AbilityKit';
-import { uiMaterial } from '@kit.ArkUI';
 import { appSettings } from '../model/AppSettings';
 import { settingsStore } from '../service/SettingsStore';
 import { ThemeController } from '../service/ThemeController';
 import { LocaleController } from '../service/LocaleController';
-import { MaterialController } from '../service/MaterialController';
+import { MaterialController, WeiboMaterialComputeLevel, WeiboMaterialRuntimeState } from '../service/MaterialController';
 import { tabBarScrollController } from '../service/TabBarScrollController';
 import { antiPeep } from '../service/AntiPeep';
 import { gripSensor } from '../service/GripSensor';
@@ -57,11 +56,11 @@ export class SettingsViewModel {
    * DEFAULT 下只有弹窗与文本菜单默认开材质；ENABLE 下系统清单内的组件默认开启
    * （Popup / Tips / Button 不在清单内，仍需组件级显式设置）。
    */
-  private static stateCaptionOf(state: uiMaterial.MaterialState): ResourceStr {
-    if (state === uiMaterial.MaterialState.ENABLE) {
+  private static stateCaptionOf(state: WeiboMaterialRuntimeState): ResourceStr {
+    if (state === WeiboMaterialRuntimeState.ENABLE) {
       return $r('app.string.aux_material_state_enable');
     }
-    if (state === uiMaterial.MaterialState.DISABLE) {
+    if (state === WeiboMaterialRuntimeState.DISABLE) {
       return $r('app.string.aux_material_state_disable');
     }
     return $r('app.string.aux_material_state_default');
@@ -71,11 +70,11 @@ export class SettingsViewModel {
    * 材质等级文案：uiMaterial 的 MaterialLevel 只有三档，由设备算力决定、应用无法设置，
    * 所以这里只做展示（排查"为什么这台机器效果不一样"时先看它）。
    */
-  private static levelCaptionOf(level: uiMaterial.MaterialLevel): ResourceStr {
-    if (level === uiMaterial.MaterialLevel.EXQUISITE) {
+  private static levelCaptionOf(level: WeiboMaterialComputeLevel): ResourceStr {
+    if (level === WeiboMaterialComputeLevel.EXQUISITE) {
       return $r('app.string.aux_material_level_high');
     }
-    if (level === uiMaterial.MaterialLevel.GENTLE) {
+    if (level === WeiboMaterialComputeLevel.GENTLE) {
       return $r('app.string.aux_material_level_mid');
     }
     return $r('app.string.aux_material_level_low');
