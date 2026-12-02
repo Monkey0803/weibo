@@ -95,6 +95,8 @@ hvigorw --mode module -p module=entry@default -p product=default assembleHap
 
 构建以实际日志中的 `BUILD SUCCESSFUL` 为依据；测试按本机 DevEco/Hypium 配置运行 `ohosTest`，以测试报告确认套件实际执行，不能用 HAP 构建结果替代测试结果。
 
+完整原生回归前，确认 HDC 目标确属本次设备并已解锁；唤醒屏幕不能替代解锁。`TestAbility` 等内容加载与窗口 `SHOWN` 后才运行，用独立窗口保活租约支持长用例；锁屏/窗口启动失败仍报失败，不自动解锁或绕过销毁检查。命令、完整报告判定与复验记录见 [完整原生回归](docs/NATIVE_REGRESSION_VERIFICATION.md)。
+
 真机安装需要有效签名，在 DevEco Studio 配置自己的调试签名，或使用本机支持的 `devecocli auth login` / `devecocli signature generate` 流程。仓库根 `build-profile.json5` 不保存机器签名。签名放在 Git 忽略的 `build-profile.local.json`（权限 600），使用 `signingConfigs` 数组和 `productSigning` 对象（产品名 → 签名配置名）；根 `hvigorfile.ts` 在节点求值后、模块初始化前只向内存配置注入，不回写跟踪文件。缺少本地文件时构建未签名包；文件格式或产品映射无效时停止构建，错误信息不输出配置值。不要输出本地密码或将该文件带入提交。使用防窥权限 `ohos.permission.DLP_GET_HIDE_STATUS` 时，证书的 `allowed-acls` 需包含该权限；安装失败时检查权限与签名是否匹配。
 
 产品 SDK 配置位于根 `build-profile.json5`，模块 Stage 配置位于 `entry/build-profile.json5`；兼容与升级规则见 `AGENTS.md`。
