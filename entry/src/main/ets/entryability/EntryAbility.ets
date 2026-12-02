@@ -1,3 +1,5 @@
+import { videoProgress } from '../service/VideoProgressService';
+import { VideoProgressPreferencesStorage } from '../service/VideoProgressPreferencesStorage';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -29,6 +31,7 @@ export default class EntryAbility extends UIAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    videoProgress.initialize(new VideoProgressPreferencesStorage(this.context));
     appTypographyMetrics.fontScale = this.context.config.fontSizeScale ?? 1;
     // 主题由设置页控制；这里先跟随系统，恢复订阅后由 ThemeController 覆盖。
     try {
@@ -74,7 +77,12 @@ export default class EntryAbility extends UIAbility {
     this.mainWindow = undefined;
   }
 
+  onBackground(): void {
+    videoProgress.flush();
+  }
+
   onDestroy(): void {
+    videoProgress.flush();
     fullscreenSystemBars.reset();
     deviceService.detach();
     safeArea.detach();

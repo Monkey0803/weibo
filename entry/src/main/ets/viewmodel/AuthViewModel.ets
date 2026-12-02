@@ -1,11 +1,16 @@
+import { videoProgress, VideoProgressService } from '../service/VideoProgressService';
 import { ApiFailureKind, LoadState, Result, SessionInfo } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { common } from '@kit.AbilityKit';
 import { AccountSummary } from '../model/AccountModels';
-import { accountManager } from '../service/AccountManager';
+import { AccountManager, accountManager } from '../service/AccountManager';
 import { notificationCenterViewModel } from './NotificationCenterViewModel';
 import { directMessageListViewModel } from './DirectMessageListViewModel';
 import { feedViewModel } from './FeedViewModel';
+
+export interface AuthSessionRepository {
+  session(): Promise<Result<SessionInfo>>;
+}
 
 @ObservedV2
 export class AuthViewModel {
@@ -17,130 +22,195 @@ export class AuthViewModel {
   @Trace accounts: AccountSummary[] = [];
   @Trace addingAccount: boolean = false;
 
+  private readonly manager: AccountManager;
+  private readonly progress: VideoProgressService;
+  private readonly repository: AuthSessionRepository;
+  private sequence: number = 0;
+  private transitioning: boolean = false;
+
+  constructor(manager: AccountManager = accountManager, repository: AuthSessionRepository = weiboRepository,
+    progress: VideoProgressService = videoProgress) {
+    this.progress = progress;
+    this.manager = manager;
+    this.repository = repository;
+  }
+
   async initialize(context: common.Context): Promise<void> {
-    await accountManager.initialize(context);
+    await this.manager.initialize(context);
     this.syncAccounts();
     await this.refresh();
   }
 
   async refresh(): Promise<void> {
+    if (this.transitioning) {
+      return;
+    }
+    await this.refreshCurrent(++this.sequence);
+  }
+
+  private async refreshCurrent(sequence: number): Promise<void> {
     this.state = LoadState.LOADING;
     this.errorMessage = '';
     this.failureKind = ApiFailureKind.NONE;
-    const result: Result<SessionInfo> = await weiboRepository.session();
+    const result: Result<SessionInfo> = await this.manager.inspectSession(
+      (): Promise<Result<SessionInfo>> => this.repository.session(),
+      (): boolean => sequence === this.sequence);
+    if (sequence !== this.sequence) {
+      return;
+    }
     if (result.success && result.data) {
       this.loggedIn = result.data.loggedIn;
-      this.userId = result.data.userId;
-      feedViewModel.setAccount(this.loggedIn ? this.userId : '');
+      this.userId = this.loggedIn ? result.data.userId : '';
+      this.progress.setAccount(this.userId);
+      feedViewModel.setAccount(this.userId);
       this.state = LoadState.READY;
-      if (this.loggedIn) {
-        await accountManager.captureCurrent(this.userId);
-        notificationCenterViewModel.clear(this.userId);
-        directMessageListViewModel.clear(this.userId);
-        await notificationCenterViewModel.refreshUnread();
-      } else {
-        notificationCenterViewModel.clear();
-        directMessageListViewModel.clear();
-      }
+      notificationCenterViewModel.clear(this.userId);
+      directMessageListViewModel.clear(this.userId);
       this.syncAccounts();
+      if (this.loggedIn) {
+        await notificationCenterViewModel.refreshUnread();
+      }
     } else {
       this.errorMessage = result.message;
       this.failureKind = result.failureKind;
       this.state = LoadState.ERROR;
       if (result.authRequired) {
-        feedViewModel.setAccount('');
-        notificationCenterViewModel.clear();
-        directMessageListViewModel.clear();
+        this.clearIdentity();
       }
     }
   }
 
-  async logout(): Promise<boolean> {
-    if (!await accountManager.logoutActive()) {
+  private beginTransition(): boolean {
+    if (this.transitioning) {
       return false;
     }
-    this.loggedIn = false;
-    this.userId = '';
-    feedViewModel.setAccount('');
-    this.state = LoadState.READY;
-    this.errorMessage = '';
-    this.failureKind = ApiFailureKind.NONE;
-    notificationCenterViewModel.clear();
-    directMessageListViewModel.clear();
+    this.transitioning = true;
+    this.progress.invalidateWriter();
+    if (this.state === LoadState.LOADING) {
+      this.state = this.loggedIn ? LoadState.READY : LoadState.IDLE;
+    }
+    this.sequence++;
     return true;
   }
 
-  async beginAddAccount(): Promise<boolean> {
-    const started: boolean = await accountManager.beginAdd();
+  private clearIdentity(): void {
+    this.progress.setAccount('');
     this.loggedIn = false;
     this.userId = '';
-    this.addingAccount = accountManager.addingAccount;
     feedViewModel.setAccount('');
     notificationCenterViewModel.clear();
     directMessageListViewModel.clear();
-    this.syncAccounts();
-    return started;
+  }
+
+  async logout(): Promise<boolean> {
+    if (!this.beginTransition()) {
+      return false;
+    }
+    try {
+      if (!await this.manager.logoutActive()) {
+        return false;
+      }
+      this.clearIdentity();
+      this.state = LoadState.READY;
+      this.errorMessage = '';
+      this.failureKind = ApiFailureKind.NONE;
+      this.syncAccounts();
+      return true;
+    } finally {
+      this.transitioning = false;
+    }
+  }
+
+  async beginAddAccount(): Promise<boolean> {
+    if (!this.beginTransition()) {
+      return false;
+    }
+    try {
+      if (!await this.manager.beginAdd()) {
+        return false;
+      }
+      this.clearIdentity();
+      this.syncAccounts();
+      return true;
+    } finally {
+      this.transitioning = false;
+    }
   }
 
   async cancelAddAccount(): Promise<void> {
-    await accountManager.cancelAdd();
-    this.addingAccount = accountManager.addingAccount;
-    if (accountManager.activeUserId.length > 0) {
-      await this.refresh();
+    if (!this.beginTransition()) {
+      return;
     }
-    this.syncAccounts();
+    try {
+      if (await this.manager.cancelAdd() && this.manager.activeUserId.length > 0) {
+        await this.refreshCurrent(this.sequence);
+      }
+      this.syncAccounts();
+    } finally {
+      this.transitioning = false;
+    }
   }
 
   completeAddAccount(): void {
-    this.addingAccount = false;
     this.syncAccounts();
   }
 
   async switchAccount(userId: string): Promise<boolean> {
+    if (!this.beginTransition()) {
+      return false;
+    }
     const previousUserId: string = this.userId;
-    if (!await accountManager.activate(userId)) {
-      return false;
-    }
-    this.loggedIn = false;
-    this.userId = '';
-    notificationCenterViewModel.clear();
-    directMessageListViewModel.clear();
-    await this.refresh();
-    if (this.state === LoadState.ERROR) {
-      if (previousUserId.length > 0 && previousUserId !== userId) {
-        await accountManager.activate(previousUserId);
+    try {
+      if (!await this.manager.activate(userId)) {
+        if (this.manager.activeUserId.length === 0) {
+          this.clearIdentity();
+        }
+        return false;
       }
-      feedViewModel.clearProtected();
+      this.clearIdentity();
+      await this.refreshCurrent(this.sequence);
+      if (this.state === LoadState.ERROR) {
+        if (previousUserId.length > 0 && previousUserId !== userId &&
+          await this.manager.activate(previousUserId)) {
+          await this.refreshCurrent(this.sequence);
+        }
+        this.syncAccounts();
+        return false;
+      }
+      if (!this.loggedIn || this.userId !== userId) {
+        await this.manager.remove(userId);
+        this.clearIdentity();
+        this.syncAccounts();
+        return false;
+      }
       this.syncAccounts();
-      return false;
+      return true;
+    } finally {
+      this.transitioning = false;
     }
-    if (!this.loggedIn || this.userId !== userId) {
-      await accountManager.remove(userId);
-      this.loggedIn = false;
-      this.userId = '';
-      feedViewModel.setAccount('');
-      this.syncAccounts();
-      return false;
-    }
-    this.syncAccounts();
-    return true;
   }
 
-  async removeAccount(userId: string): Promise<void> {
-    await accountManager.remove(userId);
-    if (this.userId === userId) {
-      this.loggedIn = false;
-      this.userId = '';
-      feedViewModel.setAccount('');
-      notificationCenterViewModel.clear();
-      directMessageListViewModel.clear();
+  async removeAccount(userId: string): Promise<boolean> {
+    if (!this.beginTransition()) {
+      return false;
     }
-    this.syncAccounts();
+    try {
+      if (!await this.manager.remove(userId)) {
+        return false;
+      }
+      if (this.userId === userId) {
+        this.clearIdentity();
+      }
+      this.syncAccounts();
+      return true;
+    } finally {
+      this.transitioning = false;
+    }
   }
 
   private syncAccounts(): void {
-    this.accounts = accountManager.accounts.slice();
-    this.addingAccount = accountManager.addingAccount;
+    this.accounts = this.manager.accounts.slice();
+    this.addingAccount = this.manager.addingAccount;
   }
 }
 

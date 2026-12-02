@@ -46,6 +46,8 @@ HTTP 层设请求超时，GET 允许有限重试，写请求不自动重试。�
 
 ## 4. 页面与视频数据流
 
+当前视频实现采用共享 `AppVideoPlayer` 封装 ArkUI `Video` / `VideoController`，并由 `InlineVideoCoordinator` 协调单实例播放。跨入口本地进度、身份解析、会话所有权与落盘策略见 [视频进度共享](VIDEO_PROGRESS.md)。下文 AVPlayer 描述为早期候选方案，不能作为当前播放器实现或验收证明。
+
 首页 ViewModel 分别保存关注和热门列表、当前页、加载状态和滚动位置；刷新从第一页重新拉取，加载更多按 ID 去重。详情页以字符串微博 ID 拉取完整数据，评论单独分页。评论发送成功后用服务端返回对象插入列表；响应不明时重新查询，避免盲目重发。点赞按钮在请求期间禁用，成功后同步本人点赞态和计数。
 
 视频由数据层提取封面和可播放 HTTPS 地址。进入播放页后创建一个 AVPlayer 实例，订阅状态与错误事件；后台、返回或切换视频时暂停并释放。优先使用接口提供的 MP4/HLS 资源，资源需要会话头时按 [AVPlayer 媒体源能力](https://developer.huawei.com/consumer/en/doc/harmonyos-references/arkts-apis-media-avplayer/)验证后传入；无可播放地址、格式不支持或鉴权失败时显示错误，并提供打开对应微博网页的入口。列表不自动播放。

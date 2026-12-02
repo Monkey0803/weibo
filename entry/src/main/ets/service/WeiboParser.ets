@@ -524,6 +524,8 @@ export class WeiboParser {
       media.pageUrl = WeiboParser.livePageUrl(raw.page_info);
     } else if (media.videoUrl.length > 0) {
       media.kind = WeiboMediaKind.VIDEO;
+      media.videoId = raw.page_info?.object_id ?? '';
+      media.videoPostId = raw.idstr ?? raw.mid ?? '';
       media.pageUrl = WeiboParser.httpUrl(raw.page_info?.page_url ?? '');
     } else if (media.imageUrls.length > 0) {
       media.kind = WeiboMediaKind.IMAGE;

@@ -139,6 +139,8 @@ export class WeiboMedia {
   kind: WeiboMediaKind = WeiboMediaKind.NONE;
   imageUrls: string[] = [];
   videoUrl: string = '';
+  videoId: string = '';
+  videoPostId: string = '';
   videoPosterUrl: string = '';
   pageUrl: string = '';
   pageTitle: string = '';
@@ -273,10 +275,14 @@ export class EntitySearchRouteParam {
 export class VideoRouteParam {
   readonly videoUrl: string;
   readonly posterUrl: string;
+  readonly videoId: string;
+  readonly videoPostId: string;
 
-  constructor(videoUrl: string, posterUrl: string) {
+  constructor(videoUrl: string, posterUrl: string, videoId: string = '', videoPostId: string = '') {
     this.videoUrl = videoUrl;
     this.posterUrl = posterUrl;
+    this.videoId = videoId;
+    this.videoPostId = videoPostId;
   }
 }
 

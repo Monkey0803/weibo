@@ -13,6 +13,8 @@ export struct VideoPageView {
         Row().height(safeArea.contentTopInsetVp)
         AppVideoPlayer({
           videoUrl: this.routeParam.videoUrl,
+          videoId: this.routeParam.videoId,
+          videoPostId: this.routeParam.videoPostId,
           posterUrl: this.routeParam.posterUrl,
           playerHeight: $r('app.float.video_height'),
           playerRadius: $r('app.float.radius_content_card'),

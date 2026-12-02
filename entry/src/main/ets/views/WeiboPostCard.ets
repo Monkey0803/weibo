@@ -354,6 +354,8 @@ export struct WeiboPostCard {
   videoContent() {
     AppVideoPlayer({
       videoUrl: this.post.media.videoUrl,
+      videoId: this.post.media.videoId,
+      videoPostId: this.post.media.videoPostId || this.post.id,
       posterUrl: this.post.media.videoPosterUrl,
       playerHeight: $r('app.float.media_single_height'),
       playerRadius: $r('app.float.radius_media'),

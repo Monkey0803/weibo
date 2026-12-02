@@ -1,3 +1,5 @@
+import accountSafetyTest from './AccountSafety.test';
+import videoProgressTest, { videoProgressStorageTest } from './VideoProgress.test';
 import deviceServiceTest from './DeviceService.test';
 import uiTypographyMetricsTest from './UiTypographyMetrics.test';
 import settingsOptionsTest from './SettingsOptions.test';
@@ -32,6 +34,9 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  accountSafetyTest();
+  videoProgressTest();
+  videoProgressStorageTest();
   settingsOptionsTest();
   materialMapTest();
   imageSupportTest();

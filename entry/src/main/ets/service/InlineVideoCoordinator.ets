@@ -23,7 +23,9 @@ export class InlineVideoCoordinator {
   activate(controller: VideoController): void {
     this.entries.forEach((entry: InlineVideoEntry) => {
       if (entry.controller !== controller) {
-        entry.controller.pause();
+        try { entry.controller.pause(); } catch (_error) {
+          // A recycled list row may already have released its native controller.
+        }
       }
     });
   }
