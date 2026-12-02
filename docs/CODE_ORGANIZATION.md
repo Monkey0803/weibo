@@ -28,7 +28,7 @@
 
 ### 从一个功能决定代码归属
 
-以通知列表为例，分类切换和加载过程由 ViewModel 管理，接口候选路径由请求策略表达，原始响应由 Parser 转换，页面消费状态。可对照 `NotificationCenterViewModel`、`NotificationRequestPolicy`、`WeiboNotificationParser` 与 `NotificationCenterPageView`；Repository 当前仍集中在 `WeiboRepository`。
+以通知列表为例，分类切换和加载过程由 ViewModel 管理，接口候选路径由请求策略表达，原始响应由 Parser 转换，页面消费状态。可对照 `NotificationCenterViewModel`、`NotificationRequestPolicy`、`WeiboNotificationParser` 与 `NotificationCenterPageView`；通知实现位于 `WeiboNotificationRepository`，现有调用方仍通过兼容门面 `WeiboRepository` 访问。
 
 业务卡片如 `WeiboPostCard` 留在业务展示目录。角标等跨业务视觉能力复用 `AppUnreadBadge`，尺寸和文字角色继续沿用 [UI 规范](UI_SPEC.md)，代码组织调整不产生另一套视觉规则。
 
@@ -46,6 +46,12 @@
 
 拆分前可用三个问题判断收益：这段代码能否独立描述行为、是否因不同原因变化、状态与资源是否有单独的生命周期。仅把方法移到另一个大文件、再传入整个组件实例，通常无法减少职责耦合。
 
+### 从 Repository 中拆出业务实现
+
+`WeiboRepository` 保留原构造器、27 个公开方法及 `weiboRepository` 单例；会话、微博、评论、用户、通知、私信和发布上传分别委托给 `WeiboSessionRepository`、`WeiboPostRepository`、`WeiboCommentRepository`、`WeiboUserRepository`、`WeiboNotificationRepository`、`WeiboDirectMessageRepository`、`WeiboPublishRepository`。
+
+每个门面创建一个 `WeiboRepositoryContext`，显式共享原客户端、互动状态和写保护实例。业务仓库依赖 Context 和现有策略/Parser，不依赖门面或 ViewModel；不新增全局仓库实例。跨业务 `verifyWrite` 及布尔评论兼容包装仍由门面协调，保留 public 方法动态派发。会话刷新和上传准备仅在对应业务仓库提供窄测试边界，默认复用原平台能力。实施和验证范围见 [Repository 治理记录](REPOSITORY_GOVERNANCE_VERIFICATION.md)。
+
 ### 从重复逻辑中识别公共能力
 
 `FeedViewModel.merge` 与 `SearchViewModel.merge` 已复用 `service/ListMerge.ets` 的 `appendUnique`：保留已有列表（包括原有重复项），新页按键保序追加，重复键保留先出现的对象。私信历史和发送采用 `concatUnique`，对两批消息整体去重；参数先后分别表达历史前插和发送追加。私信会话仍按 `user.id` 合并。
@@ -61,7 +67,7 @@
 | 1. `DirectMessageListViewModel`、`DirectMessageThreadViewModel`、`NotificationCenterViewModel`、`SocialListViewModel` | 补齐最小数据访问接口、构造器注入与受控响应测试 | 保留默认实例、对外方法与现有账号失效语义 | 迟到响应、账号切换、分页失败保留内容；私信发送失败保留草稿及防重复提交 | 已实施，见[验证记录](LIST_GOVERNANCE_VERIFICATION.md) |
 | 2. Feed、Search 及其他列表的合并方法 | 提取经调用方核对的稳定去重逻辑 | 保持排序、同 ID 更新策略、游标推进及追加/前插方向；不强建分页基类 | 页内/跨页重复、顺序不变、无新增数据、刷新与旧分页交错 | 已实施，见[验证记录](LIST_MERGE_VERIFICATION.md) |
 | 3. `AppVideoPlayer` | 先分离纯策略，再整理全屏和进度恢复职责 | 保持组件参数、自动播放策略、播放协调与资源所有权 | 时间格式与状态转换、快速全屏进出、迟到回调、离开释放、跨入口进度；UI 部分按影响范围验收 | 已拆分，见[验证及未验项](VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md) |
-| 4. `WeiboRepository` | 按会话、微博、用户、通知和私信等业务逐步分离实现 | 保留门面及调用方签名，复用 HTTP、Parser、诊断和写操作保护 | 请求参数、错误分类、解析失败、会话失效、写操作防重与待核实流程 | 待治理 |
+| 4. `WeiboRepository` | 按会话、微博、用户、通知和私信等业务逐步分离实现 | 保留门面及调用方签名，复用 HTTP、Parser、诊断和写操作保护 | 请求参数、错误分类、解析失败、会话失效、写操作防重与待核实流程 | 已按业务拆分，见[验证记录](REPOSITORY_GOVERNANCE_VERIFICATION.md) |
 | 5. `AuthViewModel`、`Index` 及服务目录 | 明确账号变化协调与外壳展示的所有者，再按职责细分目录 | 复用共享状态及会话代次，保留共享导航栈、返回位置与全局订阅所有权 | 登录/切换/退出失效传播、未读刷新、返回和滚动恢复、窄宽屏外壳与通知展示 | 待治理 |
 
 以上为结构治理，不改变功能验收标准。真实网络、构建、测试和设备结果分别记录，参考 [当前状态](CURRENT_STATUS.md)及[验证要求](../AGENTS.md#测试文档与交付证据)。
