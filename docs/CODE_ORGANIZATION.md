@@ -1,0 +1,75 @@
+# 微澜代码组织指南与渐进治理
+
+本指南提供代码归属、拆分示例与存量治理入口。强制约束统一见 [AGENTS.md：代码组织与依赖边界](../AGENTS.md#代码组织与依赖边界)、[架构、状态与导航](../AGENTS.md#架构状态与导航)及[代码复用与同类问题排查](../AGENTS.md#代码复用与同类问题排查)。工程操作参考 [AGENT.md](../AGENT.md)。
+
+下文“当前”指 2026-12-02 编写时检查的工作区源码，包含本地改动，不代表已提交版本或运行验收结果。治理表为后续建议，本次仅建立文档。
+
+## 目录职责与放置参考
+
+下表路径以 `entry/src/main/ets/` 为起点；示例表示定位入口，并非宣称整个文件已满足全部组织目标。
+
+| 目录 | 主要职责 | 当前参考 |
+| --- | --- | --- |
+| `entryability/` | 应用与窗口生命周期、平台入口 | `EntryAbility.ets` |
+| `pages/` | 应用入口、外壳与路由组装 | `Index.ets`、`IndexTitleStyle.ets` |
+| `views/` | 业务页面展示及业务专用子组件 | `DetailPageView.ets`、`WeiboPostCard.ets` |
+| `viewmodel/` | 可观察状态、请求流程与业务事件 | `FeedViewModel.ets`、`SearchViewModel.ets` |
+| `service/` | Repository、传输、解析、存储、平台适配及纯业务策略 | `WeiboRepository.ets`、`WeiboHttpClient.ets`、`PostTimelineSorter.ets` |
+| `model/` | 业务数据、结果类型、共享状态模型及路由参数 | `WeiboModels.ets`、`AccountModels.ets` |
+| `common/components/` | 跨业务复用的 UI 组件 | `AppUnreadBadge.ets`、`AppVirtualPagedList.ets` |
+| `common/styles/`、`common/modifiers/` | 文字和视觉角色、组件属性修饰 | `AppVisualStyles.ets`、`SystemMaterialModifiers.ets` |
+| `common/constants/` | 用途明确的逻辑常量 | `RouterConstants.ets`、`VideoProgressConstants.ets` |
+
+当前尚有 `ResponsiveContent`、`AppIcon` 等公共展示能力位于 `views/`。使用时先复用这些入口；目录表不要求立即搬迁所有历史组件。
+
+依赖方向及展示层读取已有共享服务状态的边界以 [架构规则](../AGENTS.md#架构状态与导航)为准。上表不是“相邻层必须逐层转发”的要求，也不要求为纯展示事件增加空壳 ViewModel。
+
+## 放置与拆分示例
+
+### 从一个功能决定代码归属
+
+以通知列表为例，分类切换和加载过程由 ViewModel 管理，接口候选路径由请求策略表达，原始响应由 Parser 转换，页面消费状态。可对照 `NotificationCenterViewModel`、`NotificationRequestPolicy`、`WeiboNotificationParser` 与 `NotificationCenterPageView`；Repository 当前仍集中在 `WeiboRepository`。
+
+业务卡片如 `WeiboPostCard` 留在业务展示目录。角标等跨业务视觉能力复用 `AppUnreadBadge`，尺寸和文字角色继续沿用 [UI 规范](UI_SPEC.md)，代码组织调整不产生另一套视觉规则。
+
+### 最小接口与构造器注入
+
+现有 [FeedViewModel](../entry/src/main/ets/viewmodel/FeedViewModel.ets) 已提供 `FeedRepository`：只暴露该 ViewModel 消费的 `feed` 方法，构造器默认接收 `weiboRepository`。对应 [FeedViewModel 测试](../entry/src/ohosTest/ets/test/FeedViewModel.test.ets)用 `FeedTestRepository` 和 `FeedTestDeferred` 控制响应内容及完成顺序。
+
+为私信等模块补齐同类边界时，可沿用这一方式表达其实际使用的方法，而不是把整个 `WeiboRepository` 的全部方法复制进接口。具体实现通过结构化类型满足接口，无需从服务层导入 ViewModel 中的接口；出现真正共享需求时再选择职责明确的独立契约位置。
+
+### 从复杂组件中识别独立职责
+
+`AppVideoPlayer` 当前同时包含 `formatVideoPlaybackTime` 等纯函数，以及全屏迁移、进度恢复、定时器和 UI。后续可先把无 UI 依赖的策略移到命名明确的策略文件，让测试直接导入；再围绕全屏会话和进度所有权整理控制流程。组件继续承接 ArkUI 回调和渲染。
+
+拆分前可用三个问题判断收益：这段代码能否独立描述行为、是否因不同原因变化、状态与资源是否有单独的生命周期。仅把方法移到另一个大文件、再传入整个组件实例，通常无法减少职责耦合。
+
+### 从重复逻辑中识别公共能力
+
+`FeedViewModel.merge` 与 `SearchViewModel.merge` 都采用按 ID 保序追加。它们适合作为提取公共合并逻辑的起点；关注时间线还通过 `PostTimelineSorter` 排序，搜索另有筛选和有界批次流程。私信历史插入方向、通知身份及同 ID 数据更新需逐项核对，不能仅凭方法外观决定共用。
+
+## 存量渐进治理清单
+
+以下顺序用于规划后续相关需求，不是本次完成记录，也不要求一次性迁移。开始某项时重新检查实际源码；完成后更新本表及工程导航，记录验证证据。
+
+| 顺序与入口 | 目标 | 兼容边界 | 验证重点 | 状态 |
+| --- | --- | --- | --- | --- |
+| 1. `DirectMessageListViewModel`、`DirectMessageThreadViewModel`、`NotificationCenterViewModel`、`SocialListViewModel` | 补齐最小数据访问接口、构造器注入与受控响应测试 | 保留默认实例、对外方法与现有账号失效语义 | 迟到响应、账号切换、分页失败保留内容；私信发送失败保留草稿及防重复提交 | 待治理 |
+| 2. Feed、Search 及其他列表的合并方法 | 提取经调用方核对的稳定去重逻辑 | 保持排序、同 ID 更新策略、游标推进及追加/前插方向；不强建分页基类 | 页内/跨页重复、顺序不变、无新增数据、刷新与旧分页交错 | 待治理 |
+| 3. `AppVideoPlayer` | 先分离纯策略，再整理全屏和进度恢复职责 | 保持组件参数、自动播放策略、播放协调与资源所有权 | 时间格式与状态转换、快速全屏进出、迟到回调、离开释放、跨入口进度；UI 部分按影响范围验收 | 待治理 |
+| 4. `WeiboRepository` | 按会话、微博、用户、通知和私信等业务逐步分离实现 | 保留门面及调用方签名，复用 HTTP、Parser、诊断和写操作保护 | 请求参数、错误分类、解析失败、会话失效、写操作防重与待核实流程 | 待治理 |
+| 5. `AuthViewModel`、`Index` 及服务目录 | 明确账号变化协调与外壳展示的所有者，再按职责细分目录 | 复用共享状态及会话代次，保留共享导航栈、返回位置与全局订阅所有权 | 登录/切换/退出失效传播、未读刷新、返回和滚动恢复、窄宽屏外壳与通知展示 | 待治理 |
+
+以上为结构治理，不改变功能验收标准。真实网络、构建、测试和设备结果分别记录，参考 [当前状态](CURRENT_STATUS.md)及[验证要求](../AGENTS.md#测试文档与交付证据)。
+
+## 修改时的评审参考
+
+评审可按以下问题核对，并回到对应强制规则判断：
+
+- 新增代码的归属是否清晰，是否复用了现有能力；调整后的 import 是否引入反向依赖或循环？
+- 数据访问能否用受控响应替换，接口是否仅描述使用方需要的能力？
+- 拆分是否减少了独立职责耦合，资源创建、失效和释放的所有者是否仍清楚？
+- 公共逻辑的调用方差异是否验证，异步与账号边界是否有行为测试？
+- 测试是否按现有入口注册，导航和治理记录是否随实际迁移更新？
+
+测试组织与注册入口见 [AGENT.md 的测试导航](../AGENT.md#按任务定位实现)；本指南不引入新的检查工具或独立验收流程。
