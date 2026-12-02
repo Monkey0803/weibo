@@ -1,3 +1,4 @@
+import { ListMerge } from '../service/ListMerge';
 import { LoadState, PageResult, Result, SocialListKind, WeiboUser } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 
@@ -80,15 +81,7 @@ export class SocialListViewModel {
   }
 
   private merge(current: WeiboUser[], incoming: WeiboUser[]): WeiboUser[] {
-    const merged: WeiboUser[] = current.slice();
-    const ids: Set<string> = new Set<string>();
-    current.forEach((user: WeiboUser) => ids.add(user.id));
-    incoming.forEach((user: WeiboUser) => {
-      if (!ids.has(user.id)) {
-        ids.add(user.id);
-        merged.push(user);
-      }
-    });
-    return merged;
+    return ListMerge.appendUnique<WeiboUser>(current, incoming,
+      (user: WeiboUser): string => user.id);
   }
 }

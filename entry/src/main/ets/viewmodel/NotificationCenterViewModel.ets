@@ -1,3 +1,4 @@
+import { ListMerge } from '../service/ListMerge';
 import {
   NotificationKind,
   NotificationPageResult,
@@ -144,16 +145,8 @@ export class NotificationCenterViewModel {
   }
 
   private merge(current: WeiboNotification[], incoming: WeiboNotification[]): WeiboNotification[] {
-    const merged: WeiboNotification[] = current.slice();
-    const ids: Set<string> = new Set<string>();
-    current.forEach((item: WeiboNotification): void => { ids.add(item.id); });
-    incoming.forEach((item: WeiboNotification): void => {
-      if (!ids.has(item.id)) {
-        ids.add(item.id);
-        merged.push(item);
-      }
-    });
-    return merged;
+    return ListMerge.appendUnique<WeiboNotification>(current, incoming,
+      (item: WeiboNotification): string => item.id);
   }
 }
 

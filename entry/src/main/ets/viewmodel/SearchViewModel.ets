@@ -1,3 +1,4 @@
+import { ListMerge } from '../service/ListMerge';
 import { WeiboSession } from '../service/WeiboSession';
 import { LoadState, PageResult, Result, SearchKind, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
@@ -150,16 +151,8 @@ export class SearchViewModel {
   }
 
   private merge(current: WeiboPost[], incoming: WeiboPost[]): WeiboPost[] {
-    const merged: WeiboPost[] = current.slice();
-    const ids: Set<string> = new Set<string>();
-    current.forEach((post: WeiboPost) => ids.add(post.id));
-    incoming.forEach((post: WeiboPost) => {
-      if (!ids.has(post.id)) {
-        ids.add(post.id);
-        merged.push(post);
-      }
-    });
-    return merged;
+    return ListMerge.appendUnique<WeiboPost>(current, incoming,
+      (post: WeiboPost): string => post.id);
   }
 }
 

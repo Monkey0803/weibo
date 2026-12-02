@@ -1,3 +1,4 @@
+import { ListMerge } from '../service/ListMerge';
 import { FeedKind, LoadState, PageResult, Result, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { PostTimelineSorter } from '../service/PostTimelineSorter';
@@ -173,16 +174,8 @@ export class FeedViewModel {
   }
 
   private merge(current: WeiboPost[], incoming: WeiboPost[]): WeiboPost[] {
-    const result: WeiboPost[] = current.slice();
-    const ids: Set<string> = new Set<string>();
-    current.forEach((post: WeiboPost) => ids.add(post.id));
-    incoming.forEach((post: WeiboPost) => {
-      if (!ids.has(post.id)) {
-        ids.add(post.id);
-        result.push(post);
-      }
-    });
-    return result;
+    return ListMerge.appendUnique<WeiboPost>(current, incoming,
+      (post: WeiboPost): string => post.id);
   }
 }
 

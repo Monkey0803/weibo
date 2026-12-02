@@ -1,3 +1,5 @@
+import listMergeTest from './ListMerge.test';
+import listMergeBehaviorTest from './ListMergeBehavior.test';
 import directMessageListViewModelTest from './DirectMessageListViewModel.test';
 import directMessageThreadViewModelTest from './DirectMessageThreadViewModel.test';
 import notificationCenterViewModelTest from './NotificationCenterViewModel.test';
@@ -46,6 +48,8 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  listMergeTest();
+  listMergeBehaviorTest();
   directMessageListViewModelTest();
   directMessageThreadViewModelTest();
   notificationCenterViewModelTest();

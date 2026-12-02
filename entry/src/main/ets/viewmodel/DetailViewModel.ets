@@ -1,3 +1,4 @@
+import { ListMerge } from '../service/ListMerge';
 import { WeiboSession } from '../service/WeiboSession';
 import {
   ApiFailureKind,
@@ -283,15 +284,7 @@ export class DetailViewModel {
   }
 
   private mergeComments(current: WeiboComment[], incoming: WeiboComment[]): WeiboComment[] {
-    const merged: WeiboComment[] = current.slice();
-    const ids: Set<string> = new Set<string>();
-    current.forEach((comment: WeiboComment) => ids.add(comment.id));
-    incoming.forEach((comment: WeiboComment) => {
-      if (!ids.has(comment.id)) {
-        ids.add(comment.id);
-        merged.push(comment);
-      }
-    });
-    return merged;
+    return ListMerge.appendUnique<WeiboComment>(current, incoming,
+      (comment: WeiboComment): string => comment.id);
   }
 }

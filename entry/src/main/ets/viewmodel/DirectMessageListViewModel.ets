@@ -1,3 +1,4 @@
+import { ListMerge } from '../service/ListMerge';
 import {
   DirectMessageConversation,
   DirectMessageConversationPage
@@ -111,16 +112,8 @@ export class DirectMessageListViewModel {
 
   private merge(current: DirectMessageConversation[],
     incoming: DirectMessageConversation[]): DirectMessageConversation[] {
-    const result: DirectMessageConversation[] = current.slice();
-    const ids: Set<string> = new Set<string>();
-    current.forEach((item: DirectMessageConversation): void => { ids.add(item.user.id); });
-    incoming.forEach((item: DirectMessageConversation): void => {
-      if (!ids.has(item.user.id)) {
-        ids.add(item.user.id);
-        result.push(item);
-      }
-    });
-    return result;
+    return ListMerge.appendUnique<DirectMessageConversation>(current, incoming,
+      (item: DirectMessageConversation): string => item.user.id);
   }
 }
 

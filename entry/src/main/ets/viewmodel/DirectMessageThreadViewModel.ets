@@ -1,3 +1,4 @@
+import { ListMerge } from '../service/ListMerge';
 import { DirectMessage, DirectMessagePage } from '../model/DirectMessageModels';
 import { ApiFailureKind, LoadState, Result } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
@@ -123,14 +124,7 @@ export class DirectMessageThreadViewModel {
   }
 
   private mergeOlder(first: DirectMessage[], second: DirectMessage[]): DirectMessage[] {
-    const result: DirectMessage[] = [];
-    const ids: Set<string> = new Set<string>();
-    first.concat(second).forEach((item: DirectMessage): void => {
-      if (!ids.has(item.id)) {
-        ids.add(item.id);
-        result.push(item);
-      }
-    });
-    return result;
+    return ListMerge.concatUnique<DirectMessage>(first, second,
+      (item: DirectMessage): string => item.id);
   }
 }

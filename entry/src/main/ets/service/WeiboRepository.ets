@@ -1,3 +1,4 @@
+import { ListMerge } from './ListMerge';
 import { accountManager } from './AccountManager';
 import { WeiboWriteOperation, WriteVerificationSnapshot, WriteOperationGuard, writeOperationGuard } from './WriteOperationGuard';
 import {
@@ -263,15 +264,8 @@ export class WeiboRepository {
 
   private mergeNotificationPages(first: NotificationPageResult, second: NotificationPageResult,
     page: number): NotificationPageResult {
-    const items: WeiboNotification[] = first.items.slice();
-    const ids: Set<string> = new Set<string>();
-    items.forEach((item: WeiboNotification): void => { ids.add(item.id); });
-    second.items.forEach((item: WeiboNotification): void => {
-      if (!ids.has(item.id)) {
-        ids.add(item.id);
-        items.push(item);
-      }
-    });
+    const items: WeiboNotification[] = ListMerge.appendUnique<WeiboNotification>(first.items, second.items,
+      (item: WeiboNotification): string => item.id);
     const hasMore: boolean = first.hasMore || second.hasMore;
     const nextCursor: string = first.nextCursor.length > 0 ? first.nextCursor : second.nextCursor;
     return new NotificationPageResult(items, hasMore ? page + 1 : page, hasMore, nextCursor);

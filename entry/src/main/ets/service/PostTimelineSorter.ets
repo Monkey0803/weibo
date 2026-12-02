@@ -1,3 +1,4 @@
+import { ListMerge } from './ListMerge';
 import { WeiboPost } from '../model/WeiboModels';
 import { PostDateFormatter } from './PostDateFormatter';
 
@@ -38,15 +39,8 @@ export class PostTimelineSorter {
   }
 
   static mergeNewestFirst(current: WeiboPost[], incoming: WeiboPost[]): WeiboPost[] {
-    const merged: WeiboPost[] = current.slice();
-    const ids: Set<string> = new Set<string>();
-    current.forEach((post: WeiboPost) => ids.add(post.id));
-    incoming.forEach((post: WeiboPost) => {
-      if (!ids.has(post.id)) {
-        ids.add(post.id);
-        merged.push(post);
-      }
-    });
-    return PostTimelineSorter.newestFirst(merged);
+    const merged: WeiboPost[] = ListMerge.appendUnique<WeiboPost>(current, incoming,
+      (post: WeiboPost): string => post.id);
+    return merged.length > current.length ? PostTimelineSorter.newestFirst(merged) : current;
   }
 }
