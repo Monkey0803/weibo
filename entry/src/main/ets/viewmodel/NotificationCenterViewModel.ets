@@ -7,6 +7,11 @@ import {
 import { ApiFailureKind, LoadState, Result } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 
+export interface NotificationCenterRepository {
+  notifications(kind: NotificationKind, page: number, cursor?: string): Promise<Result<NotificationPageResult>>;
+  notificationUnreadCounts(): Promise<Result<NotificationUnreadCounts>>;
+}
+
 @ObservedV2
 export class NotificationCenterViewModel {
   @Trace kind: NotificationKind = NotificationKind.COMMENT;
@@ -24,6 +29,12 @@ export class NotificationCenterViewModel {
   private nextCursor: string = '';
   private requestSequence: number = 0;
   private accountId: string = '';
+
+  private readonly repository: NotificationCenterRepository;
+
+  constructor(repository: NotificationCenterRepository = weiboRepository) {
+    this.repository = repository;
+  }
 
   async activate(accountId: string): Promise<void> {
     if (accountId !== this.accountId) {
@@ -47,7 +58,7 @@ export class NotificationCenterViewModel {
   async refreshUnread(): Promise<void> {
     const sequence: number = this.requestSequence;
     const requestedAccountId: string = this.accountId;
-    const result: Result<NotificationUnreadCounts> = await weiboRepository.notificationUnreadCounts();
+    const result: Result<NotificationUnreadCounts> = await this.repository.notificationUnreadCounts();
     if (sequence !== this.requestSequence || requestedAccountId !== this.accountId) {
       return;
     }
@@ -69,7 +80,7 @@ export class NotificationCenterViewModel {
     this.hasMore = false;
     this.loadMoreFailed = false;
     this.loadMoreErrorMessage = '';
-    const result: Result<NotificationPageResult> = await weiboRepository.notifications(requestedKind, 1);
+    const result: Result<NotificationPageResult> = await this.repository.notifications(requestedKind, 1);
     if (sequence !== this.requestSequence || requestedKind !== this.kind) {
       return;
     }
@@ -98,7 +109,7 @@ export class NotificationCenterViewModel {
     this.loadMoreFailed = false;
     this.loadMoreErrorMessage = '';
     const result: Result<NotificationPageResult> =
-      await weiboRepository.notifications(requestedKind, requestedPage, this.nextCursor);
+      await this.repository.notifications(requestedKind, requestedPage, this.nextCursor);
     if (sequence !== this.requestSequence || requestedKind !== this.kind) {
       return;
     }

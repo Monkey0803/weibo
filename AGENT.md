@@ -25,6 +25,7 @@
 ## 结构与规则索引
 
 - 代码放置、职责拆分、依赖注入示例及存量治理顺序：见 [代码组织指南](docs/CODE_ORGANIZATION.md)；强制约束见 [AGENTS.md 的代码组织与依赖边界](AGENTS.md#代码组织与依赖边界)。
+- 私信、通知、社交列表的最小 Repository 接口与构造器注入见对应 ViewModel；行为测试为四个同名 `*.test.ets`，共用 `TestResultQueue.ets` 控制响应，验证记录见 [列表治理验证](docs/LIST_GOVERNANCE_VERIFICATION.md)。
 - 目录职责、V2 状态、共享状态、导航模型及窗口订阅所有权：见 `AGENTS.md`“架构、状态与导航”。
 - ArkTS 类型、对象、函数、组件及导入限制：见 [ArkTS 语法规范](docs/ARKTS_SPEC.md)；SDK/入口不变量仍见 [AGENTS.md](AGENTS.md#arkts-与工程兼容约束)。
 - 常量、国际化和图标源文件管理：见 `AGENTS.md`“资源、国际化与图标”；尺寸、文字角色及视觉验收见 `docs/UI_SPEC.md`。

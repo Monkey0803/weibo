@@ -5,6 +5,10 @@ import {
 import { ApiFailureKind, LoadState, Result } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 
+export interface DirectMessageListRepository {
+  directMessageConversations(cursor?: string): Promise<Result<DirectMessageConversationPage>>;
+}
+
 @ObservedV2
 export class DirectMessageListViewModel {
   @Trace items: DirectMessageConversation[] = [];
@@ -18,6 +22,12 @@ export class DirectMessageListViewModel {
   private cursor: string = '';
   private accountId: string = '';
   private requestSequence: number = 0;
+
+  private readonly repository: DirectMessageListRepository;
+
+  constructor(repository: DirectMessageListRepository = weiboRepository) {
+    this.repository = repository;
+  }
 
   async activate(accountId: string): Promise<void> {
     if (accountId !== this.accountId) {
@@ -43,7 +53,7 @@ export class DirectMessageListViewModel {
     this.cursor = '';
     this.hasMore = false;
     this.loadMoreFailed = false;
-    const result: Result<DirectMessageConversationPage> = await weiboRepository.directMessageConversations();
+    const result: Result<DirectMessageConversationPage> = await this.repository.directMessageConversations();
     if (sequence !== this.requestSequence || requestedAccountId !== this.accountId) {
       return;
     }
@@ -70,7 +80,7 @@ export class DirectMessageListViewModel {
     this.loadingMore = true;
     this.loadMoreFailed = false;
     const result: Result<DirectMessageConversationPage> =
-      await weiboRepository.directMessageConversations(requestedCursor);
+      await this.repository.directMessageConversations(requestedCursor);
     if (sequence !== this.requestSequence || requestedAccountId !== this.accountId) {
       return;
     }

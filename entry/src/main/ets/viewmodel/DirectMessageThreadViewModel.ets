@@ -2,6 +2,11 @@ import { DirectMessage, DirectMessagePage } from '../model/DirectMessageModels';
 import { ApiFailureKind, LoadState, Result } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 
+export interface DirectMessageThreadRepository {
+  directMessages(userId: string, currentUserId: string, cursor?: string): Promise<Result<DirectMessagePage>>;
+  sendDirectMessage(userId: string, currentUserId: string, text: string): Promise<Result<DirectMessage>>;
+}
+
 @ObservedV2
 export class DirectMessageThreadViewModel {
   @Trace items: DirectMessage[] = [];
@@ -17,6 +22,12 @@ export class DirectMessageThreadViewModel {
   private cursor: string = '';
   private requestSequence: number = 0;
 
+  private readonly repository: DirectMessageThreadRepository;
+
+  constructor(repository: DirectMessageThreadRepository = weiboRepository) {
+    this.repository = repository;
+  }
+
   async load(peerId: string, accountId: string): Promise<void> {
     if (this.sending) {
       return;
@@ -27,10 +38,11 @@ export class DirectMessageThreadViewModel {
     this.items = [];
     this.cursor = '';
     this.hasOlder = false;
+    this.loadingOlder = false;
     this.state = LoadState.LOADING;
     this.errorMessage = '';
     this.failureKind = ApiFailureKind.NONE;
-    const result: Result<DirectMessagePage> = await weiboRepository.directMessages(peerId, accountId);
+    const result: Result<DirectMessagePage> = await this.repository.directMessages(peerId, accountId);
     if (sequence !== this.requestSequence || peerId !== this.peerId || accountId !== this.accountId) {
       return;
     }
@@ -55,7 +67,7 @@ export class DirectMessageThreadViewModel {
     const accountId: string = this.accountId;
     const cursor: string = this.cursor;
     this.loadingOlder = true;
-    const result: Result<DirectMessagePage> = await weiboRepository.directMessages(peerId, accountId, cursor);
+    const result: Result<DirectMessagePage> = await this.repository.directMessages(peerId, accountId, cursor);
     if (sequence !== this.requestSequence || peerId !== this.peerId || accountId !== this.accountId) {
       return;
     }
@@ -88,7 +100,7 @@ export class DirectMessageThreadViewModel {
     this.errorMessage = '';
     this.failureKind = ApiFailureKind.NONE;
     const result: Result<DirectMessage> =
-      await weiboRepository.sendDirectMessage(peerId, accountId, content);
+      await this.repository.sendDirectMessage(peerId, accountId, content);
     if (sequence !== this.requestSequence || peerId !== this.peerId || accountId !== this.accountId) {
       return Result.fail<DirectMessage>('');
     }

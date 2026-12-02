@@ -1,6 +1,10 @@
 import { LoadState, PageResult, Result, SocialListKind, WeiboUser } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 
+export interface SocialListRepository {
+  socialUsers(userId: string, followers: boolean, page: number): Promise<Result<PageResult<WeiboUser>>>;
+}
+
 @ObservedV2
 export class SocialListViewModel {
   @Trace users: WeiboUser[] = [];
@@ -8,16 +12,35 @@ export class SocialListViewModel {
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
   @Trace errorMessage: string = '';
+  @Trace loadMoreErrorMessage: string = '';
+  @Trace loadMoreFailed: boolean = false;
   private userId: string = '';
   private kind: SocialListKind = SocialListKind.FOLLOWING;
   private page: number = 1;
+  private requestSequence: number = 0;
+
+  private readonly repository: SocialListRepository;
+
+  constructor(repository: SocialListRepository = weiboRepository) {
+    this.repository = repository;
+  }
 
   async load(userId: string, kind: SocialListKind): Promise<void> {
+    const sequence: number = ++this.requestSequence;
     this.userId = userId;
     this.kind = kind;
+    this.page = 1;
+    this.hasMore = false;
+    this.loadingMore = false;
     this.state = LoadState.LOADING;
-    const result: Result<PageResult<WeiboUser>> = await weiboRepository.socialUsers(
+    this.errorMessage = '';
+    this.loadMoreErrorMessage = '';
+    this.loadMoreFailed = false;
+    const result: Result<PageResult<WeiboUser>> = await this.repository.socialUsers(
       userId, kind === SocialListKind.FOLLOWERS, 1);
+    if (sequence !== this.requestSequence || userId !== this.userId || kind !== this.kind) {
+      return;
+    }
     if (result.success && result.data) {
       this.users = result.data.items;
       this.page = 1;
@@ -30,18 +53,42 @@ export class SocialListViewModel {
   }
 
   async loadMore(): Promise<void> {
-    if (this.loadingMore || !this.hasMore) {
+    if (this.state !== LoadState.READY || this.loadingMore || !this.hasMore) {
       return;
     }
+    const sequence: number = this.requestSequence;
+    const userId: string = this.userId;
+    const kind: SocialListKind = this.kind;
     this.loadingMore = true;
+    this.loadMoreErrorMessage = '';
+    this.loadMoreFailed = false;
     const next: number = this.page + 1;
-    const result: Result<PageResult<WeiboUser>> = await weiboRepository.socialUsers(
-      this.userId, this.kind === SocialListKind.FOLLOWERS, next);
+    const result: Result<PageResult<WeiboUser>> = await this.repository.socialUsers(
+      userId, kind === SocialListKind.FOLLOWERS, next);
+    if (sequence !== this.requestSequence || userId !== this.userId || kind !== this.kind) {
+      return;
+    }
     if (result.success && result.data) {
-      this.users = this.users.concat(result.data.items);
+      this.users = this.merge(this.users, result.data.items);
       this.page = next;
       this.hasMore = result.data.hasMore;
+    } else {
+      this.loadMoreFailed = true;
+      this.loadMoreErrorMessage = result.message;
     }
     this.loadingMore = false;
+  }
+
+  private merge(current: WeiboUser[], incoming: WeiboUser[]): WeiboUser[] {
+    const merged: WeiboUser[] = current.slice();
+    const ids: Set<string> = new Set<string>();
+    current.forEach((user: WeiboUser) => ids.add(user.id));
+    incoming.forEach((user: WeiboUser) => {
+      if (!ids.has(user.id)) {
+        ids.add(user.id);
+        merged.push(user);
+      }
+    });
+    return merged;
   }
 }

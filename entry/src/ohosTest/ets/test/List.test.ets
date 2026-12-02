@@ -1,3 +1,7 @@
+import directMessageListViewModelTest from './DirectMessageListViewModel.test';
+import directMessageThreadViewModelTest from './DirectMessageThreadViewModel.test';
+import notificationCenterViewModelTest from './NotificationCenterViewModel.test';
+import socialListViewModelTest from './SocialListViewModel.test';
 import profileViewModelTest from './ProfileViewModel.test';
 import postInteractionViewModelTest from './PostInteractionViewModel.test';
 import adaptiveLayoutMetricsTest from './AdaptiveLayoutMetrics.test';
@@ -42,6 +46,11 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  directMessageListViewModelTest();
+  directMessageThreadViewModelTest();
+  notificationCenterViewModelTest();
+  socialListViewModelTest();
+
   profileViewModelTest();
   postInteractionViewModelTest();
   adaptiveLayoutMetricsTest();
