@@ -1,13 +1,10 @@
-import { searchViewModel } from './SearchViewModel';
+import { AuthAccountCoordinator, VideoProgressAccountTarget } from './AuthAccountCoordinator';
 import { videoProgress, VideoProgressService } from '../service/VideoProgressService';
 import { ApiFailureKind, LoadState, Result, SessionInfo } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { common } from '@kit.AbilityKit';
 import { AccountSummary } from '../model/AccountModels';
 import { AccountManager, accountManager } from '../service/AccountManager';
-import { notificationCenterViewModel } from './NotificationCenterViewModel';
-import { directMessageListViewModel } from './DirectMessageListViewModel';
-import { feedViewModel } from './FeedViewModel';
 
 export interface AuthSessionRepository {
   session(): Promise<Result<SessionInfo>>;
@@ -24,14 +21,15 @@ export class AuthViewModel {
   @Trace addingAccount: boolean = false;
 
   private readonly manager: AccountManager;
-  private readonly progress: VideoProgressService;
+  private readonly coordinator: AuthAccountCoordinator;
   private readonly repository: AuthSessionRepository;
   private sequence: number = 0;
   private transitioning: boolean = false;
 
   constructor(manager: AccountManager = accountManager, repository: AuthSessionRepository = weiboRepository,
-    progress: VideoProgressService = videoProgress) {
-    this.progress = progress;
+    progress: VideoProgressService = videoProgress,
+    coordinator?: AuthAccountCoordinator) {
+    this.coordinator = coordinator ?? new AuthAccountCoordinator(new VideoProgressAccountTarget(progress));
     this.manager = manager;
     this.repository = repository;
   }
@@ -62,15 +60,13 @@ export class AuthViewModel {
     if (result.success && result.data) {
       this.loggedIn = result.data.loggedIn;
       this.userId = this.loggedIn ? result.data.userId : '';
-      this.progress.setAccount(this.userId);
-      feedViewModel.setAccount(this.userId);
-      searchViewModel.setAccount(this.userId);
+      this.coordinator.setProgressAccount(this.userId);
+      this.coordinator.setContentAccount(this.userId);
       this.state = LoadState.READY;
-      notificationCenterViewModel.clear(this.userId);
-      directMessageListViewModel.clear(this.userId);
+      this.coordinator.clearInbox(this.userId);
       this.syncAccounts();
       if (this.loggedIn) {
-        await notificationCenterViewModel.refreshUnread();
+        await this.coordinator.refreshUnread();
       }
     } else {
       this.errorMessage = result.message;
@@ -87,8 +83,7 @@ export class AuthViewModel {
       return false;
     }
     this.transitioning = true;
-    searchViewModel.invalidate();
-    this.progress.invalidateWriter();
+    this.coordinator.invalidate();
     if (this.state === LoadState.LOADING) {
       this.state = this.loggedIn ? LoadState.READY : LoadState.IDLE;
     }
@@ -97,13 +92,11 @@ export class AuthViewModel {
   }
 
   private clearIdentity(): void {
-    this.progress.setAccount('');
+    this.coordinator.setProgressAccount('');
     this.loggedIn = false;
     this.userId = '';
-    feedViewModel.setAccount('');
-    searchViewModel.setAccount('');
-    notificationCenterViewModel.clear();
-    directMessageListViewModel.clear();
+    this.coordinator.setContentAccount('');
+    this.coordinator.clearInbox();
   }
 
   async logout(): Promise<boolean> {

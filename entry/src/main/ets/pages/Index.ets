@@ -1,10 +1,10 @@
+import { NoticePresentation, NoticeCallbacks } from '../service/shell/NoticePresentation';
 import { SocialCountFormatter } from '../service/SocialCountFormatter';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { AppUnreadBadge } from '../common/components/AppUnreadBadge';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { common } from '@kit.AbilityKit';
 import { SegmentButtonV2Items, SymbolGlyphModifier, promptAction } from '@kit.ArkUI';
-import { BusinessError } from '@kit.BasicServicesKit';
 import {
   HdsTabs,
   HdsTabsController,
@@ -83,10 +83,7 @@ struct Index {
   @Local previewImageIndex: number = 0;
   @Local previewControlsVisible: boolean = true;
   @Local activeNotice: NoticeRequest = new NoticeRequest('', NoticeKind.INFO, 3000);
-  private noticeGeneration: number = 0;
-  private noticeDialogId: number | undefined = undefined;
-  private noticeTimer: number | undefined = undefined;
-  private noticeHandled: boolean = false;
+  private noticePresentation: NoticePresentation = this.createNoticePresentation();
   private previewMediaActions: MediaActionController = new MediaActionController();
   private tabsController: HdsTabsController = new HdsTabsController();
   private feedSegments: SegmentButtonV2Items = new SegmentButtonV2Items([
@@ -117,28 +114,19 @@ struct Index {
     this.dismissNotice();
   }
 
-  private dismissNotice(): void {
-    this.noticeGeneration += 1;
-    if (this.noticeTimer !== undefined) {
-      clearTimeout(this.noticeTimer);
-      this.noticeTimer = undefined;
-    }
-    const dialogId: number | undefined = this.noticeDialogId;
-    this.noticeDialogId = undefined;
-    if (dialogId !== undefined) {
-      try {
-        this.getUIContext().getPromptAction().closeCustomDialog(dialogId);
-      } catch (err) {
-        const error: BusinessError = err as BusinessError;
-        console.error('closeCustomDialog (notice) failed: ' + error.code.toString());
-      }
-    }
+  private createNoticePresentation(): NoticePresentation {
+    return new NoticePresentation(new NoticeCallbacks(
+      (request: NoticeRequest, generation: number): Promise<number> => this.openNoticeDialog(request, generation),
+      (dialogId: number): void => { this.getUIContext().getPromptAction().closeCustomDialog(dialogId); },
+      (request: NoticeRequest): void => { notificationService.showPlain(this.getUIContext(), request); }
+    ));
   }
 
-  private async presentNotice(request: NoticeRequest): Promise<void> {
-    this.dismissNotice();
-    const generation: number = this.noticeGeneration;
-    this.noticeHandled = false;
+  private dismissNotice(): void { this.noticePresentation.dismiss(); }
+
+  private presentNotice(request: NoticeRequest): Promise<void> { return this.noticePresentation.present(request); }
+
+  private openNoticeDialog(request: NoticeRequest, generation: number): Promise<number> {
     this.activeNotice = request;
     const options: promptAction.CustomDialogOptions = {
       builder: () => { this.noticeContent(generation); },
@@ -147,47 +135,11 @@ struct Index {
       alignment: DialogAlignment.Bottom,
       offset: { dx: 0, dy: -safeArea.contentBottomInsetVp },
       onDidDisappear: () => {
-        if (generation === this.noticeGeneration) {
-          this.noticeDialogId = undefined;
-          if (this.noticeTimer !== undefined) {
-            clearTimeout(this.noticeTimer);
-            this.noticeTimer = undefined;
-          }
-        }
+        this.noticePresentation.disappeared(generation);
       }
     };
     applyWeiboDialogSystemMaterial(options, true);
-    try {
-      const dialogId: number = await this.getUIContext().getPromptAction().openCustomDialog(options);
-      if (generation !== this.noticeGeneration) {
-        this.getUIContext().getPromptAction().closeCustomDialog(dialogId);
-        return;
-      }
-      this.noticeDialogId = dialogId;
-      this.noticeTimer = setTimeout(() => {
-        if (generation === this.noticeGeneration) {
-          this.dismissNotice();
-        }
-      }, request.durationMs);
-    } catch (err) {
-      const error: BusinessError = err as BusinessError;
-      console.error('openCustomDialog (notice) failed: ' + error.code.toString());
-      if (generation === this.noticeGeneration) {
-        notificationService.showPlain(this.getUIContext(), request);
-      }
-    }
-  }
-
-  private performNoticeAction(generation: number): void {
-    if (this.noticeHandled || generation !== this.noticeGeneration) {
-      return;
-    }
-    this.noticeHandled = true;
-    const action: (() => void) | undefined = this.activeNotice.onAction;
-    this.dismissNotice();
-    if (action !== undefined) {
-      action();
-    }
+    return this.getUIContext().getPromptAction().openCustomDialog(options);
   }
 
   @Builder
@@ -196,9 +148,9 @@ struct Index {
       message: this.activeNotice.message,
       kind: this.activeNotice.kind,
       actionText: this.activeNotice.actionText,
-      onAction: () => { this.performNoticeAction(generation); },
+      onAction: () => { this.noticePresentation.performAction(generation); },
       onClose: () => {
-        if (generation === this.noticeGeneration) {
+        if (this.noticePresentation.accepts(generation)) {
           this.dismissNotice();
         }
       }

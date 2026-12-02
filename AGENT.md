@@ -30,6 +30,7 @@
 - 列表去重与合并：`service/ListMerge.ets` 提供保留已有项的 `appendUnique` 和整体首次优先的 `concatUnique`；排序仍由 `PostTimelineSorter` 负责，分页与筛选保留在原调用方。行为与验证见 [公共合并验证](docs/LIST_MERGE_VERIFICATION.md)。
 - 播放器职责：`service/VideoPlaybackPolicy.ets` 为纯策略，`VideoFullscreenSession.ets` 管理全屏交接状态，`VideoProgressBinding.ets` 管理进度绑定与恢复等待；组件保留原生控制器及窗口资源所有权。验证见 [播放器治理记录](docs/VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md)。
 - Repository 业务拆分：`WeiboRepository` 为兼容门面，委托会话、微博、评论、用户、通知、私信及发布仓库；`WeiboRepositoryContext` 共享既有传输、互动状态和写保护。方法与验证见 [Repository 治理记录](docs/REPOSITORY_GOVERNANCE_VERIFICATION.md)。
+- 账号与外壳：`viewmodel/AuthAccountCoordinator.ets` 组装账号失效传播，`service/shell/NoticePresentation.ets` 管理外壳通知生命周期；`AuthViewModel` 保留账号流程，`Index` 保留共享导航、页面 Builder 和原生适配。见 [账号与外壳治理](docs/AUTH_SHELL_GOVERNANCE_VERIFICATION.md)。
 - 目录职责、V2 状态、共享状态、导航模型及窗口订阅所有权：见 `AGENTS.md`“架构、状态与导航”。
 - ArkTS 类型、对象、函数、组件及导入限制：见 [ArkTS 语法规范](docs/ARKTS_SPEC.md)；SDK/入口不变量仍见 [AGENTS.md](AGENTS.md#arkts-与工程兼容约束)。
 - 常量、国际化和图标源文件管理：见 `AGENTS.md`“资源、国际化与图标”；尺寸、文字角色及视觉验收见 `docs/UI_SPEC.md`。

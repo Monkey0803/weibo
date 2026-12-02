@@ -52,6 +52,12 @@
 
 每个门面创建一个 `WeiboRepositoryContext`，显式共享原客户端、互动状态和写保护实例。业务仓库依赖 Context 和现有策略/Parser，不依赖门面或 ViewModel；不新增全局仓库实例。跨业务 `verifyWrite` 及布尔评论兼容包装仍由门面协调，保留 public 方法动态派发。会话刷新和上传准备仅在对应业务仓库提供窄测试边界，默认复用原平台能力。实施和验证范围见 [Repository 治理记录](REPOSITORY_GOVERNANCE_VERIFICATION.md)。
 
+### 账号变化与外壳资源分别归属
+
+`AuthViewModel` 保留账号操作互斥、探测代次、显示状态与失败回滚；`viewmodel/AuthAccountCoordinator.ets` 作为跨 ViewModel 协调的组装点，按原顺序向进度、首页、搜索、通知和私信传播账号变化。默认复用现有实例，原第三参数注入的进度服务通过显式适配器继续生效，不把 ViewModel 依赖移到底层服务。
+
+`Index` 保留共享 `NavPathStack`、页签、路由、标题和窄宽屏 Builder、原生弹层选项及生命周期入口。`service/shell/NoticePresentation.ets` 只管理外壳通知的代次、一次性操作、句柄和定时器，经窄端口调用原生适配；外壳卸载时仍解除 presenter 并释放本实例通知。`service/shell/` 是此次出现的实际职责边界，不要求搬迁其他服务或建立空目录。验证与未验范围见 [账号与外壳治理记录](AUTH_SHELL_GOVERNANCE_VERIFICATION.md)。
+
 ### 从重复逻辑中识别公共能力
 
 `FeedViewModel.merge` 与 `SearchViewModel.merge` 已复用 `service/ListMerge.ets` 的 `appendUnique`：保留已有列表（包括原有重复项），新页按键保序追加，重复键保留先出现的对象。私信历史和发送采用 `concatUnique`，对两批消息整体去重；参数先后分别表达历史前插和发送追加。私信会话仍按 `user.id` 合并。
@@ -68,7 +74,7 @@
 | 2. Feed、Search 及其他列表的合并方法 | 提取经调用方核对的稳定去重逻辑 | 保持排序、同 ID 更新策略、游标推进及追加/前插方向；不强建分页基类 | 页内/跨页重复、顺序不变、无新增数据、刷新与旧分页交错 | 已实施，见[验证记录](LIST_MERGE_VERIFICATION.md) |
 | 3. `AppVideoPlayer` | 先分离纯策略，再整理全屏和进度恢复职责 | 保持组件参数、自动播放策略、播放协调与资源所有权 | 时间格式与状态转换、快速全屏进出、迟到回调、离开释放、跨入口进度；UI 部分按影响范围验收 | 已拆分，见[验证及未验项](VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md) |
 | 4. `WeiboRepository` | 按会话、微博、用户、通知和私信等业务逐步分离实现 | 保留门面及调用方签名，复用 HTTP、Parser、诊断和写操作保护 | 请求参数、错误分类、解析失败、会话失效、写操作防重与待核实流程 | 已按业务拆分，见[验证记录](REPOSITORY_GOVERNANCE_VERIFICATION.md) |
-| 5. `AuthViewModel`、`Index` 及服务目录 | 明确账号变化协调与外壳展示的所有者，再按职责细分目录 | 复用共享状态及会话代次，保留共享导航栈、返回位置与全局订阅所有权 | 登录/切换/退出失效传播、未读刷新、返回和滚动恢复、窄宽屏外壳与通知展示 | 待治理 |
+| 5. `AuthViewModel`、`Index` 及服务目录 | 明确账号变化协调与外壳展示的所有者，再按职责细分目录 | 复用共享状态及会话代次，保留共享导航栈、返回位置与全局订阅所有权 | 登录/切换/退出失效传播、未读刷新、返回和滚动恢复、窄宽屏外壳与通知展示 | 已拆分，见[验证与未验项](AUTH_SHELL_GOVERNANCE_VERIFICATION.md) |
 
 以上为结构治理，不改变功能验收标准。真实网络、构建、测试和设备结果分别记录，参考 [当前状态](CURRENT_STATUS.md)及[验证要求](../AGENTS.md#测试文档与交付证据)。
 

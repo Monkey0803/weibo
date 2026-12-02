@@ -1,3 +1,5 @@
+import authCoordinationTest from './AuthCoordination.test';
+import noticePresentationTest from './NoticePresentation.test';
 import weiboRepositoryCompositionTest from './WeiboRepositoryComposition.test';
 import videoPlayerLifecycleTest from './VideoPlayerLifecycle.test';
 import likeProtocolRealTest from './LikeProtocolReal.test';
@@ -52,6 +54,8 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  authCoordinationTest();
+  noticePresentationTest();
   weiboRepositoryCompositionTest();
   videoPlayerLifecycleTest();
   likeProtocolRealTest();
