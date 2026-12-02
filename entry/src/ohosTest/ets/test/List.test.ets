@@ -1,3 +1,4 @@
+import videoPlayerLifecycleTest from './VideoPlayerLifecycle.test';
 import likeProtocolRealTest from './LikeProtocolReal.test';
 import postInteractionSyncTest from './PostInteractionSync.test';
 import listMergeTest from './ListMerge.test';
@@ -50,6 +51,7 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  videoPlayerLifecycleTest();
   likeProtocolRealTest();
   postInteractionSyncTest();
   listMergeTest();

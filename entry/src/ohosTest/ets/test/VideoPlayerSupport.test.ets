@@ -5,7 +5,7 @@ import {
   formatVideoPlaybackTime,
   shouldResumeInlineAfterFullscreen,
   VideoFullscreenPhase
-} from '../../../main/ets/common/components/AppVideoPlayer';
+} from '../../../main/ets/service/VideoPlaybackPolicy';
 
 export default function videoPlayerSupportTest() {
   describe('VideoPlayerSupport', () => {

@@ -1,3 +1,7 @@
+import { VideoFullscreenSession } from '../../service/VideoFullscreenSession';
+import { VideoProgressBinding, VideoProgressBindOutcome } from '../../service/VideoProgressBinding';
+import { acceptsFullscreenSession, formatVideoPlaybackTime, acceptsVideoProgressChange,
+  videoProgressCommittedPosition, VideoFullscreenPhase } from '../../service/VideoPlaybackPolicy';
 import { MediaUrlPolicy } from '../../service/MediaUrlPolicy';
 import { VideoProgressConstants } from '../constants/VideoProgressConstants';
 import { KeyCode } from '@kit.InputKit';
@@ -28,60 +32,12 @@ import { MediaActionOverlay } from './MediaActionOverlay';
 import { MenuItemSpec, MenuSpec } from './MenuSpec';
 import { videoPlaybackMenuSection } from './VideoPlaybackMenu';
 
+export { acceptsFullscreenSession, canActivateFullscreen, shouldResumeInlineAfterFullscreen,
+  formatVideoPlaybackTime, acceptsVideoProgressChange, videoProgressCommittedPosition,
+  VideoFullscreenPhase } from '../../service/VideoPlaybackPolicy';
+
 const VIDEO_CONTROLS_HIDE_DELAY_MS: number = 3000;
 const VIDEO_SEEK_STEP_SECONDS: number = 0.1;
-
-export enum VideoFullscreenPhase {
-  INLINE = 0,
-  ENTERING = 1,
-  ACTIVE = 2,
-  EXITING = 3,
-  DISPOSED = 4
-}
-
-/** 全屏播放器只有在浮层已出现且视频准备完成后才能执行一次进度迁移。 */
-export function canActivateFullscreen(phase: VideoFullscreenPhase, coverAppeared: boolean,
-  videoPrepared: boolean, transferApplied: boolean): boolean {
-  return phase === VideoFullscreenPhase.ENTERING && coverAppeared && videoPrepared && !transferApplied;
-}
-
-/** 屏蔽上一轮全屏会话在快速退出或组件销毁后送达的异步回调。 */
-export function acceptsFullscreenSession(activeSession: number, callbackSession: number,
-  phase: VideoFullscreenPhase): boolean {
-  return activeSession === callbackSession && phase !== VideoFullscreenPhase.INLINE &&
-    phase !== VideoFullscreenPhase.DISPOSED;
-}
-
-/** 退出全屏时以用户在全屏中的最新播放意图为准；仅未完成迁移时沿用进入前状态。 */
-export function shouldResumeInlineAfterFullscreen(previousPhase: VideoFullscreenPhase,
-  playbackActive: boolean, entryShouldResume: boolean): boolean {
-  if (previousPhase === VideoFullscreenPhase.ENTERING) {
-    return entryShouldResume;
-  }
-  return previousPhase === VideoFullscreenPhase.ACTIVE && playbackActive;
-}
-
-/** 将秒数格式化为视频控制栏使用的 mm:ss / h:mm:ss。 */
-export function formatVideoPlaybackTime(seconds: number): string {
-  const safeSeconds: number = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
-  const hours: number = Math.floor(safeSeconds / 3600);
-  const minutes: number = Math.floor((safeSeconds % 3600) / 60);
-  const remainingSeconds: number = safeSeconds % 60;
-  const minuteText: string = hours > 0 ? minutes.toString().padStart(2, '0') : minutes.toString();
-  const secondText: string = remainingSeconds.toString().padStart(2, '0');
-  return hours > 0 ? hours.toString() + ':' + minuteText + ':' + secondText : minuteText + ':' + secondText;
-}
-
-/** Native Slider also emits End when a bound value is clamped; it is not a seek gesture. */
-export function acceptsVideoProgressChange(mode: SliderChangeMode, hasUserInput: boolean, prepared: boolean): boolean {
-  return prepared && (mode === SliderChangeMode.Begin || mode === SliderChangeMode.Moving ||
-    mode === SliderChangeMode.Click || (mode === SliderChangeMode.End && hasUserInput));
-}
-
-/** A drag preview is not a committed playback position until the user releases the slider. */
-export function videoProgressCommittedPosition(displayed: number, nativePosition: number, dragging: boolean): number {
-  return dragging ? nativePosition : displayed;
-}
 
 @ComponentV2
 export struct AppVideoPlayer {
@@ -103,22 +59,14 @@ export struct AppVideoPlayer {
   @Local controlsVisible: boolean = true;
   @Local fullscreenVisible: boolean = false;
 
+  @Local private fullscreenState: VideoFullscreenSession = new VideoFullscreenSession();
+  private progressBinding: VideoProgressBinding = new VideoProgressBinding(videoProgress);
   private inlineController: VideoController = new VideoController();
   private fullscreenController: VideoController = new VideoController();
   private mediaActions: MediaActionController = new MediaActionController();
   private controlsTimer: number = -1;
-  private fullscreenStartTimeSeconds: number = 0;
-  private fullscreenShouldResume: boolean = false;
-  private fullscreenTransferCompleted: boolean = false;
-  private inlineResumeAfterFullscreen: boolean = false;
-  @Local private fullscreenPhase: VideoFullscreenPhase = VideoFullscreenPhase.INLINE;
-  private fullscreenSession: number = 0;
-  @Local private fullscreenViewSession: number = 0;
   @Local private landscapeForced: boolean = false;
   @Local private orientationBusy: boolean = false;
-  private fullscreenCoverAppeared: boolean = false;
-  private fullscreenVideoPrepared: boolean = false;
-  private fullscreenTransferApplied: boolean = false;
   private playbackTransferTimer: number = -1;
   private disposed: boolean = false;
   private previousOrientation: window.Orientation = window.Orientation.UNSPECIFIED;
@@ -128,24 +76,18 @@ export struct AppVideoPlayer {
   private systemBarsOwner: number = 0;
   private navigationLayoutOwner: number = 0;
   @Local private progressService: VideoProgressService = videoProgress;
-  private progressKey: string = '';
-  private progressOwner: number = 0;
-  private progressAccount: string = '';
-  private progressGeneration: number = 0;
   private inlinePrepared: boolean = false;
   private inlineNativePosition: number = 0;
   private fullscreenNativePosition: number = 0;
-  private restoreTarget: number = -1;
-  private restoreTimer: number = -1;
   private startingPlayback: boolean = false;
   private progressInputAt: number = 0;
 
   @Monitor('videoUrl')
   private mediaIdentityChanged(): void {
     hilog.info(0, 'VideoProgress', 'source changed key=%{public}s owner=%{public}d pos=%{public}d',
-      videoProgressKeyLabel(this.progressKey), this.progressOwner, this.playbackTimeSeconds);
+      videoProgressKeyLabel(this.progressBinding.key), this.progressBinding.owner, this.playbackTimeSeconds);
     this.releaseProgress();
-    this.progressKey = '';
+    this.progressBinding.key = '';
     this.playbackActive = false;
     this.inlinePrepared = false;
     this.inlineNativePosition = 0;
@@ -164,17 +106,17 @@ export struct AppVideoPlayer {
   @Monitor('progressService.revision')
   private sharedProgressChanged(): void {
     if (this.disposed) { return; }
-    if (this.progressAccount !== this.progressService.accountId()) {
-      this.progressGeneration += 1;
-      this.progressOwner = 0;
-      this.progressKey = '';
+    if (this.progressBinding.account !== this.progressService.accountId()) {
+      this.progressBinding.generation += 1;
+      this.progressBinding.owner = 0;
+      this.progressBinding.key = '';
       this.safePause(this.inlineController);
       this.safePause(this.fullscreenController);
       this.playbackActive = false;
       this.playbackTimeSeconds = 0;
       this.loadProgress();
-    } else if (this.progressKey.length > 0 && !this.progressService.owns(this.progressOwner) && !this.progressSeeking) {
-      const saved: VideoProgressRecord = this.progressService.read(this.progressKey);
+    } else if (this.progressBinding.key.length > 0 && !this.progressService.owns(this.progressBinding.owner) && !this.progressSeeking) {
+      const saved: VideoProgressRecord = this.progressService.read(this.progressBinding.key);
       this.playbackTimeSeconds = saved.position;
       if (this.playbackActive) {
         this.safePause(this.activeController());
@@ -184,92 +126,75 @@ export struct AppVideoPlayer {
   }
 
   private async loadProgress(): Promise<void> {
-    const generation: number = ++this.progressGeneration;
-    await this.progressService.initialize(new VideoProgressPreferencesStorage(this.hostContext()));
-    if (this.disposed || generation !== this.progressGeneration) { return; }
-    this.progressAccount = this.progressService.accountId();
-    this.progressKey = this.progressService.bind(new VideoProgressIdentity(this.videoId, this.videoPostId, this.videoUrl));
-    if (this.progressService.ownerMatches(this.progressOwner, this.progressKey)) { return; }
-    if (this.progressService.owns(this.progressOwner)) {
-      this.progressService.release(this.progressOwner);
-      this.progressOwner = 0;
-      this.safePause(this.activeController());
-      this.playbackActive = false;
-    }
-    this.restoreSharedPosition();
+    await this.progressBinding.load(
+      (): VideoProgressPreferencesStorage => new VideoProgressPreferencesStorage(this.hostContext()),
+      (): VideoProgressIdentity => new VideoProgressIdentity(this.videoId, this.videoPostId, this.videoUrl),
+      (): boolean => !this.disposed,
+      (outcome: VideoProgressBindOutcome): void => {
+        if (outcome === VideoProgressBindOutcome.RELEASED_OWNER) {
+          this.safePause(this.activeController());
+          this.playbackActive = false;
+        }
+        this.restoreSharedPosition();
+      });
   }
 
   private restoreSharedPosition(): void {
-    if (this.progressKey.length === 0 || this.disposed) { return; }
-    const saved: VideoProgressRecord = this.progressService.read(this.progressKey);
+    if (this.progressBinding.key.length === 0 || this.disposed) { return; }
+    const saved: VideoProgressRecord = this.progressService.read(this.progressBinding.key);
     this.playbackTimeSeconds = saved.position;
-    if (this.inlinePrepared && this.fullscreenPhase === VideoFullscreenPhase.INLINE) {
-      const target: number = this.progressService.restorePosition(this.progressKey, this.videoDurationSeconds);
+    if (this.inlinePrepared && this.fullscreenState.phase === VideoFullscreenPhase.INLINE) {
+      const target: number = this.progressService.restorePosition(this.progressBinding.key, this.videoDurationSeconds);
       this.seekForRestore(this.inlineController, target);
       if (!saved.completed) { this.playbackTimeSeconds = target; }
     }
   }
 
   private seekForRestore(controller: VideoController, target: number): void {
-    this.clearRestoreTimer();
     const nativePosition: number = controller === this.inlineController ? this.inlineNativePosition : this.fullscreenNativePosition;
-    this.restoreTarget = Math.abs(nativePosition - target) < VideoProgressConstants.POSITION_EPSILON_SECONDS ? -1 : target;
-    this.safeSeek(controller, target, SeekMode.Accurate);
-    if (this.restoreTarget < 0) { return; }
-    // A missing seek callback must not let stale time=0 overwrite the shared record.
-    this.restoreTimer = setTimeout((): void => {
-      this.restoreTimer = -1;
-      if (this.restoreTarget >= 0 && !this.disposed) {
-        this.safePause(this.activeController());
-        this.playbackActive = false;
-        this.startingPlayback = false;
-        this.showControls();
-      }
-    }, VideoProgressConstants.SEEK_TIMEOUT_MS);
+    this.progressBinding.seek(target, nativePosition,
+      (): void => this.safeSeek(controller, target, SeekMode.Accurate),
+      (): void => {
+        if (!this.disposed) {
+          this.safePause(this.activeController());
+          this.playbackActive = false;
+          this.startingPlayback = false;
+          this.showControls();
+        }
+      });
   }
 
   private clearRestoreTimer(): void {
-    if (this.restoreTimer >= 0) { clearTimeout(this.restoreTimer); this.restoreTimer = -1; }
+    this.progressBinding.clearRestoreTimer();
   }
 
   private onProgressSeeked(info: PlaybackInfo, fullscreenMode: boolean, session: number = 0): void {
-    if (!this.acceptsPlaybackEvent(fullscreenMode, session) || this.restoreTarget < 0 ||
-      Math.abs(info.time - this.restoreTarget) > VideoProgressConstants.SEEK_MATCH_SECONDS) { return; }
+    if (!this.acceptsPlaybackEvent(fullscreenMode, session) || !this.progressBinding.matchesRestore(info.time)) { return; }
     if (fullscreenMode) { this.fullscreenNativePosition = info.time; }
     else { this.inlineNativePosition = info.time; }
-    this.restoreTarget = -1;
-    this.clearRestoreTimer();
+    this.progressBinding.completeRestore();
   }
 
   private saveProgress(immediate: boolean = false): void {
-    if (this.restoreTarget < 0 && this.progressService.owns(this.progressOwner)) {
-      const nativePosition: number = this.fullscreenVisible ? this.fullscreenNativePosition : this.inlineNativePosition;
-      const position: number = videoProgressCommittedPosition(this.playbackTimeSeconds, nativePosition, this.progressSeeking);
-      this.progressService.update(this.progressOwner, position, this.videoDurationSeconds);
-    }
-    if (immediate) { this.progressService.flush(); }
+    const nativePosition: number = this.fullscreenVisible ? this.fullscreenNativePosition : this.inlineNativePosition;
+    const position: number = videoProgressCommittedPosition(this.playbackTimeSeconds, nativePosition, this.progressSeeking);
+    this.progressBinding.save(position, this.videoDurationSeconds, immediate);
   }
 
   private releaseProgress(): void {
     this.saveProgress(true);
-    this.progressService.release(this.progressOwner);
-    this.progressOwner = 0;
-    this.progressGeneration += 1;
-    this.restoreTarget = -1;
-    this.clearRestoreTimer();
+    this.progressBinding.release();
   }
 
 
   aboutToAppear(): void {
     this.disposed = false;
-    this.progressKey = '';
+    this.progressBinding.key = '';
     this.inlinePrepared = false;
     this.inlineNativePosition = 0;
     this.fullscreenNativePosition = 0;
     this.loadProgress();
-    if (this.fullscreenPhase === VideoFullscreenPhase.DISPOSED) {
-      this.fullscreenPhase = VideoFullscreenPhase.INLINE;
-    }
+    this.fullscreenState.appear();
     if (this.coordinateInlinePlayback) {
       inlineVideoCoordinator.register(this.inlineController);
     }
@@ -278,8 +203,7 @@ export struct AppVideoPlayer {
   aboutToDisappear(): void {
     this.releaseProgress();
     this.disposed = true;
-    this.fullscreenSession += 1;
-    this.fullscreenPhase = VideoFullscreenPhase.DISPOSED;
+    this.fullscreenState.dispose();
     this.clearControlsTimer();
     this.clearPlaybackTransferTimer();
     this.mediaActions.cancel();
@@ -311,8 +235,7 @@ export struct AppVideoPlayer {
   }
 
   private playbackControlsEnabled(): boolean {
-    return this.fullscreenPhase === VideoFullscreenPhase.INLINE ||
-      this.fullscreenPhase === VideoFullscreenPhase.ACTIVE;
+    return this.fullscreenState.controlsEnabled();
   }
 
   private sliderMaximum(): number {
@@ -404,24 +327,24 @@ export struct AppVideoPlayer {
       return;
     }
     this.startingPlayback = true;
-    const generation: number = this.progressGeneration;
+    const generation: number = this.progressBinding.generation;
     await this.progressService.initialize(new VideoProgressPreferencesStorage(this.hostContext()));
     this.startingPlayback = false;
-    if (this.disposed || generation !== this.progressGeneration || !this.playbackControlsEnabled()) { return; }
+    if (this.disposed || generation !== this.progressBinding.generation || !this.playbackControlsEnabled()) { return; }
     if (!this.inlinePrepared && !this.fullscreenVisible) { return; }
-    if (this.progressKey.length === 0) {
-      this.progressAccount = this.progressService.accountId();
-      this.progressKey = this.progressService.bind(new VideoProgressIdentity(this.videoId, this.videoPostId, this.videoUrl));
+    if (this.progressBinding.key.length === 0) {
+      this.progressBinding.account = this.progressService.accountId();
+      this.progressBinding.key = this.progressService.bind(new VideoProgressIdentity(this.videoId, this.videoPostId, this.videoUrl));
     }
     // Preserve single-player coordination even when history identity is unavailable.
     if (this.coordinateInlinePlayback) { inlineVideoCoordinator.activate(this.inlineController); }
-    if (this.progressKey.length > 0 && !this.progressService.owns(this.progressOwner)) {
-      this.progressOwner = this.progressService.begin(this.progressKey);
-      const target: number = this.progressService.restorePosition(this.progressKey, this.videoDurationSeconds);
+    if (this.progressBinding.key.length > 0 && !this.progressService.owns(this.progressBinding.owner)) {
+      this.progressBinding.owner = this.progressService.begin(this.progressBinding.key);
+      const target: number = this.progressService.restorePosition(this.progressBinding.key, this.videoDurationSeconds);
       this.playbackTimeSeconds = target;
       this.seekForRestore(this.activeController(), target);
     }
-    if (this.restoreTarget >= 0) { this.seekForRestore(this.activeController(), this.restoreTarget); }
+    if (this.progressBinding.restoreTarget >= 0) { this.seekForRestore(this.activeController(), this.progressBinding.restoreTarget); }
     this.safeStart(this.activeController());
   }
 
@@ -440,15 +363,15 @@ export struct AppVideoPlayer {
     if (!fullscreenMode) {
       return this.eventMatchesActivePlayer(false);
     }
-    return this.eventMatchesActivePlayer(true) && this.fullscreenPhase === VideoFullscreenPhase.ACTIVE &&
-      acceptsFullscreenSession(this.fullscreenSession, session, this.fullscreenPhase);
+    return this.eventMatchesActivePlayer(true) && this.fullscreenState.phase === VideoFullscreenPhase.ACTIVE &&
+      acceptsFullscreenSession(this.fullscreenState.session, session, this.fullscreenState.phase);
   }
 
   private onPlaybackStarted(fullscreenMode: boolean, session: number = 0): void {
     if (!this.acceptsPlaybackEvent(fullscreenMode, session)) {
       return;
     }
-    if (this.progressKey.length > 0 && !this.progressService.owns(this.progressOwner)) {
+    if (this.progressBinding.key.length > 0 && !this.progressService.owns(this.progressBinding.owner)) {
       this.safePause(this.activeController());
       return;
     }
@@ -467,27 +390,27 @@ export struct AppVideoPlayer {
 
   private onPlaybackFinished(fullscreenMode: boolean, session: number = 0): void {
     hilog.info(0, 'VideoProgress', 'finish key=%{public}s owner=%{public}d full=%{public}s',
-      videoProgressKeyLabel(this.progressKey), this.progressOwner, fullscreenMode.toString());
+      videoProgressKeyLabel(this.progressBinding.key), this.progressBinding.owner, fullscreenMode.toString());
     if (!this.acceptsPlaybackEvent(fullscreenMode, session)) {
       return;
     }
     this.playbackActive = false;
     this.playbackTimeSeconds = this.videoDurationSeconds;
-    this.restoreTarget = -1;
+    this.progressBinding.restoreTarget = -1;
     this.clearRestoreTimer();
-    this.progressService.update(this.progressOwner, this.videoDurationSeconds, this.videoDurationSeconds, true);
-    this.progressService.release(this.progressOwner);
-    this.progressOwner = 0;
+    this.progressService.update(this.progressBinding.owner, this.videoDurationSeconds, this.videoDurationSeconds, true);
+    this.progressService.release(this.progressBinding.owner);
+    this.progressBinding.owner = 0;
     this.showControls();
   }
 
   private onPrepared(info: PreparedInfo): void {
     hilog.info(0, 'VideoProgress', 'prepared key=%{public}s owner=%{public}d dur=%{public}d saved=%{public}d',
-      videoProgressKeyLabel(this.progressKey), this.progressOwner, info.duration, this.progressService.read(this.progressKey).position);
+      videoProgressKeyLabel(this.progressBinding.key), this.progressBinding.owner, info.duration, this.progressService.read(this.progressBinding.key).position);
     if (this.disposed) { return; }
     this.videoDurationSeconds = info.duration;
     this.inlinePrepared = true;
-    if (!this.progressService.owns(this.progressOwner)) { this.restoreSharedPosition(); }
+    if (!this.progressService.owns(this.progressBinding.owner)) { this.restoreSharedPosition(); }
   }
 
   private onPlaybackUpdate(info: PlaybackInfo, fullscreenMode: boolean, session: number = 0): void {
@@ -497,7 +420,7 @@ export struct AppVideoPlayer {
       this.onProgressSeeked(info, fullscreenMode, session);
     }
     if (this.acceptsPlaybackEvent(fullscreenMode, session) && !this.progressSeeking &&
-      this.restoreTarget < 0 && (this.progressKey.length === 0 || this.progressService.owns(this.progressOwner))) {
+      this.progressBinding.restoreTarget < 0 && (this.progressBinding.key.length === 0 || this.progressService.owns(this.progressBinding.owner))) {
       this.playbackTimeSeconds = info.time;
       this.saveProgress();
     }
@@ -510,19 +433,19 @@ export struct AppVideoPlayer {
   }
 
   private onFullscreenPrepared(info: PreparedInfo, session: number): void {
-    if (!acceptsFullscreenSession(this.fullscreenSession, session, this.fullscreenPhase)) {
+    if (!acceptsFullscreenSession(this.fullscreenState.session, session, this.fullscreenState.phase)) {
       return;
     }
     this.videoDurationSeconds = info.duration;
     this.fullscreenNativePosition = 0;
-    this.fullscreenVideoPrepared = true;
+    this.fullscreenState.videoPrepared = true;
     this.activateFullscreenIfReady(session);
   }
 
   private changeProgress(nextTime: number, mode: SliderChangeMode): void {
     const hasUserInput: boolean = this.progressSeeking || Date.now() - this.progressInputAt < VideoProgressConstants.INPUT_WINDOW_MS;
     const prepared: boolean = this.videoDurationSeconds > 0 &&
-      (this.fullscreenVisible ? this.fullscreenVideoPrepared : this.inlinePrepared);
+      (this.fullscreenVisible ? this.fullscreenState.videoPrepared : this.inlinePrepared);
     hilog.info(0, 'VideoProgress', 'slider mode=%{public}d user=%{public}s ready=%{public}s value=%{public}d',
       mode, hasUserInput.toString(), prepared.toString(), nextTime);
     if (!this.playbackControlsEnabled() || !acceptsVideoProgressChange(mode, hasUserInput, prepared)) { return; }
@@ -532,12 +455,12 @@ export struct AppVideoPlayer {
       this.holdControls();
       return;
     }
-    if (!this.progressService.owns(this.progressOwner)) {
+    if (!this.progressService.owns(this.progressBinding.owner)) {
       inlineVideoCoordinator.activate(this.inlineController);
-      this.progressOwner = this.progressService.begin(this.progressKey);
+      this.progressBinding.owner = this.progressService.begin(this.progressBinding.key);
     }
     this.seekForRestore(this.activeController(), nextTime);
-    this.progressService.update(this.progressOwner, nextTime, this.videoDurationSeconds);
+    this.progressService.update(this.progressBinding.owner, nextTime, this.videoDurationSeconds);
     this.progressService.flush();
     this.progressInputAt = 0;
     this.progressSeeking = false;
@@ -577,7 +500,7 @@ export struct AppVideoPlayer {
   }
 
   private async toggleFullscreenOrientation(): Promise<void> {
-    const session: number = this.fullscreenSession;
+    const session: number = this.fullscreenState.session;
     if (!this.isFullscreenSessionActive(session) || this.orientationBusy) {
       return;
     }
@@ -633,8 +556,8 @@ export struct AppVideoPlayer {
   }
 
   private isFullscreenSessionActive(session: number): boolean {
-    return !this.disposed && session === this.fullscreenSession &&
-      this.fullscreenPhase === VideoFullscreenPhase.ACTIVE;
+    return !this.disposed && session === this.fullscreenState.session &&
+      this.fullscreenState.phase === VideoFullscreenPhase.ACTIVE;
   }
 
   private async restoreOrientation(): Promise<void> {
@@ -657,7 +580,7 @@ export struct AppVideoPlayer {
   }
 
   private hideSystemBars(session: number): void {
-    if (!acceptsFullscreenSession(this.fullscreenSession, session, this.fullscreenPhase) || this.disposed ||
+    if (!acceptsFullscreenSession(this.fullscreenState.session, session, this.fullscreenState.phase) || this.disposed ||
       this.systemBarsOwner > 0) {
       return;
     }
@@ -693,20 +616,12 @@ export struct AppVideoPlayer {
   }
 
   private openFullscreen(): void {
-    if (this.videoUrl.length === 0 || this.fullscreenPhase !== VideoFullscreenPhase.INLINE || this.disposed) {
+    if (this.videoUrl.length === 0 || this.fullscreenState.phase !== VideoFullscreenPhase.INLINE || this.disposed) {
       return;
     }
     this.saveProgress(true);
     this.navigationLayoutOwner = deviceService.acquireNavigationLayout();
-    this.fullscreenSession += 1;
-    this.fullscreenViewSession = this.fullscreenSession;
-    this.fullscreenPhase = VideoFullscreenPhase.ENTERING;
-    this.fullscreenStartTimeSeconds = this.playbackTimeSeconds;
-    this.fullscreenShouldResume = this.playbackActive;
-    this.fullscreenTransferCompleted = false;
-    this.fullscreenCoverAppeared = false;
-    this.fullscreenVideoPrepared = false;
-    this.fullscreenTransferApplied = false;
+    this.fullscreenState.enter(this.playbackTimeSeconds, this.playbackActive);
     this.landscapeForced = false;
     this.orientationBusy = false;
     this.safePause(this.inlineController);
@@ -717,35 +632,29 @@ export struct AppVideoPlayer {
   }
 
   private onFullscreenCoverAppeared(): void {
-    const session: number = this.fullscreenViewSession;
-    if (!acceptsFullscreenSession(this.fullscreenSession, session, this.fullscreenPhase)) {
+    const session: number = this.fullscreenState.viewSession;
+    if (!acceptsFullscreenSession(this.fullscreenState.session, session, this.fullscreenState.phase)) {
       return;
     }
-    this.fullscreenCoverAppeared = true;
+    this.fullscreenState.coverAppeared = true;
     this.activateFullscreenIfReady(session);
   }
 
   private onFullscreenCoverWillAppear(): void {
-    const session: number = this.fullscreenViewSession;
-    if (acceptsFullscreenSession(this.fullscreenSession, session, this.fullscreenPhase)) {
+    const session: number = this.fullscreenState.viewSession;
+    if (acceptsFullscreenSession(this.fullscreenState.session, session, this.fullscreenState.phase)) {
       this.hideSystemBars(session);
     }
   }
 
   private activateFullscreenIfReady(session: number): void {
-    if (!acceptsFullscreenSession(this.fullscreenSession, session, this.fullscreenPhase) ||
-      !canActivateFullscreen(this.fullscreenPhase, this.fullscreenCoverAppeared,
-        this.fullscreenVideoPrepared, this.fullscreenTransferApplied)) {
-      return;
-    }
-    this.fullscreenTransferApplied = true;
-    this.fullscreenPhase = VideoFullscreenPhase.ACTIVE;
-    this.seekForRestore(this.fullscreenController, this.fullscreenStartTimeSeconds);
-    if (this.fullscreenShouldResume) {
+    if (!this.fullscreenState.activate(session)) { return; }
+    this.seekForRestore(this.fullscreenController, this.fullscreenState.startTimeSeconds);
+    if (this.fullscreenState.shouldResume) {
       this.playbackTransferTimer = setTimeout((): void => {
         this.playbackTransferTimer = -1;
-        if (!this.disposed && this.fullscreenPhase === VideoFullscreenPhase.ACTIVE &&
-          session === this.fullscreenSession) {
+        if (!this.disposed && this.fullscreenState.phase === VideoFullscreenPhase.ACTIVE &&
+          session === this.fullscreenState.session) {
           this.safeStart(this.fullscreenController);
         }
       }, 0);
@@ -754,50 +663,35 @@ export struct AppVideoPlayer {
   }
 
   private beginFullscreenExit(): void {
-    if (this.fullscreenTransferCompleted || this.fullscreenPhase === VideoFullscreenPhase.INLINE ||
-      this.fullscreenPhase === VideoFullscreenPhase.DISPOSED) {
-      return;
-    }
-    const previousPhase: VideoFullscreenPhase = this.fullscreenPhase;
-    this.fullscreenTransferCompleted = true;
-    this.fullscreenPhase = VideoFullscreenPhase.EXITING;
+    if (!this.fullscreenState.beginExit()) { return; }
     this.clearPlaybackTransferTimer();
     this.saveProgress(true);
-    const resumeTime: number = this.playbackTimeSeconds;
-    this.fullscreenStartTimeSeconds = resumeTime;
-    this.inlineResumeAfterFullscreen = shouldResumeInlineAfterFullscreen(previousPhase,
-      this.playbackActive, this.fullscreenShouldResume);
+    this.fullscreenState.captureExit(this.playbackTimeSeconds, this.playbackActive);
     this.safePause(this.fullscreenController);
     this.fullscreenVisible = false;
   }
 
   private async onFullscreenDisappeared(): Promise<void> {
-    const session: number = this.fullscreenViewSession;
-    if (this.fullscreenPhase !== VideoFullscreenPhase.EXITING) {
+    const session: number = this.fullscreenState.viewSession;
+    if (this.fullscreenState.phase !== VideoFullscreenPhase.EXITING) {
       return;
     }
     this.safeStop(this.fullscreenController);
     await this.restoreFullscreenWindow();
-    if (this.disposed || session !== this.fullscreenSession ||
-      this.fullscreenPhase !== VideoFullscreenPhase.EXITING) {
+    if (this.disposed || session !== this.fullscreenState.session ||
+      this.fullscreenState.phase !== VideoFullscreenPhase.EXITING) {
       return;
     }
-    this.seekForRestore(this.inlineController, this.fullscreenStartTimeSeconds);
-    this.fullscreenTransferCompleted = false;
-    this.fullscreenCoverAppeared = false;
-    this.fullscreenVideoPrepared = false;
-    this.fullscreenTransferApplied = false;
-    this.fullscreenShouldResume = false;
-    this.fullscreenPhase = VideoFullscreenPhase.INLINE;
-    if (this.inlineResumeAfterFullscreen) {
-      this.inlineResumeAfterFullscreen = false;
+    this.seekForRestore(this.inlineController, this.fullscreenState.startTimeSeconds);
+    this.fullscreenState.completeExit();
+    if (this.fullscreenState.takeInlineResume()) {
       if (this.coordinateInlinePlayback) {
         inlineVideoCoordinator.activate(this.inlineController);
       }
       this.playbackTransferTimer = setTimeout((): void => {
         this.playbackTransferTimer = -1;
-        if (!this.disposed && this.fullscreenPhase === VideoFullscreenPhase.INLINE &&
-          session === this.fullscreenSession) {
+        if (!this.disposed && this.fullscreenState.phase === VideoFullscreenPhase.INLINE &&
+          session === this.fullscreenState.session) {
           this.safeStart(this.inlineController);
         }
       }, 0);
@@ -1170,7 +1064,7 @@ export struct AppVideoPlayer {
 
   @Builder
   FullscreenCover() {
-    this.FullscreenContent(this.fullscreenViewSession)
+    this.FullscreenContent(this.fullscreenState.viewSession)
   }
 
   build() {
@@ -1226,7 +1120,7 @@ export struct AppVideoPlayer {
       }
     })
     .onVisibleAreaChange([0.0, 0.25], (isVisible: boolean, currentRatio: number) => {
-      if (!this.disposed && this.fullscreenPhase === VideoFullscreenPhase.INLINE) {
+      if (!this.disposed && this.fullscreenState.phase === VideoFullscreenPhase.INLINE) {
         if (isVisible && currentRatio >= 0.25 && !this.playbackActive) {
           this.restoreSharedPosition();
         } else if (this.pauseWhenHidden && (!isVisible || currentRatio < 0.25)) {

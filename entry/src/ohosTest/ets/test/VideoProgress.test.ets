@@ -1,4 +1,4 @@
-import { acceptsVideoProgressChange, videoProgressCommittedPosition } from '../../../main/ets/common/components/AppVideoPlayer';
+import { acceptsVideoProgressChange, videoProgressCommittedPosition } from '../../../main/ets/service/VideoPlaybackPolicy';
 import { accountManager } from '../../../main/ets/service/AccountManager';
 import { AuthViewModel, AuthSessionRepository } from '../../../main/ets/viewmodel/AuthViewModel';
 import { Result, SessionInfo, WeiboPost } from '../../../main/ets/model/WeiboModels';
