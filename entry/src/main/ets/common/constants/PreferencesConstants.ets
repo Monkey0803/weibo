@@ -4,6 +4,9 @@
  * key 是纯逻辑字符串，集中在这里，避免在读写两端各写一遍。
  */
 export class PreferencesConstants {
+  static readonly KEY_IMAGE_QUALITY: string = 'imageQuality';
+  static readonly KEY_IMAGE_CACHE_SIZE: string = 'imageCacheSize';
+  static readonly KEY_IMAGE_CACHE_ENABLED: string = 'imageCacheEnabled';
   static readonly STORE_NAME: string = 'hds_app_settings_v1';
   static readonly KEY_THEME_MODE: string = 'themeMode';
   static readonly KEY_THEME_COLOR: string = 'themeColor';

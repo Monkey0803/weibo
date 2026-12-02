@@ -228,7 +228,7 @@
     },
     {
       "name": "image_animated",
-      "value": "检测到动图格式（GIF / WebP）"
+      "value": "动图"
     },
     {
       "name": "image_static",
@@ -530,6 +530,35 @@
     {"name": "error_rate_limited_wait", "value": "操作频繁，请在 %d 秒后重试。"},
     {"name": "error_rate_limited", "value": "请求频繁，请稍后再试。"},
     {"name": "action_confirm_handled", "value": "已找到，结束核实"},
-    {"name": "write_verification_closed", "value": "核实已结束，不会自动重新发送"}
-]
+    {"name": "write_verification_closed", "value": "核实已结束，不会自动重新发送"},
+    {"name": "image_cache_section", "value": "图片与缓存"},
+    {"name": "image_quality", "value": "图片加载策略"},
+    {"name": "image_mode_balanced", "value": "均衡"},
+    {"name": "image_mode_quality", "value": "优先画质"},
+    {"name": "image_mode_economy", "value": "节省流量"},
+    {"name": "image_quality_hint", "value": "均衡：按屏幕加载清晰图；优先画质：加载最高可用画质；节省流量：按需查看高清。"},
+    {"name": "image_cache_enabled", "value": "本地图片缓存"},
+    {"name": "image_cache_hint", "value": "再次查看优先读取本地。关闭后停止新增缓存，已有缓存仍可读取。缓存可能被系统清理。"},
+    {"name": "image_cache_capacity", "value": "缓存容量"},
+    {"name": "image_cache_100", "value": "100 MB"},
+    {"name": "image_cache_300", "value": "300 MB"},
+    {"name": "image_cache_500", "value": "500 MB"},
+    {"name": "image_cache_clear", "value": "清理图片缓存"},
+    {"name": "image_cache_confirm_title", "value": "清理图片缓存？"},
+    {"name": "image_cache_confirm_message", "value": "将清除本地缓存的图片，下次查看时需要重新下载。已保存到相册的图片不受影响。"},
+    {"name": "image_cache_confirm", "value": "清理"},
+    {"name": "image_cache_usage", "value": "已占用 %s，待释放 %s"},
+    {"name": "image_cache_result", "value": "已清理 %s，待释放 %s，清理失败 %s"},
+    {"name": "image_cache_busy", "value": "正在清理…"},
+    {"name": "image_cache_error", "value": "缓存清理未完成，请重试"},
+    {"name": "image_offline", "value": "当前离线，此图片尚未缓存"},
+    {"name": "image_hd_failed", "value": "高清加载失败，已保留预览"},
+    {"name": "image_view_hd", "value": "查看高清"},
+    {"name": "image_view_original", "value": "查看原图"},
+    {"name": "image_long", "value": "长图"},
+    {"name": "image_read_long", "value": "适宽阅读"},
+    {"name": "image_read_exit", "value": "完整预览"},
+    {"name": "image_loading", "value": "正在加载图片"},
+    {"name": "image_cache_open_failed", "value": "无法打开确认弹窗，请重试"}
+  ]
 }

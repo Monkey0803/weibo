@@ -1,0 +1,344 @@
+
+OHOS_REPORT_SUM: 10
+OHOS_REPORT_STATUS: class=ImageFileCache
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=1
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=disk_hit_survives_service_restart_without_network
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=1
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=disk_hit_survives_service_restart_without_network
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=4
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=2
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=concurrent_consumers_share_download_and_clear_defers_held_file
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=2
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=concurrent_consumers_share_download_and_clear_defers_held_file
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=7
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=3
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=failure_suppression_manual_retry_and_scope_isolation
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=3
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=failure_suppression_manual_retry_and_scope_isolation
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=7
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=4
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=corrupt_file_is_removed_and_downloaded_only_once
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=4
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=corrupt_file_is_removed_and_downloaded_only_once
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=35
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=5
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=clear_invalidates_inflight_download_without_repopulation
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=5
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=clear_invalidates_inflight_download_without_repopulation
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=2
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=6
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=disk_full_does_not_prevent_display_and_disabled_cache_still_reads
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=6
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=disk_full_does_not_prevent_display_and_disabled_cache_still_reads
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=2
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=7
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=quota_evicts_unheld_lru_and_remove_failure_is_reported
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=7
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=quota_evicts_unheld_lru_and_remove_failure_is_reported
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=13
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=8
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=higher_quality_cached_file_satisfies_smaller_request_without_network
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=8
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=higher_quality_cached_file_satisfies_smaller_request_without_network
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=4
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=9
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=scope_switch_discards_late_response
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=9
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=scope_switch_discards_late_response
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=10
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=dropping_compressed_payload_keeps_file_pin_until_display_release
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=10
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=dropping_compressed_payload_keeps_file_pin_until_display_release
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=12
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: suiteconsuming=87
+
+
+OHOS_REPORT_SUM: 1
+OHOS_REPORT_STATUS: class=ImageDiskStorage
+
+
+OHOS_REPORT_STATUS: class=ImageDiskStorage
+OHOS_REPORT_STATUS: current=11
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=real_disk_restart_zero_network_and_native_decoder
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageDiskStorage
+OHOS_REPORT_STATUS: current=11
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=real_disk_restart_zero_network_and_native_decoder
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=192
+
+
+OHOS_REPORT_STATUS: class=ImageDiskStorage
+OHOS_REPORT_STATUS: suiteconsuming=192
+
+
+OHOS_REPORT_SUM: 3
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=12
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=quality_modes_and_missing_variants_use_only_provided_urls
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=12
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=quality_modes_and_missing_variants_use_only_provided_urls
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=3
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=13
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=viewport_zoom_keeps_touched_point_and_clamps_pan
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=13
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=viewport_zoom_keeps_touched_point_and_clamps_pan
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=2
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=14
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=long_image_and_animated_indicators_require_reliable_information
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=14
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=long_image_and_animated_indicators_require_reliable_information
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: suiteconsuming=6
+
+
+OHOS_REPORT_SUM: 2
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: current=15
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=prefetch_reserves_visible_slot_and_cancelled_queue_never_runs
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: current=15
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=prefetch_reserves_visible_slot_and_cancelled_queue_never_runs
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=2
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: current=16
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=running_decode_finishes_before_returning_ownership_on_cancel
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: current=16
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=16
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=running_decode_finishes_before_returning_ownership_on_cancel
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: suiteconsuming=2
+
+
+OHOS_REPORT_RESULT: stream=Tests run: 16, Failure: 0, Error: 0, Pass: 16, Ignore: 0
+OHOS_REPORT_CODE: 0
+OHOS_REPORT_STATUS: taskconsuming=287
+
+TestFinished-ResultCode: 0
+TestFinished-ResultMsg: your test finished!!!
+user test finished.

@@ -1,0 +1,266 @@
+[
+  {
+    "scenario": "fixed-stage",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 18.523226261138916,
+    "frames": [
+      {
+        "name": "fixed-stage-open",
+        "captureFileMtime": 1796196296.627226
+      },
+      {
+        "name": "fixed-stage-t0",
+        "captureFileMtime": 1796196308.1410751
+      },
+      {
+        "name": "fixed-stage-t1",
+        "captureFileMtime": 1796196310.346449
+      },
+      {
+        "name": "fixed-stage-t2",
+        "captureFileMtime": 1796196312.8059137
+      },
+      {
+        "name": "fixed-stage-t3",
+        "captureFileMtime": 1796196315.1504524
+      }
+    ],
+    "differences": [
+      {
+        "from": "fixed-stage-open",
+        "to": "fixed-stage-t0",
+        "rgbMeanAbsDifference": [
+          38.787774446348116,
+          41.006077479535506,
+          42.17078494828352
+        ]
+      },
+      {
+        "from": "fixed-stage-t0",
+        "to": "fixed-stage-t1",
+        "rgbMeanAbsDifference": [
+          23.94576194555492,
+          24.697130211307822,
+          25.50235500349007
+        ]
+      },
+      {
+        "from": "fixed-stage-t1",
+        "to": "fixed-stage-t2",
+        "rgbMeanAbsDifference": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "from": "fixed-stage-t2",
+        "to": "fixed-stage-t3",
+        "rgbMeanAbsDifference": [
+          23.690620439114156,
+          24.632662288216256,
+          25.431453455168477
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "fixed-good",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 19.30011224746704,
+    "frames": [
+      {
+        "name": "fixed-good-open",
+        "captureFileMtime": 1796196349.6670463
+      },
+      {
+        "name": "fixed-good-t0",
+        "captureFileMtime": 1796196361.7090337
+      },
+      {
+        "name": "fixed-good-t1",
+        "captureFileMtime": 1796196364.2360623
+      },
+      {
+        "name": "fixed-good-t2",
+        "captureFileMtime": 1796196366.477639
+      },
+      {
+        "name": "fixed-good-t3",
+        "captureFileMtime": 1796196368.9671586
+      }
+    ],
+    "differences": [
+      {
+        "from": "fixed-good-open",
+        "to": "fixed-good-t0",
+        "rgbMeanAbsDifference": [
+          49.599864363221016,
+          44.904437147027096,
+          41.809249476489626
+        ]
+      },
+      {
+        "from": "fixed-good-t0",
+        "to": "fixed-good-t1",
+        "rgbMeanAbsDifference": [
+          17.74182134018656,
+          15.904334031347167,
+          15.594572942445586
+        ]
+      },
+      {
+        "from": "fixed-good-t1",
+        "to": "fixed-good-t2",
+        "rgbMeanAbsDifference": [
+          69.72585030776064,
+          65.49239878799416,
+          60.11614553588426
+        ]
+      },
+      {
+        "from": "fixed-good-t2",
+        "to": "fixed-good-t3",
+        "rgbMeanAbsDifference": [
+          43.49558030331874,
+          40.59960816041627,
+          36.95188146455993
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "fixed-stage-reenter",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 2.48372745513916,
+    "frames": [
+      {
+        "name": "fixed-stage-reenter",
+        "captureFileMtime": 1796196335.5661035
+      },
+      {
+        "name": "fixed-stage-reenter-t1",
+        "captureFileMtime": 1796196338.049831
+      }
+    ],
+    "differences": [
+      {
+        "from": "fixed-stage-reenter",
+        "to": "fixed-stage-reenter-t1",
+        "rgbMeanAbsDifference": [
+          11.82467320261438,
+          12.263727076591154,
+          12.760206865917889
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "fixed-stage-resume",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 2.499762535095215,
+    "frames": [
+      {
+        "name": "fixed-stage-resume",
+        "captureFileMtime": 1796196341.1806462
+      },
+      {
+        "name": "fixed-stage-resume-t1",
+        "captureFileMtime": 1796196343.6804087
+      }
+    ],
+    "differences": [
+      {
+        "from": "fixed-stage-resume",
+        "to": "fixed-stage-resume-t1",
+        "rgbMeanAbsDifference": [
+          12.191136017513802,
+          12.764288660447997,
+          13.22471841487404
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "fixed-good-reenter",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 2.54953932762146,
+    "frames": [
+      {
+        "name": "fixed-good-reenter",
+        "captureFileMtime": 1796196386.1700566
+      },
+      {
+        "name": "fixed-good-reenter-t1",
+        "captureFileMtime": 1796196388.719596
+      }
+    ],
+    "differences": [
+      {
+        "from": "fixed-good-reenter",
+        "to": "fixed-good-reenter-t1",
+        "rgbMeanAbsDifference": [
+          24.251866393806715,
+          24.683891744400025,
+          23.89858414239482
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "fixed-good-resume",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 2.557051658630371,
+    "frames": [
+      {
+        "name": "fixed-good-resume",
+        "captureFileMtime": 1796196392.093972
+      },
+      {
+        "name": "fixed-good-resume-t1",
+        "captureFileMtime": 1796196394.6510236
+      }
+    ],
+    "differences": [
+      {
+        "from": "fixed-good-resume",
+        "to": "fixed-good-resume-t1",
+        "rgbMeanAbsDifference": [
+          43.49558030331874,
+          40.59960816041627,
+          36.95188146455993
+        ]
+      }
+    ]
+  }
+]

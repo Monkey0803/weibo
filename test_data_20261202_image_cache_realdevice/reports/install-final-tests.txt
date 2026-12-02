@@ -1,0 +1,2 @@
+[Info]App install path:/Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/.superpowers/image-cache/realdevice-final-tests.hap msg:install bundle successfully.
+AppMod finish

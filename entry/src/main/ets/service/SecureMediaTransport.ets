@@ -25,7 +25,7 @@ export class SecureMediaClient {
     try {
       const options: http.HttpRequestOptions = {
         method: method, expectDataType: http.HttpDataType.ARRAY_BUFFER, maxRedirects: 0,
-        maxLimit: maxBytes, connectTimeout: 10000, readTimeout: 30000, usingCache: true,
+        maxLimit: maxBytes, connectTimeout: 10000, readTimeout: 30000, usingCache: false,
         header: { 'Cookie': cookie, 'Referer': WeiboSession.MOBILE_ORIGIN + '/',
           'User-Agent': 'Mozilla/5.0 (Linux; HarmonyOS; Mobile) AppleWebKit/537.36 Mobile Safari/537.36' }
       };

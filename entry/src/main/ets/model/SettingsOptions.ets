@@ -129,3 +129,15 @@ export const VIDEO_PLAYBACK_RATE_OPTIONS: ChoiceSet = new ChoiceSet([
   new ChoiceOption(VideoPlaybackRate.RATE_1_50, $r('app.string.opt_video_speed_1_50')),
   new ChoiceOption(VideoPlaybackRate.RATE_2_00, $r('app.string.opt_video_speed_2_00'))
 ], VideoPlaybackRate.RATE_1_00);
+
+/** 图片加载策略与磁盘配额，均保存语义值。 */
+export const IMAGE_QUALITY_OPTIONS: ChoiceSet = new ChoiceSet([
+  new ChoiceOption('balanced', $r('app.string.image_mode_balanced')),
+  new ChoiceOption('quality', $r('app.string.image_mode_quality')),
+  new ChoiceOption('economy', $r('app.string.image_mode_economy'))
+], 'balanced');
+export const IMAGE_CACHE_SIZE_OPTIONS: ChoiceSet = new ChoiceSet([
+  new ChoiceOption('100', $r('app.string.image_cache_100')),
+  new ChoiceOption('300', $r('app.string.image_cache_300')),
+  new ChoiceOption('500', $r('app.string.image_cache_500'))
+], '300');

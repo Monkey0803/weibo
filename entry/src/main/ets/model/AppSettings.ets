@@ -13,11 +13,16 @@ import {
   MATERIAL_LEVEL_OPTIONS,
   CARD_GLOW_INTENSITY_OPTIONS,
   CARD_GLOW_PALETTE_OPTIONS,
-  VIDEO_PLAYBACK_RATE_OPTIONS
+  VIDEO_PLAYBACK_RATE_OPTIONS,
+  IMAGE_QUALITY_OPTIONS,
+  IMAGE_CACHE_SIZE_OPTIONS
 } from './SettingsOptions';
 
 @ObservedV2
 export class AppSettings {
+  @Trace imageQuality: string = IMAGE_QUALITY_OPTIONS.defaultValue;
+  @Trace imageCacheEnabled: boolean = true;
+  @Trace imageCacheSize: string = IMAGE_CACHE_SIZE_OPTIONS.defaultValue;
   /** 主题：'system' | 'light' | 'dark'。 */
   @Trace themeMode: string = THEME_OPTIONS.defaultValue;
   /** 应用强调色预设。 */

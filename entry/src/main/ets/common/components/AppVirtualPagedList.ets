@@ -21,6 +21,7 @@ export struct AppVirtualPagedList {
   @Param loadingMore: boolean = false;
   @Param loadMoreBlocked: boolean = false;
   @Param contentEndOffset: number = 0;
+  @Param horizontalGutter: Length = $r('app.float.page_gutter');
   @Param springEdgeEffect: boolean = false;
   @BuilderParam leadingContent: () => void = emptyVirtualListContent;
   @BuilderParam itemContent: (index: number, scrolling: boolean, key: string) => void = emptyVirtualListItem;
@@ -71,7 +72,7 @@ export struct AppVirtualPagedList {
     }
     .width('100%')
     .height('100%')
-    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
+    .padding({ left: this.horizontalGutter, right: this.horizontalGutter })
     .contentEndOffset(this.contentEndOffset)
     .cachedCount(this.cachedCount)
     .scrollBar(BarState.Off)

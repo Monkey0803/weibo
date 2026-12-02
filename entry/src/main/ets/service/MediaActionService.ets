@@ -1,3 +1,6 @@
+import { imageFileCache } from './ImageResources';
+import { MediaRequestCancellation } from './MediaRequestCancellation';
+import { ImageFileLease } from './ImageFileCache';
 import { MediaUrlPolicy } from './MediaUrlPolicy';
 import { SecureMediaResponse, secureMediaTransport } from './SecureMediaTransport';
 import { common } from '@kit.AbilityKit';
@@ -202,6 +205,7 @@ export class MediaActionController {
 }
 
 class MediaTransfer {
+  private imageCancellation: MediaRequestCancellation = new MediaRequestCancellation();
   private request: http.HttpRequest | undefined = undefined;
   private finishHop: ((response: SecureMediaResponse) => void) | undefined = undefined;
   private output: fs.File | undefined = undefined;
@@ -222,6 +226,7 @@ class MediaTransfer {
 
   cancel(): void {
     this.cancelled = true;
+    this.imageCancellation.cancel();
     this.finish('cancelled');
   }
 
@@ -264,6 +269,9 @@ class MediaTransfer {
     }
     return new Promise<MediaActionResult>((resolve): void => {
       this.complete = resolve;
+      if (kind === MediaActionKind.IMAGE) {
+        this.cachedImage(url, finalPath, fileName); return;
+      }
       secureMediaTransport.follow(url, (target: string, cookie: string): Promise<SecureMediaResponse> =>
         this.streamHop(target, cookie, kind)).then((response: SecureMediaResponse | undefined): void => {
           if (this.finished) { return; }
@@ -273,6 +281,25 @@ class MediaTransfer {
           this.finishIfReady(finalPath, fileName, kind);
         }).catch((): void => this.finish('network'));
     });
+  }
+
+  private async cachedImage(url: string, finalPath: string, fileName: string): Promise<void> {
+    const generation: number = WeiboSession.generation();
+    let lease: ImageFileLease | undefined = undefined;
+    try {
+      lease = await imageFileCache.acquire(url, true, this.imageCancellation);
+      if (this.cancelled || this.finished || generation !== WeiboSession.generation()) { this.finish('cancelled'); return; }
+      if (lease === undefined || this.output === undefined) { this.finish('network'); return; }
+      this.progress(MediaActionStage.DOWNLOADING, 0, lease.bytes.byteLength);
+      const written: number = await fs.write(this.output.fd, lease.bytes);
+      if (this.finished || this.cancelled || generation !== WeiboSession.generation()) { this.finish('cancelled'); return; }
+      if (written !== lease.bytes.byteLength) { this.finish('storage'); return; }
+      this.received = written; this.total = written; this.responseCode = 200;
+      this.responseComplete = true; this.streamComplete = true; this.contentType = 'image/*';
+      this.progress(MediaActionStage.DOWNLOADING, written, written);
+      this.finishIfReady(finalPath, fileName, MediaActionKind.IMAGE);
+    } catch (error) { this.finish('storage'); }
+    finally { await lease?.release(); }
   }
 
   private streamHop(url: string, cookie: string, kind: MediaActionKind): Promise<SecureMediaResponse> {

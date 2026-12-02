@@ -54,6 +54,7 @@
   "nativeBoundaries": {
     "CommonConstants.TITLE_BAR_HEIGHT_VP": "HDS 原生标题栏 56vp，安全区滚动计算与系统组件保持一致。",
     "BreakpointConstants.WINDOW_BREAKPOINTS": "保留 600/840vp 窗口断点，属于响应式行为边界。",
-    "AdaptiveLayoutMetrics": "运行时窗口、键盘、媒体比例计算允许保留计算公式。"
+    "AdaptiveLayoutMetrics": "运行时窗口、键盘、媒体比例计算允许保留计算公式。",
+    "ImageCacheLimits.VALIDATION_SIDE_PX": "ImageKit 文件有效性验证仅解码 1×1 物理像素，不用于任何 UI 槽位；通过公共解码队列执行。"
   }
 }

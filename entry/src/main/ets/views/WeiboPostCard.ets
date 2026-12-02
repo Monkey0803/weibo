@@ -32,6 +32,8 @@ import { AppVideoPlayer } from '../common/components/AppVideoPlayer';
 import { contentActionService } from '../service/ContentActionService';
 import { SocialRichText } from '../common/components/SocialRichText';
 import { socialEntityInteractionGuard } from '../service/SocialEntityInteractionGuard';
+import { AdaptiveLayoutMetrics } from '../service/AdaptiveLayoutMetrics';
+import { deviceService } from '../service/DeviceService';
 import { SocialCountFormatter } from '../service/SocialCountFormatter';
 
 @ComponentV2
@@ -45,6 +47,25 @@ export struct WeiboPostCard {
   @Local repostEditorVisible: boolean = false;
   @Local repostText: string = '';
   private suppressNextCardClick: boolean = false;
+
+  @Local mediaWidthVp: number = 0;
+
+  private adaptiveSingleImageHeight(): Length {
+    const resource: Resource = $r('app.float.media_single_height');
+    try {
+      const context: common.Context = this.getUIContext().getHostContext() as common.Context;
+      const cap: number = AdaptiveLayoutMetrics.singleImageHeight(this.getUIContext().px2vp(context.resourceManager.getNumber(resource.id)),
+        deviceService.windowHeightVp);
+      const picture = this.post.media.pictures[0];
+      if (picture !== undefined && picture.pixelWidth > 0 && picture.pixelHeight > 0 && this.mediaWidthVp > 0) {
+        const minimum: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.media_grid_row_height').id));
+        return Math.max(Math.min(minimum, cap), Math.min(cap, this.mediaWidthVp * picture.pixelHeight / picture.pixelWidth));
+      }
+      return cap;
+    } catch (_err) {
+      return resource;
+    }
+  }
 
   aboutToAppear(): void {
     postInteractionViewModel.remember(this.post);
@@ -87,7 +108,7 @@ export struct WeiboPostCard {
 
   private openImage(imageIndex: number): void {
     this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_IMAGE_PREVIEW,
-      new ImagePreviewRouteParam(this.post.media.imageUrls, imageIndex)));
+      new ImagePreviewRouteParam(this.post.media.imageUrls, imageIndex, this.post.media.pictures)));
   }
 
   private async openLive(): Promise<void> {
@@ -399,19 +420,23 @@ export struct WeiboPostCard {
     if (this.post.media.imageUrls.length === 1) {
       WeiboMediaTile({
         imageUrl: this.post.media.imageUrls[0],
+        picture: this.post.media.pictures[0],
         imageIndex: 0,
         onOpen: (imageIndex: number) => this.openImage(imageIndex)
       })
-        .height($r('app.float.media_single_height'))
+        .height(this.adaptiveSingleImageHeight())
+        .onAreaChange((_old: Area, area: Area): void => { this.mediaWidthVp = Number(area.width); })
     } else if (this.post.media.imageUrls.length === 2) {
       Row({ space: $r('app.float.media_grid_gap') }) {
         WeiboMediaTile({
           imageUrl: this.post.media.imageUrls[0],
+        picture: this.post.media.pictures[0],
           imageIndex: 0,
           onOpen: (imageIndex: number) => this.openImage(imageIndex)
         }).layoutWeight(1)
         WeiboMediaTile({
           imageUrl: this.post.media.imageUrls[1],
+        picture: this.post.media.pictures[1],
           imageIndex: 1,
           onOpen: (imageIndex: number) => this.openImage(imageIndex)
         }).layoutWeight(1)
@@ -421,18 +446,21 @@ export struct WeiboPostCard {
     } else if (this.post.media.imageUrls.length <= 3) {
       WeiboMediaGrid({
         imageUrls: this.post.media.imageUrls,
+        pictures: this.post.media.pictures,
         gridHeight: $r('app.float.media_grid_row_height'),
         onOpen: (imageIndex: number) => this.openImage(imageIndex)
       })
     } else if (this.post.media.imageUrls.length <= 6) {
       WeiboMediaGrid({
         imageUrls: this.post.media.imageUrls,
+        pictures: this.post.media.pictures,
         gridHeight: $r('app.float.media_grid_two_rows_height'),
         onOpen: (imageIndex: number) => this.openImage(imageIndex)
       })
     } else {
       WeiboMediaGrid({
         imageUrls: this.post.media.imageUrls,
+        pictures: this.post.media.pictures,
         gridHeight: $r('app.float.media_grid_three_rows_height'),
         onOpen: (imageIndex: number) => this.openImage(imageIndex)
       })

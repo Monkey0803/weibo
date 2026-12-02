@@ -1,7 +1,11 @@
+import { animatedImageService, AnimatedPreviewSession } from '../service/AnimatedImageService';
+import { ImagePreviewItem } from './ImagePreviewItem';
+import { ImageQualityPolicy } from '../service/ImageQualityPolicy';
+import { imageFileCache } from '../service/ImageResources';
+import { MediaRequestCancellation } from '../service/MediaRequestCancellation';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { ImagePreviewRouteParam } from '../model/WeiboModels';
 import { safeArea } from '../service/SafeAreaController';
-import { CommonConstants } from '../common/constants/CommonConstants';
 import { common } from '@kit.AbilityKit';
 import { AppMenu } from '../common/components/AppMenu';
 import { MediaActionOverlay } from '../common/components/MediaActionOverlay';
@@ -18,108 +22,6 @@ import { MaterialController } from '../service/MaterialController';
 import { ThemeColorController } from '../service/ThemeColorController';
 import { notificationService } from '../service/NotificationService';
 import { HdsBarWidthRangeOptions, HdsTabs, HdsTabsFloatingStyle } from '@kit.UIDesignKit';
-import { AnimatedImageService } from '../service/AnimatedImageService';
-import { AnimatedNetworkImage } from './AnimatedNetworkImage';
-
-@ComponentV2
-struct WeiboPreviewImageItem {
-  @Param imageUrl: string = '';
-  @Param animationEnabled: boolean = false;
-  @Event onTap: () => void = (): void => {};
-  @Local loadFailed: boolean = false;
-  @Local imageScale: number = 1;
-  @Local scaleAtStart: number = 1;
-
-  private startPinch(_event: GestureEvent): void {
-    this.scaleAtStart = this.imageScale;
-  }
-
-  private updatePinch(event: GestureEvent): void {
-    const nextScale: number = this.scaleAtStart * event.scale;
-    if (nextScale < 1) {
-      this.imageScale = 1;
-    } else if (nextScale > CommonConstants.IMAGE_PREVIEW_MAX_SCALE) {
-      this.imageScale = CommonConstants.IMAGE_PREVIEW_MAX_SCALE;
-    } else {
-      this.imageScale = nextScale;
-    }
-  }
-
-  private toggleZoom(): void {
-    this.imageScale = this.imageScale > 1
-      ? 1 : CommonConstants.IMAGE_PREVIEW_DOUBLE_TAP_SCALE;
-  }
-
-  private retry(): void {
-    this.loadFailed = false;
-  }
-
-  build() {
-    Stack({ alignContent: Alignment.Center }) {
-      if (this.loadFailed || this.imageUrl.length === 0) {
-        Column({ space: $r('app.float.space_12') }) {
-          Text($r('app.string.media_load_failed'))
-            .attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('sys.color.white'))
-          Button($r('app.string.image_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-            .buttonStyle(ButtonStyleMode.NORMAL)
-            .onClick(() => this.retry())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
-        }
-      } else {
-        if (this.animationEnabled && AnimatedImageService.isCandidate(this.imageUrl)) {
-          AnimatedNetworkImage({
-            imageUrl: this.imageUrl,
-            fitMode: ImageFit.Contain,
-            maxSidePx: 720,
-            memoryBudgetBytes: 48 * 1024 * 1024,
-            onLoadFailed: () => this.loadFailed = true
-          })
-            .scale({ x: this.imageScale, y: this.imageScale })
-            .gesture(
-              GestureGroup(GestureMode.Exclusive,
-                TapGesture({ count: 2 })
-                  .onAction((_event: GestureEvent) => this.toggleZoom()),
-                TapGesture({ count: 1 })
-                  .onAction((_event: GestureEvent) => this.onTap())
-              )
-            )
-            .parallelGesture(
-              PinchGesture({ fingers: 2 })
-                .onActionStart((event: GestureEvent) => this.startPinch(event))
-                .onActionUpdate((event: GestureEvent) => this.updatePinch(event))
-            )
-        } else {
-          Image(this.imageUrl)
-            .width('100%')
-            .height('100%')
-            .objectFit(ImageFit.Contain)
-            .scale({ x: this.imageScale, y: this.imageScale })
-            .onError((_error: ImageError) => this.loadFailed = true)
-            .gesture(
-              GestureGroup(GestureMode.Exclusive,
-                TapGesture({ count: 2 })
-                  .onAction((_event: GestureEvent) => this.toggleZoom()),
-                TapGesture({ count: 1 })
-                  .onAction((_event: GestureEvent) => this.onTap())
-              )
-            )
-            .parallelGesture(
-              PinchGesture({ fingers: 2 })
-                .onActionStart((event: GestureEvent) => this.startPinch(event))
-                .onActionUpdate((event: GestureEvent) => this.updatePinch(event))
-            )
-        }
-      }
-    }
-    .width('100%')
-    .height('100%')
-    .clip(true)
-  }
-}
 
 @ComponentV2
 export struct ImagePreviewTitle {
@@ -230,18 +132,38 @@ export struct ImagePreviewView {
   @Event onControlsVisibleChange: (visible: boolean) => void = (_visible: boolean): void => {};
   @Local currentIndex: number = 0;
   @Local previewActive: boolean = true;
+  @Local interactionLocked: boolean = false;
+  private previewSession: AnimatedPreviewSession | undefined = undefined;
+  private prefetchToken: MediaRequestCancellation = new MediaRequestCancellation();
   private swiperController: SwiperController = new SwiperController();
 
   aboutToAppear(): void {
+    if (this.previewSession === undefined) { this.previewSession = animatedImageService.beginPreview(); }
     this.currentIndex = this.routeParam.initialIndex;
     this.onIndexChange(this.currentIndex);
     this.onControlsVisibleChange(true);
     this.previewActive = true;
+    this.prefetchNeighbors();
   }
 
   aboutToDisappear(): void {
     this.previewActive = false;
+    this.previewSession?.release(); this.previewSession = undefined;
+    this.prefetchToken.cancel();
     this.mediaActions.cancel();
+  }
+
+  private prefetchNeighbors(): void {
+    this.prefetchToken.cancel(); this.prefetchToken = new MediaRequestCancellation();
+    if (appSettings.imageQuality === 'economy') { return; }
+    const token: MediaRequestCancellation = this.prefetchToken;
+    [this.currentIndex - 1, this.currentIndex + 1].forEach((index: number): void => {
+      const url: string = this.routeParam.imageUrls[index] ?? '';
+      if (url.length === 0) { return; }
+      const picture = ImageQualityPolicy.picture(url, this.routeParam.pictures[index]);
+      imageFileCache.acquire(ImageQualityPolicy.preview(picture, appSettings.imageQuality), false, token, 1)
+        .then((lease): void => { lease?.release(); }).catch((): void => {});
+    });
   }
 
   private close(): void {
@@ -306,21 +228,31 @@ export struct ImagePreviewView {
     if (this.routeParam.imageUrls.length > 0) {
       Swiper(this.swiperController) {
         ForEach(this.routeParam.imageUrls, (imageUrl: string, imageIndex: number) => {
-          WeiboPreviewImageItem({
-            imageUrl: imageUrl,
-            animationEnabled: this.previewActive && imageIndex === this.currentIndex,
-            onTap: () => this.toggleControls()
-          })
+          Stack() {
+            if (this.previewActive && imageIndex === this.currentIndex) {
+              ImagePreviewItem({
+                picture: ImageQualityPolicy.picture(imageUrl, this.routeParam.pictures[imageIndex]),
+                active: true,
+                controlsVisible: this.controlsVisible,
+                onInteractionChange: (locked: boolean): void => { if (imageIndex === this.currentIndex) { this.interactionLocked = locked; } },
+                onTap: () => this.toggleControls()
+              })
+            }
+          }.width('100%').height('100%')
         }, (imageUrl: string, imageIndex: number) => imageUrl + imageIndex.toString())
       }
       .width('100%')
       .height('100%')
-      .index(this.routeParam.initialIndex)
+      .index(this.currentIndex)
       .indicator(false)
+      .disableSwipe(this.interactionLocked)
+      .cachedCount(1)
       .loop(false)
       .onChange((imageIndex: number) => {
         this.mediaActions.cancel();
+        this.interactionLocked = false;
         this.currentIndex = imageIndex;
+        this.prefetchNeighbors();
         this.onIndexChange(imageIndex);
       })
     } else {

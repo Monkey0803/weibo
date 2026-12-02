@@ -16,7 +16,7 @@
 | 网络与解析 | `service/WeiboHttpClient.ets`、`WeiboRepository.ets`、`WeiboRequestPolicy.ets` 及其他请求策略、`Weibo*Parser.ets`：统一请求、仓库接口与解析 |
 | 会话与账号 | `service/AccountManager.ets`、`WeiboSession.ets`、`SecureAccountVault.ets`、`AccountCookiePolicy.ets`、`SessionCookiePolicy.ets` |
 | 公共 UI 与列表 | `common/components/`、`common/styles/`、`views/ResponsiveContent.ets`、`service/ListItemKeys.ets`；长列表优先检查 `AppVirtualPagedList.ets` |
-| 媒体与缓存 | `common/components/AppVideoPlayer.ets`、`service/InlineVideoCoordinator.ets`、`AnimatedImageService.ets` 及相关图片/富文本缓存 |
+| 媒体与缓存 | `common/components/AppVideoPlayer.ets`、`service/InlineVideoCoordinator.ets`、`AnimatedImageService.ets`、`ImageFileCache.ets`、`ImageResources.ets` 及相关图片/富文本缓存；图片策略与验证见 [图片缓存](docs/IMAGE_CACHE.md) |
 | 窗口与系统能力 | `entryability/EntryAbility.ets`、`service/DeviceService.ets`、`SafeAreaController.ets`、`FullscreenSystemBarController.ets`、`MaterialController.ets`、`AntiPeep.ets`、`GripSensor.ets` |
 | 资源与视觉 | `resources/{base,dark}/element/color.json`、`resources/base/element/float.json`、`resources/{base,zh_CN}/element/string.json`；规则与验收入口见 `AGENTS.md` 的 UI、资源章节 |
 | 测试 | `entry/src/ohosTest/ets/test/`；套件注册入口 `List.test.ets`；`scripts/check-ui-spec.mjs` 与 `.github/workflows/ui-spec.yml` 为 UI 规范检查入口 |

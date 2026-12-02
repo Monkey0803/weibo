@@ -1,0 +1,123 @@
+{
+  "environment": {
+    "date": "2026-12-02",
+    "platform": "HarmonyOS emulator 7.0.0.107",
+    "screen_px": "1320x2232",
+    "default_width_vp": 440,
+    "narrow_width_vp": 330,
+    "font_scales": [
+      1,
+      1.75
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "data": "synthetic local PNG/GIF, no live CDN claims"
+  },
+  "settings": {
+    "status": "passed_default_light",
+    "evidence": [
+      "settings-5559",
+      "clear-dialog-5559",
+      "clear-cancel-5559",
+      "clear-confirmed-5559",
+      "persistence-5559",
+      "settings-restored-5559"
+    ],
+    "details": "3 quality modes, 100/300/500 MB, toggle, cancel/confirm, restart persistence; empty cache only"
+  },
+  "initial_preview": {
+    "status": "passed_after_cancelled_task_fix",
+    "evidence": [
+      "fixed-single-open",
+      "private-single"
+    ]
+  },
+  "zoom_reset": {
+    "status": "observed_before_final_gesture_fix",
+    "evidence": [
+      "single-zoom",
+      "single-reset"
+    ],
+    "note": "Not final-version full acceptance"
+  },
+  "long_reader": {
+    "status": "passed_after_LocalBuilder_fix",
+    "evidence": [
+      "final-reader",
+      "final-reader-scroll",
+      "final-reader-exit"
+    ],
+    "details": "long0->600/800/1000/1200 on scroll, return overview"
+  },
+  "narrow_dark_large_font": {
+    "status": "partial_pass_330vp",
+    "evidence": [
+      "final-narrow-home",
+      "narrow-dark-single",
+      "final-narrow-reader"
+    ],
+    "details": "Initial/static preview and reader render, true320 and scroll retest not completed"
+  },
+  "swipe": {
+    "status": "latest_pan_judge_fix_compiled_not_runtime_retested",
+    "evidence_before_fix": [
+      "private-swipe-long"
+    ],
+    "details": "QA index remained0 before final PanGesture recognition fix"
+  },
+  "nine_grid": {
+    "status": "latest_explicit_rows_fix_compiled_not_runtime_retested",
+    "evidence_before_fix": [
+      "private-nine"
+    ],
+    "details": "Before fix first row occupied entire Grid height; final rows fix not accepted by old screenshot"
+  },
+  "gif": {
+    "status": "first_frame_only",
+    "evidence": [
+      "private-gif-a"
+    ],
+    "details": "Orange frame shown; no second frame due guest disconnect, animation not proven"
+  },
+  "native_tests": {
+    "status": "16_pass_before_final_regressions",
+    "passed": 16,
+    "failures": 0,
+    "errors": 0,
+    "report": "native-image-16.txt"
+  },
+  "host_tests": {
+    "status": "17_pass_host_logic_only",
+    "passed": 17,
+    "report": "host-image-17.txt",
+    "details": "Includes2 regression cases added after native16; excludes native disk test"
+  },
+  "latest_native_18": {
+    "status": "not_run_environment_blocked"
+  },
+  "builds": {
+    "application": "passed",
+    "test_hap": "passed",
+    "note": "Build success does not prove runtime acceptance"
+  },
+  "static_checks": {
+    "ui_self_test": "passed",
+    "ui_check": "159 ArkTS files /110 size resources passed"
+  },
+  "pending": [
+    "true320vp",
+    "600/840vp",
+    "font_scale1.3",
+    "full narrow/dark/settings long-copy matrix",
+    "nonempty cache clear with live holders on device",
+    "real CDN and weak network",
+    "live account switch",
+    "gallery save and share",
+    "final swipe/nine runtime retest",
+    "GIF animation verification",
+    "before-after timing/traffic/memory/frame metrics"
+  ],
+  "environment_limit": "10 host logical cores, observed load782; dedicated guest kernel softdog reboot/disconnect; only owned private emulator stopped by parent. Default emulator contention evidence excluded."
+}

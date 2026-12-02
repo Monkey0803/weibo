@@ -1,0 +1,204 @@
+[
+  {
+    "scenario": "gif1-static",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 49.76141142845154,
+    "frames": [
+      {
+        "name": "public-gif-open",
+        "captureFileMtime": 1796195462.0539865
+      },
+      {
+        "name": "public-gif-t0",
+        "captureFileMtime": 1796195493.0859916
+      },
+      {
+        "name": "public-gif-t1",
+        "captureFileMtime": 1796195500.9531617
+      },
+      {
+        "name": "public-gif-t2",
+        "captureFileMtime": 1796195504.1555045
+      },
+      {
+        "name": "public-gif-t3",
+        "captureFileMtime": 1796195511.815398
+      }
+    ],
+    "differences": [
+      {
+        "from": "public-gif-open",
+        "to": "public-gif-t0",
+        "rgbMeanAbsDifference": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "from": "public-gif-t0",
+        "to": "public-gif-t1",
+        "rgbMeanAbsDifference": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "from": "public-gif-t1",
+        "to": "public-gif-t2",
+        "rgbMeanAbsDifference": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "from": "public-gif-t2",
+        "to": "public-gif-t3",
+        "rgbMeanAbsDifference": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "gif2-continuous",
+    "roi": [
+      40,
+      800,
+      1276,
+      2000
+    ],
+    "spanSeconds": 27.4674551486969,
+    "frames": [
+      {
+        "name": "public-gif2-open",
+        "captureFileMtime": 1796195534.8511622
+      },
+      {
+        "name": "public-gif2-t0",
+        "captureFileMtime": 1796195538.2850008
+      },
+      {
+        "name": "public-gif2-t1",
+        "captureFileMtime": 1796195554.9668355
+      },
+      {
+        "name": "public-gif2-t2",
+        "captureFileMtime": 1796195558.5174506
+      },
+      {
+        "name": "public-gif2-t3",
+        "captureFileMtime": 1796195562.3186173
+      }
+    ],
+    "differences": [
+      {
+        "from": "public-gif2-open",
+        "to": "public-gif2-t0",
+        "rgbMeanAbsDifference": [
+          46.221432713052856,
+          44.47002831715211,
+          41.16549352750809
+        ]
+      },
+      {
+        "from": "public-gif2-t0",
+        "to": "public-gif2-t1",
+        "rgbMeanAbsDifference": [
+          58.533162756202806,
+          55.460861650485434,
+          51.12323152642934
+        ]
+      },
+      {
+        "from": "public-gif2-t1",
+        "to": "public-gif2-t2",
+        "rgbMeanAbsDifference": [
+          58.533162756202806,
+          55.460861650485434,
+          51.12323152642934
+        ]
+      },
+      {
+        "from": "public-gif2-t2",
+        "to": "public-gif2-t3",
+        "rgbMeanAbsDifference": [
+          48.67145226537217,
+          41.592019282632144,
+          36.65301847357066
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "gif2-reenter",
+    "roi": [
+      40,
+      800,
+      1276,
+      2000
+    ],
+    "spanSeconds": 2.7698302268981934,
+    "frames": [
+      {
+        "name": "gif2-reenter",
+        "captureFileMtime": 1796195587.5746067
+      },
+      {
+        "name": "gif2-reenter-t1",
+        "captureFileMtime": 1796195590.344437
+      }
+    ],
+    "differences": [
+      {
+        "from": "gif2-reenter",
+        "to": "gif2-reenter-t1",
+        "rgbMeanAbsDifference": [
+          12.813356256742178,
+          13.454023732470334,
+          13.460817826321467
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "gif2-resume",
+    "roi": [
+      40,
+      800,
+      1276,
+      2000
+    ],
+    "spanSeconds": 3.6752336025238037,
+    "frames": [
+      {
+        "name": "gif2-resume",
+        "captureFileMtime": 1796195596.3399649
+      },
+      {
+        "name": "gif2-resume-t1",
+        "captureFileMtime": 1796195600.0151985
+      }
+    ],
+    "differences": [
+      {
+        "from": "gif2-resume",
+        "to": "gif2-resume-t1",
+        "rgbMeanAbsDifference": [
+          61.208048813376486,
+          57.290011461704424,
+          52.783503910463864
+        ]
+      }
+    ]
+  }
+]

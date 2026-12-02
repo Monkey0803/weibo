@@ -1,0 +1,39 @@
+{
+  "const.product.model": "PLR-AL00",
+  "const.product.brand": "HUAWEI",
+  "const.ohos.apiversion": "26",
+  "const.ohos.fullname": "OpenHarmony-7.0.0.111",
+  "const.product.devicetype": "phone",
+  "foreground_mission": [
+    "        isKeepAlive: false\n    Mission ID #8610  mission name #[#com.coolapk.hmclient:default:EntryAbility]  lockedState #0  mission affinity #[]\n      AbilityRecord ID #123901\n        app name [com.coolapk.hmclient]\n        main name [EntryAbility]\n        bundle name [com.coolapk.hmclient]\n        ability type [PAGE]\n        state #FOREGROUND  start time [1102368449]\n        app state #FOREGROUND",
+    "    Mission ID #8610  mission name #[#com.coolapk.hmclient:default:EntryAbility]  lockedState #0  mission affinity #[]\n      AbilityRecord ID #123901\n        app name [com.coolapk.hmclient]\n        main name [EntryAbility]\n        bundle name [com.coolapk.hmclient]\n        ability type [PAGE]\n        state #FOREGROUND  start time [1102368449]\n        app state #FOREGROUND\n        ready #1  window attached #0  launcher #0"
+  ],
+  "bundle_metadata": {
+    "name": "com.example.weibo",
+    "versionName": "1.0.0",
+    "versionCode": 1000000,
+    "minCompatibleVersionCode": 1000000,
+    "compatibleVersion": 60100023,
+    "targetVersion": 260000026,
+    "appIndex": 0,
+    "isNewVersion": true,
+    "isPreInstallApp": false,
+    "uid": 20020520,
+    "entryModuleName": "entry"
+  },
+  "application_metadata": {
+    "bundleName": "com.example.weibo",
+    "versionName": "1.0.0",
+    "versionCode": 1000000,
+    "apiReleaseType": "Release",
+    "debug": true,
+    "uid": 20020520,
+    "label": "$string:app_name"
+  },
+  "signature_metadata": {},
+  "app_id_sha256": "b851bc05e34471839db17eabcba8b400280c2fbf065e0f1b5bfc42a873ed9d00",
+  "installed_module_names": [
+    "entry",
+    "entry_test"
+  ]
+}

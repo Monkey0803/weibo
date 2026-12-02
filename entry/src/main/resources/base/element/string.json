@@ -228,7 +228,7 @@
     },
     {
       "name": "image_animated",
-      "value": "Animated format (GIF / WebP) detected"
+      "value": "Animated"
     },
     {
       "name": "image_static",
@@ -530,6 +530,35 @@
     {"name": "error_rate_limited_wait", "value": "Too many requests. Try again in %d seconds."},
     {"name": "error_rate_limited", "value": "Too many requests. Please wait before trying again."},
     {"name": "action_confirm_handled", "value": "Found it, finish verification"},
-    {"name": "write_verification_closed", "value": "Verification finished. Nothing will be resent automatically."}
-]
+    {"name": "write_verification_closed", "value": "Verification finished. Nothing will be resent automatically."},
+    {"name": "image_cache_section", "value": "Images and cache"},
+    {"name": "image_quality", "value": "Image loading strategy"},
+    {"name": "image_mode_balanced", "value": "Balanced"},
+    {"name": "image_mode_quality", "value": "Prefer quality"},
+    {"name": "image_mode_economy", "value": "Save data"},
+    {"name": "image_quality_hint", "value": "Balanced loads images for your screen. Prefer quality loads the highest available quality. Save data loads smaller images with HD on demand."},
+    {"name": "image_cache_enabled", "value": "Local image cache"},
+    {"name": "image_cache_hint", "value": "Reuse local images when viewing again. Turning this off stops new cache writes; existing files remain readable. The system may clear cached files."},
+    {"name": "image_cache_capacity", "value": "Cache capacity"},
+    {"name": "image_cache_100", "value": "100 MB"},
+    {"name": "image_cache_300", "value": "300 MB"},
+    {"name": "image_cache_500", "value": "500 MB"},
+    {"name": "image_cache_clear", "value": "Clear image cache"},
+    {"name": "image_cache_confirm_title", "value": "Clear image cache?"},
+    {"name": "image_cache_confirm_message", "value": "Cached images will be removed and downloaded again when needed. Images saved to your gallery will not be affected."},
+    {"name": "image_cache_confirm", "value": "Clear"},
+    {"name": "image_cache_usage", "value": "Used %s; pending release %s"},
+    {"name": "image_cache_result", "value": "Cleared %s; pending release %s; failed %s"},
+    {"name": "image_cache_busy", "value": "Clearing…"},
+    {"name": "image_cache_error", "value": "Could not finish clearing the cache. Please retry."},
+    {"name": "image_offline", "value": "You are offline. This image has not been cached."},
+    {"name": "image_hd_failed", "value": "HD image failed to load. Preview retained."},
+    {"name": "image_view_hd", "value": "View HD"},
+    {"name": "image_view_original", "value": "View original"},
+    {"name": "image_long", "value": "Long image"},
+    {"name": "image_read_long", "value": "Read at screen width"},
+    {"name": "image_read_exit", "value": "Full preview"},
+    {"name": "image_loading", "value": "Loading image"},
+    {"name": "image_cache_open_failed", "value": "Could not open confirmation. Please retry."}
+  ]
 }

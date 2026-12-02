@@ -1,3 +1,4 @@
+import { SettingsImageCacheSection } from './SettingsImageCacheSection';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /* 设置首页：常用选项与二级设置入口。 */
 import { common } from '@kit.AbilityKit';
@@ -96,6 +97,9 @@ export struct SettingsTabView {
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
             .borderRadius($r('app.float.radius_content_card'))
+
+            this.SectionTitle($r('app.string.image_cache_section'))
+            SettingsImageCacheSection()
 
             this.SectionTitle($r('app.string.section_more_settings'))
             Column() {

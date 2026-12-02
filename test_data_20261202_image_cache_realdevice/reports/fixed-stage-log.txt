@@ -1,0 +1,477 @@
+12-02 15:18:14.543 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=7945827 animatedHeader=yes held=0
+12-02 15:18:14.560 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=1659587 animatedHeader=yes held=0
+12-02 15:18:14.562 20390 20390 D A00000/com.example.weibo/ImageAnimation: frameCount=22 requestBudget=12582912 held=0
+12-02 15:18:14.574 20390 20390 D A00000/com.example.weibo/ImageAnimation: frameCount=27 requestBudget=12582912 held=0
+12-02 15:18:14.648 20390 20390 D A00000/com.example.weibo/ImageAnimation: decoded frames=22 bytes=11404800 held=0 cancelled=no
+12-02 15:18:14.660 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.666 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.707 20390 20390 D A00000/com.example.weibo/ImageAnimation: decoded frames=27 bytes=11664000 held=11404800 cancelled=no
+12-02 15:18:14.712 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=6247660 animatedHeader=yes held=23068800
+12-02 15:18:14.725 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.729 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.735 20390 20390 D A00000/com.example.weibo/ImageAnimation: frameCount=108 requestBudget=12582912 held=23068800
+12-02 15:18:14.739 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=11948 animatedHeader=no held=23068800
+12-02 15:18:14.751 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=26634 animatedHeader=no held=23068800
+12-02 15:18:14.771 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=34318 animatedHeader=no held=23068800
+12-02 15:18:14.784 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=29285 animatedHeader=no held=23068800
+12-02 15:18:14.790 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.790 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.814 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.815 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.905 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.906 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.921 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.921 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.955 20390 20390 D A00000/com.example.weibo/ImageAnimation: decoded frames=108 bytes=12607488 held=23068800 cancelled=no
+12-02 15:18:14.995 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:14.995 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.052 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.052 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.087 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.087 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.177 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.178 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.182 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.182 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.268 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.268 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.314 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.315 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.358 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.359 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.445 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.446 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.452 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.452 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.542 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.542 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.576 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.576 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.633 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.633 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.707 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.708 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.723 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.724 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.814 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.814 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.838 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.839 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.905 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.905 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.969 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.969 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.996 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:15.996 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.087 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.088 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.100 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.100 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.178 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.178 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.230 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.231 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.268 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.268 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.359 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.359 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.361 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.361 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.450 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.450 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.491 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.492 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.541 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.542 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.622 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.622 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.631 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.631 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.722 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.722 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.753 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.754 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.812 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.813 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.885 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.885 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.904 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.904 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.994 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:16.995 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.015 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.015 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.085 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.085 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.145 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.146 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.176 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.176 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.267 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.267 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.276 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.276 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.358 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.358 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.408 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.409 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.448 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.448 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.538 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.539 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.539 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.539 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.630 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.630 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.669 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.669 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.720 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.721 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.800 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.801 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.811 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.812 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.902 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.903 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.931 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.931 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.993 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:17.994 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.063 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.063 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.084 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.085 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.175 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.176 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.194 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.195 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.265 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.266 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.324 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.324 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.356 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.357 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.446 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.447 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.454 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.454 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.538 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.539 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.586 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.586 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.629 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.630 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.716 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.717 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.723 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.724 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.811 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.811 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.847 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.847 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.901 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.902 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.978 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.978 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.992 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:18.993 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.083 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.084 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.108 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.109 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.174 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.175 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.240 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.240 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.265 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.265 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.356 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.356 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.369 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.370 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.446 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.446 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.500 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.501 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.536 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.537 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.628 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.628 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.630 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.631 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.718 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.719 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.761 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.762 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.809 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.809 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.892 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.892 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.899 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.900 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.990 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:19.991 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.022 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.023 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.081 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.082 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.153 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.153 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.172 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.172 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.263 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.263 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.284 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.284 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.355 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.356 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.414 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.415 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.445 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.445 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.535 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.535 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.545 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.545 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.625 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.625 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.675 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.676 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.716 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.716 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.806 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.806 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.807 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.807 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.897 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.897 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.936 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.937 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.988 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:20.988 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.067 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.067 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.079 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.079 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.175 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.176 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.198 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.198 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.266 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.266 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.329 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.329 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.357 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.357 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.448 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.448 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.460 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.460 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.538 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.538 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.591 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.591 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.629 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.630 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.720 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.720 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.721 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.722 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.811 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.811 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.852 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.852 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.901 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.901 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.983 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.984 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.993 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:21.994 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.084 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.084 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.114 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.114 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.174 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.174 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.244 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.244 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.264 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.264 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.358 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.358 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.378 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.378 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.447 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.447 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.496 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=7945827 animatedHeader=yes held=23068800
+12-02 15:18:22.509 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.509 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.517 20390 20390 D A00000/com.example.weibo/ImageAnimation: frameCount=27 requestBudget=25165824 held=23068800
+12-02 15:18:22.539 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.539 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.613 20390 20390 D A00000/com.example.weibo/ImageAnimation: decoded frames=27 bytes=25195212 held=23068800 cancelled=no
+12-02 15:18:22.631 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.631 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.644 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.644 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.719 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.720 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.775 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.775 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.811 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.812 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.905 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.906 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.906 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:22.906 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.126 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=7945827 animatedHeader=yes held=0
+12-02 15:18:43.155 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=1659587 animatedHeader=yes held=0
+12-02 15:18:43.155 20390 20390 D A00000/com.example.weibo/ImageAnimation: frameCount=27 requestBudget=12582912 held=0
+12-02 15:18:43.160 20390 20390 D A00000/com.example.weibo/ImageAnimation: frameCount=22 requestBudget=12582912 held=0
+12-02 15:18:43.266 20390 20390 D A00000/com.example.weibo/ImageAnimation: decoded frames=22 bytes=11404800 held=0 cancelled=no
+12-02 15:18:43.291 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.306 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.312 20390 20390 D A00000/com.example.weibo/ImageAnimation: decoded frames=27 bytes=11664000 held=11404800 cancelled=no
+12-02 15:18:43.324 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.327 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=6247660 animatedHeader=yes held=23068800
+12-02 15:18:43.330 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.342 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=11948 animatedHeader=no held=23068800
+12-02 15:18:43.354 20390 20390 D A00000/com.example.weibo/ImageAnimation: frameCount=108 requestBudget=12582912 held=23068800
+12-02 15:18:43.365 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=26634 animatedHeader=no held=23068800
+12-02 15:18:43.376 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=34318 animatedHeader=no held=23068800
+12-02 15:18:43.396 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=29285 animatedHeader=no held=23068800
+12-02 15:18:43.415 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.415 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.420 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.420 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.503 20390 20390 D A00000/com.example.weibo/ImageAnimation: decoded frames=108 bytes=12607488 held=23068800 cancelled=no
+12-02 15:18:43.506 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.506 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.553 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.553 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.597 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.597 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.682 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.683 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.687 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.688 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.779 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.779 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.813 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.813 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.870 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.870 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.945 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.945 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.961 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:43.961 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.056 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.056 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.076 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.076 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.146 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.146 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.207 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.207 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.237 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.237 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.327 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.328 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.338 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.339 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.418 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.418 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.467 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.468 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.509 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.509 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.599 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.599 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.599 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.600 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.690 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.691 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.729 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.729 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.781 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.781 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.860 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.861 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.872 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.873 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.963 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.964 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.991 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:44.992 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.053 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.053 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.122 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.123 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.144 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.144 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.234 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.235 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.251 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.252 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.326 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.327 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.383 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.383 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.417 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.417 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.508 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.509 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.513 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.514 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.599 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.600 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.645 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.646 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.690 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.691 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.776 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.776 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.780 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.781 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.871 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.871 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.905 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.905 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.906 20390 20390 D A00000/com.example.weibo/ImageAnimation: source bytes=1659587 animatedHeader=yes held=23068800
+12-02 15:18:45.907 20390 20390 D A00000/com.example.weibo/ImageAnimation: frameCount=22 requestBudget=25165824 held=23068800
+12-02 15:18:45.947 20390 20390 D A00000/com.example.weibo/ImageAnimation: decoded frames=22 bytes=20275200 held=23068800 cancelled=no
+12-02 15:18:45.961 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:45.961 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.036 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.036 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.052 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.052 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.143 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.144 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.167 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.168 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.234 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.234 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.297 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.297 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.324 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.325 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.415 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.416 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.428 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:18:46.428 20390 20390 D A00000/com.example.weibo/ImageAnimation: bound controllerStatus=1
+12-02 15:24:54.091 26378 26378 D A00000/com.example.weibo/ImageAnimation: source bytes=7945827 animatedHeader=yes held=0
+12-02 15:24:54.121 26378 26378 D A00000/com.example.weibo/ImageAnimation: source bytes=1659587 animatedHeader=yes held=0
+12-02 15:24:54.126 26378 26378 D A00000/com.example.weibo/ImageAnimation: frameCount=27 requestBudget=12582912 held=0
+12-02 15:24:54.130 26378 26378 D A00000/com.example.weibo/ImageAnimation: frameCount=22 requestBudget=12582912 held=0
+12-02 15:24:54.202 26378 26378 D A00000/com.example.weibo/ImageAnimation: decoded frames=22 bytes=11404800 held=0 cancelled=no
+12-02 15:24:54.248 26378 26378 D A00000/com.example.weibo/ImageAnimation: source bytes=6247660 animatedHeader=yes held=11404800
+12-02 15:24:54.257 26378 26378 D A00000/com.example.weibo/ImageAnimation: frameCount=108 requestBudget=12582912 held=11404800
+12-02 15:24:54.258 26378 26378 D A00000/com.example.weibo/ImageAnimation: decoded frames=27 bytes=11664000 held=11404800 cancelled=no
+12-02 15:24:54.263 26378 26378 D A00000/com.example.weibo/ImageAnimation: source bytes=11948 animatedHeader=no held=23068800
+12-02 15:24:54.269 26378 26378 D A00000/com.example.weibo/ImageAnimation: source bytes=26634 animatedHeader=no held=23068800
+12-02 15:24:54.274 26378 26378 D A00000/com.example.weibo/ImageAnimation: source bytes=34318 animatedHeader=no held=23068800
+12-02 15:24:54.284 26378 26378 D A00000/com.example.weibo/ImageAnimation: source bytes=29285 animatedHeader=no held=23068800
+12-02 15:24:54.513 26378 26378 D A00000/com.example.weibo/ImageAnimation: source bytes=7945827 animatedHeader=yes held=0
+12-02 15:24:54.532 26378 26378 D A00000/com.example.weibo/ImageAnimation: frameCount=27 requestBudget=25165824 held=0
+12-02 15:24:54.636 26378 26378 D A00000/com.example.weibo/ImageAnimation: decoded frames=27 bytes=25090560 held=0 cancelled=no

@@ -1,3 +1,9 @@
+import animatedPreviewSessionTest from './AnimatedPreviewSession.test';
+import animatedFrameBudgetTest from './AnimatedFrameBudget.test';
+import imageWorkQueueTest from './ImageWorkQueue.test';
+import imageQualityPolicyTest from './ImageQualityPolicy.test';
+import imageFileCacheTest from './ImageFileCache.test';
+import imageDiskStorageTest from './ImageDiskStorage.test';
 import authCoordinationTest from './AuthCoordination.test';
 import noticePresentationTest from './NoticePresentation.test';
 import weiboRepositoryCompositionTest from './WeiboRepositoryComposition.test';
@@ -54,6 +60,12 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  animatedPreviewSessionTest();
+  animatedFrameBudgetTest();
+  imageWorkQueueTest();
+  imageQualityPolicyTest();
+  imageFileCacheTest();
+  imageDiskStorageTest();
   authCoordinationTest();
   noticePresentationTest();
   weiboRepositoryCompositionTest();

@@ -16,7 +16,9 @@ import {
   MATERIAL_LEVEL_OPTIONS,
   CARD_GLOW_INTENSITY_OPTIONS,
   CARD_GLOW_PALETTE_OPTIONS,
-  VIDEO_PLAYBACK_RATE_OPTIONS
+  VIDEO_PLAYBACK_RATE_OPTIONS,
+  IMAGE_QUALITY_OPTIONS,
+  IMAGE_CACHE_SIZE_OPTIONS
 } from '../model/SettingsOptions';
 import { PreferencesConstants } from '../common/constants/PreferencesConstants';
 
@@ -33,6 +35,10 @@ export class SettingsStore {
       const language: string = store.getSync(PreferencesConstants.KEY_LANGUAGE_MODE, appSettings.languageMode) as string;
       const materialType: string = store.getSync(PreferencesConstants.KEY_MATERIAL_TYPE, appSettings.materialType) as string;
       const materialLevel: string = store.getSync(PreferencesConstants.KEY_MATERIAL_LEVEL, appSettings.materialLevel) as string;
+      appSettings.imageQuality = IMAGE_QUALITY_OPTIONS.normalize(store.getSync(PreferencesConstants.KEY_IMAGE_QUALITY, appSettings.imageQuality) as string);
+      appSettings.imageCacheSize = IMAGE_CACHE_SIZE_OPTIONS.normalize(store.getSync(PreferencesConstants.KEY_IMAGE_CACHE_SIZE, appSettings.imageCacheSize) as string);
+      const imageCacheEnabled = store.getSync(PreferencesConstants.KEY_IMAGE_CACHE_ENABLED, true);
+      appSettings.imageCacheEnabled = typeof imageCacheEnabled === 'boolean' ? imageCacheEnabled : true;
       appSettings.themeMode = THEME_OPTIONS.normalize(theme);
       appSettings.themeColor = THEME_COLOR_OPTIONS.normalize(themeColor);
       appSettings.backgroundImagePath = store.getSync(PreferencesConstants.KEY_BACKGROUND_IMAGE_PATH,
@@ -72,6 +78,9 @@ export class SettingsStore {
       return;
     }
     try {
+      store.putSync(PreferencesConstants.KEY_IMAGE_QUALITY, appSettings.imageQuality);
+      store.putSync(PreferencesConstants.KEY_IMAGE_CACHE_SIZE, appSettings.imageCacheSize);
+      store.putSync(PreferencesConstants.KEY_IMAGE_CACHE_ENABLED, appSettings.imageCacheEnabled);
       store.putSync(PreferencesConstants.KEY_THEME_MODE, appSettings.themeMode);
       store.putSync(PreferencesConstants.KEY_THEME_COLOR, appSettings.themeColor);
       store.putSync(PreferencesConstants.KEY_BACKGROUND_IMAGE_PATH, appSettings.backgroundImagePath);

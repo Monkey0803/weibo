@@ -1,3 +1,5 @@
+import { previewImageCache } from './PreviewImageCache';
+import { imageFileCache } from './ImageResources';
 import { writeOperationGuard } from './WriteOperationGuard';
 import { videoProgress } from './VideoProgressService';
 import { common } from '@kit.AbilityKit';
@@ -49,6 +51,7 @@ export class AccountManager {
   private records: StoredAccountRecord[] = [];
   private initialized: boolean = false;
   private previousUserId: string = '';
+  private imageScope: string = 'guest';
 
   private readonly session: AccountSessionAccess;
   private readonly vault: SecureAccountVault;
@@ -69,6 +72,8 @@ export class AccountManager {
   private enqueueChange(action: () => Promise<boolean>): Promise<boolean> {
     return this.enqueue<boolean>(async (): Promise<boolean> => {
       WeiboSession.beginAccountChange();
+      previewImageCache.clear();
+      imageFileCache.cancelRequests();
       try {
         return await action();
       } finally {
@@ -208,6 +213,7 @@ export class AccountManager {
       this.activeUserId = '';
     }
     videoProgress.removeAccount(userId);
+    await imageFileCache.clear(userId);
     writeOperationGuard.removeCompletedAccount(userId);
     this.records = this.records.filter((item: StoredAccountRecord): boolean => item.userId !== userId);
     await this.persist();
@@ -225,6 +231,7 @@ export class AccountManager {
       this.previousUserId = '';
       if (active.length > 0) {
         videoProgress.removeAccount(active);
+        await imageFileCache.clear(active);
         writeOperationGuard.removeCompletedAccount(active);
         this.records = this.records.filter((item: StoredAccountRecord): boolean => item.userId !== active);
       }
@@ -244,6 +251,9 @@ export class AccountManager {
 
   private publish(): void {
     videoProgress.setAccount(this.activeUserId);
+    const scope: string = this.activeUserId || 'guest';
+    if (scope !== this.imageScope) { previewImageCache.clear(); this.imageScope = scope; }
+    imageFileCache.setScope(scope);
     this.accounts = this.records.map((item: StoredAccountRecord) =>
       new AccountSummary(item.userId, item.userId === this.activeUserId));
   }

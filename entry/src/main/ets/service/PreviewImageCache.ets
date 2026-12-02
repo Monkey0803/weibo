@@ -1,134 +1,92 @@
-import { secureMediaTransport } from './SecureMediaTransport';
 import { image } from '@kit.ImageKit';
-import { AnimatedImageService } from './AnimatedImageService';
+import { decodeImage, DecodedImageLease } from './ImageResources';
+import { MediaRequestCancellation } from './MediaRequestCancellation';
+import { ImageCacheLimits } from '../common/constants/ImageCacheLimits';
+import { WeiboSession } from './WeiboSession';
 
-const MAX_IMAGE_BYTES: number = 12 * 1024 * 1024;
-const MAX_ANIMATED_IMAGE_BYTES: number = 20 * 1024 * 1024;
-const MAX_CACHE_BYTES: number = 24 * 1024 * 1024;
-const MAX_SIDE: number = 720;
+class PreviewEntry {
+  readonly decoded: DecodedImageLease;
+  holds: number = 0;
+  expired: boolean = false;
+  constructor(decoded: DecodedImageLease) { this.decoded = decoded; }
+}
 
-class CachedPreviewImage {
+export class PreviewImageLease {
   readonly pixelMap: image.PixelMap;
-  readonly bytes: number;
-
-  constructor(pixelMap: image.PixelMap, bytes: number) {
-    this.pixelMap = pixelMap;
-    this.bytes = bytes;
+  readonly animated: boolean;
+  readonly pixelWidth: number;
+  readonly pixelHeight: number;
+  private releaseAction: (() => void) | undefined;
+  constructor(entry: PreviewEntry, release: () => void) {
+    this.pixelMap = entry.decoded.pixelMap; this.animated = entry.decoded.animated;
+    this.pixelWidth = entry.decoded.sourceWidth; this.pixelHeight = entry.decoded.sourceHeight;
+    this.releaseAction = release;
   }
+  release(): void { const action = this.releaseAction; this.releaseAction = undefined; action?.(); }
 }
 
-/** Small, temporary previews shared by the feed tile and image viewer. */
+/** 24 MiB 解码预览缓存。租约持有期间，即使清理/淘汰也不释放 PixelMap。 */
 export class PreviewImageCache {
-  private entries: Map<string, CachedPreviewImage> = new Map();
-  private pending: Map<string, Promise<image.PixelMap | undefined>> = new Map();
-  private totalBytes: number = 0;
+  private entries: Map<string, PreviewEntry> = new Map();
+  private generation: number = -1;
+  private revision: number = 0;
 
-  get(url: string): image.PixelMap | undefined {
-    const entry: CachedPreviewImage | undefined = this.entries.get(url);
-    if (entry !== undefined) {
-      this.entries.delete(url);
-      this.entries.set(url, entry);
-    }
-    return entry?.pixelMap;
+  clear(): void {
+    this.revision++;
+    this.entries.forEach((entry: PreviewEntry): void => {
+      entry.expired = true;
+      if (entry.holds === 0) { entry.decoded.release().catch((): void => {}); }
+    });
+    this.entries.clear();
   }
 
-  prefetch(url: string): void {
-    this.load(url).catch(() => {});
+  private lease(key: string, entry: PreviewEntry): PreviewImageLease {
+    entry.holds++; this.entries.delete(key); this.entries.set(key, entry);
+    this.trim();
+    return new PreviewImageLease(entry, (): void => {
+      entry.holds = Math.max(0, entry.holds - 1);
+      if (entry.expired && entry.holds === 0) { entry.decoded.release().catch((): void => {}); }
+      this.trim();
+    });
   }
 
-  /** Retain a separate first-frame copy before the animated tile becomes visible. */
-  async storeFirstFrame(url: string, frame: image.PixelMap): Promise<void> {
-    if (this.get(url) !== undefined) {
-      return;
-    }
-    try {
-      const info: image.ImageInfo = await frame.getImageInfo();
-      const bytes: number = frame.getPixelBytesNumber();
-      if (bytes > MAX_CACHE_BYTES) {
-        return;
-      }
-      const pixels: ArrayBuffer = new ArrayBuffer(bytes);
-      await frame.readPixelsToBuffer(pixels);
-      const copy: image.PixelMap = await image.createPixelMap(pixels, {
-        size: info.size,
-        srcPixelFormat: image.PixelMapFormat.RGBA_8888,
-        pixelFormat: image.PixelMapFormat.RGBA_8888
-      });
-      this.store(url, copy, bytes);
-    } catch (error) {
-      // The animation can still play if making a preview copy fails.
+  peek(url: string): PreviewImageLease | undefined {
+    this.checkGeneration();
+    const entry: PreviewEntry | undefined = this.entries.get(url);
+    return entry === undefined ? undefined : this.lease(url, entry);
+  }
+
+  private checkGeneration(): void {
+    if (this.generation !== WeiboSession.generation()) {
+      this.clear(); this.generation = WeiboSession.generation();
     }
   }
 
-  async load(url: string): Promise<image.PixelMap | undefined> {
-    const cached: image.PixelMap | undefined = this.get(url);
-    if (cached !== undefined) {
-      return cached;
-    }
-    const existing: Promise<image.PixelMap | undefined> | undefined = this.pending.get(url);
-    if (existing !== undefined) {
-      return existing;
-    }
-    const task: Promise<image.PixelMap | undefined> = this.downloadAndDecode(url);
-    this.pending.set(url, task);
-    try {
-      return await task;
-    } finally {
-      this.pending.delete(url);
-    }
+  async acquire(url: string, side: number, token: MediaRequestCancellation, force: boolean = false): Promise<PreviewImageLease | undefined> {
+    this.checkGeneration();
+    const cached: PreviewImageLease | undefined = this.peek(url);
+    if (cached !== undefined) { return cached; }
+    const revision: number = this.revision;
+    const decoded: DecodedImageLease | undefined = await decodeImage(url, side, token, force, undefined, true);
+    if (decoded === undefined) { return undefined; }
+    if (token.cancelled || revision !== this.revision) { await decoded.release(); return undefined; }
+    const existing: PreviewEntry | undefined = this.entries.get(url);
+    if (existing !== undefined) { await decoded.release(); return this.lease(url, existing); }
+    const entry = new PreviewEntry(decoded);
+    return this.lease(url, entry);
   }
 
-  private async downloadAndDecode(url: string): Promise<image.PixelMap | undefined> {
-    if (url.length === 0) {
-      return undefined;
-    }
-    const buffer: ArrayBuffer | undefined = await secureMediaTransport.download(url,
-      AnimatedImageService.isCandidate(url) ? MAX_ANIMATED_IMAGE_BYTES : MAX_IMAGE_BYTES);
-    if (buffer === undefined) { return undefined; }
-
-    let source: image.ImageSource;
-    try {
-      source = image.createImageSource(buffer);
-    } catch (error) {
-      return undefined;
-    }
-    try {
-      const info: image.ImageInfo = await source.getImageInfo();
-      const scale: number = Math.min(1, MAX_SIDE / Math.max(info.size.width, info.size.height));
-      const width: number = Math.max(1, Math.round(info.size.width * scale));
-      const height: number = Math.max(1, Math.round(info.size.height * scale));
-      const pixelMap: image.PixelMap = await source.createPixelMap({
-        desiredSize: { width: width, height: height },
-        desiredPixelFormat: image.PixelMapFormat.RGBA_8888
-      });
-      const bytes: number = width * height * 4;
-      return this.store(url, pixelMap, bytes);
-    } catch (error) {
-      return undefined;
-    } finally {
-      await source.release();
-    }
-  }
-
-  private store(url: string, pixelMap: image.PixelMap, bytes: number): image.PixelMap {
-    const existing: image.PixelMap | undefined = this.get(url);
-    if (existing !== undefined) {
-      pixelMap.release().catch(() => {});
-      return existing;
-    }
-    while (this.totalBytes + bytes > MAX_CACHE_BYTES && this.entries.size > 0) {
-      const oldestUrl: string = this.entries.keys().next().value as string;
-      const oldest: CachedPreviewImage | undefined = this.entries.get(oldestUrl);
-      this.entries.delete(oldestUrl);
-      if (oldest !== undefined) {
-        this.totalBytes -= oldest.bytes;
-        oldest.pixelMap.release().catch(() => {});
+  private trim(): void {
+    let total: number = 0;
+    this.entries.forEach((entry: PreviewEntry): void => { total += entry.decoded.bytes; });
+    const keys: string[] = Array.from(this.entries.keys());
+    for (let index: number = 0; index < keys.length && total > ImageCacheLimits.PREVIEW_BYTES; index++) {
+      const entry: PreviewEntry | undefined = this.entries.get(keys[index]);
+      if (entry !== undefined && entry.holds === 0) {
+        this.entries.delete(keys[index]); total -= entry.decoded.bytes;
+        entry.expired = true; entry.decoded.release().catch((): void => {});
       }
     }
-    this.entries.set(url, new CachedPreviewImage(pixelMap, bytes));
-    this.totalBytes += bytes;
-    return pixelMap;
   }
 }
-
 export const previewImageCache: PreviewImageCache = new PreviewImageCache();

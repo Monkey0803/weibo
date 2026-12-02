@@ -1,3 +1,4 @@
+import { imageDiskStorage } from '../service/ImageResources';
 import { weiboHttpClient } from '../service/WeiboHttpClient';
 import { videoProgress } from '../service/VideoProgressService';
 import { VideoProgressPreferencesStorage } from '../service/VideoProgressPreferencesStorage';
@@ -32,6 +33,7 @@ export default class EntryAbility extends UIAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    imageDiskStorage.initialize(this.context.cacheDir);
     const resources = this.context.resourceManager;
     weiboHttpClient.setRateLimitMessageProvider((): string => resources.getStringByNameSync('error_rate_limited'));
     videoProgress.initialize(new VideoProgressPreferencesStorage(this.context));

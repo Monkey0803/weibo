@@ -1,0 +1,129 @@
+[
+  {
+    "scenario": "final-stage",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 13.652434587478638,
+    "frames": [
+      {
+        "name": "final-stage-t1",
+        "captureFileMtime": 1796196678.30945
+      },
+      {
+        "name": "final-stage-t2",
+        "captureFileMtime": 1796196680.545603
+      },
+      {
+        "name": "final-stage-t3",
+        "captureFileMtime": 1796196682.9447467
+      },
+      {
+        "name": "final-stage-t4",
+        "captureFileMtime": 1796196691.9618845
+      }
+    ],
+    "differences": [
+      {
+        "from": "final-stage-t1",
+        "to": "final-stage-t2",
+        "rgbMeanAbsDifference": [
+          22.320615204010405,
+          24.087173995811916,
+          24.763692175899486
+        ]
+      },
+      {
+        "from": "final-stage-t2",
+        "to": "final-stage-t3",
+        "rgbMeanAbsDifference": [
+          12.151783108065233,
+          12.723137572180976,
+          13.306043372041373
+        ]
+      },
+      {
+        "from": "final-stage-t3",
+        "to": "final-stage-t4",
+        "rgbMeanAbsDifference": [
+          39.68331429659242,
+          42.26161241195507,
+          43.48597388793705
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "final-good",
+    "roi": [
+      40,
+      900,
+      1276,
+      1920
+    ],
+    "spanSeconds": 17.172963857650757,
+    "frames": [
+      {
+        "name": "final-good-t0",
+        "captureFileMtime": 1796196718.5086412
+      },
+      {
+        "name": "final-good-t1",
+        "captureFileMtime": 1796196720.9814298
+      },
+      {
+        "name": "final-good-t2",
+        "captureFileMtime": 1796196723.4803827
+      },
+      {
+        "name": "final-good-t3",
+        "captureFileMtime": 1796196725.950461
+      },
+      {
+        "name": "final-good-t4",
+        "captureFileMtime": 1796196735.681605
+      }
+    ],
+    "differences": [
+      {
+        "from": "final-good-t0",
+        "to": "final-good-t1",
+        "rgbMeanAbsDifference": [
+          43.49558030331874,
+          40.59960816041627,
+          36.95188146455993
+        ]
+      },
+      {
+        "from": "final-good-t1",
+        "to": "final-good-t2",
+        "rgbMeanAbsDifference": [
+          24.610548734056728,
+          22.46919934640523,
+          20.736115077098802
+        ]
+      },
+      {
+        "from": "final-good-t2",
+        "to": "final-good-t3",
+        "rgbMeanAbsDifference": [
+          35.96300685322673,
+          32.27271717748588,
+          28.882747953550354
+        ]
+      },
+      {
+        "from": "final-good-t3",
+        "to": "final-good-t4",
+        "rgbMeanAbsDifference": [
+          32.84260422615648,
+          30.185382955771306,
+          27.73318976457897
+        ]
+      }
+    ]
+  }
+]

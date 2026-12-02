@@ -1,3 +1,5 @@
+import { imageFileCache } from '../service/ImageResources';
+import { IMAGE_QUALITY_OPTIONS, IMAGE_CACHE_SIZE_OPTIONS } from '../model/SettingsOptions';
 /*
  * SettingsViewModel.ets — 设置的装配与副作用（@ObservedV2）。
  *
@@ -34,6 +36,7 @@ export class SettingsViewModel {
 
   private async load(context: common.Context): Promise<void> {
     await settingsStore.load(context);
+    this.applyImageCache();
     if (appSettings.backgroundImagePath.length > 0 &&
       !backgroundImageService.exists(appSettings.backgroundImagePath)) {
       appSettings.backgroundImagePath = '';
@@ -173,6 +176,19 @@ export class SettingsViewModel {
   setCardGlowPalette(id: string): void {
     appSettings.cardGlowPalette = id;
     settingsStore.save();
+  }
+
+  setImageQuality(id: string): void {
+    appSettings.imageQuality = IMAGE_QUALITY_OPTIONS.normalize(id); settingsStore.save();
+  }
+  setImageCacheEnabled(value: boolean): void {
+    appSettings.imageCacheEnabled = value; this.applyImageCache(); settingsStore.save();
+  }
+  setImageCacheSize(id: string): void {
+    appSettings.imageCacheSize = IMAGE_CACHE_SIZE_OPTIONS.normalize(id); this.applyImageCache(); settingsStore.save();
+  }
+  private applyImageCache(): void {
+    imageFileCache.configure(appSettings.imageCacheEnabled, Number(appSettings.imageCacheSize) * 1024 * 1024);
   }
 
   setVideoPlaybackRate(id: string): void {

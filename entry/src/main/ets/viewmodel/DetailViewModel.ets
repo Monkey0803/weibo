@@ -79,6 +79,7 @@ export function mergePostDetail(detail: WeiboPost, initial: WeiboPost): WeiboPos
   }
   if (detail.media.imageUrls.length === 0) {
     detail.media.imageUrls = initial.media.imageUrls;
+    detail.media.pictures = initial.media.pictures;
   }
   if (detail.media.videoUrl.length === 0) {
     detail.media.videoUrl = initial.media.videoUrl;

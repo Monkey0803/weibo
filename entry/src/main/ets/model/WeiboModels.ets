@@ -142,9 +142,21 @@ export class WeiboUser {
   joinedAt: string = '';
 }
 
+export class WeiboPicture {
+  id: string = '';
+  thumbnailUrl: string = '';
+  screenUrl: string = '';
+  originalUrl: string = '';
+  pixelWidth: number = 0;
+  pixelHeight: number = 0;
+  format: string = '';
+  highestUrl(): string { return this.originalUrl || this.screenUrl || this.thumbnailUrl; }
+}
+
 export class WeiboMedia {
   kind: WeiboMediaKind = WeiboMediaKind.NONE;
   imageUrls: string[] = [];
+  pictures: WeiboPicture[] = [];
   videoUrl: string = '';
   videoId: string = '';
   videoPostId: string = '';
@@ -335,8 +347,10 @@ export class VideoRouteParam {
 export class ImagePreviewRouteParam {
   readonly imageUrls: string[];
   readonly initialIndex: number;
+  readonly pictures: WeiboPicture[];
 
-  constructor(imageUrls: string[], initialIndex: number) {
+  constructor(imageUrls: string[], initialIndex: number, pictures: WeiboPicture[] = []) {
+    this.pictures = pictures;
     this.imageUrls = imageUrls;
     if (initialIndex < 0 || initialIndex >= imageUrls.length) {
       this.initialIndex = 0;

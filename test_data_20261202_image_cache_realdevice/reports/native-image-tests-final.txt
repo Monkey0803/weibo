@@ -1,0 +1,531 @@
+
+OHOS_REPORT_SUM: 4
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: current=1
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=twenty_seven_frames_never_round_above_twenty_four_mib
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: current=1
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=twenty_seven_frames_never_round_above_twenty_four_mib
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: current=2
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=concurrent_reservations_use_remaining_global_memory
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: current=2
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=concurrent_reservations_use_remaining_global_memory
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: current=3
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=failed_or_cancelled_reservations_release_without_consuming_budget
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: current=3
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=failed_or_cancelled_reservations_release_without_consuming_budget
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: current=4
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=extreme_aspect_ratio_and_second_commit_stay_bounded
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: current=4
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=extreme_aspect_ratio_and_second_commit_stay_bounded
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=AnimatedFrameBudget
+OHOS_REPORT_STATUS: suiteconsuming=3
+
+
+OHOS_REPORT_SUM: 3
+OHOS_REPORT_STATUS: class=AnimatedPreviewSession
+
+
+OHOS_REPORT_STATUS: class=AnimatedPreviewSession
+OHOS_REPORT_STATUS: current=5
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=preview_waits_for_inline_owner_release_and_resumes_only_after_last_owner
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=AnimatedPreviewSession
+OHOS_REPORT_STATUS: current=5
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=preview_waits_for_inline_owner_release_and_resumes_only_after_last_owner
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=AnimatedPreviewSession
+OHOS_REPORT_STATUS: current=6
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=one_failed_inline_stop_does_not_prevent_preview_or_other_owner_cleanup
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=AnimatedPreviewSession
+OHOS_REPORT_STATUS: current=6
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=one_failed_inline_stop_does_not_prevent_preview_or_other_owner_cleanup
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=AnimatedPreviewSession
+OHOS_REPORT_STATUS: current=7
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=preview_ready_waits_for_cancelled_native_work_to_finish
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=AnimatedPreviewSession
+OHOS_REPORT_STATUS: current=7
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=preview_ready_waits_for_cancelled_native_work_to_finish
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=AnimatedPreviewSession
+OHOS_REPORT_STATUS: suiteconsuming=2
+
+
+OHOS_REPORT_SUM: 12
+OHOS_REPORT_STATUS: class=ImageFileCache
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=8
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=disk_hit_survives_service_restart_without_network
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=8
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=disk_hit_survives_service_restart_without_network
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=9
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=concurrent_consumers_share_download_and_clear_defers_held_file
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=9
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=concurrent_consumers_share_download_and_clear_defers_held_file
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=10
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=failure_suppression_manual_retry_and_scope_isolation
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=10
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=failure_suppression_manual_retry_and_scope_isolation
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=11
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=corrupt_file_is_removed_and_downloaded_only_once
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=11
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=corrupt_file_is_removed_and_downloaded_only_once
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=12
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=clear_invalidates_inflight_download_without_repopulation
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=12
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=clear_invalidates_inflight_download_without_repopulation
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=13
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=disk_full_does_not_prevent_display_and_disabled_cache_still_reads
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=13
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=disk_full_does_not_prevent_display_and_disabled_cache_still_reads
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=14
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=quota_evicts_unheld_lru_and_remove_failure_is_reported
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=14
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=quota_evicts_unheld_lru_and_remove_failure_is_reported
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=15
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=higher_quality_cached_file_satisfies_smaller_request_without_network
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=15
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=higher_quality_cached_file_satisfies_smaller_request_without_network
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=16
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=scope_switch_discards_late_response
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=16
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=scope_switch_discards_late_response
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=17
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=dropping_compressed_payload_keeps_file_pin_until_display_release
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=17
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=dropping_compressed_payload_keeps_file_pin_until_display_release
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=18
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=new_consumer_does_not_join_cancelled_inflight_task
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=18
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=new_consumer_does_not_join_cancelled_inflight_task
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=19
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=usage_refresh_handles_system_eviction_without_stale_bytes
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: current=19
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=usage_refresh_handles_system_eviction_without_stale_bytes
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=0
+
+
+OHOS_REPORT_STATUS: class=ImageFileCache
+OHOS_REPORT_STATUS: suiteconsuming=6
+
+
+OHOS_REPORT_SUM: 1
+OHOS_REPORT_STATUS: class=ImageDiskStorage
+
+
+OHOS_REPORT_STATUS: class=ImageDiskStorage
+OHOS_REPORT_STATUS: current=20
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=real_disk_restart_zero_network_and_native_decoder
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageDiskStorage
+OHOS_REPORT_STATUS: current=20
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=real_disk_restart_zero_network_and_native_decoder
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=66
+
+
+OHOS_REPORT_STATUS: class=ImageDiskStorage
+OHOS_REPORT_STATUS: suiteconsuming=66
+
+
+OHOS_REPORT_SUM: 3
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=21
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=quality_modes_and_missing_variants_use_only_provided_urls
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=21
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=quality_modes_and_missing_variants_use_only_provided_urls
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=22
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=viewport_zoom_keeps_touched_point_and_clamps_pan
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=22
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=viewport_zoom_keeps_touched_point_and_clamps_pan
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=23
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=long_image_and_animated_indicators_require_reliable_information
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: current=23
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=long_image_and_animated_indicators_require_reliable_information
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageQualityPolicy
+OHOS_REPORT_STATUS: suiteconsuming=3
+
+
+OHOS_REPORT_SUM: 2
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: current=24
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=prefetch_reserves_visible_slot_and_cancelled_queue_never_runs
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: current=24
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=prefetch_reserves_visible_slot_and_cancelled_queue_never_runs
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: current=25
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=running_decode_finishes_before_returning_ownership_on_cancel
+OHOS_REPORT_STATUS_CODE: 1
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: current=25
+OHOS_REPORT_STATUS: id=JS
+OHOS_REPORT_STATUS: numtests=25
+OHOS_REPORT_STATUS: stream=
+OHOS_REPORT_STATUS: test=running_decode_finishes_before_returning_ownership_on_cancel
+OHOS_REPORT_STATUS_CODE: 0
+OHOS_REPORT_STATUS: consuming=1
+
+
+OHOS_REPORT_STATUS: class=ImageWorkQueue
+OHOS_REPORT_STATUS: suiteconsuming=2
+
+
+OHOS_REPORT_RESULT: stream=Tests run: 25, Failure: 0, Error: 0, Pass: 25, Ignore: 0
+OHOS_REPORT_CODE: 0
+OHOS_REPORT_STATUS: taskconsuming=82
+
+TestFinished-ResultCode: 0
+TestFinished-ResultMsg: your test finished!!!
+user test finished.

@@ -8,6 +8,7 @@ import {
   WeiboHotTopic,
   WeiboLiveState,
   WeiboMedia,
+  WeiboPicture,
   WeiboMediaKind,
   WeiboPost,
   PostInteractionFields,
@@ -42,6 +43,12 @@ interface ApiPageInfo {
 interface ApiPicture {
   url?: string;
   large?: ApiPicture;
+  original?: ApiPicture;
+  thumbnail?: ApiPicture;
+  pid?: string;
+  width?: number;
+  height?: number;
+  type?: string;
 }
 
 interface ApiUser {
@@ -524,9 +531,18 @@ export class WeiboParser {
     const media: WeiboMedia = new WeiboMedia();
     const pictures: ApiPicture[] = raw.pics ?? [];
     pictures.forEach((picture: ApiPicture) => {
-      const url: string = MediaUrlPolicy.first([picture.large?.url ?? '', picture.url ?? '']);
+      const item = new WeiboPicture();
+      item.thumbnailUrl = MediaUrlPolicy.first([picture.thumbnail?.url ?? '', picture.url ?? '', picture.large?.url ?? '']);
+      item.screenUrl = MediaUrlPolicy.first([picture.large?.url ?? '', picture.url ?? '', picture.thumbnail?.url ?? '']);
+      item.originalUrl = MediaUrlPolicy.https(picture.original?.url ?? '');
+      item.id = picture.pid ?? item.highestUrl();
+      item.pixelWidth = Math.max(0, picture.original?.width ?? picture.large?.width ?? picture.width ?? 0);
+      item.pixelHeight = Math.max(0, picture.original?.height ?? picture.large?.height ?? picture.height ?? 0);
+      item.format = picture.type ?? '';
+      const url: string = item.highestUrl();
       if (url.length > 0) {
         media.imageUrls.push(url);
+        media.pictures.push(item);
       }
     });
     const info: ApiUrls | undefined = raw.page_info?.media_info;
