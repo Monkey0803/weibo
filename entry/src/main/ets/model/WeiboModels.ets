@@ -154,7 +154,17 @@ export class WeiboMedia {
   liveState: WeiboLiveState = WeiboLiveState.UNKNOWN;
 }
 
+/** 接口缺失的互动字段不能作为零值覆盖已确认状态。 */
+export class PostInteractionFields {
+  liked: boolean = false;
+  likesCount: boolean = false;
+  commentsCount: boolean = false;
+  repostsCount: boolean = false;
+  favorited: boolean = false;
+}
+
 export class WeiboPost {
+  interactionFields?: PostInteractionFields;
   interactionState: PostInteractionState | undefined = undefined;
   id: string = '';
   mid: string = '';
@@ -181,6 +191,12 @@ export class PostInteractionState {
   @Trace liked: boolean;
   @Trace likesCount: number;
   @Trace repostsCount: number;
+  @Trace commentsCount: number;
+  // 写回已确认，但详情接口可能仍返回旧标记；回读一致或会话失效后解除。
+  confirmedLiked?: boolean;
+  pendingComments: number = 0;
+  revision: number = 0;
+  readOrder: number = 0;
   @Trace favorited: boolean;
   @Trace deleted: boolean = false;
   @Trace pending: boolean = false;
@@ -191,6 +207,7 @@ export class PostInteractionState {
     this.liked = post.liked;
     this.likesCount = post.likesCount;
     this.repostsCount = post.repostsCount;
+    this.commentsCount = post.commentsCount;
     this.favorited = post.favorited;
   }
 }

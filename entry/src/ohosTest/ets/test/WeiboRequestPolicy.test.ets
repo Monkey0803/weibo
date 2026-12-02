@@ -64,9 +64,14 @@ export default function weiboRequestPolicyTest() {
 
       const unlike: WeiboWriteRequest = WeiboRequestPolicy.like('123', true);
       expect(unlike.path).assertEqual('/api/attitudes/destroy');
-      expect(unlike.body).assertEqual('id=123');
+      expect(unlike.body).assertEqual('id=123&attitude=heart');
     });
 
+    it('includes_heart_attitude_when_cancelling_a_like', 0, (): void => {
+      const request: WeiboWriteRequest = WeiboRequestPolicy.like('9007199254740999', true);
+      expect(request.path).assertEqual('/api/attitudes/destroy');
+      expect(request.body).assertEqual('id=9007199254740999&attitude=heart');
+    });
     it('builds_repost_request_with_mid_fallback', 0, () => {
       const request: WeiboWriteRequest = WeiboRequestPolicy.repost('post-id', '', '');
       expect(request.body).assertEqual('id=post-id&mid=post-id&content=%E8%BD%AC%E5%8F%91%E5%BE%AE%E5%8D%9A');

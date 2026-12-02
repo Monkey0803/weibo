@@ -1,29 +1,23 @@
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { PostInteractionRepository, PostInteractionStore, postInteractionStore } from '../service/PostInteractionStore';
 import { WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { WeiboSession } from '../service/WeiboSession';
 import { ApiFailureKind, Result, WeiboPost, PostInteractionState } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 export { PostInteractionState } from '../model/WeiboModels';
 
-export interface PostInteractionRepository {
-  like(postId: string, liked: boolean): Promise<Result<boolean>>;
-  favorite(postId: string, favorited: boolean): Promise<Result<boolean>>;
-  repost(postId: string, mid: string, content: string): Promise<Result<boolean>>;
-  deletePost(postId: string, mid: string): Promise<Result<boolean>>;
-}
+export { PostInteractionRepository } from '../service/PostInteractionStore';
 
 @ObservedV2
 export class PostInteractionViewModel {
   private readonly repository: PostInteractionRepository;
-  private readonly capacity: number;
-  private context: Object = new Object();
-  private known: Map<string, WeakRef<PostInteractionState>> = new Map<string, WeakRef<PostInteractionState>>();
-  private accesses: number = 0;
+  private readonly store: PostInteractionStore;
 
-  constructor(repository: PostInteractionRepository = weiboRepository, capacity: number = 512) {
+  constructor(repository: PostInteractionRepository = weiboRepository, capacity: number = 512,
+    store: PostInteractionStore = new PostInteractionStore(capacity)) {
     this.repository = repository;
-    this.capacity = Math.max(1, capacity);
+    this.store = store;
   }
-  private states: Map<string, PostInteractionState> = new Map<string, PostInteractionState>();
 
   remember(post: WeiboPost): void {
     this.stateFor(post);
@@ -31,37 +25,16 @@ export class PostInteractionViewModel {
 
   syncVerified(post: WeiboPost, snapshot: WriteVerificationSnapshot): void {
     const state: PostInteractionState | undefined = this.stateFor(post);
-    if (snapshot.liked !== undefined) { if (state !== undefined) { state.liked = snapshot.liked; } post.liked = snapshot.liked; }
+    if (state !== undefined) { this.store.touch(state); }
+    if (snapshot.liked !== undefined) { if (state !== undefined) { state.liked = snapshot.liked; state.confirmedLiked = undefined; } post.liked = snapshot.liked; }
     if (snapshot.favorited !== undefined) { if (state !== undefined) { state.favorited = snapshot.favorited; } post.favorited = snapshot.favorited; }
     if (snapshot.likesCount !== undefined) { if (state !== undefined) { state.likesCount = snapshot.likesCount; } post.likesCount = snapshot.likesCount; }
     if (snapshot.repostsCount !== undefined) { if (state !== undefined) { state.repostsCount = snapshot.repostsCount; } post.repostsCount = snapshot.repostsCount; }
   }
 
-  stateFor(post: WeiboPost): PostInteractionState | undefined {
-    if (post.id.length === 0) {
-      return undefined;
-    }
-    let state: PostInteractionState | undefined = this.states.get(post.id) ?? this.known.get(post.id)?.deref();
-    // 弱索引不延长业务对象寿命，定期清除已回收对象留下的 ID；普通强缓存仍有固定容量。
-    if (++this.accesses % 64 === 0) {
-      this.known.forEach((reference: WeakRef<PostInteractionState>, key: string): void => {
-        if (reference.deref() === undefined) { this.known.delete(key); }
-      });
-    }
-    if (state === undefined && post.interactionState?.context === this.context) { state = post.interactionState; }
-    if (!this.states.has(post.id) && this.states.size >= this.capacity) {
-      const evictable: PostInteractionState | undefined = Array.from(this.states.values()).find(
-        (item: PostInteractionState): boolean => !item.pending);
-      if (evictable === undefined) { return undefined; }
-      this.states.delete(evictable.postId);
-    }
-    if (state === undefined) { state = new PostInteractionState(post, this.context); }
-    else { this.states.delete(post.id); }
-    post.interactionState = state;
-    this.states.set(post.id, state);
-    this.known.set(post.id, new WeakRef<PostInteractionState>(state));
-    return state;
-  }
+  stateFor(post: WeiboPost): PostInteractionState | undefined { return this.store.stateFor(post); }
+
+  commentsCount(post: WeiboPost): number { return this.stateFor(post)?.commentsCount ?? post.commentsCount; }
 
   liked(post: WeiboPost): boolean {
     const state: PostInteractionState | undefined = this.stateFor(post);
@@ -89,8 +62,7 @@ export class PostInteractionViewModel {
   }
 
   pending(postId: string): boolean {
-    const state: PostInteractionState | undefined = this.states.get(postId);
-    return state !== undefined && state.pending;
+    return this.store.pending(postId);
   }
 
   private async mutate(post: WeiboPost, action: () => Promise<Result<boolean>>,
@@ -98,36 +70,44 @@ export class PostInteractionViewModel {
     const state: PostInteractionState | undefined = this.stateFor(post);
     if (state === undefined || state.pending) { return Result.fail<boolean>(''); }
     const generation: number = WeiboSession.generation();
+    this.store.touch(state);
     state.pending = true;
+    let succeeded: boolean = false;
     try {
       const result: Result<boolean> = await action();
-      if (generation !== WeiboSession.generation() || this.states.get(post.id) !== state) {
+      if (generation !== WeiboSession.generation() || !this.store.current(state)) {
         return Result.fail<boolean>('', true, ApiFailureKind.AUTH_EXPIRED);
       }
       if (result.success) {
+        succeeded = true;
         apply(state);
-        post.liked = state.liked;
-        post.likesCount = state.likesCount;
-        post.favorited = state.favorited;
-        post.repostsCount = state.repostsCount;
+        this.store.touch(state);
+        this.store.copyToPost(post, state);
       }
       return result;
     } finally {
       // 只结束本次持有的状态，不解除后来创建的同 ID 请求。
       state.pending = false;
+      if (this.store.current(state) && !state.deleted && succeeded) { this.store.refresh(post, this.repository); }
     }
   }
 
   async toggleLike(post: WeiboPost): Promise<Result<boolean>> {
     const liked: boolean = this.liked(post);
-    return this.mutate(post, (): Promise<Result<boolean>> => this.repository.like(post.id, liked),
+    hilog.info(0x0000, 'PostInteraction', 'like intent: direction=%{public}s pending=%{public}s',
+      liked ? 'destroy' : 'create', this.pending(post.id) ? 'yes' : 'no');
+    const result: Result<boolean> = await this.mutate(post, (): Promise<Result<boolean>> => this.repository.like(post.id, liked),
       (state: PostInteractionState): void => {
         state.liked = !liked;
+        state.confirmedLiked = state.liked;
         state.likesCount = Math.max(0, state.likesCount + (liked ? -1 : 1));
       });
+    hilog.info(0x0000, 'PostInteraction', 'like result: direction=%{public}s success=%{public}s failureKind=%{public}d waitMs=%{public}d',
+      liked ? 'destroy' : 'create', result.success ? 'yes' : 'no', result.failureKind, result.retryAfterMs);
+    return result;
   }
 
-  clear(): void { this.states.clear(); this.known.clear(); this.context = new Object(); }
+  clear(): void { this.store.clear(); }
 
   async repostResult(post: WeiboPost, content: string): Promise<Result<boolean>> {
     return this.mutate(post, (): Promise<Result<boolean>> => this.repository.repost(post.id, post.mid, content.trim()),
@@ -150,4 +130,4 @@ export class PostInteractionViewModel {
   }
 }
 
-export const postInteractionViewModel: PostInteractionViewModel = new PostInteractionViewModel();
+export const postInteractionViewModel: PostInteractionViewModel = new PostInteractionViewModel(weiboRepository, 512, postInteractionStore);

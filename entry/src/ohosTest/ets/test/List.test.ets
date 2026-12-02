@@ -1,3 +1,5 @@
+import likeProtocolRealTest from './LikeProtocolReal.test';
+import postInteractionSyncTest from './PostInteractionSync.test';
 import listMergeTest from './ListMerge.test';
 import listMergeBehaviorTest from './ListMergeBehavior.test';
 import directMessageListViewModelTest from './DirectMessageListViewModel.test';
@@ -48,6 +50,8 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  likeProtocolRealTest();
+  postInteractionSyncTest();
   listMergeTest();
   listMergeBehaviorTest();
   directMessageListViewModelTest();

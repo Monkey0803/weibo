@@ -10,6 +10,7 @@ import {
   WeiboMedia,
   WeiboMediaKind,
   WeiboPost,
+  PostInteractionFields,
   WeiboUser
 } from '../model/WeiboModels';
 import { SocialTextParser } from './SocialTextParser';
@@ -422,6 +423,13 @@ export class WeiboParser {
     post.textEntities = postContent.entities;
     post.createdAt = raw.created_at ?? '';
     post.source = WeiboParser.cleanText(raw.source ?? '');
+    const fields: PostInteractionFields = new PostInteractionFields();
+    fields.repostsCount = raw.reposts_count !== undefined;
+    fields.commentsCount = raw.comments_count !== undefined;
+    fields.likesCount = raw.attitudes_count !== undefined;
+    fields.liked = raw.liked !== undefined;
+    fields.favorited = raw.favorited !== undefined;
+    post.interactionFields = fields;
     post.repostsCount = raw.reposts_count ?? 0;
     post.commentsCount = raw.comments_count ?? 0;
     post.likesCount = raw.attitudes_count ?? 0;

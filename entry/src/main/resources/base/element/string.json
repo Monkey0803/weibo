@@ -527,6 +527,7 @@
     {"name": "write_state_favorited", "value": "Currently saved"},
     {"name": "write_state_not_favorited", "value": "Currently not saved"},
     {"name": "account_switch_failed", "value": "Could not switch accounts. Adding another account will not start automatically."},
+    {"name": "error_rate_limited_wait", "value": "Too many requests. Try again in %d seconds."},
     {"name": "error_rate_limited", "value": "Too many requests. Please wait before trying again."},
     {"name": "action_confirm_handled", "value": "Found it, finish verification"},
     {"name": "write_verification_closed", "value": "Verification finished. Nothing will be resent automatically."}

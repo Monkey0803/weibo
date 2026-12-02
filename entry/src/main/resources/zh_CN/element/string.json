@@ -527,6 +527,7 @@
     {"name": "write_state_favorited", "value": "当前已收藏"},
     {"name": "write_state_not_favorited", "value": "当前未收藏"},
     {"name": "account_switch_failed", "value": "无法切换账号，请稍后重试；不会自动开始添加账号。"},
+    {"name": "error_rate_limited_wait", "value": "操作频繁，请在 %d 秒后重试。"},
     {"name": "error_rate_limited", "value": "请求频繁，请稍后再试。"},
     {"name": "action_confirm_handled", "value": "已找到，结束核实"},
     {"name": "write_verification_closed", "value": "核实已结束，不会自动重新发送"}

@@ -1,4 +1,5 @@
 import { ListMerge } from './ListMerge';
+import { PostInteractionRepository, PostInteractionStore, PostInteractionRead, postInteractionStore } from './PostInteractionStore';
 import { accountManager } from './AccountManager';
 import { WeiboWriteOperation, WriteVerificationSnapshot, WriteOperationGuard, writeOperationGuard } from './WriteOperationGuard';
 import {
@@ -51,11 +52,14 @@ interface WeiboPictureUploadEnvelope {
 const REPOSITORY_DOMAIN: number = 0x0000;
 const REPOSITORY_TAG: string = 'WeiboRepo';
 
-export class WeiboRepository {
+export class WeiboRepository implements PostInteractionRepository {
   private readonly client: WeiboHttpClient;
+  private readonly interactions: PostInteractionStore;
   private readonly writeGuard: WriteOperationGuard;
 
-  constructor(client: WeiboHttpClient = weiboHttpClient, guard: WriteOperationGuard = writeOperationGuard) {
+  constructor(client: WeiboHttpClient = weiboHttpClient, guard: WriteOperationGuard = writeOperationGuard,
+    interactions: PostInteractionStore = postInteractionStore) {
+    this.interactions = interactions;
     this.client = client;
     this.writeGuard = guard;
   }
@@ -83,26 +87,39 @@ export class WeiboRepository {
   }
 
   async feed(kind: FeedKind, page: number, cursor: string): Promise<Result<PageResult<WeiboPost>>> {
+    const read: PostInteractionRead = this.interactions.beginRead();
     if (kind === FeedKind.FOLLOWING) {
       const url: string = WeiboSession.MOBILE_ORIGIN + WeiboRequestPolicy.followingFeedPath(cursor);
       const response: Result<string> = await this.client.get(url, WeiboRequestPolicy.followingFeedReferer());
-      return this.parseFollowingPostPage(response);
+      return this.parseFollowingPostPage(response, read);
     }
     let url: string = WeiboSession.MOBILE_ORIGIN +
       '/api/container/getIndex?containerid=102803&page=' + page.toString();
     if (cursor.length > 0) {
       url += '&since_id=' + encodeURIComponent(cursor);
     }
-    return this.parsePostPage(await this.client.get(url), page, 'feed.hot');
+    return this.parsePostPage(await this.client.get(url), page, 'feed.hot', read);
   }
 
   async search(keyword: string, page: number,
     kind: SearchKind = SearchKind.COMPREHENSIVE): Promise<Result<PageResult<WeiboPost>>> {
+    const read: PostInteractionRead = this.interactions.beginRead();
     const url: string = WeiboSession.MOBILE_ORIGIN + WeiboRequestPolicy.searchPath(keyword, page, kind);
-    return this.parsePostPage(await this.client.get(url), page, 'search.posts');
+    return this.parsePostPage(await this.client.get(url), page, 'search.posts', read);
   }
 
-  async postDetail(postId: string): Promise<Result<WeiboPost>> {
+  async postDetail(postId: string, includeFullText: boolean = true): Promise<Result<WeiboPost>> {
+    return this.readPostDetail(postId, includeFullText, true);
+  }
+
+  /** 结果不明核实及真实验收必须读取服务端原值，不能被本地已确认状态覆盖。 */
+  async postInteractionSnapshot(postId: string): Promise<Result<WeiboPost>> {
+    return this.readPostDetail(postId, false, false);
+  }
+
+  private async readPostDetail(postId: string, includeFullText: boolean,
+    synchronize: boolean): Promise<Result<WeiboPost>> {
+    const read: PostInteractionRead = this.interactions.beginRead();
     const response: Result<string> = await this.client.get(
       WeiboSession.MOBILE_ORIGIN + WeiboRequestPolicy.statusDetailPath(postId),
       WeiboRequestPolicy.statusReferer(postId));
@@ -112,14 +129,20 @@ export class WeiboRepository {
     }
     try {
       const post: WeiboPost = WeiboParser.parsePost(response.data);
-      const embeddedFullText: SocialTextContent =
-        WeiboParser.parseEmbeddedLongTextContent(response.data, post.id);
-      await this.loadFullText(post, embeddedFullText);
-      if (post.repost) {
-        const embeddedRepostText: SocialTextContent =
-          WeiboParser.parseEmbeddedLongTextContent(response.data, post.repost.id);
-        await this.loadFullText(post.repost, embeddedRepostText);
+      if (includeFullText) {
+        const embeddedFullText: SocialTextContent =
+          WeiboParser.parseEmbeddedLongTextContent(response.data, post.id);
+        await this.loadFullText(post, embeddedFullText);
+        if (post.repost) {
+          const embeddedRepostText: SocialTextContent =
+            WeiboParser.parseEmbeddedLongTextContent(response.data, post.repost.id);
+          await this.loadFullText(post.repost, embeddedRepostText);
+        }
       }
+      hilog.info(REPOSITORY_DOMAIN, REPOSITORY_TAG,
+        'post interaction read: likedType=%{public}s likedTrue=%{public}s likedFalse=%{public}s likes=%{public}d',
+        typeof post.liked, post.liked === true ? 'yes' : 'no', post.liked === false ? 'yes' : 'no', post.likesCount);
+      if (synchronize) { this.interactions.accept(post, read); }
       return Result.ok<WeiboPost>(post);
     } catch (error) {
       return this.parseFailure<WeiboPost>('post.detail', response.data);
@@ -211,10 +234,11 @@ export class WeiboRepository {
   }
 
   async userPosts(userId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
+    const read: PostInteractionRead = this.interactions.beginRead();
     const url: string = WeiboSession.MOBILE_ORIGIN + '/api/container/getIndex?type=uid&value=' +
       encodeURIComponent(userId) + '&containerid=107603' + encodeURIComponent(userId) +
       '&page=' + page.toString();
-    return this.parsePostPage(await this.client.get(url), page, 'profile.posts');
+    return this.parsePostPage(await this.client.get(url), page, 'profile.posts', read);
   }
 
   async notifications(kind: NotificationKind, page: number,
@@ -433,6 +457,7 @@ export class WeiboRepository {
   }
 
   async reposts(postId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
+    const read: PostInteractionRead = this.interactions.beginRead();
     const url: string = WeiboSession.MOBILE_ORIGIN + '/api/statuses/repostTimeline?id=' +
       encodeURIComponent(postId) + '&page=' + page.toString() + '&count=20';
     const response: Result<string> = await this.client.get(url);
@@ -440,7 +465,7 @@ export class WeiboRepository {
       WeiboRequestPolicy.isEmptyRepostPageMessage(response.message)) {
       return Result.ok<PageResult<WeiboPost>>(new PageResult<WeiboPost>([], '', false));
     }
-    return this.parsePostPage(response, page, 'post.reposts');
+    return this.parsePostPage(response, page, 'post.reposts', read);
   }
 
   async follow(userId: string, following: boolean): Promise<Result<boolean>> {
@@ -594,15 +619,21 @@ export class WeiboRepository {
         summary = Result.fail<WriteVerificationSnapshot>(user.message);
       }
     } else {
-      const post: Result<WeiboPost> = await this.postDetail(operation.target);
-      if (post.success && post.data) {
+      const post: Result<WeiboPost> = await this.postInteractionSnapshot(operation.target);
+      const fieldsValid: boolean = !(operation.kind === 'like' && post.data?.interactionFields?.liked === false ||
+        operation.kind === 'favorite' && post.data?.interactionFields?.favorited === false);
+      if (post.success && post.data && fieldsValid) {
         const snapshot: WriteVerificationSnapshot = new WriteVerificationSnapshot(post.data.text);
-        if (operation.kind === 'like') { snapshot.liked = post.data.liked; snapshot.likesCount = post.data.likesCount; }
+        if (operation.kind === 'like') {
+          snapshot.liked = post.data.liked;
+          if (post.data.interactionFields?.likesCount !== false) { snapshot.likesCount = post.data.likesCount; }
+        }
         if (operation.kind === 'favorite') { snapshot.favorited = post.data.favorited; }
         if (operation.kind === 'repost') { snapshot.repostsCount = post.data.repostsCount; }
         summary = Result.ok<WriteVerificationSnapshot>(snapshot);
       } else {
-        summary = Result.fail<WriteVerificationSnapshot>(post.message);
+        summary = Result.fail<WriteVerificationSnapshot>(post.message, post.authRequired,
+          post.success ? ApiFailureKind.PARSE : post.failureKind);
       }
     }
     if (operation.accountId !== accountManager.activeUserId || generation !== WeiboSession.generation()) {
@@ -676,25 +707,29 @@ export class WeiboRepository {
   }
 
   private parsePostPage(response: Result<string>, page: number,
-    operation: string): Result<PageResult<WeiboPost>> {
+    operation: string, read: PostInteractionRead): Result<PageResult<WeiboPost>> {
     if (!response.success || !response.data) {
       return Result.fail<PageResult<WeiboPost>>(response.message, response.authRequired,
         response.failureKind, response.statusCode, '', response.retryAfterMs);
     }
     try {
-      return Result.ok<PageResult<WeiboPost>>(WeiboParser.parsePosts(response.data, page));
+      const parsed: PageResult<WeiboPost> = WeiboParser.parsePosts(response.data, page);
+      this.interactions.acceptAll(parsed.items, read);
+      return Result.ok<PageResult<WeiboPost>>(parsed);
     } catch (error) {
       return this.parseFailure<PageResult<WeiboPost>>(operation, response.data);
     }
   }
 
-  private parseFollowingPostPage(response: Result<string>): Result<PageResult<WeiboPost>> {
+  private parseFollowingPostPage(response: Result<string>, read: PostInteractionRead): Result<PageResult<WeiboPost>> {
     if (!response.success || !response.data) {
       return Result.fail<PageResult<WeiboPost>>(response.message, response.authRequired,
         response.failureKind, response.statusCode, '', response.retryAfterMs);
     }
     try {
-      return Result.ok<PageResult<WeiboPost>>(WeiboParser.parseFollowingPosts(response.data));
+      const parsed: PageResult<WeiboPost> = WeiboParser.parseFollowingPosts(response.data);
+      this.interactions.acceptAll(parsed.items, read);
+      return Result.ok<PageResult<WeiboPost>>(parsed);
     } catch (error) {
       return this.parseFailure<PageResult<WeiboPost>>('feed.following', response.data);
     }

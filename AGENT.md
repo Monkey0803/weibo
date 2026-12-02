@@ -12,6 +12,7 @@
 |------|-----------|
 | 外壳与路由 | `entry/src/main/ets/pages/Index.ets`：导航栈、`pageMap`、窄屏页签、宽屏侧栏及沉浸布局；`common/constants/`：页签、路由、偏好 key 等逻辑常量 |
 | 页面与状态 | `entry/src/main/ets/views/`：展示页面；`viewmodel/`：首页、详情、搜索、账号及设置相关状态与流程；`model/`：业务模型与设置选项 |
+| 帖子互动同步 | `service/PostInteractionStore.ets`：共享可观察状态、读取版本和校准合并；`viewmodel/PostInteractionViewModel.ets`：点赞/转发写流程；`DetailViewModel`：评论写回。`WeiboRepository.postDetail(id, false)` 校准不展开长文；`postInteractionSnapshot(id)` 用于核实服务端原值。验证见 `docs/POST_INTERACTION_VERIFICATION.md`、`docs/LIKE_REAL_API_DIAGNOSIS.md` |
 | 网络与解析 | `service/WeiboHttpClient.ets`、`WeiboRepository.ets`、`WeiboRequestPolicy.ets` 及其他请求策略、`Weibo*Parser.ets`：统一请求、仓库接口与解析 |
 | 会话与账号 | `service/AccountManager.ets`、`WeiboSession.ets`、`SecureAccountVault.ets`、`AccountCookiePolicy.ets`、`SessionCookiePolicy.ets` |
 | 公共 UI 与列表 | `common/components/`、`common/styles/`、`views/ResponsiveContent.ets`、`service/ListItemKeys.ets`；长列表优先检查 `AppVirtualPagedList.ets` |

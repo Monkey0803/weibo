@@ -62,6 +62,7 @@ class FollowupInteractionRepository extends WeiboRepository implements PostInter
   liked: boolean = false;
   followed: boolean = false;
   favorited: boolean = false;
+  async postDetail(_id: string): Promise<Result<WeiboPost>> { return Result.fail<WeiboPost>(''); }
   async like(_id: string, liked: boolean): Promise<Result<boolean>> { this.liked = liked; return Result.ok<boolean>(true); }
   async follow(_id: string, following: boolean): Promise<Result<boolean>> { this.followed = following; return Result.ok<boolean>(true); }
   async favorite(_id: string, favorited: boolean): Promise<Result<boolean>> { this.favorited = favorited; return Result.ok<boolean>(true); }
@@ -69,7 +70,7 @@ class FollowupInteractionRepository extends WeiboRepository implements PostInter
 class FollowupVerifyRepository extends WeiboRepository {
   readonly verifiedPost: WeiboPost = new WeiboPost();
   constructor(guard: WriteOperationGuard) { super(new WeiboHttpClient(), guard); }
-  async postDetail(_id: string): Promise<Result<WeiboPost>> { return Result.ok<WeiboPost>(this.verifiedPost); }
+  async postInteractionSnapshot(_id: string): Promise<Result<WeiboPost>> { return Result.ok<WeiboPost>(this.verifiedPost); }
 }
 class FollowupOwnedFrames extends AnimatedImageFrames {
   releaseCalls: number = 0;

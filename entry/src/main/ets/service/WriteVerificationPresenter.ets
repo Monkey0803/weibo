@@ -11,7 +11,9 @@ export function presentUnknownWrite<T>(uiContext: UIContext, result: Result<T>,
   current: () => boolean = (): boolean => true,
   handled: (operation: WeiboWriteOperation, snapshot: WriteVerificationSnapshot) => void = (_operation: WeiboWriteOperation, _snapshot: WriteVerificationSnapshot): void => {}): boolean {
   if (result.failureKind === ApiFailureKind.RATE_LIMITED) {
-    notificationService.showError(uiContext, $r('app.string.error_rate_limited'));
+    notificationService.showError(uiContext, result.retryAfterMs > 0
+      ? $r('app.string.error_rate_limited_wait', Math.ceil(result.retryAfterMs / 1000))
+      : $r('app.string.error_rate_limited'));
     return true;
   }
   if (result.failureKind !== ApiFailureKind.RESULT_UNKNOWN || result.writeKey.length === 0) {

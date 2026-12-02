@@ -1,4 +1,5 @@
 import { ListMerge } from '../service/ListMerge';
+import { PostInteractionReader, PostInteractionStore, PostInteractionRead, postInteractionStore } from '../service/PostInteractionStore';
 import { WeiboSession } from '../service/WeiboSession';
 import {
   ApiFailureKind,
@@ -10,7 +11,8 @@ import {
   WeiboComment,
   WeiboLiveState,
   WeiboMediaKind,
-  WeiboPost
+  WeiboPost,
+  PostInteractionState
 } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 
@@ -111,7 +113,7 @@ export function mergePostDetail(detail: WeiboPost, initial: WeiboPost): WeiboPos
   return detail;
 }
 
-export interface DetailRepository {
+export interface DetailRepository extends PostInteractionReader {
   postDetail(postId: string): Promise<Result<WeiboPost>>;
   comments(postId: string, mid: string, cursor: string): Promise<Result<CommentPageResult>>;
   createCommentDetail(postId: string, text: string): Promise<Result<WeiboComment>>;
@@ -137,7 +139,14 @@ export class DetailViewModel {
   private commentSequence: number = 0;
   private readonly repository: DetailRepository;
 
-  constructor(repository: DetailRepository = weiboRepository) { this.repository = repository; }
+  private readonly interactions: PostInteractionStore;
+
+  constructor(repository: DetailRepository = weiboRepository, interactions: PostInteractionStore = postInteractionStore) {
+    this.repository = repository;
+    this.interactions = interactions;
+  }
+
+  commentsCount(): number { return this.interactions.stateFor(this.post)?.commentsCount ?? this.post.commentsCount; }
 
   invalidate(): void {
     this.sequence++;
@@ -157,11 +166,14 @@ export class DetailViewModel {
     this.comments = [];
     this.cursor = '';
     this.commentsHasMore = false;
+    this.interactions.stateFor(initial);
     this.post = initial;
+    const read: PostInteractionRead = this.interactions.beginRead();
     this.state = LoadState.LOADING;
     const detail: Result<WeiboPost> = await this.repository.postDetail(initial.id);
     if (!this.current(sequence, initial.id, generation)) { return; }
     if (detail.success && detail.data) {
+      this.interactions.accept(detail.data, read);
       this.post = mergePostDetail(detail.data, initial);
       this.state = LoadState.READY;
     } else {
@@ -237,14 +249,21 @@ export class DetailViewModel {
     const sequence: number = this.sequence;
     const postId: string = this.post.id;
     const generation: number = WeiboSession.generation();
+    const interaction: PostInteractionState | undefined = this.interactions.beginComment(this.post);
+    const target: WeiboPost = this.post;
+    if (interaction === undefined) { return CommentSubmitOutcome.FAILED; }
+    let succeeded: boolean = false;
     this.mutating = true;
     try {
       const result: Result<WeiboComment> = await this.repository.createCommentDetail(postId, text.trim());
+      if (generation === WeiboSession.generation() && result.success && result.data !== undefined && interaction !== undefined) {
+        succeeded = true;
+        this.interactions.commentSucceeded(target, interaction);
+      }
       if (!this.current(sequence, postId, generation)) { return CommentSubmitOutcome.FAILED; }
       this.lastCommentResult = result;
       if (result.success && result.data) {
         this.comments = [result.data].concat(this.comments);
-        this.post.commentsCount += 1;
         this.commentsState = LoadState.READY;
         return CommentSubmitOutcome.SENT;
       }
@@ -252,6 +271,8 @@ export class DetailViewModel {
       return result.failureKind === ApiFailureKind.NETWORK || result.failureKind === ApiFailureKind.RESULT_UNKNOWN
         ? CommentSubmitOutcome.RESULT_UNKNOWN : CommentSubmitOutcome.FAILED;
     } finally {
+      this.interactions.endComment(interaction);
+      if (succeeded && this.interactions.current(interaction)) { this.interactions.refresh(target, this.repository); }
       if (sequence === this.sequence) { this.mutating = false; }
     }
   }

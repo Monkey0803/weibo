@@ -66,8 +66,8 @@ export class WeiboRequestPolicy {
 
   static like(postId: string, liked: boolean): WeiboWriteRequest {
     const path: string = liked ? '/api/attitudes/destroy' : '/api/attitudes/create';
-    const attitude: string = liked ? '' : '&attitude=heart';
-    return new WeiboWriteRequest(path, 'id=' + encodeURIComponent(postId) + attitude,
+    // 与官方移动端一致，create/destroy 均显式指定同一 heart 类型。
+    return new WeiboWriteRequest(path, 'id=' + encodeURIComponent(postId) + '&attitude=heart',
       WeiboRequestPolicy.statusReferer(postId));
   }
 

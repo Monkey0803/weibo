@@ -629,12 +629,12 @@ export struct WeiboPostCard {
       Button() {
         this.metricItem($r('sys.symbol.ellipsis_bubble'),
           $r('app.string.post_comments_compact', SocialCountFormatter.format(
-            this.post.commentsCount, appSettings.languageMode)), false)
+            postInteractionViewModel.commentsCount(this.post), appSettings.languageMode)), false)
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .layoutWeight(1)
       .constraintSize({ minWidth: 0 })
-      .accessibilityText($r('app.string.post_comments', this.post.commentsCount))
+      .accessibilityText($r('app.string.post_comments', postInteractionViewModel.commentsCount(this.post)))
       .onTouch((event: TouchEvent) => {
         if (event.type === TouchType.Up) {
           event.stopPropagation();

@@ -349,7 +349,7 @@ export struct DetailPageView {
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.hm_text_primary'))
         Blank()
-        Text(this.viewModel.post.commentsCount.toString())
+        Text(this.viewModel.commentsCount().toString())
           .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor($r('app.color.hm_text_secondary'))
       }
