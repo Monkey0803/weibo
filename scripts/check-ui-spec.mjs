@@ -60,6 +60,120 @@ function componentRanges(code) {
   }
   return ranges;
 }
+// Small unit analysis for direct geometry helpers. Unknown runtime values remain dynamic;
+// counts/literals are scalar, while resource/window dimensions carry a length unit.
+function helperQuantity(expression) {
+  let text = expression.trim();
+  if (!text || text === 'undefined' || text === 'null') return { unit: 'empty', fixed: false, bad: false };
+  while (text[0] === '(' && balancedEnd(text, 0) === text.length) text = text.slice(1, -1).trim();
+  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) {
+    return { unit: Number(text) === 0 ? 'zero' : 'scalar', fixed: Number(text) !== 0, bad: false };
+  }
+  // Analyze branches independently; a count comparison must not conceal a fixed returned length.
+  let conditionalDepth = 0, question = -1, colon = -1, nesting = 0;
+  for (let i = 0; i < text.length; i++) {
+    if ('([{'.includes(text[i])) conditionalDepth++;
+    if (')]}'.includes(text[i])) conditionalDepth--;
+    if (conditionalDepth !== 0) continue;
+    if (text[i] === '?') { if (question < 0) question = i; else nesting++; }
+    if (text[i] === ':' && question >= 0) { if (nesting === 0) { colon = i; break; } nesting--; }
+  }
+  if (question >= 0 && colon >= 0) {
+    const yes = helperQuantity(text.slice(question + 1, colon)), no = helperQuantity(text.slice(colon + 1));
+    return { unit: yes.unit === 'length' || no.unit === 'length' ? 'length' : 'scalar',
+      fixed: yes.fixed || no.fixed, bad: yes.bad || no.bad ||
+        (yes.unit === 'scalar' && yes.fixed) || (no.unit === 'scalar' && no.fixed) };
+  }
+  const split = operators => {
+    let depth = 0;
+    for (let i = text.length - 1; i >= 0; i--) {
+      if (')]}'.includes(text[i])) depth++;
+      if ('([{'.includes(text[i])) depth--;
+      if (depth === 0 && operators.includes(text[i]) && i > 0) {
+        const previous = text.slice(0, i).trimEnd().at(-1);
+        if (previous && !'+-*/%?:('.includes(previous)) return i;
+      }
+    }
+    return -1;
+  };
+  for (const operators of ['+-', '*/%']) {
+    const index = split(operators);
+    if (index < 0) continue;
+    const left = helperQuantity(text.slice(0, index)), right = helperQuantity(text.slice(index + 1));
+    const add = operators === '+-';
+    const length = left.unit === 'length' || right.unit === 'length';
+    const mixedFixed = add && length && ((left.unit === 'scalar' && left.fixed) || (right.unit === 'scalar' && right.fixed));
+    const unit = !add && text[index] === '/' && left.unit === 'length' && right.unit === 'length'
+      ? 'scalar' : length ? 'length' : 'scalar';
+    return { unit, fixed: left.fixed || right.fixed, bad: left.bad || right.bad || mixedFixed };
+  }
+  const math = /^Math\.(min|max|ceil|floor|round|abs)\(([\s\S]*)\)$/.exec(text);
+  if (math) {
+    const parts = []; let depth = 0, start = 0;
+    for (let i = 0; i <= math[2].length; i++) {
+      const c = math[2][i];
+      if ('([{'.includes(c ?? '\0')) depth++;
+      if (')]}'.includes(c ?? '\0')) depth--;
+      if (i === math[2].length || (c === ',' && depth === 0)) { parts.push(helperQuantity(math[2].slice(start, i))); start = i + 1; }
+    }
+    const length = parts.some(p => p.unit === 'length');
+    return { unit: length ? 'length' : 'scalar', fixed: parts.some(p => p.fixed),
+      bad: parts.some(p => p.bad) || (length && parts.some(p => p.unit === 'scalar' && p.fixed)) };
+  }
+  if (/^[\w.]+$/.test(text) && /(?:\.length|\brows?|\bgaps?|\bcolumns?|Count|Index|count)$/i.test(text)) {
+    return { unit: 'scalar', fixed: false, bad: false };
+  }
+  return { unit: 'length', fixed: false, bad: false };
+}
+
+// A newline ends a return only when its expression cannot continue on the next line.
+function returnExpressions(method) {
+  const results = [];
+  for (const token of method.matchAll(/\breturn[ \t]+/g)) {
+    const begin = token.index + token[0].length;
+    let depth = 0, end = begin;
+    for (; end < method.length; end++) {
+      const c = method[end];
+      if (depth === 0 && (c === ';' || c === '}')) break;
+      if (c === '(' || c === '[') depth++;
+      if (c === ')' || c === ']') depth--;
+      if (c === '\n' && depth === 0) {
+        const before = method.slice(begin, end).trimEnd().at(-1) ?? '';
+        const after = method.slice(end + 1).trimStart()[0] ?? '';
+        if (!/[+*/%?.:<>=!&|,^(-]/.test(before) && !/[+*/%?.:<>=!&|,^([\-]/.test(after)) break;
+      }
+    }
+    results.push({ expression: method.slice(begin, end), index: token.index });
+  }
+  return results;
+}
+
+function checkGeometryHelpers(code, add) {
+  const scopes = [...code.matchAll(/\b(?:struct|class)\s+\w+[^\{]*\{/g)].map(m => {
+    const start = code.indexOf('{', m.index); return { start, end: balancedEnd(code, start) };
+  });
+  const checked = new Set();
+  for (const call of code.matchAll(/\.(?:width|height|minWidth|maxWidth|minHeight|maxHeight|borderRadius)\(\s*this\.(\w+)\(\s*\)\s*\)/g)) {
+    const scope = scopes.filter(s => s.start <= call.index && call.index < s.end).sort((a,b) => (a.end-a.start)-(b.end-b.start))[0]
+      ?? { start: 0, end: code.length };
+    const key = scope.start + ':' + call[1];
+    if (checked.has(key)) continue;
+    checked.add(key);
+    const body = code.slice(scope.start, scope.end);
+    const declaration = new RegExp('\\b' + call[1] + '\\(\\s*\\)\\s*:\\s*[A-Za-z |]+\\s*\\{').exec(body);
+    if (!declaration) continue;
+    const start = scope.start + body.indexOf('{', declaration.index);
+    const method = code.slice(start, balancedEnd(code, start));
+    for (const returned of returnExpressions(method)) {
+      const result = helperQuantity(returned.expression);
+      if (result.bad || (result.unit === 'scalar' && result.fixed)) {
+        add(start + returned.index, '尺寸辅助函数中的固定长度必须引用语义资源');
+        break;
+      }
+    }
+  }
+}
+
 export function checkSource(source, filename, resources) {
   const errors = [];
   const { clean, code } = lexicalViews(source);
@@ -87,6 +201,7 @@ export function checkSource(source, filename, resources) {
   for (const match of clean.matchAll(/\.(?:fontSize|lineHeight|width|height|borderRadius|padding|margin|radius)\(\s*['"](-?\d+(?:\.\d+)?)(vp|fp)['"]/g)) {
     if (code[match.index] === '.' && Number(match[1]) !== 0) add(match.index, '单位字面量也必须引用资源');
   }
+  checkGeometryHelpers(code, add);
   const conversions = [...code.matchAll(/\.px2vp\(/g)].map(m => ({ start: m.index, end: balancedEnd(code, code.indexOf('(', m.index)) }));
   for (const match of code.matchAll(/\.getNumber\(/g)) {
     const end = balancedEnd(code, code.indexOf('(', match.index));
@@ -144,6 +259,10 @@ function selfTest() {
   assert.equal(checkSource("SymbolGlyph(icon).fontSize($r('app.float.icon_primary_size'))", 'valid.ets', resources).length, 0);
   assert.equal(checkSource("SymbolGlyph(icon).fontSize($r('app.float.type_body_size'))", 'bad.ets', resources).length, 1);
   assert.equal(checkSource('const h = ui.px2vp(value) + manager.getNumber(id);', 'bad.ets', resources).length, 1);
+  assert.ok(checkSource('private h(): number { return rows * 96 + gaps * 4; } build() { Row().height(this.h()) }',
+    'bad-helper.ets', resources).some(message => message.includes('辅助函数')));
+  assert.equal(checkSource('private h(): number { return this.windowHeight * 0.5; } build() { Row().height(this.h()) }',
+    'valid-helper.ets', resources).length, 0);
   console.log('UI 检查器自测通过：硬编码、缺失资源、错误单位、合法零值/百分比/运行时尺寸。');
 }
 if (process.argv.includes('--self-test')) selfTest();

@@ -5,6 +5,20 @@ import { UIContext } from '@kit.ArkUI';
 export class AppTypographyMetrics {
   @Trace fontScale: number = 1;
 
+  /** 输入可见文字行 + 上下内边距；不能只沿用未缩放的控件最小高度。 */
+  textInputHeight(lineHeight: number, verticalPadding: number, minimum: number, lines: number = 1): number {
+    return Math.max(minimum, lineHeight * this.fontScale * lines + verticalPadding * 2);
+  }
+
+  inputMinHeight(uiContext: UIContext, padding: Resource, lines: number = 1): Length {
+    const context = uiContext.getHostContext();
+    if (context === undefined) { return $r('app.float.input_min_height'); }
+    const line: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.type_body_line_height').id));
+    const inset: number = uiContext.px2vp(context.resourceManager.getNumber(padding.id));
+    const minimum: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.input_min_height').id));
+    return this.textInputHeight(line, inset, minimum, lines);
+  }
+
   dialogMessageMaxHeight(uiContext: UIContext, totalHeight: number | undefined): Length | undefined {
     if (totalHeight === undefined || !Number.isFinite(totalHeight)) {
       return undefined;

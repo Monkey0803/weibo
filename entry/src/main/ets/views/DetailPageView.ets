@@ -1,3 +1,6 @@
+import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
+import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
+import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { CommentLoadMode, LoadState, PostRouteParam,
   UserRouteParam, WeiboComment,
@@ -37,10 +40,20 @@ export struct DetailPageView {
   @Local commentsHeaderHeightVp: number = 0;
   @Local commentsStateHeightVp: number = 0;
   private viewModel: DetailViewModel = new DetailViewModel();
+  private active: boolean = false;
+  private commentScrollTimer: number | undefined = undefined;
 
   aboutToAppear(): void {
+    this.active = true;
     this.scrollToCommentsPending = this.routeParam.focusComments;
     this.viewModel.load(this.routeParam.post);
+  }
+
+  aboutToDisappear(): void {
+    this.active = false;
+    this.viewModel.invalidate();
+    if (this.commentScrollTimer !== undefined) { clearTimeout(this.commentScrollTimer); }
+    this.commentScrollTimer = undefined;
   }
 
   private scrollToComments(): void {
@@ -57,7 +70,10 @@ export struct DetailPageView {
       return;
     }
     this.scrollToCommentsPending = false;
-    setTimeout((): void => this.scrollToComments(), 0);
+    this.commentScrollTimer = setTimeout((): void => {
+      if (this.active) { this.scrollToComments(); }
+      this.commentScrollTimer = undefined;
+    }, 0);
   }
 
   private handleVisibleRange(endIndex: number): void {
@@ -77,6 +93,7 @@ export struct DetailPageView {
       return;
     }
     const outcome: CommentSubmitOutcome = await this.viewModel.createComment(this.commentText);
+    if (!this.active) { return; }
     if (outcome === CommentSubmitOutcome.SENT) {
       this.commentText = '';
       notificationService.showSuccess(this.getUIContext(), $r('app.string.comment_sent'));
@@ -85,7 +102,13 @@ export struct DetailPageView {
       notificationService.showWithAction(this.getUIContext(), $r('app.string.comment_sent_refresh_failed'),
         $r('app.string.action_retry'), () => this.viewModel.loadComments());
     } else if (outcome === CommentSubmitOutcome.RESULT_UNKNOWN) {
-      notificationService.showError(this.getUIContext(), $r('app.string.comment_result_unknown'));
+      if (!presentUnknownWrite(this.getUIContext(), this.viewModel.lastCommentResult, (): boolean => this.active,
+        (operation: WeiboWriteOperation, _snapshot: WriteVerificationSnapshot): void => {
+          if (operation.kind === 'comment' && operation.target === this.viewModel.post.id &&
+            operation.content === this.commentText.trim()) { this.commentText = ''; }
+        })) {
+        notificationService.showError(this.getUIContext(), $r('app.string.comment_result_unknown'));
+      }
     } else {
       notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
     }
@@ -182,6 +205,7 @@ export struct DetailPageView {
           .maxLines(4, { overflowMode: MaxLinesMode.SCROLL })
           .barState(BarState.Auto)
           .fontSize($r('app.float.type_body_size'))
+          .lineHeight($r('app.float.type_body_line_height'))
           .fontColor(this.materialActive() ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'))
           .placeholderColor(this.materialActive()
             ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary'))
@@ -193,7 +217,7 @@ export struct DetailPageView {
             bottom: $r('app.float.space_8')
           })
           .constraintSize({
-            minHeight: $r('app.float.input_min_height'),
+            minHeight: appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_8')),
             maxHeight: $r('app.float.detail_comment_input_max_height')
           })
           .width('100%')

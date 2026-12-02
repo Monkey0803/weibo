@@ -1,3 +1,5 @@
+import { WeiboJson } from './WeiboJson';
+import { MediaUrlPolicy } from './MediaUrlPolicy';
 import {
   NotificationKind,
   NotificationPageResult,
@@ -110,7 +112,7 @@ interface NotificationUnreadData {
 
 export class WeiboNotificationParser {
   static parsePage(content: string, kind: NotificationKind, page: number): NotificationPageResult {
-    const root: NotificationApiEnvelope = JSON.parse(content) as NotificationApiEnvelope;
+    const root: NotificationApiEnvelope = WeiboJson.parse<NotificationApiEnvelope>(content);
     if (!WeiboNotificationParser.hasItemList(root)) {
       throw new Error('notification list shape changed');
     }
@@ -144,7 +146,7 @@ export class WeiboNotificationParser {
   }
 
   static parseUnread(content: string): NotificationUnreadCounts {
-    const root: NotificationApiEnvelope = JSON.parse(content) as NotificationApiEnvelope;
+    const root: NotificationApiEnvelope = WeiboJson.parse<NotificationApiEnvelope>(content);
     const data: NotificationUnreadData = WeiboNotificationParser.unreadData(root);
     const mentionParts: boolean = data.mention_status !== undefined || data.mention_cmt !== undefined;
     return new NotificationUnreadCounts(
@@ -228,7 +230,7 @@ export class WeiboNotificationParser {
     }
     user.id = WeiboNotificationParser.scalar(source.idstr ?? source.id);
     user.name = source.screen_name ?? source.name ?? '';
-    user.avatarUrl = source.avatar_hd ?? source.avatar_large ?? source.profile_image_url ?? '';
+    user.avatarUrl = MediaUrlPolicy.https(source.avatar_hd ?? source.avatar_large ?? source.profile_image_url ?? '');
     return user;
   }
 
@@ -240,7 +242,7 @@ export class WeiboNotificationParser {
   }
 
   private static scalar(value: string | number | undefined): string {
-    return value === undefined ? '' : value.toString();
+    return WeiboJson.id(value);
   }
 
   private static cursor(root: NotificationApiEnvelope): string {

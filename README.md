@@ -2,6 +2,8 @@
 
 一个使用 ArkTS、ArkUI 和 HarmonyOS Design System 构建的第三方微博客户端实验项目。“微澜”为独立应用名称，不代表微博官方产品。
 
+当前工作区的能力、实现入口与验收边界统一见 [当前实现与验收索引](docs/CURRENT_STATUS.md)。以下为能力摘要，代码实现不表示真实接口和真机验收全部通过。
+
 ## 当前能力
 
 - 内置微博移动网页登录，并同步 ArkWeb Cookie 到原生网络请求
@@ -19,7 +21,7 @@
 - HarmonyOS SDK 26
 - 最低兼容 API 23
 
-克隆项目后，请在 DevEco Studio 中配置自己的调试签名。工程不会提交证书、密钥或签名密码。
+克隆项目后，请在 DevEco Studio 中配置自己的调试签名。工程不会提交证书、密钥或签名密码。机器签名保存在 Git 忽略的 `build-profile.local.json`，由 Hvigor 在内存中加载；配置结构与构建方式见 [AGENT.md](AGENT.md#构建--运行)。
 
 ## 构建
 
@@ -27,4 +29,4 @@
 hvigorw --mode module -p module=entry@default -p product=default assembleHap
 ```
 
-产品与技术设计说明见 [docs/PRD.md](docs/PRD.md) 和 [docs/TECH_DESIGN.md](docs/TECH_DESIGN.md)。
+当前实现与验收状态见 [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md)；[docs/PRD.md](docs/PRD.md) 和 [docs/TECH_DESIGN.md](docs/TECH_DESIGN.md) 保留历史首版产品与技术规划。

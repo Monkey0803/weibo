@@ -1,3 +1,4 @@
+import { WeiboSession } from '../service/WeiboSession';
 import { LoadState, PageResult, Result, SearchKind, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { PostTimelineSorter } from '../service/PostTimelineSorter';
@@ -25,6 +26,8 @@ export class SearchViewModel {
   @Trace kind: SearchKind = SearchKind.COMPREHENSIVE;
   @Trace exactTopic: string = '';
   @Trace manualMoreRequired: boolean = false;
+  private accountId: string = '';
+  private sessionGeneration: number = WeiboSession.generation();
   private page: number = 1;
   private requestSequence: number = 0;
   private readonly repository: SearchRepository;
@@ -33,7 +36,30 @@ export class SearchViewModel {
     this.repository = repository;
   }
 
+  setAccount(accountId: string): void {
+    if (accountId === this.accountId && this.sessionGeneration === WeiboSession.generation()) { return; }
+    this.accountId = accountId;
+    this.invalidate();
+  }
+
+  invalidate(): void {
+    this.requestSequence++;
+    this.sessionGeneration = WeiboSession.generation();
+    this.posts = [];
+    this.keyword = '';
+    this.page = 1;
+    this.state = LoadState.IDLE;
+    this.loadingMore = false;
+    this.hasMore = false;
+    this.errorMessage = '';
+    this.loadMoreErrorMessage = '';
+    this.loadMoreFailed = false;
+    this.showingPreviousResults = false;
+    this.manualMoreRequired = false;
+  }
+
   async search(keyword: string): Promise<void> {
+    if (this.sessionGeneration !== WeiboSession.generation()) { this.invalidate(); }
     const normalized: string = keyword.trim();
     if (normalized.length === 0) {
       return;
@@ -52,6 +78,7 @@ export class SearchViewModel {
   }
 
   async loadMore(): Promise<void> {
+    if (this.sessionGeneration !== WeiboSession.generation()) { this.invalidate(); return; }
     if (this.loadingMore || !this.hasMore || this.manualMoreRequired || this.keyword.length === 0) {
       return;
     }
@@ -72,6 +99,7 @@ export class SearchViewModel {
   }
 
   private async searchFilteredBatch(sequence: number, firstPage: number, initial: boolean): Promise<void> {
+    const generation: number = WeiboSession.generation();
     let collected: WeiboPost[] = initial ? [] : this.posts.slice();
     let found: boolean = false;
     for (let offset: number = 0; offset < SearchViewModel.SEARCH_PAGE_BATCH_SIZE; offset += 1) {
@@ -80,6 +108,7 @@ export class SearchViewModel {
       if (sequence !== this.requestSequence) {
         return;
       }
+      if (generation !== WeiboSession.generation()) { this.invalidate(); return; }
       if (!result.success || result.data === undefined) {
         if (initial) {
           this.errorMessage = result.message;

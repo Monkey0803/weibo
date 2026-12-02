@@ -1,3 +1,4 @@
+import { searchViewModel } from './SearchViewModel';
 import { videoProgress, VideoProgressService } from '../service/VideoProgressService';
 import { ApiFailureKind, LoadState, Result, SessionInfo } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
@@ -63,6 +64,7 @@ export class AuthViewModel {
       this.userId = this.loggedIn ? result.data.userId : '';
       this.progress.setAccount(this.userId);
       feedViewModel.setAccount(this.userId);
+      searchViewModel.setAccount(this.userId);
       this.state = LoadState.READY;
       notificationCenterViewModel.clear(this.userId);
       directMessageListViewModel.clear(this.userId);
@@ -85,6 +87,7 @@ export class AuthViewModel {
       return false;
     }
     this.transitioning = true;
+    searchViewModel.invalidate();
     this.progress.invalidateWriter();
     if (this.state === LoadState.LOADING) {
       this.state = this.loggedIn ? LoadState.READY : LoadState.IDLE;
@@ -98,6 +101,7 @@ export class AuthViewModel {
     this.loggedIn = false;
     this.userId = '';
     feedViewModel.setAccount('');
+    searchViewModel.setAccount('');
     notificationCenterViewModel.clear();
     directMessageListViewModel.clear();
   }

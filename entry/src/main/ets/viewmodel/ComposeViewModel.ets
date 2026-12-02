@@ -1,3 +1,6 @@
+import { WeiboWriteOperation } from '../service/WriteOperationGuard';
+import { accountManager } from '../service/AccountManager';
+import { WeiboSession } from '../service/WeiboSession';
 import { ApiFailureKind, Result, WeiboPost } from '../model/WeiboModels';
 import {
   ComposeMediaAttachment,
@@ -7,6 +10,11 @@ import {
 import { composeMediaService } from '../service/ComposeMediaService';
 import { weiboRepository } from '../service/WeiboRepository';
 
+export interface ComposePostRepository {
+  uploadPicture(path: string, fileName: string, contentType: string): Promise<Result<string>>;
+  publish(text: string, pictureIds: string[]): Promise<Result<WeiboPost>>;
+}
+
 @ObservedV2
 export class ComposeViewModel {
   @Trace text: string = '';
@@ -14,6 +22,11 @@ export class ComposeViewModel {
   @Trace errorMessage: string = '';
   @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace attachments: ComposeMediaAttachment[] = [];
+  private readonly repository: ComposePostRepository;
+
+  constructor(repository: ComposePostRepository = weiboRepository) { this.repository = repository; }
+
+  private uploadAccountId: string = accountManager.activeUserId;
 
   canSend(): boolean {
     return ComposeMediaPolicy.canSend(this.text, this.attachments.length, this.sending);
@@ -58,6 +71,16 @@ export class ComposeViewModel {
       attachment.uploadState === ComposeMediaUploadState.FAILED);
   }
 
+  completeVerified(operation: WeiboWriteOperation): void {
+    const pictureIds: string[] = this.attachments.map((attachment: ComposeMediaAttachment): string => attachment.pictureId);
+    const draft: WeiboWriteOperation = new WeiboWriteOperation(accountManager.activeUserId,
+      'publish', '', JSON.stringify([this.text.trim(), pictureIds]));
+    if (!this.sending && draft.key === operation.key) {
+      this.text = '';
+      this.cleanup();
+    }
+  }
+
   cleanup(): void {
     if (this.sending) {
       return;
@@ -66,9 +89,29 @@ export class ComposeViewModel {
     this.attachments = [];
   }
 
+  private resetUploadedPictures(): void {
+    this.attachments.forEach((attachment: ComposeMediaAttachment): void => {
+      attachment.pictureId = '';
+      attachment.uploadState = ComposeMediaUploadState.PENDING;
+    });
+  }
+
+  private accountChanged(): Result<WeiboPost> {
+    this.sending = false;
+    this.failureKind = ApiFailureKind.AUTH_EXPIRED;
+    this.resetUploadedPictures();
+    return Result.fail<WeiboPost>('', true, ApiFailureKind.AUTH_EXPIRED);
+  }
+
   async send(): Promise<Result<WeiboPost>> {
     if (!this.canSend()) {
       return Result.fail<WeiboPost>('');
+    }
+    const accountId: string = accountManager.activeUserId;
+    const generation: number = WeiboSession.generation();
+    if (this.uploadAccountId !== accountId) {
+      this.resetUploadedPictures();
+      this.uploadAccountId = accountId;
     }
     this.sending = true;
     this.errorMessage = '';
@@ -78,8 +121,11 @@ export class ComposeViewModel {
       const attachment: ComposeMediaAttachment = this.attachments[index];
       if (attachment.pictureId.length === 0) {
         attachment.uploadState = ComposeMediaUploadState.UPLOADING;
-        const upload: Result<string> = await weiboRepository.uploadPicture(
+        const upload: Result<string> = await this.repository.uploadPicture(
           attachment.path, attachment.fileName, attachment.contentType);
+        if (accountId !== accountManager.activeUserId || generation !== WeiboSession.generation()) {
+          return this.accountChanged();
+        }
         if (!upload.success || !upload.data) {
           attachment.uploadState = ComposeMediaUploadState.FAILED;
           this.sending = false;
@@ -93,7 +139,10 @@ export class ComposeViewModel {
       }
       pictureIds.push(attachment.pictureId);
     }
-    const result: Result<WeiboPost> = await weiboRepository.publish(this.text.trim(), pictureIds);
+    if (accountId !== accountManager.activeUserId || generation !== WeiboSession.generation()) {
+      return this.accountChanged();
+    }
+    const result: Result<WeiboPost> = await this.repository.publish(this.text.trim(), pictureIds);
     this.sending = false;
     if (result.success) {
       this.text = '';

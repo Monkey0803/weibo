@@ -1,3 +1,5 @@
+import { WeiboJson } from './WeiboJson';
+import { MediaUrlPolicy } from './MediaUrlPolicy';
 import {
   PageResult,
   SessionInfo,
@@ -42,7 +44,7 @@ interface ApiPicture {
 }
 
 interface ApiUser {
-  id?: number;
+  id?: number | string;
   idstr?: string;
   screen_name?: string;
   profile_image_url?: string;
@@ -63,7 +65,7 @@ interface ApiUser {
 }
 
 interface ApiStatus {
-  id?: number;
+  id?: number | string;
   idstr?: string;
   mid?: string;
   text?: string;
@@ -86,7 +88,7 @@ interface ApiStatus {
 }
 
 interface ApiComment {
-  id?: number;
+  id?: number | string;
   idstr?: string;
   text?: string;
   text_raw?: string;
@@ -115,7 +117,7 @@ interface ApiData {
   cards?: ApiCardGroup[];
   data?: ApiStatus[];
   comments?: ApiComment[];
-  max_id?: number;
+  max_id?: number | string;
   max_id_str?: string;
   userInfo?: ApiUser;
   pageInfo?: ApiPageInfoContainer;
@@ -143,13 +145,13 @@ interface ApiEnvelope {
   data?: ApiData;
   statuses?: ApiStatus[];
   users?: ApiUser[];
-  max_id?: number;
+  max_id?: number | string;
   max_id_str?: string;
 }
 
 interface ApiStatusArrayEnvelope {
   data?: ApiStatus[];
-  max_id?: number;
+  max_id?: number | string;
   max_id_str?: string;
 }
 
@@ -176,7 +178,7 @@ interface ApiCommentData {
   data?: ApiComment[];
   comments?: ApiComment[];
   comment?: ApiComment;
-  max_id?: number;
+  max_id?: number | string;
   max_id_str?: string;
 }
 
@@ -194,14 +196,14 @@ interface ApiBasicCommentEnvelope {
 
 export class WeiboParser {
   static parseSession(content: string): SessionInfo {
-    const envelope: ApiEnvelope = JSON.parse(content) as ApiEnvelope;
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
     const rawUserId: string | number = envelope.uid ?? envelope.data?.uid ?? '';
     const userId: string = typeof rawUserId === 'number' ? rawUserId.toString() : rawUserId;
     return new SessionInfo(envelope.login ?? envelope.data?.login ?? false, userId);
   }
   static parsePosts(content: string, currentPage: number): PageResult<WeiboPost> {
-    const envelope: ApiEnvelope = JSON.parse(content) as ApiEnvelope;
-    const arrayEnvelope: ApiStatusArrayEnvelope = JSON.parse(content) as ApiStatusArrayEnvelope;
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
+    const arrayEnvelope: ApiStatusArrayEnvelope = envelope as ApiStatusArrayEnvelope;
     const rawItems: ApiStatus[] = [];
     if (envelope.data?.statuses) {
       rawItems.push(...envelope.data.statuses);
@@ -231,13 +233,12 @@ export class WeiboParser {
   }
 
   static parsePost(content: string): WeiboPost {
-    const status: ApiStatus = JSON.parse(content) as ApiStatus;
-    if (status.idstr || status.id) {
-      return WeiboParser.toPost(status);
-    }
-    const envelope: ApiStatusEnvelope = JSON.parse(content) as ApiStatusEnvelope;
+    const status: ApiStatus = WeiboJson.parse<ApiStatus>(content);
+    const envelope: ApiStatusEnvelope = status as ApiStatusEnvelope;
     const emptyStatus: ApiStatus = {};
-    return WeiboParser.toPost(envelope.data ?? emptyStatus);
+    const post: WeiboPost = WeiboParser.toPost(status.idstr || status.id ? status : envelope.data ?? emptyStatus);
+    if (post.id.length === 0) { throw new Error('post ID missing'); }
+    return post;
   }
 
   static parseLongText(content: string): string {
@@ -245,14 +246,14 @@ export class WeiboParser {
   }
 
   static parseLongTextContent(content: string): SocialTextContent {
-    const envelope: ApiLongTextEnvelope = JSON.parse(content) as ApiLongTextEnvelope;
+    const envelope: ApiLongTextEnvelope = WeiboJson.parse<ApiLongTextEnvelope>(content);
     const htmlText: string = envelope.data?.longTextContent ?? '';
     return SocialTextParser.parse('', htmlText);
   }
 
   static parseEmbeddedLongTextContent(content: string, postId: string): SocialTextContent {
-    const directStatus: ApiStatus = JSON.parse(content) as ApiStatus;
-    const envelope: ApiStatusEnvelope = JSON.parse(content) as ApiStatusEnvelope;
+    const directStatus: ApiStatus = WeiboJson.parse<ApiStatus>(content);
+    const envelope: ApiStatusEnvelope = directStatus as ApiStatusEnvelope;
     const emptyStatus: ApiStatus = {};
     const rootStatus: ApiStatus = directStatus.idstr || directStatus.id ? directStatus :
       (envelope.data ?? emptyStatus);
@@ -260,45 +261,49 @@ export class WeiboParser {
   }
 
   static parseComments(content: string): PageResult<WeiboComment> {
-    const envelope: ApiCommentEnvelope = JSON.parse(content) as ApiCommentEnvelope;
+    const envelope: ApiCommentEnvelope = WeiboJson.parse<ApiCommentEnvelope>(content);
     const comments: ApiComment[] = envelope.data?.comments ?? envelope.data?.data ?? [];
-    const items: WeiboComment[] = comments.map((item: ApiComment) => WeiboParser.toComment(item));
+    const items: WeiboComment[] = comments.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item))
+      .filter((item: WeiboComment): boolean => item.id.length > 0);
     const cursor: string = envelope.data?.max_id_str ?? (envelope.data?.max_id?.toString() ?? '');
     return new PageResult<WeiboComment>(items, cursor, cursor.length > 0 && cursor !== '0');
   }
 
   static parseCommentReplies(content: string): PageResult<WeiboComment> {
-    const envelope: ApiCommentEnvelope = JSON.parse(content) as ApiCommentEnvelope;
+    const envelope: ApiCommentEnvelope = WeiboJson.parse<ApiCommentEnvelope>(content);
     const comments: ApiComment[] = envelope.data?.data ?? envelope.data?.comments ?? [];
-    const items: WeiboComment[] = comments.map((item: ApiComment) => WeiboParser.toComment(item));
+    const items: WeiboComment[] = comments.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item))
+      .filter((item: WeiboComment): boolean => item.id.length > 0);
     const cursor: string = envelope.data?.max_id_str ?? (envelope.data?.max_id?.toString() ?? '');
     return new PageResult<WeiboComment>(items, cursor, cursor.length > 0 && cursor !== '0');
   }
 
   static parseBasicComments(content: string, currentPage: number): PageResult<WeiboComment> {
-    const directEnvelope: ApiBasicCommentEnvelope = JSON.parse(content) as ApiBasicCommentEnvelope;
-    const nestedEnvelope: ApiCommentEnvelope = JSON.parse(content) as ApiCommentEnvelope;
+    const directEnvelope: ApiBasicCommentEnvelope = WeiboJson.parse<ApiBasicCommentEnvelope>(content);
+    const nestedEnvelope: ApiCommentEnvelope = directEnvelope as ApiCommentEnvelope;
     let comments: ApiComment[] = [];
     if (Array.isArray(directEnvelope.data)) {
       comments = directEnvelope.data;
     } else {
       comments = nestedEnvelope.data?.data ?? nestedEnvelope.data?.comments ?? [];
     }
-    const items: WeiboComment[] = comments.map((item: ApiComment) => WeiboParser.toComment(item));
-    const hasMore: boolean = items.length > 0;
+    const items: WeiboComment[] = comments.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item))
+      .filter((item: WeiboComment): boolean => item.id.length > 0);
+    const hasMore: boolean = comments.length > 0;
     const nextPage: string = hasMore ? (currentPage + 1).toString() : '';
     return new PageResult<WeiboComment>(items, nextPage, hasMore);
   }
 
   static parseUsers(content: string, currentPage: number): PageResult<WeiboUser> {
-    const envelope: ApiEnvelope = JSON.parse(content) as ApiEnvelope;
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
     const users: ApiUser[] = envelope.users ?? envelope.data?.users ?? [];
-    const items: WeiboUser[] = users.map((item: ApiUser) => WeiboParser.toUser(item));
-    return new PageResult<WeiboUser>(items, '', items.length >= 20);
+    const items: WeiboUser[] = users.map((item: ApiUser): WeiboUser => WeiboParser.toUser(item))
+      .filter((item: WeiboUser): boolean => item.id.length > 0);
+    return new PageResult<WeiboUser>(items, '', users.length >= 20);
   }
 
   static parseHotTopics(content: string): WeiboHotTopic[] {
-    const envelope: ApiEnvelope = JSON.parse(content) as ApiEnvelope;
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
     const raw: ApiHotTopic[] = envelope.data?.realtime ?? [];
     const topics: WeiboHotTopic[] = [];
     raw.forEach((item: ApiHotTopic, index: number) => {
@@ -315,8 +320,8 @@ export class WeiboParser {
   }
 
   static parseCreatedPost(content: string): WeiboPost {
-    const envelope: ApiEnvelope = JSON.parse(content) as ApiEnvelope;
-    const directEnvelope: ApiStatusEnvelope = JSON.parse(content) as ApiStatusEnvelope;
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
+    const directEnvelope: ApiStatusEnvelope = envelope as ApiStatusEnvelope;
     const empty: ApiStatus = {};
     let status: ApiStatus = envelope.data?.status ?? empty;
     const statuses: ApiStatus[] = envelope.data?.statuses ?? [];
@@ -334,8 +339,8 @@ export class WeiboParser {
   }
 
   static parseCreatedComment(content: string): WeiboComment {
-    const envelope: ApiCommentEnvelope = JSON.parse(content) as ApiCommentEnvelope;
-    const directEnvelope: ApiDirectCommentEnvelope = JSON.parse(content) as ApiDirectCommentEnvelope;
+    const envelope: ApiCommentEnvelope = WeiboJson.parse<ApiCommentEnvelope>(content);
+    const directEnvelope: ApiDirectCommentEnvelope = envelope as ApiDirectCommentEnvelope;
     const empty: ApiComment = {};
     let comment: ApiComment = envelope.data?.comment ?? empty;
     const comments: ApiComment[] = envelope.data?.comments ?? [];
@@ -353,7 +358,7 @@ export class WeiboParser {
   }
 
   static mergeUserDetail(user: WeiboUser, content: string): WeiboUser {
-    const envelope: ApiEnvelope = JSON.parse(content) as ApiEnvelope;
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
     const nested: ApiUser = envelope.data?.user ?? envelope.data?.userInfo ?? {};
     const detail: ApiUser = {
       location: nested.location ?? envelope.data?.location,
@@ -371,23 +376,25 @@ export class WeiboParser {
   }
 
   static parseUser(content: string): WeiboUser {
-    const envelope: ApiEnvelope = JSON.parse(content) as ApiEnvelope;
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
     const emptyUser: ApiUser = {};
-    return WeiboParser.toUser(envelope.data?.userInfo ?? emptyUser);
+    const user: WeiboUser = WeiboParser.toUser(envelope.data?.userInfo ?? emptyUser);
+    return user;
   }
 
   static isSuccessfulMutation(content: string): boolean {
-    const envelope: ApiEnvelope = JSON.parse(content) as ApiEnvelope;
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
     return envelope.ok === 1;
   }
 
-  private static collectCardPosts(cards: ApiCardGroup[], target: ApiStatus[]): void {
+  private static collectCardPosts(cards: ApiCardGroup[], target: ApiStatus[], depth: number = 0): void {
+    if (depth >= 8) { return; }
     cards.forEach((card: ApiCardGroup) => {
       if (card.mblog) {
         target.push(card.mblog);
       }
       if (card.card_group) {
-        WeiboParser.collectCardPosts(card.card_group, target);
+        WeiboParser.collectCardPosts(card.card_group, target, depth + 1);
       }
     });
   }
@@ -404,9 +411,9 @@ export class WeiboParser {
     return result;
   }
 
-  private static toPost(raw: ApiStatus): WeiboPost {
+  private static toPost(raw: ApiStatus, depth: number = 0): WeiboPost {
     const post: WeiboPost = new WeiboPost();
-    post.id = raw.idstr ?? raw.id?.toString() ?? '';
+    post.id = WeiboJson.id(raw.idstr ?? raw.id);
     post.mid = raw.mid ?? post.id;
     const emptyUser: ApiUser = {};
     post.user = WeiboParser.toUser(raw.user ?? emptyUser);
@@ -424,8 +431,8 @@ export class WeiboParser {
       WeiboParser.hasFullTextAnchor(raw.text ?? '', post.id) ||
       WeiboParser.hasTruncatedText(raw.textLength ?? 0, post.text.length);
     post.media = WeiboParser.toMedia(raw);
-    if (raw.retweeted_status) {
-      post.repost = WeiboParser.toPost(raw.retweeted_status);
+    if (raw.retweeted_status && depth < 8) {
+      post.repost = WeiboParser.toPost(raw.retweeted_status, depth + 1);
     }
     return post;
   }
@@ -454,13 +461,14 @@ export class WeiboParser {
     return textLength > 280 && textLength > displayLength * 2 + 20;
   }
 
-  private static embeddedLongText(raw: ApiStatus, postId: string): string {
-    const currentId: string = raw.idstr ?? raw.id?.toString() ?? '';
+  private static embeddedLongText(raw: ApiStatus, postId: string, depth: number = 0): string {
+    if (depth >= 8) { return ''; }
+    const currentId: string = WeiboJson.id(raw.idstr ?? raw.id);
     if (currentId === postId) {
       return raw.longText?.longTextContent ?? '';
     }
     if (raw.retweeted_status) {
-      return WeiboParser.embeddedLongText(raw.retweeted_status, postId);
+      return WeiboParser.embeddedLongText(raw.retweeted_status, postId, depth + 1);
     }
     return '';
   }
@@ -484,9 +492,9 @@ export class WeiboParser {
 
   private static toUser(raw: ApiUser): WeiboUser {
     const user: WeiboUser = new WeiboUser();
-    user.id = raw.idstr ?? raw.id?.toString() ?? '';
+    user.id = WeiboJson.id(raw.idstr ?? raw.id);
     user.name = raw.screen_name ?? '';
-    user.avatarUrl = raw.avatar_hd ?? raw.profile_image_url ?? '';
+    user.avatarUrl = MediaUrlPolicy.first([raw.avatar_hd ?? '', raw.profile_image_url ?? '']);
     const description: SocialTextContent = SocialTextParser.parse(raw.description ?? '');
     user.description = description.text;
     user.descriptionEntities = description.entities;
@@ -508,15 +516,16 @@ export class WeiboParser {
     const media: WeiboMedia = new WeiboMedia();
     const pictures: ApiPicture[] = raw.pics ?? [];
     pictures.forEach((picture: ApiPicture) => {
-      const url: string = picture.large?.url ?? picture.url ?? '';
+      const url: string = MediaUrlPolicy.first([picture.large?.url ?? '', picture.url ?? '']);
       if (url.length > 0) {
         media.imageUrls.push(url);
       }
     });
     const info: ApiUrls | undefined = raw.page_info?.media_info;
-    media.videoUrl = info?.mp4_720p_mp4 ?? info?.stream_url_hd ?? info?.mp4_hd_mp4 ??
-      info?.stream_url ?? info?.mp4_ld_mp4 ?? '';
-    media.videoPosterUrl = raw.page_info?.page_pic?.url ?? '';
+    media.videoUrl = [info?.mp4_720p_mp4 ?? '', info?.stream_url_hd ?? '', info?.mp4_hd_mp4 ?? '',
+      info?.stream_url ?? '', info?.mp4_ld_mp4 ?? ''].map((candidate: string): string => MediaUrlPolicy.https(candidate))
+      .find((candidate: string): boolean => candidate.length > 0) ?? '';
+    media.videoPosterUrl = MediaUrlPolicy.https(raw.page_info?.page_pic?.url ?? '');
     media.pageTitle = raw.page_info?.page_title ?? raw.page_info?.content1 ?? '';
     if (WeiboParser.isLivePage(raw.page_info)) {
       media.kind = WeiboMediaKind.LIVE;
@@ -534,7 +543,7 @@ export class WeiboParser {
   }
 
   private static httpUrl(value: string): string {
-    return value.startsWith('https://') || value.startsWith('http://') ? value : '';
+    return MediaUrlPolicy.https(value);
   }
 
   private static officialWeiboHttpsUrl(value: string): string {
@@ -594,9 +603,9 @@ export class WeiboParser {
     return WeiboLiveState.UNKNOWN;
   }
 
-  private static toComment(raw: ApiComment): WeiboComment {
+  private static toComment(raw: ApiComment, depth: number = 0): WeiboComment {
     const comment: WeiboComment = new WeiboComment();
-    comment.id = raw.idstr ?? raw.id?.toString() ?? '';
+    comment.id = WeiboJson.id(raw.idstr ?? raw.id);
     const emptyUser: ApiUser = {};
     comment.user = WeiboParser.toUser(raw.user ?? emptyUser);
     const commentContent: SocialTextContent = SocialTextParser.parse(raw.text_raw ?? '', raw.text ?? '');
@@ -606,7 +615,8 @@ export class WeiboParser {
     comment.likesCount = raw.like_counts ?? raw.like_count ?? 0;
     const replies: ApiComment[] = WeiboParser.childComments(raw);
     comment.replyCount = raw.total_number ?? replies.length;
-    comment.replies = replies.map((item: ApiComment) => WeiboParser.toComment(item));
+    comment.replies = depth < 8 ? replies.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item, depth + 1))
+      .filter((item: WeiboComment): boolean => item.id.length > 0) : [];
     comment.repliesLoaded = comment.replyCount > 0 && comment.replies.length >= comment.replyCount;
     return comment;
   }

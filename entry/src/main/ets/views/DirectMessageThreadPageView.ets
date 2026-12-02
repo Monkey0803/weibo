@@ -1,3 +1,7 @@
+import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
+import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
+import { ListItemKeys } from '../service/ListItemKeys';
+import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { DirectMessage, DirectMessageRouteParam } from '../model/DirectMessageModels';
 import { LoadState, Result } from '../model/WeiboModels';
@@ -59,6 +63,14 @@ export struct DirectMessageThreadPageView {
     if (!this.active || generation !== this.generation) {
       return;
     }
+    if (presentUnknownWrite(this.getUIContext(), result,
+      (): boolean => this.active && generation === this.generation,
+      (operation: WeiboWriteOperation, _snapshot: WriteVerificationSnapshot): void => {
+        if (operation.kind === 'message' && operation.target === this.routeParam.userId &&
+          operation.content === this.viewModel.draft.trim()) { this.viewModel.draft = ''; }
+      })) {
+      return;
+    }
     if (result.success) {
       directMessageListViewModel.refresh();
       this.scrollToBottom(true, generation);
@@ -78,7 +90,8 @@ export struct DirectMessageThreadPageView {
   }
 
   @Builder
-  private messageBubble(item: DirectMessage) {
+  private messageBubble(item: DirectMessage | undefined) {
+    if (item !== undefined) {
     ListItem() {
       Row() {
         if (item.outgoing) {
@@ -104,6 +117,7 @@ export struct DirectMessageThreadPageView {
       }
       .width('100%').padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
         bottom: $r('app.float.space_8') })
+    }
     }
   }
 
@@ -151,9 +165,14 @@ export struct DirectMessageThreadPageView {
             .fontColor($r('app.color.hm_text_secondary')).padding($r('app.float.space_20'))
         }
       }
-      ForEach(this.viewModel.items, (item: DirectMessage) => {
-        this.messageBubble(item)
-      }, (item: DirectMessage): string => item.id)
+      Repeat<string>(ListItemKeys.messages(this.viewModel.items))
+        .each((item: RepeatItem<string>) => {
+          if (ListItemKeys.messageAtKey(this.viewModel.items, item.index, item.item) !== undefined) {
+            this.messageBubble(ListItemKeys.messageAtKey(this.viewModel.items, item.index, item.item))
+          }
+        })
+        .key((key: string): string => key)
+        .virtualScroll({ reusable: false })
       ListItem() { Row().height($r('app.float.space_8')) }
     }
     .width('100%').layoutWeight(1).edgeEffect(EdgeEffect.Spring)
@@ -166,7 +185,9 @@ export struct DirectMessageThreadPageView {
         .onChange((value: string): void => { this.viewModel.draft = value; })
         .fontSize($r('app.float.type_body_size'))
         .placeholderFont({ size: $r('app.float.type_secondary_size') })
-        .constraintSize({ minHeight: $r('app.float.input_min_height') })
+        .padding({ top: $r('app.float.space_8'), bottom: $r('app.float.space_8'),
+          left: $r('app.float.space_12'), right: $r('app.float.space_12') })
+        .constraintSize({ minHeight: appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_8')) })
         .borderRadius($r('app.float.radius_control'))
         .maxLength(1000).layoutWeight(1)
         .enabled(!this.viewModel.sending)

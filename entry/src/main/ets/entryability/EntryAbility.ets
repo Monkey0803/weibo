@@ -1,3 +1,4 @@
+import { weiboHttpClient } from '../service/WeiboHttpClient';
 import { videoProgress } from '../service/VideoProgressService';
 import { VideoProgressPreferencesStorage } from '../service/VideoProgressPreferencesStorage';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
@@ -31,6 +32,8 @@ export default class EntryAbility extends UIAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    const resources = this.context.resourceManager;
+    weiboHttpClient.setRateLimitMessageProvider((): string => resources.getStringByNameSync('error_rate_limited'));
     videoProgress.initialize(new VideoProgressPreferencesStorage(this.context));
     appTypographyMetrics.fontScale = this.context.config.fontSizeScale ?? 1;
     // 主题由设置页控制；这里先跟随系统，恢复订阅后由 ThemeController 覆盖。

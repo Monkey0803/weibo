@@ -1,3 +1,5 @@
+import { RateLimitPolicy } from './RateLimitPolicy';
+import { MediaUrlPolicy } from './MediaUrlPolicy';
 import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -38,20 +40,46 @@ class SessionCredentials {
 
 export class WeiboHttpClient {
   private requestSequence: number = 0;
+  private rateLimit: RateLimitPolicy = new RateLimitPolicy();
+  private rateLimitMessage: () => string = (): string => '';
+
+  setRateLimitMessageProvider(provider: () => string): void { this.rateLimitMessage = provider; }
+
+  private limited(): Result<string> | undefined {
+    const wait: number = this.rateLimit.remaining(Date.now());
+    return wait > 0 ? Result.fail<string>(this.rateLimitMessage(), false, ApiFailureKind.RATE_LIMITED,
+      429, '', wait) : undefined;
+  }
 
   async get(url: string, refererOverride: string = ''): Promise<Result<string>> {
+    const limited: Result<string> | undefined = this.limited();
+    if (limited !== undefined) { return limited; }
     return this.request(url, http.RequestMethod.GET, '', refererOverride);
   }
 
   async post(url: string, body: string, refererOverride: string = ''): Promise<Result<string>> {
+    const limited: Result<string> | undefined = this.limited();
+    if (limited !== undefined) { return limited; }
+    if (!WeiboSession.writesAllowed()) {
+      return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
+    }
     return this.request(url, http.RequestMethod.POST, body, refererOverride);
   }
 
   async postMobilePicture(bytes: ArrayBuffer, fileName: string, contentType: string): Promise<Result<string>> {
+    const limited: Result<string> | undefined = this.limited();
+    if (limited !== undefined) { return limited; }
+    if (!WeiboSession.writesAllowed()) {
+      return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
+    }
     const url: string = WeiboSession.MOBILE_ORIGIN + '/api/statuses/uploadPic';
     const requestId: number = ++this.requestSequence;
-    const request: http.HttpRequest = http.createHttp();
+    const generation: number = WeiboSession.generation();
     const credentials: SessionCredentials = await this.credentials(url, http.RequestMethod.POST);
+    if (generation !== WeiboSession.generation() || !WeiboSession.writesAllowed()) {
+      return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
+    }
+    const request: http.HttpRequest = http.createHttp();
     const formData: http.MultiFormData[] = [
       { name: 'type', contentType: 'text/plain', data: 'json' },
       { name: '_spr', contentType: 'text/plain', data: 'screen:412x915' },
@@ -100,11 +128,20 @@ export class WeiboHttpClient {
   }
 
   async postDesktopPicture(bytes: ArrayBuffer, contentType: string): Promise<Result<string>> {
+    const limited: Result<string> | undefined = this.limited();
+    if (limited !== undefined) { return limited; }
+    if (!WeiboSession.writesAllowed()) {
+      return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
+    }
     const url: string = 'https://picupload.weibo.com/interface/pic_upload.php' +
       '?app=miniblog&data=1&s=json&pri=null&file_source=1&mime=' + encodeURIComponent(contentType);
     const requestId: number = ++this.requestSequence;
-    const request: http.HttpRequest = http.createHttp();
+    const generation: number = WeiboSession.generation();
     const credentials: SessionCredentials = await this.credentials(url, http.RequestMethod.POST);
+    if (generation !== WeiboSession.generation() || !WeiboSession.writesAllowed()) {
+      return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
+    }
+    const request: http.HttpRequest = http.createHttp();
     const options: http.HttpRequestOptions = {
       method: http.RequestMethod.POST,
       usingProtocol: http.HttpProtocol.HTTP1_1,
@@ -141,8 +178,13 @@ export class WeiboHttpClient {
   private async request(url: string, method: http.RequestMethod, body: string,
     refererOverride: string): Promise<Result<string>> {
     const requestId: number = ++this.requestSequence;
-    const request: http.HttpRequest = http.createHttp();
+    const generation: number = WeiboSession.generation();
     const credentials: SessionCredentials = await this.credentials(url, method);
+    if (generation !== WeiboSession.generation() ||
+      method === http.RequestMethod.POST && !WeiboSession.writesAllowed()) {
+      return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
+    }
+    const request: http.HttpRequest = http.createHttp();
     const requestBody: string = method === http.RequestMethod.POST && url.startsWith(WeiboSession.MOBILE_ORIGIN) ?
       WeiboRequestPolicy.withCsrf(body, credentials.csrf) : body;
     const endpoint: string = this.safeEndpoint(url);
@@ -165,6 +207,13 @@ export class WeiboHttpClient {
 
   private responseResult(requestId: number, response: http.HttpResponse): Result<string> {
     const content: string = response.result as string;
+    const api: ApiFailureInfo = this.apiFailure(content);
+    if (RateLimitPolicy.isLimited(response.responseCode, api.message)) {
+      const wait: number = this.rateLimit.observe(response.responseCode, api.message,
+        MediaUrlPolicy.header(response.header, 'retry-after'), Date.now());
+      return Result.fail<string>(this.rateLimitMessage() || api.message, false, ApiFailureKind.RATE_LIMITED,
+        response.responseCode, '', wait);
+    }
     return this.contentResult(requestId, response.responseCode, content);
   }
 
@@ -292,6 +341,7 @@ export class WeiboHttpClient {
   }
 
   private async credentials(url: string, method: http.RequestMethod): Promise<SessionCredentials> {
+    const generation: number = WeiboSession.generation();
     let cookie: string = await WeiboSession.cookieFor(url);
     let csrf: string = this.csrfFromCookie(cookie);
     if (csrf.length === 0) {
@@ -317,7 +367,7 @@ export class WeiboHttpClient {
     } catch (error) {
       csrf = rawToken;
     }
-    await WeiboSession.storeCsrfCookie(rawToken);
+    await WeiboSession.storeCsrfCookie(rawToken, generation);
     return new SessionCredentials(cookie, csrf);
   }
 
@@ -377,7 +427,7 @@ export class WeiboHttpClient {
       if (message.includes('登录') || lowered.includes('login') || lowered.includes('token')) {
         return new ApiFailureInfo(ApiFailureKind.AUTH_EXPIRED, message);
       }
-      hilog.warn(DOMAIN, TAG, 'api rejected request: message=%{public}s', message);
+      hilog.warn(DOMAIN, TAG, 'api rejected request');
       return new ApiFailureInfo(ApiFailureKind.API_REJECTED, message);
     } catch (error) {
       return new ApiFailureInfo();

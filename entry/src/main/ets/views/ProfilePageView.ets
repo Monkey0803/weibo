@@ -14,6 +14,8 @@ import { ListItemKeys } from '../service/ListItemKeys';
 export struct ProfilePageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Param routeParam: UserRouteParam = new UserRouteParam('', '');
+  aboutToDisappear(): void { this.viewModel.invalidate(); }
+
   private viewModel: ProfileViewModel = new ProfileViewModel();
   @Local viewportHeightVp: number = 0;
 

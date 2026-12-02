@@ -33,6 +33,17 @@ export class AdaptiveLayoutMetrics {
     return windowHeightVp > 0 ? windowHeightVp * AdaptiveLayoutMetrics.DIALOG_MAX_HEIGHT_RATIO : undefined;
   }
 
+  static attachmentGridHeight(count: number, columns: number, tileHeight: number, gap: number): number {
+    if (count <= 0 || columns <= 0) { return 0; }
+    const rows: number = Math.ceil(count / columns);
+    return rows * tileHeight + Math.max(0, rows - 1) * gap;
+  }
+
+  /** 空间不够时由外层 Scroll 承担溢出，输入区不再被附件挤成一条缝。 */
+  static editorHeight(viewport: number, attachmentHeight: number, gap: number, minimum: number): number {
+    return Math.max(minimum, viewport - attachmentHeight - (attachmentHeight > 0 ? gap : 0));
+  }
+
   private static capHeight(baseHeightVp: number, windowHeightVp: number, maxRatio: number): number {
     if (windowHeightVp <= 0) {
       return baseHeightVp;

@@ -1,3 +1,6 @@
+import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
+import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
+import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import {
@@ -227,6 +230,12 @@ export struct WeiboPostCard {
       return;
     }
     const result: Result<boolean> = await postInteractionViewModel.toggleLike(this.post);
+    if (presentUnknownWrite(this.getUIContext(), result, (): boolean => true,
+      (operation: WeiboWriteOperation, snapshot: WriteVerificationSnapshot): void => {
+        if (operation.target === this.post.id) { postInteractionViewModel.syncVerified(this.post, snapshot); }
+      })) {
+      return;
+    }
     if (!result.success) {
       if (result.authRequired) {
         notificationService.showError(this.getUIContext(), $r('app.string.error_login_expired'));
@@ -244,7 +253,16 @@ export struct WeiboPostCard {
     if (!this.requireLogin()) {
       return;
     }
-    if (await postInteractionViewModel.repost(this.post, content)) {
+    const result: Result<boolean> = await postInteractionViewModel.repostResult(this.post, content);
+    if (presentUnknownWrite(this.getUIContext(), result, (): boolean => true,
+      (operation: WeiboWriteOperation, snapshot: WriteVerificationSnapshot): void => {
+        if (operation.target === this.post.id) { postInteractionViewModel.syncVerified(this.post, snapshot); }
+        if (operation.kind === 'repost' && operation.target === this.post.id &&
+          operation.content === this.repostText.trim()) { this.repostText = ''; this.repostEditorVisible = false; }
+      })) {
+      return;
+    }
+    if (result.success) {
       this.repostText = '';
       this.repostEditorVisible = false;
       notificationService.showSuccess(this.getUIContext(), $r('app.string.repost_sent'));
@@ -258,6 +276,12 @@ export struct WeiboPostCard {
       return;
     }
     const result: Result<boolean> = await postInteractionViewModel.toggleFavorite(this.post);
+    if (presentUnknownWrite(this.getUIContext(), result, (): boolean => true,
+      (operation: WeiboWriteOperation, snapshot: WriteVerificationSnapshot): void => {
+        if (operation.target === this.post.id) { postInteractionViewModel.syncVerified(this.post, snapshot); }
+      })) {
+      return;
+    }
     if (result.success) {
       notificationService.showSuccess(this.getUIContext(), postInteractionViewModel.favorited(this.post) ?
         $r('app.string.favorite_success') : $r('app.string.unfavorite_success'));
@@ -277,6 +301,12 @@ export struct WeiboPostCard {
 
   private async deletePost(): Promise<void> {
     const result: Result<boolean> = await postInteractionViewModel.deletePost(this.post);
+    if (presentUnknownWrite(this.getUIContext(), result, (): boolean => true,
+      (operation: WeiboWriteOperation, snapshot: WriteVerificationSnapshot): void => {
+        if (operation.target === this.post.id) { postInteractionViewModel.syncVerified(this.post, snapshot); }
+      })) {
+      return;
+    }
     if (result.success) {
       notificationService.showSuccess(this.getUIContext(), $r('app.string.delete_post_success'));
     } else {
@@ -508,7 +538,11 @@ export struct WeiboPostCard {
           TextArea({ text: this.repostText, placeholder: $r('app.string.repost_hint') })
             .onChange((value: string) => this.repostText = value)
             .maxLines(4, { overflowMode: MaxLinesMode.SCROLL })
-            .padding({ right: $r('app.float.control_min_height') })
+            .fontSize($r('app.float.type_body_size')).lineHeight($r('app.float.type_body_line_height'))
+            .placeholderFont({ size: $r('app.float.type_secondary_size') })
+            .padding({ left: $r('app.float.space_12'), right: $r('app.float.control_min_height'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+            .constraintSize({ minHeight: appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_8')) })
             .width('100%')
             .backgroundColor($r('app.color.hm_search_background'))
             .borderRadius($r('app.float.radius_media'))

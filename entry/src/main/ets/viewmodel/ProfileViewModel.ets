@@ -1,6 +1,24 @@
-import { LoadState, PageResult, Result, WeiboPost, WeiboUser } from '../model/WeiboModels';
+import { WriteVerificationSnapshot } from '../service/WriteOperationGuard';
+import { WeiboSession } from '../service/WeiboSession';
+import { ApiFailureKind, LoadState, PageResult, Result, WeiboPost, WeiboUser } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { PostTimelineSorter } from '../service/PostTimelineSorter';
+
+/** 微博会把“用户没有公开内容”包装成 API_REJECTED；个人主页应把它展示为空列表。 */
+export function isProfilePostPageEmpty(result: Result<PageResult<WeiboPost>>): boolean {
+  if (result.failureKind !== ApiFailureKind.API_REJECTED || result.authRequired || result.statusCode >= 400) {
+    return false;
+  }
+  const message: string = result.message.trim().toLowerCase().replace(/[。.!！]+$/, '');
+  return ['这里还没有内容', '暂无内容', '暂无数据', '没有数据', '暂无微博', '没有微博',
+    'no content', 'no data'].includes(message);
+}
+
+export interface ProfileRepository {
+  profile(userId: string): Promise<Result<WeiboUser>>;
+  userPosts(userId: string, page: number): Promise<Result<PageResult<WeiboPost>>>;
+  follow(userId: string, following: boolean): Promise<Result<boolean>>;
+}
 
 @ObservedV2
 export class ProfileViewModel {
@@ -16,26 +34,43 @@ export class ProfileViewModel {
   @Trace loadMoreErrorMessage: string = '';
   @Trace loadMoreFailed: boolean = false;
   @Trace followPending: boolean = false;
+  private readonly repository: ProfileRepository;
+
+  constructor(repository: ProfileRepository = weiboRepository) { this.repository = repository; }
+
   private userId: string = '';
   private page: number = 1;
+  private requestSequence: number = 0;
 
   async load(userId: string): Promise<void> {
+    const sequence: number = ++this.requestSequence;
+    const generation: number = WeiboSession.generation();
+    this.userId = userId;
+    this.followPending = false;
+    this.page = 1;
+    this.hasMore = false;
+    this.loadingMore = false;
+    this.loadMoreErrorMessage = '';
+    this.loadMoreFailed = false;
     if (userId.length === 0) {
       this.state = LoadState.EMPTY;
       this.profileState = LoadState.EMPTY;
       this.postsState = LoadState.EMPTY;
       return;
     }
-    this.userId = userId;
     this.state = LoadState.LOADING;
     this.profileState = LoadState.LOADING;
     this.postsState = LoadState.LOADING;
     this.errorMessage = '';
     this.postsErrorMessage = '';
-    this.loadMoreErrorMessage = '';
-    this.loadMoreFailed = false;
-    const profile: Result<WeiboUser> = await weiboRepository.profile(userId);
-    const posts: Result<PageResult<WeiboPost>> = await weiboRepository.userPosts(userId, 1);
+    const profile: Result<WeiboUser> = await this.repository.profile(userId);
+    if (sequence !== this.requestSequence || userId !== this.userId || generation !== WeiboSession.generation()) {
+      return;
+    }
+    const posts: Result<PageResult<WeiboPost>> = await this.repository.userPosts(userId, 1);
+    if (sequence !== this.requestSequence || userId !== this.userId || generation !== WeiboSession.generation()) {
+      return;
+    }
     if (profile.success && profile.data) {
       this.user = profile.data;
       this.profileState = LoadState.READY;
@@ -43,16 +78,22 @@ export class ProfileViewModel {
       this.errorMessage = profile.message;
       this.profileState = LoadState.ERROR;
     }
+    const postsEmpty: boolean = isProfilePostPageEmpty(posts);
     if (posts.success && posts.data) {
       this.posts = PostTimelineSorter.newestFirst(posts.data.items);
       this.page = 1;
       this.hasMore = posts.data.hasMore;
       this.postsState = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
+    } else if (postsEmpty) {
+      this.posts = [];
+      this.page = 1;
+      this.hasMore = false;
+      this.postsState = LoadState.EMPTY;
     } else {
       this.postsErrorMessage = posts.message;
       this.postsState = LoadState.ERROR;
     }
-    if (profile.success || posts.success) {
+    if (profile.success || posts.success || postsEmpty) {
       this.state = LoadState.READY;
     } else {
       this.errorMessage = profile.message.length > 0 ? profile.message : posts.message;
@@ -65,19 +106,27 @@ export class ProfileViewModel {
   }
 
   async loadMore(): Promise<void> {
-    if (this.loadingMore || !this.hasMore || this.userId.length === 0) {
+    if (this.postsState !== LoadState.READY || this.loadingMore || !this.hasMore || this.userId.length === 0) {
       return;
     }
+    const sequence: number = this.requestSequence;
+    const generation: number = WeiboSession.generation();
+    const userId: string = this.userId;
     this.loadingMore = true;
     this.loadMoreErrorMessage = '';
     this.loadMoreFailed = false;
     const nextPage: number = this.page + 1;
-    const result: Result<PageResult<WeiboPost>> = await weiboRepository.userPosts(this.userId, nextPage);
+    const result: Result<PageResult<WeiboPost>> = await this.repository.userPosts(userId, nextPage);
+    if (sequence !== this.requestSequence || userId !== this.userId || generation !== WeiboSession.generation()) {
+      return;
+    }
     if (result.success && result.data) {
       this.posts = PostTimelineSorter.mergeNewestFirst(this.posts, result.data.items);
       this.page = nextPage;
       this.hasMore = result.data.hasMore;
       this.postsState = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
+    } else if (isProfilePostPageEmpty(result)) {
+      this.hasMore = false;
     } else {
       this.loadMoreFailed = true;
       this.loadMoreErrorMessage = result.message;
@@ -85,25 +134,47 @@ export class ProfileViewModel {
     this.loadingMore = false;
   }
 
+  syncVerified(userId: string, snapshot: WriteVerificationSnapshot): void {
+    if (this.user.id !== userId) { return; }
+    if (snapshot.following !== undefined) { this.user.following = snapshot.following; }
+    if (snapshot.followersCount !== undefined) { this.user.followersCount = snapshot.followersCount; }
+  }
+
   async toggleFollow(): Promise<Result<boolean>> {
     if (this.followPending || this.user.id.length === 0) {
       return Result.fail<boolean>('');
     }
+    const requestUser: WeiboUser = this.user;
+    const requestSequence: number = this.requestSequence;
     this.followPending = true;
     try {
-      const wasFollowing: boolean = this.user.following;
-      const result: Result<boolean> = await weiboRepository.follow(this.user.id, wasFollowing);
+      const target: WeiboUser = this.user;
+      const sequence: number = this.requestSequence;
+      const generation: number = WeiboSession.generation();
+      const wasFollowing: boolean = target.following;
+      const result: Result<boolean> = await this.repository.follow(target.id, wasFollowing);
+      if (target !== this.user || sequence !== this.requestSequence || generation !== WeiboSession.generation()) {
+        return Result.fail<boolean>('', true, ApiFailureKind.AUTH_EXPIRED);
+      }
       if (result.success) {
         this.user.following = !wasFollowing;
         this.user.followersCount = Math.max(0, this.user.followersCount + (wasFollowing ? -1 : 1));
       }
       return result;
     } finally {
-      this.followPending = false;
+      if (this.user === requestUser && requestSequence === this.requestSequence) { this.followPending = false; }
     }
   }
 
+  invalidate(): void {
+    this.requestSequence++;
+    this.followPending = false;
+    this.loadingMore = false;
+  }
+
   clear(): void {
+    this.requestSequence += 1;
+    this.followPending = false;
     this.userId = '';
     this.user = new WeiboUser();
     this.posts = [];
@@ -116,6 +187,7 @@ export class ProfileViewModel {
     this.postsErrorMessage = '';
     this.loadMoreErrorMessage = '';
     this.loadMoreFailed = false;
+    this.loadingMore = false;
   }
 
 }

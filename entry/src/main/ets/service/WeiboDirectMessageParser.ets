@@ -1,3 +1,5 @@
+import { WeiboJson } from './WeiboJson';
+import { MediaUrlPolicy } from './MediaUrlPolicy';
 import {
   DirectMessage,
   DirectMessageConversation,
@@ -62,7 +64,7 @@ interface DirectMessageApiEnvelope extends DirectMessageApiItem {
 
 export class WeiboDirectMessageParser {
   static parseConversations(content: string): DirectMessageConversationPage {
-    const root: DirectMessageApiEnvelope = JSON.parse(content) as DirectMessageApiEnvelope;
+    const root: DirectMessageApiEnvelope = WeiboJson.parse<DirectMessageApiEnvelope>(content);
     const contacts: DirectMessageApiContact[] | undefined = root.contacts ??
       WeiboDirectMessageParser.dataObject(root)?.contacts;
     if (contacts === undefined) {
@@ -83,7 +85,7 @@ export class WeiboDirectMessageParser {
 
   static parseMessages(content: string, currentUserId: string,
     pageSize: number = DirectMessageRequestPolicy.PAGE_SIZE): DirectMessagePage {
-    const root: DirectMessageApiEnvelope = JSON.parse(content) as DirectMessageApiEnvelope;
+    const root: DirectMessageApiEnvelope = WeiboJson.parse<DirectMessageApiEnvelope>(content);
     const sources: DirectMessageApiItem[] | undefined = root.direct_messages ??
       WeiboDirectMessageParser.dataObject(root)?.direct_messages;
     if (sources === undefined) {
@@ -107,7 +109,7 @@ export class WeiboDirectMessageParser {
   }
 
   static parseSent(content: string, currentUserId: string): DirectMessage {
-    const root: DirectMessageApiEnvelope = JSON.parse(content) as DirectMessageApiEnvelope;
+    const root: DirectMessageApiEnvelope = WeiboJson.parse<DirectMessageApiEnvelope>(content);
     const data: DirectMessageApiData | undefined = WeiboDirectMessageParser.dataObject(root);
     const source: DirectMessageApiItem = root.direct_message ?? data?.direct_message ??
       WeiboDirectMessageParser.dataItem(root) ?? root;
@@ -158,7 +160,7 @@ export class WeiboDirectMessageParser {
     }
     result.id = WeiboDirectMessageParser.scalar(source.idstr ?? source.id);
     result.name = source.screen_name ?? source.name ?? '';
-    result.avatarUrl = source.avatar_hd ?? source.avatar_large ?? source.profile_image_url ?? '';
+    result.avatarUrl = MediaUrlPolicy.https(source.avatar_hd ?? source.avatar_large ?? source.profile_image_url ?? '');
     return result;
   }
 
@@ -188,6 +190,6 @@ export class WeiboDirectMessageParser {
   }
 
   private static scalar(value: number | string | undefined): string {
-    return value === undefined ? '' : value.toString();
+    return WeiboJson.id(value);
   }
 }

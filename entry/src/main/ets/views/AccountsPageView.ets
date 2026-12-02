@@ -40,10 +40,10 @@ export struct AccountsPageView {
       await profileTabViewModel.load(authViewModel.userId);
       notificationService.showSuccess(this.getUIContext(), $r('app.string.account_switch_success'));
     } else if (authViewModel.state === LoadState.ERROR) {
-      notificationService.showError(this.getUIContext(), authViewModel.errorMessage);
+      notificationService.showError(this.getUIContext(), authViewModel.errorMessage.length > 0 ?
+        authViewModel.errorMessage : $r('app.string.account_switch_failed'));
     } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.account_session_expired'));
-      await this.addAccount();
+      notificationService.showError(this.getUIContext(), $r('app.string.account_switch_failed'));
     }
   }
 
@@ -52,7 +52,12 @@ export struct AccountsPageView {
       return;
     }
     this.busyUserId = account.userId;
-    await authViewModel.removeAccount(account.userId);
+    const removed: boolean = await authViewModel.removeAccount(account.userId);
+    if (!removed) {
+      this.busyUserId = '';
+      notificationService.showError(this.getUIContext(), $r('app.string.logout_failed'));
+      return;
+    }
     this.busyUserId = '';
     if (account.active) {
       this.clearSessionContent();

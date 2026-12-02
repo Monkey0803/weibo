@@ -1,0 +1,43 @@
+# 微澜当前实现与验收索引
+
+更新：2026-12-02。本页根据当前工作区源码核对，包含尚未提交的 P1/P2 与布局修复。**已实现表示有代码路径，不等于真实接口、真机或公开发布验收已完成。** 后续源码变化时同步本页；具体测试数字与环境保存在各次验证记录中。
+
+## 文档分工
+
+- [AGENTS.md](../AGENTS.md)：强制约束、开发流程、交付要求。
+- [AGENT.md](../AGENT.md)：实现导航、操作入口、平台参考。
+- 本页：当前能力、实际工程结构和验收索引，集中维护当前状态。
+- [PRD.md](PRD.md)、[TECH_DESIGN.md](TECH_DESIGN.md)：2026-11-25 历史首版规划；保留原始范围和候选设计，不作为当前功能限制或已验收证明。
+- [UI_SPEC.md](UI_SPEC.md)：视觉规则；[UI_ACCEPTANCE.md](UI_ACCEPTANCE.md)：按版本与环境分开的原生验收记录。
+
+## 当前能力与验证边界
+
+| 能力 | 当前实现入口 | 验证入口与剩余边界 |
+| --- | --- | --- |
+| 官方网页登录、会话探测、账号切换/退出 | [LoginPageView](../entry/src/main/ets/views/LoginPageView.ets)、[AuthViewModel](../entry/src/main/ets/viewmodel/AuthViewModel.ets)、[AccountManager](../entry/src/main/ets/service/AccountManager.ets) | [P1 记录](P1_FIX_VERIFICATION.md)：会话代次、串行转换及失败保护有回归；不表示所有网页登录方式、账号权限与风控均已真机通过。 |
+| 关注/热门时间线、热搜、分类搜索 | [WeiboRepository](../entry/src/main/ets/service/WeiboRepository.ets)、[WeiboRequestPolicy](../entry/src/main/ets/service/WeiboRequestPolicy.ets)、[FeedViewModel](../entry/src/main/ets/viewmodel/FeedViewModel.ets) | [2026-11-30 接口记录](P0_P2_IMPLEMENTATION.md)包含部分真实读取验收；历史成功不保证当前网络/账号环境仍可用。 |
+| 微博详情、评论分页及楼中楼、用户资料与微博、关注/粉丝列表 | [WeiboParser](../entry/src/main/ets/service/WeiboParser.ets)、[DetailViewModel](../entry/src/main/ets/viewmodel/DetailViewModel.ets)、[ProfileViewModel](../entry/src/main/ets/viewmodel/ProfileViewModel.ets) | [P2 记录](P2_FIX_VERIFICATION.md)覆盖字符串 ID、深度、缺失字段、分页及异步写回；真实接口字段变化仍需单独联调。 |
+| 评论、点赞、关注、收藏、转发、删除 | [WeiboRepository](../entry/src/main/ets/service/WeiboRepository.ets)、[PostInteractionViewModel](../entry/src/main/ets/viewmodel/PostInteractionViewModel.ets) | [P1](P1_FIX_VERIFICATION.md)/[P2](P2_FIX_VERIFICATION.md)覆盖并发、会话及结果待核实；2026-11-30 的部分关注/收藏写操作记录是历史证据，不能扩展为所有真实写操作都已验收。 |
+| 纯文字、纯图片及最多九图发布 | [ComposeViewModel](../entry/src/main/ets/viewmodel/ComposeViewModel.ets)、[ComposePageView](../entry/src/main/ets/views/ComposePageView.ets) | [发布布局记录](COMPOSE_LAYOUT_VERIFICATION.md)覆盖原生九图/大字体/键盘/滚动，使用合成数据；真实相册、真机及真实发布/删除闭环未由该记录证明。视频发布没有实现路径，不列为当前能力。 |
+| 通知列表、未读数与目标微博导航 | [NotificationCenterViewModel](../entry/src/main/ets/viewmodel/NotificationCenterViewModel.ets)、[NotificationPostViewModel](../entry/src/main/ets/viewmodel/NotificationPostViewModel.ets) | 已有分类、解析与过期导航保护；[P2](P2_FIX_VERIFICATION.md)不代替完整真实通知链路验收。 |
+| 私信会话、历史分页、发送入口 | [DirectMessageThreadViewModel](../entry/src/main/ets/viewmodel/DirectMessageThreadViewModel.ets)、[DirectMessageThreadPageView](../entry/src/main/ets/views/DirectMessageThreadPageView.ets) | [P2](P2_FIX_VERIFICATION.md)含合成长列表虚拟化检查；[布局记录](COMPOSE_LAYOUT_VERIFICATION.md)含输入区检查，真实收发及历史插入滚动锚点未由这些记录证明。 |
+| 图片预览、动图、媒体保存 | [PreviewImageCache](../entry/src/main/ets/service/PreviewImageCache.ets)、[AnimatedImageService](../entry/src/main/ets/service/AnimatedImageService.ets)、[MediaActionService](../entry/src/main/ets/service/MediaActionService.ets) | 共用 HTTPS 与逐跳凭据策略；[P2](P2_FIX_VERIFICATION.md)使用可控传输回归，不证明真实 CDN、相册保存或所有格式均可用。媒体保存不等同于完整离线内容库。 |
+| 视频播放、单实例协调、跨入口进度与本地恢复 | [AppVideoPlayer](../entry/src/main/ets/common/components/AppVideoPlayer.ets)、[VIDEO_PROGRESS.md](VIDEO_PROGRESS.md) | 以 [UI_ACCEPTANCE.md](UI_ACCEPTANCE.md)中的分版本真机/模拟器记录为准。当前封装 ArkUI Video/VideoController，历史 AVPlayer 规划不代表实际实现。 |
+| 深浅色、大字体、响应式和平台材质适配 | [UI_SPEC.md](UI_SPEC.md)、[MaterialController](../entry/src/main/ets/service/MaterialController.ets) | 静态检查、模拟器与真机证据分别看 [UI_ACCEPTANCE.md](UI_ACCEPTANCE.md)；模拟器不能证明设备专属材质、防窥或握姿能力。 |
+
+## 当前工程和数据边界
+
+- 工程使用 entry Stage 模块、ArkTS/ArkUI V2 和 MVVM，实际目录为 `pages/views/viewmodel/service/model/common`，并非历史方案中尚未落地的多 Repository 分包。[WeiboRepository](../entry/src/main/ets/service/WeiboRepository.ets)集中业务接口，[WeiboHttpClient](../entry/src/main/ets/service/WeiboHttpClient.ets)集中传输、错误分类和冷却策略。
+- 当前目标 SDK 为 26.0.0，最低兼容为 6.1.0(23)，真值见根 [build-profile.json5](../build-profile.json5)。本机签名由被忽略的本地配置注入，不在本文复制路径、密钥或密码；入口见 [AGENT.md](../AGENT.md#构建--运行)。
+- 登录使用官方网页，应用不采集密码/验证码；当前 ArkWeb 会话由 [WeiboSession](../entry/src/main/ets/service/WeiboSession.ets)管理。多账号 Cookie 快照由 [SecureAccountVault](../entry/src/main/ets/service/SecureAccountVault.ets)通过 HUKS 密钥与 AES-GCM 加密后存入 Preferences；这与“原始 Cookie 不进入普通明文 Preferences”的规则一致，也已经超出历史首版的纯内存方案。
+- ID 在 JSON 数字转换前由 [WeiboJson](../entry/src/main/ets/service/WeiboJson.ets)保留为字符串。详情关键字段校验、嵌套限制、限流类型和写操作待核实流程已存在；不对可能产生重复副作用的写操作自动重试。传输细节以实际策略和对应测试为准，历史候选接口表不再当作当前端点清单。
+- [MediaUrlPolicy](../entry/src/main/ets/service/MediaUrlPolicy.ets)与 [SecureMediaTransport](../entry/src/main/ets/service/SecureMediaTransport.ets)约束 HTTPS 和逐跳凭据；缓存采用各自容量与清理策略。视频进度存在本地持久化，不能再用“没有持久化内容”笼统描述整个应用。
+
+## 验证记录怎么读
+
+[P0_P2_IMPLEMENTATION.md](P0_P2_IMPLEMENTATION.md)的 P0/P1/P2 是当时的功能实施优先级，与本轮 AGENTS 合规问题的 P1/P2/P3 分级不同。[P1_FIX_VERIFICATION.md](P1_FIX_VERIFICATION.md)、[P2_FIX_VERIFICATION.md](P2_FIX_VERIFICATION.md)、[COMPOSE_LAYOUT_VERIFICATION.md](COMPOSE_LAYOUT_VERIFICATION.md)记录不同修复快照，不能互相代替。
+
+本页不维护一个会随每次测试变化的“全项目全部验收通过”标签。当前设备是否连接、接口是否可用，应在需要运行或联调时重新确认，不能把历史“未连接”或“已成功”当成当前环境。P3 的代码及文档验证见 [P3_FIX_VERIFICATION.md](P3_FIX_VERIFICATION.md)。
+
+
+复查发现的五项 P2 已补充退出回执清理、搜索账号失效、核实完成与状态同步、动图取消/有界队列、通知筛选导航失效；同类 Picker 迟到附件也增加清理。最新源码/原生测试/视觉及未验边界见 [P2_FOLLOWUP_FIX_VERIFICATION.md](P2_FOLLOWUP_FIX_VERIFICATION.md)。

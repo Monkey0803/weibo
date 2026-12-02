@@ -1,3 +1,9 @@
+import { WeiboSession } from '../service/WeiboSession';
+import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
+import { KeyboardAvoidMode } from '@kit.ArkUI';
+import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
+import { AdaptiveLayoutMetrics } from '../service/AdaptiveLayoutMetrics';
+import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { common } from '@kit.AbilityKit';
 import {
@@ -76,31 +82,73 @@ struct ComposeMediaThumbnail {
 export struct ComposePageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
   private viewModel: ComposeViewModel = new ComposeViewModel();
+  private active: boolean = false;
+  @Local picking: boolean = false;
+  private pickerGeneration: number = 0;
+  @Local editorViewportHeight: number = 0;
+  private previousKeyboardMode: KeyboardAvoidMode | undefined = undefined;
+
+  aboutToAppear(): void {
+    this.active = true;
+    this.pickerGeneration++;
+    this.previousKeyboardMode = this.getUIContext().getKeyboardAvoidMode();
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+  }
 
   private hostContext(): common.UIAbilityContext {
     return this.getUIContext().getHostContext() as common.UIAbilityContext;
   }
 
   private async pickImages(): Promise<void> {
-    const result: ComposeMediaPickResult = await composeMediaService.pickImages(
-      this.hostContext(), this.viewModel.remainingImageCount());
-    this.viewModel.addAttachments(result.attachments);
-    if (result.failedCount > 0) {
-      notificationService.showError(this.getUIContext(), $r('app.string.media_pick_failed'));
+    if (!this.active || this.picking) { return; }
+    const sequence: number = this.pickerGeneration;
+    const session: number = WeiboSession.generation();
+    this.picking = true;
+    try {
+      const result: ComposeMediaPickResult = await composeMediaService.pickImages(
+        this.hostContext(), this.viewModel.remainingImageCount());
+      if (!this.active || sequence !== this.pickerGeneration || session !== WeiboSession.generation()) {
+        composeMediaService.removeAll(result.attachments);
+        return;
+      }
+      this.viewModel.addAttachments(result.attachments);
+      if (result.failedCount > 0) {
+        notificationService.showError(this.getUIContext(), $r('app.string.media_pick_failed'));
+      }
+    } finally {
+      if (sequence === this.pickerGeneration) { this.picking = false; }
     }
   }
 
   private imageGridHeight(): number {
-    return Math.ceil(this.viewModel.attachments.length / 3) * 96 +
-      Math.max(0, Math.ceil(this.viewModel.attachments.length / 3) - 1) * 4;
+    const ui = this.getUIContext();
+    const resources = this.hostContext().resourceManager;
+    const tile: number = ui.px2vp(resources.getNumber($r('app.float.compose_attachment_height').id));
+    const gap: number = ui.px2vp(resources.getNumber($r('app.float.media_grid_gap').id));
+    return AdaptiveLayoutMetrics.attachmentGridHeight(this.viewModel.attachments.length, 3, tile, gap);
   }
 
   aboutToDisappear(): void {
+    this.active = false;
+    this.pickerGeneration++;
+    this.picking = false;
+    if (this.previousKeyboardMode !== undefined &&
+      this.getUIContext().getKeyboardAvoidMode() === KeyboardAvoidMode.RESIZE) {
+      this.getUIContext().setKeyboardAvoidMode(this.previousKeyboardMode);
+    }
+    this.previousKeyboardMode = undefined;
     this.viewModel.cleanup();
   }
 
   private async send(): Promise<void> {
     const result: Result<WeiboPost> = await this.viewModel.send();
+    if (!this.active) {
+      return;
+    }
+    if (presentUnknownWrite(this.getUIContext(), result, (): boolean => this.active,
+      (operation: WeiboWriteOperation, _snapshot: WriteVerificationSnapshot): void => this.viewModel.completeVerified(operation))) {
+      return;
+    }
     if (result.success) {
       feedViewModel.refresh();
       notificationService.showSuccess(this.getUIContext(), $r('app.string.publish_success'));
@@ -116,64 +164,80 @@ export struct ComposePageView {
     }
   }
 
+  private editorHeight(): Length {
+    const minimum: Length = appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_16'), 3);
+    const context = this.getUIContext().getHostContext();
+    if (typeof minimum !== 'number' || context === undefined) { return minimum; }
+    const gap: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.space_12').id));
+    return AdaptiveLayoutMetrics.editorHeight(this.editorViewportHeight, this.imageGridHeight(), gap, minimum);
+  }
+
   build() {
     ResponsiveContent() {
       Column({ space: $r('app.float.space_12') }) {
         Row().height(safeArea.contentTopInsetVp)
-        TextArea({ text: this.viewModel.text, placeholder: $r('app.string.compose_hint') })
-          .fontSize($r('app.float.type_body_size'))
-          .lineHeight($r('app.float.type_body_line_height'))
-          .placeholderFont({ size: $r('app.float.type_secondary_size') })
-          .constraintSize({ minHeight: $r('app.float.input_min_height') })
-          .onChange((value: string) => this.viewModel.text = value)
-          .layoutWeight(1)
-          .width('100%')
-          .backgroundColor($r('app.color.hm_card_background'))
-          .borderRadius($r('app.float.radius_content_card'))
-          .padding($r('app.float.space_16'))
-          .enabled(!this.viewModel.sending)
-        if (this.viewModel.attachments.length > 0) {
-          Grid() {
-            ForEach(this.viewModel.attachments, (attachment: ComposeMediaAttachment) => {
-              GridItem() {
-                ComposeMediaThumbnail({
-                  previewUri: attachment.previewUri,
-                  uploadState: attachment.uploadState,
-                  removalEnabled: !this.viewModel.sending,
-                  onRemove: () => this.viewModel.removeAttachment(attachment.id)
-                })
+        Scroll() {
+          Column({ space: $r('app.float.space_12') }) {
+            TextArea({ text: this.viewModel.text, placeholder: $r('app.string.compose_hint') })
+              .fontSize($r('app.float.type_body_size'))
+              .lineHeight($r('app.float.type_body_line_height'))
+              .placeholderFont({ size: $r('app.float.type_secondary_size') })
+              .height(this.editorHeight())
+              .onChange((value: string) => this.viewModel.text = value)
+              .width('100%')
+              .backgroundColor($r('app.color.hm_card_background'))
+              .borderRadius($r('app.float.radius_content_card'))
+              .padding($r('app.float.space_16'))
+              .enabled(!this.viewModel.sending)
+            if (this.viewModel.attachments.length > 0) {
+              Grid() {
+                ForEach(this.viewModel.attachments, (attachment: ComposeMediaAttachment) => {
+                  GridItem() {
+                    ComposeMediaThumbnail({
+                      previewUri: attachment.previewUri,
+                      uploadState: attachment.uploadState,
+                      removalEnabled: !this.viewModel.sending,
+                      onRemove: () => this.viewModel.removeAttachment(attachment.id)
+                    })
+                  }
+                }, (attachment: ComposeMediaAttachment): string => attachment.id)
               }
-            }, (attachment: ComposeMediaAttachment): string => attachment.id)
-          }
-          .columnsTemplate('1fr 1fr 1fr')
-          .columnsGap($r('app.float.media_grid_gap'))
-          .rowsGap($r('app.float.media_grid_gap'))
-          .height(this.imageGridHeight())
-          .width('100%')
-          .scrollBar(BarState.Off)
-        }
-        Row({ space: $r('app.float.space_8') }) {
-          Button() {
-            Row({ space: $r('app.float.space_4') }) {
-              Image($r('app.media.icon_image'))
-                .width($r('app.float.icon_primary_size'))
-                .height($r('app.float.icon_primary_size'))
-                .fillColor($r('app.color.hm_brand'))
-              Text(this.viewModel.attachments.length.toString() + ' / ' +
-                ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
-                .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-                .fontColor($r('app.color.hm_text_secondary'))
+              .columnsTemplate('1fr 1fr 1fr')
+              .columnsGap($r('app.float.media_grid_gap'))
+              .rowsGap($r('app.float.media_grid_gap'))
+              .height(this.imageGridHeight())
+              .width('100%')
+              .scrollBar(BarState.Off)
             }
+          }.width('100%')
+        }
+        .width('100%').layoutWeight(1).align(Alignment.Top)
+        .onSizeChange((_oldSize: SizeOptions, newSize: SizeOptions): void => {
+          this.editorViewportHeight = Number(newSize.height);
+        })
+        Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+          Row({ space: $r('app.float.space_8') }) {
+            Button() {
+              Row({ space: $r('app.float.space_4') }) {
+                Image($r('app.media.icon_image'))
+                  .width($r('app.float.icon_primary_size'))
+                  .height($r('app.float.icon_primary_size'))
+                  .fillColor($r('app.color.hm_brand'))
+                Text(this.viewModel.attachments.length.toString() + ' / ' +
+                  ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
+                  .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
+                  .fontColor($r('app.color.hm_text_secondary'))
+              }
+            }
+            .buttonStyle(ButtonStyleMode.TEXTUAL)
+            .enabled(!this.picking && this.viewModel.canAddImages())
+            .accessibilityText($r('app.string.action_add_images'))
+            .onClick(() => this.pickImages())
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            Text(this.viewModel.text.length.toString() + ' / 2000')
+              .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
+              .fontColor($r('app.color.hm_text_secondary'))
           }
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .enabled(this.viewModel.canAddImages())
-          .accessibilityText($r('app.string.action_add_images'))
-          .onClick(() => this.pickImages())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
-          Text(this.viewModel.text.length.toString() + ' / 2000')
-            .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-            .fontColor($r('app.color.hm_text_secondary'))
-          Blank()
           if (this.viewModel.sending) {
             Button($r('app.string.media_publishing')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
               .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))

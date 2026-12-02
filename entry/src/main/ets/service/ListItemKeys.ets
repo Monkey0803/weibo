@@ -1,8 +1,17 @@
+import { DirectMessage } from '../model/DirectMessageModels';
 import { WeiboComment, WeiboPost, WeiboUser } from '../model/WeiboModels';
 import { WeiboNotification } from '../model/NotificationModels';
 
 /** 为 Repeat.virtualScroll 生成稳定业务 key。 */
 export class ListItemKeys {
+  static messages(items: DirectMessage[]): string[] {
+    return items.map((item: DirectMessage): string => item.id);
+  }
+
+  static messageAtKey(items: DirectMessage[], index: number, key: string): DirectMessage | undefined {
+    return items[index]?.id === key ? items[index] : items.find((item: DirectMessage): boolean => item.id === key);
+  }
+
   static posts(posts: WeiboPost[]): string[] {
     return posts.map((post: WeiboPost): string => post.id);
   }

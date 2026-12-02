@@ -1,5 +1,8 @@
 {
   "string": [
+    {"name": "notification_tab_comments_count", "value": "评论 %s"},
+    {"name": "notification_tab_likes_count", "value": "赞 %s"},
+    {"name": "notification_tab_mentions_count", "value": "@我 %s"},
     { "name": "unread_count_accessibility", "value": "%d 条未读消息" },
     { "name": "direct_message_unread_count", "value": "%d 条未读消息" },
     {
@@ -509,6 +512,23 @@
     { "name": "direct_message_load_older", "value": "加载更早消息" },
     { "name": "direct_message_date_full", "value": "%d年%d月%d日 %s:%s" },
     { "name": "direct_message_input_hint", "value": "输入私信" },
-    { "name": "direct_message_send_failed", "value": "私信发送失败，输入内容已保留，请重试。" }
-  ]
+    { "name": "direct_message_send_failed", "value": "私信发送失败，输入内容已保留，请重试。" },
+    {"name": "write_result_unknown", "value": "操作结果尚不明确，请先核实，避免重复提交。"},
+    {"name": "action_verify_write", "value": "核实结果"},
+    {"name": "write_verify_failed", "value": "暂时无法核实最新结果，仍暂停重复提交。"},
+    {"name": "write_verify_message", "value": "以下为近期记录，可能存在延迟或不完整，请结合微博网页核实。若已找到原操作，请结束核实；只有确认未成功时才允许重试。两种确认都不会自动发送。\n\n%s"},
+    {"name": "action_confirm_not_sent", "value": "确认未成功，允许重试"},
+    {"name": "write_retry_allowed", "value": "已允许重试，请按需重新提交。"},
+    {"name": "write_state_recent", "value": "近期记录"},
+    {"name": "write_state_following", "value": "当前已关注"},
+    {"name": "write_state_not_following", "value": "当前未关注"},
+    {"name": "write_state_liked", "value": "当前已点赞"},
+    {"name": "write_state_not_liked", "value": "当前未点赞"},
+    {"name": "write_state_favorited", "value": "当前已收藏"},
+    {"name": "write_state_not_favorited", "value": "当前未收藏"},
+    {"name": "account_switch_failed", "value": "无法切换账号，请稍后重试；不会自动开始添加账号。"},
+    {"name": "error_rate_limited", "value": "请求频繁，请稍后再试。"},
+    {"name": "action_confirm_handled", "value": "已找到，结束核实"},
+    {"name": "write_verification_closed", "value": "核实已结束，不会自动重新发送"}
+]
 }

@@ -1,3 +1,4 @@
+import { MediaUrlPolicy } from '../../service/MediaUrlPolicy';
 import { VideoProgressConstants } from '../constants/VideoProgressConstants';
 import { KeyCode } from '@kit.InputKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -1122,7 +1123,7 @@ export struct AppVideoPlayer {
   FullscreenContent(session: number) {
     Stack({ alignContent: Alignment.Center }) {
       Video({
-        src: this.videoUrl,
+        src: MediaUrlPolicy.https(this.videoUrl),
         previewUri: this.posterUrl,
         controller: this.fullscreenController,
         currentProgressRate: this.videoPlaybackRate()
@@ -1175,7 +1176,7 @@ export struct AppVideoPlayer {
   build() {
     Stack({ alignContent: Alignment.Center }) {
       Video({
-        src: this.videoUrl,
+        src: MediaUrlPolicy.https(this.videoUrl),
         previewUri: this.posterUrl,
         controller: this.inlineController,
         currentProgressRate: this.videoPlaybackRate()

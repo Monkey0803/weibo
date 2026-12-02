@@ -1,3 +1,5 @@
+import { MediaUrlPolicy } from './MediaUrlPolicy';
+import { SecureMediaResponse, secureMediaTransport } from './SecureMediaTransport';
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
@@ -170,7 +172,7 @@ export class MediaActionController {
   async download(context: common.UIAbilityContext, url: string, kind: MediaActionKind): Promise<MediaActionResult> {
     this.cancel();
     this.reset();
-    if (!url.startsWith('https://') && !url.startsWith('http://')) {
+    if (MediaUrlPolicy.https(url).length === 0) {
       this.stage = MediaActionStage.FAILED;
       this.errorMessage = 'invalid-url';
       return new MediaActionResult(false, false, '', '', this.errorMessage);
@@ -201,6 +203,7 @@ export class MediaActionController {
 
 class MediaTransfer {
   private request: http.HttpRequest | undefined = undefined;
+  private finishHop: ((response: SecureMediaResponse) => void) | undefined = undefined;
   private output: fs.File | undefined = undefined;
   private partPath: string = '';
   private finished: boolean = false;
@@ -259,53 +262,69 @@ class MediaTransfer {
       this.finish('cancelled');
       return new MediaActionResult(false, true, '', '', 'cancelled');
     }
-    const cookie: string = await WeiboSession.cookieFor(url);
-    if (this.cancelled) {
-      this.finish('cancelled');
-      return new MediaActionResult(false, true, '', '', 'cancelled');
-    }
     return new Promise<MediaActionResult>((resolve): void => {
       this.complete = resolve;
-      try {
-        const request: http.HttpRequest = http.createHttp();
-        this.request = request;
-        request.on('headersReceive', (headers: Object): void => this.receiveHeaders(headers, kind));
-        request.on('dataReceive', (chunk: ArrayBuffer): void => this.receiveChunk(chunk));
-        request.on('dataReceiveProgress', (info: http.DataReceiveProgressInfo): void => {
-          if (info.totalSize > 0) {
-            this.total = info.totalSize;
-          }
-          this.progress(MediaActionStage.DOWNLOADING, this.received, this.total);
-        });
-        request.on('dataEnd', (): void => {
-          this.streamComplete = true;
-          this.finishIfReady(finalPath, fileName, kind);
-        });
-        const options: http.HttpRequestOptions = {
-          method: http.RequestMethod.GET,
-          header: {
-            'Accept': kind === MediaActionKind.IMAGE ? 'image/*' : 'video/*',
-            'Cookie': cookie,
-            'Referer': WeiboSession.MOBILE_ORIGIN + '/',
-            'User-Agent': 'Mozilla/5.0 (Linux; HarmonyOS; Mobile) AppleWebKit/537.36 Mobile Safari/537.36'
-          },
-          usingCache: false,
-          maxLimit: this.maxBytes,
-          maxRedirects: 5,
-          connectTimeout: 15000,
-          readTimeout: 120000
-        };
-        request.requestInStream(url, options).then((code: number): void => {
-          this.responseCode = code;
+      secureMediaTransport.follow(url, (target: string, cookie: string): Promise<SecureMediaResponse> =>
+        this.streamHop(target, cookie, kind)).then((response: SecureMediaResponse | undefined): void => {
+          if (this.finished) { return; }
+          if (response === undefined) { this.finish('network'); return; }
+          this.responseCode = response.status;
           this.responseComplete = true;
           this.finishIfReady(finalPath, fileName, kind);
-        }).catch((error: BusinessError): void => {
-          hilog.warn(MEDIA_DOMAIN, MEDIA_TAG, 'download failed: %{public}d', error.code);
-          this.finish('network');
-        });
-      } catch (error) {
-        this.finish('network');
-      }
+        }).catch((): void => this.finish('network'));
+    });
+  }
+
+  private streamHop(url: string, cookie: string, kind: MediaActionKind): Promise<SecureMediaResponse> {
+    if (this.cancelled || this.finished) { return Promise.resolve<SecureMediaResponse>(new SecureMediaResponse(0)); }
+    this.closeOutput();
+    this.output = fs.openSync(this.partPath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
+    this.received = 0;
+    this.total = 0;
+    this.contentType = '';
+    this.streamComplete = false;
+    return new Promise<SecureMediaResponse>((resolve): void => {
+      let status: number = 0;
+      let ended: boolean = false;
+      let headers: Object = new Object();
+      const request: http.HttpRequest = http.createHttp();
+      this.request = request;
+      this.finishHop = resolve;
+      const complete = (): void => {
+        if (!ended || status === 0 || this.request !== request) { return; }
+        this.finishHop = undefined;
+        this.request = undefined;
+        request.destroy();
+        this.streamComplete = true;
+        resolve(new SecureMediaResponse(status, undefined, MediaUrlPolicy.header(headers, 'location')));
+      };
+      request.on('headersReceive', (received: Object): void => {
+        if (this.request !== request) { return; }
+        headers = received;
+        this.receiveHeaders(received, kind);
+      });
+      request.on('dataReceive', (chunk: ArrayBuffer): void => {
+        if (this.request === request) { this.receiveChunk(chunk); }
+      });
+      request.on('dataReceiveProgress', (info: http.DataReceiveProgressInfo): void => {
+        if (this.request !== request) { return; }
+        if (info.totalSize > 0) { this.total = info.totalSize; }
+        this.progress(MediaActionStage.DOWNLOADING, this.received, this.total);
+      });
+      request.on('dataEnd', (): void => { ended = true; complete(); });
+      const options: http.HttpRequestOptions = {
+        method: http.RequestMethod.GET,
+        header: { 'Accept': kind === MediaActionKind.IMAGE ? 'image/*' : 'video/*', 'Cookie': cookie,
+          'Referer': WeiboSession.MOBILE_ORIGIN + '/',
+          'User-Agent': 'Mozilla/5.0 (Linux; HarmonyOS; Mobile) AppleWebKit/537.36 Mobile Safari/537.36' },
+        usingCache: false, maxLimit: this.maxBytes, maxRedirects: 0, connectTimeout: 15000, readTimeout: 120000
+      };
+      request.requestInStream(url, options).then((code: number): void => {
+        status = code; complete();
+      }).catch((): void => {
+        if (this.request === request) { this.finish('network'); }
+        resolve(new SecureMediaResponse(0));
+      });
     });
   }
 
@@ -321,9 +340,7 @@ class MediaTransfer {
     }
     const typeMatch: RegExpMatchArray | null = serialized.match(/"content-type"\s*:\s*"([^"]+)/i);
     this.contentType = typeMatch === null ? '' : typeMatch[1].toLowerCase();
-    if (!MediaActionPolicy.acceptsContentType(this.contentType, kind)) {
-      this.finish('type');
-    }
+
   }
 
   private receiveChunk(chunk: ArrayBuffer): void {
@@ -357,6 +374,7 @@ class MediaTransfer {
     if (!this.streamComplete) {
       return;
     }
+    if (!MediaActionPolicy.acceptsContentType(this.contentType, kind)) { this.finish('type'); return; }
     if (this.received <= 0) {
       this.finish('empty');
       return;
@@ -383,6 +401,8 @@ class MediaTransfer {
       return;
     }
     this.finished = true;
+    this.finishHop?.(new SecureMediaResponse(0));
+    this.finishHop = undefined;
     this.releaseQuota();
     this.closeOutput();
     try {

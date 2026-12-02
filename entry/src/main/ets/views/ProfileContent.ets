@@ -1,3 +1,5 @@
+import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
+import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, Result, SocialListKind, SocialListRouteParam } from '../model/WeiboModels';
@@ -27,6 +29,10 @@ export struct ProfileContent {
 
   private async toggleFollow(): Promise<void> {
     const result: Result<boolean> = await this.viewModel.toggleFollow();
+    if (presentUnknownWrite(this.getUIContext(), result, (): boolean => true,
+      (operation: WeiboWriteOperation, snapshot: WriteVerificationSnapshot): void => this.viewModel.syncVerified(operation.target, snapshot))) {
+      return;
+    }
     if (!result.success) {
       notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
     }

@@ -1,3 +1,4 @@
+import { AuthViewModel, authViewModel } from '../viewmodel/AuthViewModel';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { EntitySearchRouteParam, LoadState, WeiboPost } from '../model/WeiboModels';
 import { SearchViewModel } from '../viewmodel/SearchViewModel';
@@ -13,11 +14,18 @@ import { ListItemKeys } from '../service/ListItemKeys';
 export struct EntitySearchPageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Param routeParam: EntitySearchRouteParam = new EntitySearchRouteParam('', '');
+  private authState: AuthViewModel = authViewModel;
   private viewModel: SearchViewModel = new SearchViewModel();
   @Local viewportHeightVp: number = 0;
   @Local singlePostHeightVp: number = 0;
 
+  @Monitor('authState.userId')
+  private accountChanged(): void { this.viewModel.setAccount(this.authState.userId); }
+
+  aboutToDisappear(): void { this.viewModel.invalidate(); }
+
   aboutToAppear(): void {
+    this.viewModel.setAccount(this.authState.userId);
     this.viewModel.exactTopic = this.routeParam.topicName;
     this.viewModel.query = this.routeParam.query;
     this.viewModel.search(this.routeParam.query);

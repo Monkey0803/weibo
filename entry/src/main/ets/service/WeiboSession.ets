@@ -7,6 +7,25 @@ const DOMAIN: number = 0x0000;
 const TAG: string = 'WeiboSession';
 
 export class WeiboSession {
+  private static revision: number = 0;
+  private static accountChanges: number = 0;
+
+  static generation(): number { return WeiboSession.revision; }
+
+  static invalidateRequests(): void { WeiboSession.revision++; }
+
+  static beginAccountChange(): void {
+    WeiboSession.accountChanges++;
+    WeiboSession.invalidateRequests();
+  }
+
+  static endAccountChange(): void {
+    WeiboSession.accountChanges = Math.max(0, WeiboSession.accountChanges - 1);
+    WeiboSession.invalidateRequests();
+  }
+
+  static writesAllowed(): boolean { return WeiboSession.accountChanges === 0; }
+
   static readonly MOBILE_ORIGIN: string = 'https://m.weibo.cn';
   static readonly DESKTOP_ORIGIN: string = 'https://weibo.com';
   static readonly API_ORIGIN: string = 'https://api.weibo.com';
@@ -76,8 +95,8 @@ export class WeiboSession {
     return '';
   }
 
-  static async storeCsrfCookie(rawToken: string): Promise<void> {
-    if (rawToken.length === 0) {
+  static async storeCsrfCookie(rawToken: string, generation: number = WeiboSession.generation()): Promise<void> {
+    if (rawToken.length === 0 || generation !== WeiboSession.generation()) {
       return;
     }
     try {
@@ -90,6 +109,7 @@ export class WeiboSession {
   }
 
   static async clear(): Promise<boolean> {
+    WeiboSession.invalidateRequests();
     try {
       await webview.WebCookieManager.clearAllCookies();
       await webview.WebCookieManager.saveCookieAsync();

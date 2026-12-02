@@ -1,3 +1,4 @@
+import { WeiboSession } from '../service/WeiboSession';
 import {
   ApiFailureKind,
   CommentLoadMode,
@@ -109,6 +110,13 @@ export function mergePostDetail(detail: WeiboPost, initial: WeiboPost): WeiboPos
   return detail;
 }
 
+export interface DetailRepository {
+  postDetail(postId: string): Promise<Result<WeiboPost>>;
+  comments(postId: string, mid: string, cursor: string): Promise<Result<CommentPageResult>>;
+  createCommentDetail(postId: string, text: string): Promise<Result<WeiboComment>>;
+  commentReplies(postId: string, commentId: string, cursor: string): Promise<Result<PageResult<WeiboComment>>>;
+}
+
 @ObservedV2
 export class DetailViewModel {
   @Trace post: WeiboPost = new WeiboPost();
@@ -122,12 +130,36 @@ export class DetailViewModel {
   @Trace loadingMoreComments: boolean = false;
   @Trace loadMoreCommentsError: string = '';
   @Trace loadMoreCommentsFailed: boolean = false;
+  lastCommentResult: Result<WeiboComment> = Result.fail<WeiboComment>('');
   private cursor: string = '';
+  private sequence: number = 0;
+  private commentSequence: number = 0;
+  private readonly repository: DetailRepository;
+
+  constructor(repository: DetailRepository = weiboRepository) { this.repository = repository; }
+
+  invalidate(): void {
+    this.sequence++;
+    this.commentSequence++;
+    this.mutating = false;
+    this.loadingMoreComments = false;
+  }
+
+  private current(sequence: number, postId: string, generation: number): boolean {
+    return sequence === this.sequence && postId === this.post.id && generation === WeiboSession.generation();
+  }
 
   async load(initial: WeiboPost): Promise<void> {
+    this.invalidate();
+    const sequence: number = this.sequence;
+    const generation: number = WeiboSession.generation();
+    this.comments = [];
+    this.cursor = '';
+    this.commentsHasMore = false;
     this.post = initial;
     this.state = LoadState.LOADING;
-    const detail: Result<WeiboPost> = await weiboRepository.postDetail(initial.id);
+    const detail: Result<WeiboPost> = await this.repository.postDetail(initial.id);
+    if (!this.current(sequence, initial.id, generation)) { return; }
     if (detail.success && detail.data) {
       this.post = mergePostDetail(detail.data, initial);
       this.state = LoadState.READY;
@@ -140,11 +172,17 @@ export class DetailViewModel {
   }
 
   async loadComments(): Promise<void> {
+    const sequence: number = this.sequence;
+    const comments: number = ++this.commentSequence;
+    const postId: string = this.post.id;
+    const generation: number = WeiboSession.generation();
+    this.loadingMoreComments = false;
     this.commentsState = LoadState.LOADING;
     this.loadMoreCommentsError = '';
     this.loadMoreCommentsFailed = false;
     const result: Result<CommentPageResult> =
-      await weiboRepository.comments(this.post.id, this.post.mid, '');
+      await this.repository.comments(postId, this.post.mid, '');
+    if (!this.current(sequence, postId, generation) || comments !== this.commentSequence) { return; }
     if (result.success && result.data) {
       this.comments = result.data.items;
       this.cursor = result.data.nextCursor;
@@ -166,11 +204,16 @@ export class DetailViewModel {
       this.commentsState !== LoadState.READY) {
       return;
     }
+    const sequence: number = this.sequence;
+    const comments: number = this.commentSequence;
+    const postId: string = this.post.id;
+    const generation: number = WeiboSession.generation();
     this.loadingMoreComments = true;
     this.loadMoreCommentsError = '';
     this.loadMoreCommentsFailed = false;
     const result: Result<CommentPageResult> =
-      await weiboRepository.comments(this.post.id, this.post.mid, this.cursor);
+      await this.repository.comments(postId, this.post.mid, this.cursor);
+    if (!this.current(sequence, postId, generation) || comments !== this.commentSequence) { return; }
     if (result.success && result.data) {
       this.comments = this.mergeComments(this.comments, result.data.items);
       this.cursor = result.data.nextCursor;
@@ -190,9 +233,14 @@ export class DetailViewModel {
     if (this.mutating || text.trim().length === 0) {
       return CommentSubmitOutcome.FAILED;
     }
+    const sequence: number = this.sequence;
+    const postId: string = this.post.id;
+    const generation: number = WeiboSession.generation();
     this.mutating = true;
     try {
-      const result: Result<WeiboComment> = await weiboRepository.createCommentDetail(this.post.id, text.trim());
+      const result: Result<WeiboComment> = await this.repository.createCommentDetail(postId, text.trim());
+      if (!this.current(sequence, postId, generation)) { return CommentSubmitOutcome.FAILED; }
+      this.lastCommentResult = result;
       if (result.success && result.data) {
         this.comments = [result.data].concat(this.comments);
         this.post.commentsCount += 1;
@@ -200,10 +248,10 @@ export class DetailViewModel {
         return CommentSubmitOutcome.SENT;
       }
       this.errorMessage = result.message;
-      return result.failureKind === ApiFailureKind.NETWORK
+      return result.failureKind === ApiFailureKind.NETWORK || result.failureKind === ApiFailureKind.RESULT_UNKNOWN
         ? CommentSubmitOutcome.RESULT_UNKNOWN : CommentSubmitOutcome.FAILED;
     } finally {
-      this.mutating = false;
+      if (sequence === this.sequence) { this.mutating = false; }
     }
   }
 
@@ -211,11 +259,18 @@ export class DetailViewModel {
     if (comment.repliesLoading || comment.repliesLoaded && !comment.repliesHasMore) {
       return;
     }
+    const sequence: number = this.sequence;
+    const postId: string = this.post.id;
+    const generation: number = WeiboSession.generation();
     comment.repliesLoading = true;
     const cursor: string = comment.repliesLoaded ? comment.repliesCursor : '';
     const contentId: string = this.post.mid.length > 0 ? this.post.mid : this.post.id;
     const result: Result<PageResult<WeiboComment>> =
-      await weiboRepository.commentReplies(contentId, comment.id, cursor);
+      await this.repository.commentReplies(contentId, comment.id, cursor);
+    if (!this.current(sequence, postId, generation) || !this.comments.includes(comment)) {
+      comment.repliesLoading = false;
+      return;
+    }
     if (result.success && result.data) {
       comment.replies = this.mergeComments(comment.replies, result.data.items);
       comment.repliesCursor = result.data.nextCursor;

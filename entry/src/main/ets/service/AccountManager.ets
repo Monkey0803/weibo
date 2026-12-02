@@ -1,3 +1,4 @@
+import { writeOperationGuard } from './WriteOperationGuard';
 import { videoProgress } from './VideoProgressService';
 import { common } from '@kit.AbilityKit';
 import { webview } from '@kit.ArkWeb';
@@ -36,6 +37,7 @@ export class AccountSessionAccess {
         AccountCookiePolicy.restoreValue(cookie), false, true);
     });
     await webview.WebCookieManager.saveCookieAsync();
+    WeiboSession.invalidateRequests();
   }
 }
 
@@ -62,6 +64,17 @@ export class AccountManager {
     const result: Promise<T> = this.tail.then<T>(action);
     this.tail = result.then<void, void>((): void => {}, (): void => {});
     return result;
+  }
+
+  private enqueueChange(action: () => Promise<boolean>): Promise<boolean> {
+    return this.enqueue<boolean>(async (): Promise<boolean> => {
+      WeiboSession.beginAccountChange();
+      try {
+        return await action();
+      } finally {
+        WeiboSession.endAccountChange();
+      }
+    });
   }
 
   async initialize(context: common.Context): Promise<void> {
@@ -126,7 +139,7 @@ export class AccountManager {
   }
 
   async beginAdd(): Promise<boolean> {
-    return this.enqueue<boolean>(async (): Promise<boolean> => {
+    return this.enqueueChange(async (): Promise<boolean> => {
       if (!this.initialized || this.addingAccount) {
         return false;
       }
@@ -145,7 +158,7 @@ export class AccountManager {
   }
 
   async cancelAdd(): Promise<boolean> {
-    return this.enqueue<boolean>(async (): Promise<boolean> => {
+    return this.enqueueChange(async (): Promise<boolean> => {
       if (!this.addingAccount) {
         return true;
       }
@@ -161,7 +174,7 @@ export class AccountManager {
   }
 
   async activate(userId: string): Promise<boolean> {
-    return this.enqueue<boolean>(async (): Promise<boolean> => this.activateCurrent(userId));
+    return this.enqueueChange(async (): Promise<boolean> => this.activateCurrent(userId));
   }
 
   private async activateCurrent(userId: string): Promise<boolean> {
@@ -184,7 +197,7 @@ export class AccountManager {
   }
 
   async remove(userId: string): Promise<boolean> {
-    return this.enqueue<boolean>(async (): Promise<boolean> => this.removeCurrent(userId));
+    return this.enqueueChange(async (): Promise<boolean> => this.removeCurrent(userId));
   }
 
   private async removeCurrent(userId: string): Promise<boolean> {
@@ -195,13 +208,14 @@ export class AccountManager {
       this.activeUserId = '';
     }
     videoProgress.removeAccount(userId);
+    writeOperationGuard.removeCompletedAccount(userId);
     this.records = this.records.filter((item: StoredAccountRecord): boolean => item.userId !== userId);
     await this.persist();
     return true;
   }
 
   async logoutActive(): Promise<boolean> {
-    return this.enqueue<boolean>(async (): Promise<boolean> => {
+    return this.enqueueChange(async (): Promise<boolean> => {
       const active: string = this.activeUserId;
       if (!await this.session.clear()) {
         return false;
@@ -211,6 +225,7 @@ export class AccountManager {
       this.previousUserId = '';
       if (active.length > 0) {
         videoProgress.removeAccount(active);
+        writeOperationGuard.removeCompletedAccount(active);
         this.records = this.records.filter((item: StoredAccountRecord): boolean => item.userId !== active);
       }
       await this.persist();

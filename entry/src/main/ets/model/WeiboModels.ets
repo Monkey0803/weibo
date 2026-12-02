@@ -30,7 +30,9 @@ export enum ApiFailureKind {
   HTTP_STATUS = 3,
   AUTH_EXPIRED = 4,
   API_REJECTED = 5,
-  PARSE = 6
+  PARSE = 6,
+  RESULT_UNKNOWN = 7,
+  RATE_LIMITED = 8
 }
 
 export enum CommentLoadMode {
@@ -95,15 +97,19 @@ export class Result<T> {
   readonly authRequired: boolean;
   readonly failureKind: ApiFailureKind;
   readonly statusCode: number;
+  readonly writeKey: string;
+  readonly retryAfterMs: number;
 
   constructor(success: boolean, message: string = '', data?: T, authRequired: boolean = false,
-    failureKind: ApiFailureKind = ApiFailureKind.NONE, statusCode: number = 0) {
+    failureKind: ApiFailureKind = ApiFailureKind.NONE, statusCode: number = 0, writeKey: string = '', retryAfterMs: number = 0) {
     this.success = success;
     this.message = message;
     this.data = data;
     this.authRequired = authRequired;
     this.failureKind = failureKind;
     this.statusCode = statusCode;
+    this.writeKey = writeKey;
+    this.retryAfterMs = retryAfterMs;
   }
 
   static ok<T>(data: T): Result<T> {
@@ -111,8 +117,9 @@ export class Result<T> {
   }
 
   static fail<T>(message: string, authRequired: boolean = false,
-    failureKind: ApiFailureKind = ApiFailureKind.API_REJECTED, statusCode: number = 0): Result<T> {
-    return new Result<T>(false, message, undefined, authRequired, failureKind, statusCode);
+    failureKind: ApiFailureKind = ApiFailureKind.API_REJECTED, statusCode: number = 0,
+    writeKey: string = '', retryAfterMs: number = 0): Result<T> {
+    return new Result<T>(false, message, undefined, authRequired, failureKind, statusCode, writeKey, retryAfterMs);
   }
 }
 
@@ -148,6 +155,7 @@ export class WeiboMedia {
 }
 
 export class WeiboPost {
+  interactionState: PostInteractionState | undefined = undefined;
   id: string = '';
   mid: string = '';
   user: WeiboUser = new WeiboUser();
@@ -164,6 +172,27 @@ export class WeiboPost {
   favorited: boolean = false;
   media: WeiboMedia = new WeiboMedia();
   repost?: WeiboPost;
+}
+
+@ObservedV2
+export class PostInteractionState {
+  readonly context: Object;
+  readonly postId: string;
+  @Trace liked: boolean;
+  @Trace likesCount: number;
+  @Trace repostsCount: number;
+  @Trace favorited: boolean;
+  @Trace deleted: boolean = false;
+  @Trace pending: boolean = false;
+
+  constructor(post: WeiboPost, context: Object = new Object()) {
+    this.context = context;
+    this.postId = post.id;
+    this.liked = post.liked;
+    this.likesCount = post.likesCount;
+    this.repostsCount = post.repostsCount;
+    this.favorited = post.favorited;
+  }
 }
 
 export class WeiboComment {

@@ -12,24 +12,40 @@ import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
 import { ListItemKeys } from '../service/ListItemKeys';
 import { notificationService } from '../service/NotificationService';
-import { weiboRepository } from '../service/WeiboRepository';
+import { NotificationPostViewModel } from '../viewmodel/NotificationPostViewModel';
 import { ResponsiveContent } from './ResponsiveContent';
 
 @ComponentV2
 export struct NotificationCenterPageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Local viewportHeightVp: number = 0;
-  @Local openingPostId: string = '';
-  private segments: SegmentButtonV2Items = new SegmentButtonV2Items([
-    { text: $r('app.string.notification_tab_comments') },
-    { text: $r('app.string.notification_tab_likes') },
-    { text: $r('app.string.notification_tab_mentions') }
-  ]);
+  private opener: NotificationPostViewModel = new NotificationPostViewModel();
+  private active: boolean = false;
+  private generation: number = 0;
+
+  @Computed
+  get segments(): SegmentButtonV2Items {
+    return new SegmentButtonV2Items([
+      { text: $r('app.string.notification_tab_comments_count',
+        this.countText(notificationCenterViewModel.counts.comments)) },
+      { text: $r('app.string.notification_tab_likes_count',
+        this.countText(notificationCenterViewModel.counts.likes)) },
+      { text: $r('app.string.notification_tab_mentions_count',
+        this.countText(notificationCenterViewModel.counts.mentions)) }
+    ]);
+  }
 
   aboutToAppear(): void {
+    this.active = true;
+    this.generation++;
     if (authViewModel.loggedIn) {
       notificationCenterViewModel.activate(authViewModel.userId);
     }
+  }
+
+  aboutToDisappear(): void {
+    this.active = false;
+    this.invalidateOpen();
   }
 
   private countText(count: number): string {
@@ -46,7 +62,12 @@ export struct NotificationCenterPageView {
     return $r('app.string.notification_action_commented');
   }
 
+  private invalidateOpen(): void { this.generation++; this.opener.invalidate(); }
+
+  private refresh(): void { this.invalidateOpen(); notificationCenterViewModel.refresh(); }
+
   private selectTab(index: number): void {
+    this.invalidateOpen();
     if (index === 1) {
       notificationCenterViewModel.select(NotificationKind.LIKE);
     } else if (index === 2) {
@@ -57,12 +78,12 @@ export struct NotificationCenterPageView {
   }
 
   private async openPost(item: WeiboNotification): Promise<void> {
-    if (item.targetPostId.length === 0 || this.openingPostId.length > 0) {
+    if (item.targetPostId.length === 0 || this.opener.openingPostId.length > 0) {
       return;
     }
-    this.openingPostId = item.targetPostId;
-    const result: Result<WeiboPost> = await weiboRepository.postDetail(item.targetPostId);
-    this.openingPostId = '';
+    const generation: number = this.generation;
+    const result: Result<WeiboPost> = await this.opener.open(item.targetPostId);
+    if (!this.active || generation !== this.generation) { return; }
     if (result.success && result.data) {
       this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DETAIL,
         new PostRouteParam(result.data, false)));
@@ -70,20 +91,6 @@ export struct NotificationCenterPageView {
       notificationService.showError(this.getUIContext(), result.message.length > 0
         ? result.message : $r('app.string.notification_open_failed'));
     }
-  }
-
-  @Builder
-  private unreadChip(label: ResourceStr, count: number) {
-    Row({ space: $r('app.float.label_gap') }) {
-      Text(label).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-      Text(this.countText(count))
-        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-        .fontWeight(FontWeight.Medium)
-    }
-    .padding({ left: $r('app.float.space_8'), right: $r('app.float.space_8'),
-      top: $r('app.float.label_gap'), bottom: $r('app.float.label_gap') })
-    .borderRadius($r('app.float.radius_content_card'))
-    .backgroundColor($r('app.color.hm_card_background'))
   }
 
   @Builder
@@ -110,21 +117,12 @@ export struct NotificationCenterPageView {
       .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DIRECT_MESSAGES, '')))
     }
     ListItem() {
-      Column({ space: $r('app.float.space_12') }) {
+      Column() {
         AppSegmentButton({
           items: this.segments,
           selectedIndex: notificationCenterViewModel.kind,
           onSelectedIndexChange: (index: number): void => this.selectTab(index)
         })
-        Row({ space: $r('app.float.space_8') }) {
-          this.unreadChip($r('app.string.notification_tab_comments'),
-            notificationCenterViewModel.counts.comments)
-          this.unreadChip($r('app.string.notification_tab_likes'),
-            notificationCenterViewModel.counts.likes)
-          this.unreadChip($r('app.string.notification_tab_mentions'),
-            notificationCenterViewModel.counts.mentions)
-        }
-        .width('100%')
       }
       .width('100%')
       .margin({ bottom: $r('app.float.space_12') })
@@ -157,42 +155,42 @@ export struct NotificationCenterPageView {
   }
 
   @Builder
-  private notificationItem(index: number, _scrolling: boolean) {
+  private notificationItem(item: RepeatItem<string>, _scrolling: boolean) {
     Row({ space: $r('app.float.space_12') }) {
-      Image(notificationCenterViewModel.items[index].actor.avatarUrl)
+      Image(notificationCenterViewModel.items[item.index].actor.avatarUrl)
         .width($r('app.float.avatar_list_size')).height($r('app.float.avatar_list_size'))
         .borderRadius('50%').objectFit(ImageFit.Cover)
       Column({ space: $r('app.float.space_4') }) {
         Row({ space: $r('app.float.space_4') }) {
-          Text(notificationCenterViewModel.items[index].actor.name.length > 0
-            ? notificationCenterViewModel.items[index].actor.name : $r('app.string.notification_unknown_user')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+          Text(notificationCenterViewModel.items[item.index].actor.name.length > 0
+            ? notificationCenterViewModel.items[item.index].actor.name : $r('app.string.notification_unknown_user')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontWeight(FontWeight.Medium).fontColor($r('app.color.hm_text_primary'))
             .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(this.actionText(notificationCenterViewModel.items[index].kind))
+          Text(this.actionText(notificationCenterViewModel.items[item.index].kind))
             .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY)).fontColor($r('app.color.hm_text_secondary'))
         }
-        if (notificationCenterViewModel.items[index].text.length > 0) {
-          Text(notificationCenterViewModel.items[index].text)
+        if (notificationCenterViewModel.items[item.index].text.length > 0) {
+          Text(notificationCenterViewModel.items[item.index].text)
             .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_primary'))
             .maxLines(3).textOverflow({ overflow: TextOverflow.Ellipsis })
         }
-        if (notificationCenterViewModel.items[index].targetPostText.length > 0) {
-          Text(notificationCenterViewModel.items[index].targetPostText)
+        if (notificationCenterViewModel.items[item.index].targetPostText.length > 0) {
+          Text(notificationCenterViewModel.items[item.index].targetPostText)
             .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY)).fontColor($r('app.color.hm_text_secondary'))
             .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
             .padding($r('app.float.space_8')).width('100%')
             .backgroundColor($r('app.color.hm_card_glass'))
             .borderRadius($r('app.float.radius_media'))
         }
-        if (notificationCenterViewModel.items[index].createdAt.length > 0) {
-          Text(notificationCenterViewModel.items[index].createdAt)
+        if (notificationCenterViewModel.items[item.index].createdAt.length > 0) {
+          Text(notificationCenterViewModel.items[item.index].createdAt)
             .attributeModifier(new AppTextStyle(AppTextRole.METADATA)).fontColor($r('app.color.hm_text_secondary'))
         }
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-      if (this.openingPostId === notificationCenterViewModel.items[index].targetPostId &&
-        this.openingPostId.length > 0) {
+      if (this.opener.openingPostId === notificationCenterViewModel.items[item.index].targetPostId &&
+        this.opener.openingPostId.length > 0) {
         LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-      } else if (notificationCenterViewModel.items[index].targetPostId.length > 0) {
+      } else if (notificationCenterViewModel.items[item.index].targetPostId.length > 0) {
         SymbolGlyph($r('sys.symbol.chevron_right'))
           .fontSize($r('app.float.icon_disclosure_size')).fontColor([$r('app.color.hm_text_secondary')])
       }
@@ -201,7 +199,7 @@ export struct NotificationCenterPageView {
     .margin({ bottom: $r('app.float.space_8') })
     .backgroundColor($r('app.color.hm_card_background'))
     .borderRadius($r('app.float.radius_list_card'))
-    .onClick(() => this.openPost(notificationCenterViewModel.items[index]))
+    .onClick(() => this.openPost(notificationCenterViewModel.items[item.index]))
   }
 
   @Builder
@@ -255,7 +253,7 @@ export struct NotificationCenterPageView {
         })
       }
       .width('100%').height('100%')
-      .onRefreshing(() => notificationCenterViewModel.refresh())
+      .onRefreshing(() => this.refresh())
     }
   }
 }

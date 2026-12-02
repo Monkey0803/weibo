@@ -1,4 +1,12 @@
+import profileViewModelTest from './ProfileViewModel.test';
+import postInteractionViewModelTest from './PostInteractionViewModel.test';
+import adaptiveLayoutMetricsTest from './AdaptiveLayoutMetrics.test';
+import followupP2SafetyTest from './FollowupP2Safety.test';
+import p2DataSafetyTest from './P2DataSafety.test';
+import p2AsyncSafetyTest from './P2AsyncSafety.test';
+import composeSafetyTest from './ComposeSafety.test';
 import accountSafetyTest from './AccountSafety.test';
+import writeOperationGuardTest from './WriteOperationGuard.test';
 import videoProgressTest, { videoProgressStorageTest } from './VideoProgress.test';
 import deviceServiceTest from './DeviceService.test';
 import uiTypographyMetricsTest from './UiTypographyMetrics.test';
@@ -34,7 +42,15 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  profileViewModelTest();
+  postInteractionViewModelTest();
+  adaptiveLayoutMetricsTest();
+  followupP2SafetyTest();
+  p2DataSafetyTest();
+  p2AsyncSafetyTest();
+  composeSafetyTest();
   accountSafetyTest();
+  writeOperationGuardTest();
   videoProgressTest();
   videoProgressStorageTest();
   settingsOptionsTest();

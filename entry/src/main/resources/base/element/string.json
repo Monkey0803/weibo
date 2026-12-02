@@ -1,5 +1,8 @@
 {
   "string": [
+    {"name": "notification_tab_comments_count", "value": "Comments %s"},
+    {"name": "notification_tab_likes_count", "value": "Likes %s"},
+    {"name": "notification_tab_mentions_count", "value": "Mentions %s"},
     { "name": "unread_count_accessibility", "value": "%d unread messages" },
     { "name": "direct_message_unread_count", "value": "%d unread messages" },
     {
@@ -509,6 +512,23 @@
     { "name": "direct_message_load_older", "value": "Load earlier messages" },
     { "name": "direct_message_date_full", "value": "%d/%d/%d %s:%s" },
     { "name": "direct_message_input_hint", "value": "Write a message" },
-    { "name": "direct_message_send_failed", "value": "Message could not be sent. Your text was kept; please retry." }
-  ]
+    { "name": "direct_message_send_failed", "value": "Message could not be sent. Your text was kept; please retry." },
+    {"name": "write_result_unknown", "value": "The result is unknown. Verify it before retrying to avoid duplicates."},
+    {"name": "action_verify_write", "value": "Check result"},
+    {"name": "write_verify_failed", "value": "Could not check the latest result. Retrying is still blocked."},
+    {"name": "write_verify_message", "value": "Recent records may be delayed or incomplete. If you found the original operation, finish verification. Allow retry only if it did not succeed. Neither choice resends automatically.\n\n%s"},
+    {"name": "action_confirm_not_sent", "value": "Not completed: allow retry"},
+    {"name": "write_retry_allowed", "value": "Retry is allowed. Submit again only if needed."},
+    {"name": "write_state_recent", "value": "Recent records"},
+    {"name": "write_state_following", "value": "Currently following"},
+    {"name": "write_state_not_following", "value": "Currently not following"},
+    {"name": "write_state_liked", "value": "Currently liked"},
+    {"name": "write_state_not_liked", "value": "Currently not liked"},
+    {"name": "write_state_favorited", "value": "Currently saved"},
+    {"name": "write_state_not_favorited", "value": "Currently not saved"},
+    {"name": "account_switch_failed", "value": "Could not switch accounts. Adding another account will not start automatically."},
+    {"name": "error_rate_limited", "value": "Too many requests. Please wait before trying again."},
+    {"name": "action_confirm_handled", "value": "Found it, finish verification"},
+    {"name": "write_verification_closed", "value": "Verification finished. Nothing will be resent automatically."}
+]
 }

@@ -2,6 +2,8 @@ import { describe, expect, it } from '@ohos/hypium';
 import { common } from '@kit.AbilityKit';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { AccountManager, AccountSessionAccess } from '../../../main/ets/service/AccountManager';
+import { WeiboSession } from '../../../main/ets/service/WeiboSession';
+import { WeiboHttpClient } from '../../../main/ets/service/WeiboHttpClient';
 import { SecureAccountVault } from '../../../main/ets/service/SecureAccountVault';
 import { AccountCookieRecord, AccountVaultPayload, StoredAccountRecord } from '../../../main/ets/model/AccountModels';
 import { AuthSessionRepository, AuthViewModel } from '../../../main/ets/viewmodel/AuthViewModel';
@@ -19,6 +21,17 @@ class SafetyCookieAccess extends AccountSessionAccess {
     this.snapshotCalls++;
     return [new AccountCookieRecord('SUB', this.snapshotAccount, '.weibo.cn', '/', '', true, true, true)];
   }
+}
+
+class SafetyBlockingRestore extends SafetyCookieAccess {
+  private complete: () => void = (): void => {};
+  readonly pending: Promise<void>;
+  constructor() {
+    super();
+    this.pending = new Promise<void>((resolve): void => { this.complete = resolve; });
+  }
+  async restore(_cookies: AccountCookieRecord[]): Promise<void> { await this.pending; }
+  finish(): void { this.complete(); }
 }
 
 class SafetyAccountVault extends SecureAccountVault {
@@ -143,6 +156,18 @@ export default function accountSafetyTest(): void {
       expect(await logout).assertFalse();
       expect(auth.state).assertEqual(LoadState.READY);
       expect(auth.loggedIn).assertTrue();
+    });
+    it('authenticated_writes_are_blocked_until_account_cookie_restoration_finishes', 0, async (): Promise<void> => {
+      const cookies: SafetyBlockingRestore = new SafetyBlockingRestore();
+      const manager: AccountManager = await safetyManager(cookies, new SafetyAccountVault());
+      const switching: Promise<boolean> = manager.activate('B');
+      await Promise.resolve();
+      const result: Result<string> = await new WeiboHttpClient().post('https://m.weibo.cn/api/statuses/update', 'status=must-not-send');
+      expect(result.authRequired).assertTrue();
+      expect(WeiboSession.writesAllowed()).assertFalse();
+      cookies.finish();
+      expect(await switching).assertTrue();
+      expect(WeiboSession.writesAllowed()).assertTrue();
     });
     it('cancel_add_keeps_recovery_state_when_restoring_previous_account_fails', 0, async (): Promise<void> => {
       const cookies: SafetyCookieAccess = new SafetyCookieAccess();

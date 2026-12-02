@@ -37,6 +37,8 @@ export struct ProfileTabView {
     }
   }
 
+  aboutToDisappear(): void { profileTabViewModel.invalidate(); }
+
   private login(): void {
     this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
   }
