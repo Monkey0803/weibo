@@ -4,7 +4,8 @@
 
 ## 文档分工
 
-- [AGENTS.md](../AGENTS.md)：强制约束、开发流程、交付要求。
+- [AGENTS.md](../AGENTS.md)：通用强制约束、专项规范索引、开发流程及交付要求。
+- [ARKTS_SPEC.md](ARKTS_SPEC.md)：ArkTS 语法与组件细则。
 - [AGENT.md](../AGENT.md)：实现导航、操作入口、平台参考。
 - 本页：当前能力、实际工程结构和验收索引，集中维护当前状态。
 - [PRD.md](PRD.md)、[TECH_DESIGN.md](TECH_DESIGN.md)：2026-11-25 历史首版规划；保留原始范围和候选设计，不作为当前功能限制或已验收证明。

@@ -2,9 +2,15 @@
 
 ## 文档职责与阅读入口
 
-- `AGENTS.md` 是仓库开发规则的统一入口，维护强制约束、工作流程和交付要求；`AGENT.md` 维护工程导航、典型操作步骤及平台使用参考，不另行维护一套通用规则。
-- 修改代码前，阅读 `AGENT.md` 中与任务相关的导航和参考，并检查实际实现；修改 UI 还必须阅读 `docs/UI_SPEC.md`。产品与设计背景见 `docs/PRD.md`、`docs/TECH_DESIGN.md`，视觉验收记录见 `docs/UI_ACCEPTANCE.md`。
-- 重复的开发规则只在本文件维护，操作细节通过链接引用。文档与实现不一致时，先核实并说明差异，同步修正文档；不得用现状中的违规实现覆盖规则。历史“首版范围”、候选接口及旧验收状态不作为当前能力的证明或限制。
+- `AGENTS.md` 是仓库开发规则的统一入口，维护通用强制约束、工作流程、交付要求及专项规范索引；专项规范维护对应细则，具有同等约束力。`AGENT.md` 维护工程导航、典型操作步骤及平台使用参考，不另行维护一套规则。
+- 修改代码前，阅读 `AGENT.md` 中与任务相关的导航和参考，并按下表阅读专项文档、检查实际实现；多个条件同时命中时全部阅读。产品与设计背景见 `docs/PRD.md`、`docs/TECH_DESIGN.md`，视觉验收记录见 `docs/UI_ACCEPTANCE.md`。
+- 每条规则只有一个权威维护位置，根文件统一索引；其他文档通过链接引用，不复制维护规则。文档与实现不一致时，先核实并说明差异，同步修正文档；不得用现状中的违规实现覆盖规则。历史“首版范围”、候选接口及旧验收状态不作为当前能力的证明或限制。
+
+| 修改内容 | 开始前必读 |
+| --- | --- |
+| `.ets` 源码（含测试） | [ArkTS 语法规范](docs/ARKTS_SPEC.md) |
+| UI、视觉资源、尺寸例外或 UI 检查工具 | [UI 规范](docs/UI_SPEC.md) |
+| 目录、职责、依赖或公共能力组织调整 | [代码组织指南](docs/CODE_ORGANIZATION.md) |
 
 ## 工作流程与交付说明
 
@@ -22,7 +28,7 @@
 
 ## 架构、状态与导航
 
-1. 页面负责展示和事件转发，ViewModel 管理状态与业务流程，Service 负责数据访问、解析、存储和平台能力，Model 定义数据。遵循 `pages → views → viewmodel → service → model` 的职责方向，不建立反向依赖；公共 UI 组件可复用展示组件，底层公共工具不得反向依赖业务页面。
+1. 目录职责及依赖方向统一见下方“代码组织与依赖边界”；页面负责展示和事件转发，公共 UI 组件可复用展示组件。
 2. View 可读取 ViewModel 和已有共享服务状态，但不得直接拼接业务接口、解析原始响应或操作账号凭据。非父子组件通信优先复用已有 `@ObservedV2` 共享状态，不通过层层透传或新增重复单例解决同一问题。
 3. 状态管理使用 V2（`@ComponentV2`、`@Local`、`@Param`、`@Event`、`@Monitor`、`@ObservedV2`、`@Trace` 等），不与 V1 混用。
 4. 页面内容按现有 `ResponsiveContent` 模式适配宽屏，不写死内容宽度；按窗口断点改变结构时复用 `DeviceService`。窗口尺寸订阅仅由 `EntryAbility` 负责 attach/detach，子页面不得解除全局订阅。
@@ -32,8 +38,8 @@
 
 目录职责、现有示例及存量治理顺序见 [代码组织指南](docs/CODE_ORGANIZATION.md)；强制约束在本节及上方“架构、状态与导航”“代码复用与同类问题排查”维护，指南不另设一套规则。
 
-1. **按职责放置代码**：`pages` 承担入口和外壳组装，`views` 承担业务展示，`viewmodel` 承担状态与业务流程，`service` 承担数据访问、解析、存储及平台能力，`model` 承担数据定义。跨业务通用 UI 放在 `common/components`，业务专用组件留在 `views`；纯策略放在职责明确的服务或策略文件，不为方便调用而塞入 UI 组件或无明确用途的工具集合。目录细分以实际职责和复用需求为依据，不提前建立空层级。
-2. **保持依赖可追踪**：遵循现有分层及共享状态规则，禁止循环依赖；Model 不依赖业务流程或页面，底层服务及纯策略不依赖 ViewModel、页面或业务展示组件。跨功能协调应有明确所有者，不通过新增互相调用的 ViewModel 或重复单例连接功能。
+1. **按职责放置代码**：`pages` 承担入口和外壳组装，`views` 承担业务展示和事件转发，`viewmodel` 承担状态与业务流程，`service` 承担数据访问、解析、存储及平台能力，`model` 承担数据定义。跨业务通用 UI 放在 `common/components`，业务专用组件留在 `views`；纯策略放在职责明确的服务或策略文件，不为方便调用而塞入 UI 组件或无明确用途的工具集合。目录细分以实际职责和复用需求为依据，不提前建立空层级。
+2. **保持依赖可追踪**：遵循 `pages → views → viewmodel → service → model` 的职责方向及上方共享状态规则，不建立反向依赖，禁止循环依赖；Model 不依赖业务流程或页面，底层服务及纯策略不依赖 ViewModel、页面或业务展示组件。跨功能协调应有明确所有者，不通过新增互相调用的 ViewModel 或重复单例连接功能。
 3. **异步业务依赖可替换**：新增或实质修改异步业务 ViewModel 时，对本次涉及的数据访问使用最小 Repository 接口和构造器注入，默认实现复用已有实例；平台依赖按需采用相同方式提供可替换边界。接口默认与使用方同文件，仅在实际共享时独立，且共享位置不得使底层实现反向依赖 ViewModel。实质修改指改变请求、分页、写操作或账号失效流程；纯文案、样式及机械改名不要求顺带迁移整个模块。
 4. **按职责拆分文件**：以独立状态生命周期、变更原因和可测试边界判断是否拆分；文件行数只作为审查信号，不设置机械行数门槛。纯策略应能脱离 UI 组件独立导入测试，资源的创建、失效和清理仍须保持明确所有权。
 5. **共性与差异分别表达**：抽取稳定的去重、合并等公共逻辑时，保持各调用方的排序、游标、筛选、同 ID 更新和插入方向语义；不得仅为减少重复行数而统一语义不同的分页流程。
@@ -41,14 +47,11 @@
 
 ## ArkTS 与工程兼容约束
 
-1. 修改 `.ets` 前检查 ArkTS 约束：禁用 `any`、`unknown`、`ESObject`、`as any`、非空断言和 `as const`；对象字面量必须有类型上下文，使用 `Record<K,V>` 代替索引签名，不使用 `ReturnType`、`Pick`、`Omit` 等不受支持的工具类型。
-2. 非 `Record` 对象不使用动态索引；不使用 `in`、`delete`、`Object.keys`、`Object.entries`、`hasOwnProperty` 或运行时新增属性。函数显式声明返回类型；不使用函数内函数声明、`function () {}` 表达式或构造器参数属性，改用文件级 helper、静态方法或箭头函数。
-3. `await` 后重新检查所依赖字段和上下文的有效性；`catch (error)` 不标注类型，按需转换为 `BusinessError`。`build()`/`@Builder` 保持声明式 UI，不声明局部变量或执行状态修改及业务副作用，UI 事件和属性表达式按 ArkUI 支持的方式使用。
-4. `@Local` 不由父组件初始化，使用 `@Param` 接收输入；不在旧式 `@Component` 中新增 getter，不将组件成员命名为 `width`、`height`、`size`、`opacity`、`backgroundColor` 等框架属性名。`main_pages.json` 登记的每个页面恰好一个 `@Entry`。
-5. 平台能力通过 `@kit.*` 导入，ArkUI 全局类型和组件（如 `NavPathStack`、`AppStorage`、`Navigation`、`SymbolGlyph`、`SymbolSpan`）不重复导入。
-6. 最低兼容 API 保持 23，不新增低于 23 的兼容分支或 V1 降级；新增高于最低兼容版本的 API，须核对本机 SDK 定义，复用统一能力封装，通过 `deviceInfo.apiAvailable(...)` 守卫和异常处理提供降级。组件材质还需检查设备支持情况，细节见 `AGENT.md`。
-7. 根 `build-profile.json5` 管理产品的兼容与目标 SDK；目标 SDK 沿用工程已配置且本机可用的版本，不因本机 SDK 更新而自动升级。`entry/build-profile.json5` 保持 `apiType: "stageMode"`。不得为使构建通过擅自改变 SDK、包名、权限、版本、签名或工程模式。
-8. 保留入口模块的 `type: "entry"`、`mainElement: "EntryAbility"`、首页 skill 的 `entity.system.home` / `ohos.want.action.home` 和 `ohos.arkui.UIMaterial.state` metadata；`EntryAbility` 继承 `UIAbility`，`loadContent` 入口与 `main_pages.json` 首项一致。
+语法、类型、组件和导入细则统一见 [ArkTS 语法规范](docs/ARKTS_SPEC.md)；以下维护 SDK、配置及入口不变量。
+
+1. 最低兼容 API 保持 23，不新增低于 23 的兼容分支或 V1 降级；新增高于最低兼容版本的 API，须核对本机 SDK 定义，复用统一能力封装，通过 `deviceInfo.apiAvailable(...)` 守卫和异常处理提供降级。组件材质还需检查设备支持情况，细节见 `AGENT.md`。
+2. 根 `build-profile.json5` 管理产品的兼容与目标 SDK；目标 SDK 沿用工程已配置且本机可用的版本，不因本机 SDK 更新而自动升级。`entry/build-profile.json5` 保持 `apiType: "stageMode"`。不得为使构建通过擅自改变 SDK、包名、权限、版本、签名或工程模式。
+3. 保留入口模块的 `type: "entry"`、`mainElement: "EntryAbility"`、首页 skill 的 `entity.system.home` / `ohos.want.action.home` 和 `ohos.arkui.UIMaterial.state` metadata；`EntryAbility` 继承 `UIAbility`，`loadContent` 入口与 `main_pages.json` 首项一致。
 
 ## 网络、解析与写操作
 
@@ -80,30 +83,12 @@
 
 ## UI 开发必须遵循视觉规范
 
-本规则覆盖本仓库新增、修改及重构的页面和公共 UI 组件。
-
-1. 开始 UI 工作前，必须阅读 `docs/UI_SPEC.md`，并检查以下现有实现，不能只依赖对话中的历史描述：
-   - `entry/src/main/resources/base/element/float.json`：尺寸资源唯一真值。
-   - `entry/src/main/ets/common/styles/AppVisualStyles.ets`：文字、卡片角色。
-   - `entry/src/main/ets/common/components/AppUnreadBadge.ets`：共享未读角标。
-   - 涉及固定壳层或大字体布局时，阅读 `AppTypographyMetrics.ets`。
-2. 优先复用已有组件和用途明确的尺寸资源。布局/图标使用 vp，字号/文字行高使用 fp；文字字号和行高成对设置。不得硬编码非零尺寸，或借用无关用途资源凑数值。
-3. 页面左右边距只由一层容器负责；文字容器优先最小高度，保留字号缩放、安全区及 600/840vp 响应式断点。
-4. 新组件无法使用现有规则时，先判断是否应扩充公共组件或语义资源。确有平台/媒体特殊尺寸时，在 `docs/ui-size-exceptions.json` 登记具体用途，同时更新规范；不得为绕过检查批量添加例外。
-5. 修改 UI、尺寸资源、例外登记或检查工具后，交付前必须执行并通过：
-
-   ```bash
-   node scripts/check-ui-spec.mjs --self-test
-   node scripts/check-ui-spec.mjs
-   ```
-
-6. 静态检查不能代替视觉验收。布局改动应按影响范围检查窄屏、默认及大字体、浅深色、长文案；角标改动检查 `1/9/10/99/99+`，保存真实原生截图，并在 `docs/UI_ACCEPTANCE.md` 记录结果及未验项目。影响页面或公共组件时，完成相应构建和相关测试。
-7. 不得通过删除检查、降低检查规则或改变业务数据来使检查通过。确需调整规范时，同步更新资源、组件、文档和验证记录，并说明原因。
+新增、修改及重构 UI、视觉资源、尺寸例外或 UI 检查工具时，必须遵循 [UI 规范](docs/UI_SPEC.md)，按其要求完成实现阅读、静态检查及影响范围内的视觉验收，并依下节报告结果与未验边界。具体命令和验收细则仅在该规范维护。
 
 ## 测试、文档与交付证据
 
 1. 根据影响范围执行相关 Hypium 测试与构建；业务缺陷优先补充能复现问题的回归用例，公共逻辑覆盖受影响调用方。新增测试必须在 `entry/src/ohosTest/ets/test/List.test.ets` 导入并注册，不能只创建测试文件。
-2. 修改应用代码完成相应构建，命令入口参考 `AGENT.md`；涉及 UI 的变更继续执行本文件列出的检查及视觉验收。仅修改开发文档时检查差异、链接/路径及 `git diff --check`，无需无关的应用构建。
+2. 修改应用代码完成相应构建，命令入口参考 `AGENT.md`；涉及 UI 的变更继续执行[UI 规范](docs/UI_SPEC.md)规定的检查及视觉验收。仅修改开发文档时检查差异、链接/路径及 `git diff --check`，无需无关的应用构建。
 3. 构建、测试、静态检查、模拟器、真机和真实网络接口结果分别记录。记录使用的环境、验证范围和实际结果，不用构建通过代替运行验收，不用模拟器结果证明设备专属能力，也不用历史结果证明本次改动通过。
 4. 检查失败时区分本次回归、已存在问题和环境阻塞，并说明证据与影响，不将未执行、阻塞或失败的项目标为通过；不得删除测试、降低检查规则或修改业务数据以制造通过结果。
 5. 行为、配置、开发流程或验证方式变化时同步对应文档。新增依赖或权限前检查现有能力与必要性，说明用途和影响，不引入与任务无关的依赖或重构。
