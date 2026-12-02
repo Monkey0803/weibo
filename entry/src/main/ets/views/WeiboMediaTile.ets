@@ -46,14 +46,12 @@ export struct WeiboMediaTile {
         AnimatedNetworkImage({ imageUrl: this.tileUrl(), detectedAnimated: this.detectedAnimated, overlayOnPreview: true, fitMode: ImageFit.Cover,
           maxSidePx: 360, memoryBudgetBytes: 12 * 1024 * 1024 })
       }
-      if (this.detectedLong || this.detectedAnimated || (this.picture !== undefined &&
-        (ImageQualityPolicy.isLong(this.picture) || ImageQualityPolicy.isAnimated(this.picture)))) {
+      if (this.detectedLong || (this.picture !== undefined && ImageQualityPolicy.isLong(this.picture))) {
         Column() {
           Blank()
           Row() {
             Blank()
-            Text(this.detectedLong || (this.picture !== undefined && ImageQualityPolicy.isLong(this.picture))
-              ? $r('app.string.image_long') : $r('app.string.image_animated'))
+            Text($r('app.string.image_long'))
               .attributeModifier(new AppTextStyle(AppTextRole.COMPACT)).fontColor($r('sys.color.white'))
               .padding($r('app.float.space_4')).backgroundColor($r('app.color.hm_scrim'))
           }
