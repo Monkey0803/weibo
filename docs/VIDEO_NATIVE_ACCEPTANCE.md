@@ -36,3 +36,7 @@
 - 使用公开 HTTPS 视频，不代替真实微博 CDN、签名过期、弱网/断网、账号切换或所有媒体格式验收。进度 writer 的释放及原生 stop/reset 是本轮资源清理证据，不等同于内存泄漏或长期资源压力测试，也不表述为调用了 `AVPlayer.release`。
 
 完整原始截图、UI 树、日志、构建日志、隔离 QA 页面和诊断副本保存在本机 `test_data_20261202_video_native_interaction/`；提交仅保留上述无账号数据的关键证据。相关职责与存储规则见 [播放器治理验证](VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md)、[视频进度共享](VIDEO_PROGRESS.md)。
+
+## 后续真机真实微博视频复验
+
+`3a144ab` 基线在 PLR-AL00 / API 26 正式入口使用真实微博 CDN 视频，已补验播放、全屏交接、用户实际转动手机的重力横竖屏、跨页面/后台进度恢复和播放中离开清理。上述本轮对应的真机/重力/CDN 未验项由[真机记录](VIDEO_REAL_DEVICE_ACCEPTANCE.md)补齐；独立 `onSeeked` 事件、其他媒体与网络矩阵等边界仍分别保留。

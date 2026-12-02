@@ -1,0 +1,83 @@
+{
+  "base_commit": "3a144ab7f2907964659631c6fb008e84dc01980f",
+  "production_hap_sha256": "cc58a3c0eadb14b21df5dd464711a9b5f89b69ae8ae685d919567bd4a7794db7",
+  "device_model": "PLR-AL00",
+  "api": 26,
+  "build": "BUILD SUCCESSFUL in 8 s 895 ms",
+  "media_host": "f.video.weibocdn.com",
+  "media_path": "/o0/r8rWixmRlx08CPcSTIj6010412004aDl0E010.mp4",
+  "native_duration_seconds": 16,
+  "source": "首页真实热门列表，大河报，张雪峰女儿最新发声",
+  "progress_key_label": "o:ff9f240c4c56",
+  "rotation_input": "用户实际横放、转回竖屏，均明确回复确认；未点击旋转按钮或发送方向强制/传感器模拟命令",
+  "portrait_px": [
+    1316,
+    2832
+  ],
+  "landscape_px": [
+    2832,
+    1316
+  ],
+  "gravity_position_seconds": 7,
+  "detail_return_seconds": 13,
+  "background_restore_seconds": 3,
+  "frame_comparison": [
+    {
+      "frames": [
+        "real-inline-motion-a",
+        "real-inline-motion-b"
+      ],
+      "crop_px": [
+        150,
+        1200,
+        1160,
+        1700
+      ],
+      "mean_rgb_delta": [
+        28.65130495049505,
+        23.616758415841584,
+        21.32169108910891
+      ]
+    },
+    {
+      "frames": [
+        "real-full-motion-a",
+        "real-full-motion-b"
+      ],
+      "crop_px": [
+        100,
+        600,
+        1210,
+        1800
+      ],
+      "mean_rgb_delta": [
+        19.62481006006006,
+        19.470114114114114,
+        22.696774024024023
+      ]
+    }
+  ],
+  "files": {
+    "detail-restored.jpeg": "a2c87cd4e0fcdb5be62ccbb5971005ad5632a8bc989966d4a602001810c6b2f4",
+    "detail-restored.json": "5f500de4c88188b55a881005174116550f7f3f24e99000cbf175e21baf482f45",
+    "gravity-landscape-confirmed.jpeg": "f9cca7c9cdbf71345c1a103f2c430321c0172db507e32b31ece8eccbc42efa59",
+    "gravity-landscape-confirmed.json": "d71b063c1a89f01753200da28ca21432afff088a4917664ecfed3ef5a1ad061b",
+    "gravity-portrait-confirmed.jpeg": "70af4f205d931381e03c95e92922f978d537dc20bac3669cf0d041dc9e3cee62",
+    "gravity-portrait-confirmed.json": "c309b1c8c0ba51a88759afb6ecda6b3e1698abba49e3bacaee46306d9bdda1ad",
+    "list-after-detail-play.jpeg": "944d933b20af4a7a37ab31089bfa879767e9ae8064c1bf3c446218f27919e658",
+    "list-after-detail-play.json": "cb832aadd4f478740b868eedca7d344f2989ee660f874e823d6721f4d3fb44bf",
+    "native-events.txt": "76f65b8e2adc82b4276f7ead977e737874a3572c0c99e0f65c50d05c538ce7c3",
+    "real-background-stable.jpeg": "0d49a5ffbcc8215199d052ec1bb8d8cd343e23a3ed150ff4af37a91e665ef5ee",
+    "real-background-stable.json": "833d7d4eb7d812ea0d06d8230f0d3e73869f8e277fb3b8e463e7f13f19e314cc",
+    "real-full-motion-a.jpeg": "2b40318f81e0013464686258accba8bc5b95c5f0f5e0bafc9f41ac7fbefab433",
+    "real-full-motion-b.jpeg": "1299ebb9a6ea3a1f4ae4c1ee7ab68c2e7362653e0030d9891a14184bb436b2df",
+    "real-full-paused.jpeg": "ff6afe6f51e3e844495de55caba44c2bcca04c1d03385cb7666c65bd719fc4f9",
+    "real-inline-motion-a.jpeg": "db4c5e160533afe1a59725c9e40d0b5de52736588ffdd0bc87f487d36494ba83",
+    "real-inline-motion-b.jpeg": "7b7a1c0c34a9d3df8b0889bff2ee82ae3a0807909336d3c4eec4b9555d96f589",
+    "real-inline-paused.jpeg": "d0868da5005e14794c47e90abbe703a75a94bdc48a24463fb3b52880865cf067",
+    "real-inline-playing-exit.jpeg": "c5ab7ef43a4968f2f56ee380664640887c2f6bc0d738e1c98d0f2f815b1a4ad4",
+    "real-inline-playing-exit.json": "6777142290740ecbfe8bf3f38b33ef1c23d76e4f902db3a1ad218597627e7983",
+    "real-video-card.jpeg": "a50e910ea66b4aae8c78a6be1a29865b4b2247f4962cdcb7ab7e104a0b2acb10",
+    "real-video-card.json": "f53cd15336ad12610e0b914fce44b0621db2ee5649c0b2feae8964854781fa88"
+  }
+}

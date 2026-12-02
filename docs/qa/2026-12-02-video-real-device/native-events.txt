@@ -1,0 +1,82 @@
+12-02 18:16:09.134 35276 35276 I A00000/com.example.weibo/VideoProgress: begin owner=1 key=o:ff9f240c4c56 pos=0
+12-02 18:16:09.137  1618 35821 I C02B2B/media_service/PlayerServer: #1141 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 0, mode: 3
+12-02 18:16:09.212  1618 35821 I C02B2B/media_service/PlayerServer: #1109 PlayerServer::Seek end
+12-02 18:16:09.225  1618 35822 I C02B2B/media_service/PlayerServer: #2355 instance: 0x774640 change state to playing_state
+12-02 18:16:10.320 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=1 dur=16 done=false
+12-02 18:16:11.326 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=2 dur=16 done=false
+12-02 18:16:12.229 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=3 dur=16 done=false
+12-02 18:16:13.235 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=4 dur=16 done=false
+12-02 18:16:14.345 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=5 dur=16 done=false
+12-02 18:16:15.357 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=6 dur=16 done=false
+12-02 18:16:16.362 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=7 dur=16 done=false
+12-02 18:16:17.228 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=7 dur=16 done=false
+12-02 18:16:17.299  1618 35822 I C02B2B/media_service/PlayerServer: #2355 instance: 0x774640 change state to paused_state
+12-02 18:16:17.299 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=7 dur=16 done=false
+12-02 18:16:22.292 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=7 dur=16 done=false
+12-02 18:16:22.742 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=7 dur=16 done=false
+12-02 18:16:22.746 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:ff9f240c4c56 pos=7 dur=16 done=false
+12-02 18:21:23.533 35276 35276 I A00000/com.example.weibo/VideoProgress: slider mode=0 user=false ready=true value=2.500000
+12-02 18:21:23.641 35276 35276 I A00000/com.example.weibo/VideoProgress: slider mode=3 user=true ready=true value=2.500000
+12-02 18:21:23.641 35276 35276 I A00000/com.example.weibo/VideoProgress: begin owner=2 key=o:ff9f240c4c56 pos=7
+12-02 18:21:23.641 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=2.500000 dur=16 done=false
+12-02 18:21:23.643 35276 35276 I A00000/com.example.weibo/VideoProgress: slider mode=2 user=false ready=true value=2.500000
+12-02 18:21:23.647  1618 41398 I C02B2B/media_service/PlayerServer: #1141 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 2500, mode: 3
+12-02 18:21:23.841  1618 41398 I C02B2B/media_service/PlayerServer: #1109 PlayerServer::Seek end
+12-02 18:21:23.842 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=2 dur=16 done=false
+12-02 18:21:23.843 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=2 dur=16 done=false
+12-02 18:21:26.253 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=2 dur=16 done=false
+12-02 18:21:26.277  1618 41822 I C02B2B/media_service/PlayerServer: #2355 instance: 0x171640 change state to inited_state
+12-02 18:21:26.279  1618 41827 I C02B2B/media_service/PlayerServer: #2355 instance: 0x171640 change state to preparing_state
+12-02 18:21:26.468  1618 41828 I C02B2B/media_service/PlayerServer: #2355 instance: 0x171640 change state to prepared_state
+12-02 18:21:26.477  1618 41827 I C02B2B/media_service/PlayerServer: #1141 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 2000, mode: 3
+12-02 18:21:26.741  1618 41827 I C02B2B/media_service/PlayerServer: #1109 PlayerServer::Seek end
+12-02 18:21:26.742 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=2 dur=16 done=false
+12-02 18:21:26.744 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=2 dur=16 done=false
+12-02 18:21:29.376  1618 41828 I C02B2B/media_service/PlayerServer: #2355 instance: 0x171640 change state to playing_state
+12-02 18:21:30.442 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=3 dur=16 done=false
+12-02 18:21:31.449 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=4 dur=16 done=false
+12-02 18:21:32.356 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=5 dur=16 done=false
+12-02 18:21:33.363 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=6 dur=16 done=false
+12-02 18:21:34.473 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=7 dur=16 done=false
+12-02 18:21:35.479 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=8 dur=16 done=false
+12-02 18:21:36.485 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=9 dur=16 done=false
+12-02 18:21:37.158 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=9 dur=16 done=false
+12-02 18:21:37.220  1618 41828 I C02B2B/media_service/PlayerServer: #2355 instance: 0x171640 change state to paused_state
+12-02 18:21:37.397  1618 41398 I C02B2B/media_service/PlayerServer: #1141 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 9000, mode: 3
+12-02 18:21:37.431  1618 41827 I C02B2B/media_service/PlayerServer: #2355 instance: 0x171640 change state to stopped_state
+12-02 18:21:37.431  1618 41827 I C02B2B/media_service/PlayerServer: #2355 instance: 0x171640 change state to idle_state
+12-02 18:21:37.432  1618 42045 I C02B2B/media_service/PlayerServer: #969 HandleReset: create new thread
+12-02 18:21:37.432  1618 42045 I C02B2B/media_service/PlayerServer: #972 HandleReset: thread finished
+12-02 18:21:37.738  1618 41398 I C02B2B/media_service/PlayerServer: #1109 PlayerServer::Seek end
+12-02 18:21:37.739 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=9 dur=16 done=false
+12-02 18:21:37.740 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=9 dur=16 done=false
+12-02 18:21:37.767  1618 41399 I C02B2B/media_service/PlayerServer: #2355 instance: 0xC1DA40 change state to playing_state
+12-02 18:21:38.744 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=10 dur=16 done=false
+12-02 18:21:39.754 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=11 dur=16 done=false
+12-02 18:21:40.762 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=12 dur=16 done=false
+12-02 18:21:41.673  1618 35821 I C02B2B/media_service/PlayerServer: #1141 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 12000, mode: 3
+12-02 18:21:41.772 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=13 dur=16 done=false
+12-02 18:21:41.884  1618 35821 I C02B2B/media_service/PlayerServer: #1109 PlayerServer::Seek end
+12-02 18:21:42.258 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=13 dur=16 done=false
+12-02 18:21:42.282 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:ff9f240c4c56 pos=13 dur=16 done=false
+12-02 18:21:42.285 35276 35276 I A00000/com.example.weibo/VideoProgress: release owner=2
+12-02 18:21:42.404  1618 41398 I C02B2B/media_service/PlayerServer: #2355 instance: 0xC1DA40 change state to stopped_state
+12-02 18:21:42.404  1618 41398 I C02B2B/media_service/PlayerServer: #2355 instance: 0xC1DA40 change state to idle_state
+12-02 18:21:42.405  1618 42159 I C02B2B/media_service/PlayerServer: #969 HandleReset: create new thread
+12-02 18:21:42.405  1618 42159 I C02B2B/media_service/PlayerServer: #972 HandleReset: thread finished
+12-02 18:22:18.774 35276 35276 I A00000/com.example.weibo/VideoProgress: slider mode=0 user=false ready=true value=2.800000
+12-02 18:22:18.879 35276 35276 I A00000/com.example.weibo/VideoProgress: slider mode=3 user=true ready=true value=2.800000
+12-02 18:22:18.880 35276 35276 I A00000/com.example.weibo/VideoProgress: begin owner=3 key=o:ff9f240c4c56 pos=13
+12-02 18:22:18.880 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:ff9f240c4c56 pos=2.800000 dur=16 done=false
+12-02 18:22:18.881 35276 35276 I A00000/com.example.weibo/VideoProgress: slider mode=2 user=false ready=true value=2.800000
+12-02 18:22:18.884  1618 35821 I C02B2B/media_service/PlayerServer: #1141 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 2800, mode: 3
+12-02 18:22:19.094  1618 35821 I C02B2B/media_service/PlayerServer: #1109 PlayerServer::Seek end
+12-02 18:22:19.095 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:ff9f240c4c56 pos=2 dur=16 done=false
+12-02 18:22:19.095 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:ff9f240c4c56 pos=2 dur=16 done=false
+12-02 18:22:21.564  1618 35822 I C02B2B/media_service/PlayerServer: #2355 instance: 0x774640 change state to playing_state
+12-02 18:22:21.838 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:ff9f240c4c56 pos=3 dur=16 done=false
+12-02 18:22:22.456 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:ff9f240c4c56 pos=3 dur=16 done=false
+12-02 18:22:22.497  1618 35822 I C02B2B/media_service/PlayerServer: #2355 instance: 0x774640 change state to paused_state
+12-02 18:22:22.500 35276 35276 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:ff9f240c4c56 pos=3 dur=16 done=false
+12-02 18:22:24.797  1618 35821 I C02B2B/media_service/PlayerServer: #1141 KPI-TRACE: PlayerServer HandleSeek in, mSeconds: 3000, mode: 3
+12-02 18:22:25.145  1618 35821 I C02B2B/media_service/PlayerServer: #1109 PlayerServer::Seek end

@@ -47,7 +47,7 @@
 
 列表代码组织治理第二项已提取公共去重/合并策略，保留各列表的排序、游标、筛选与插入方向；隔离候选构建及原生回归见 [公共合并验证](LIST_MERGE_VERIFICATION.md)。
 
-播放器代码组织治理第三项已分离纯策略、全屏会话状态和进度绑定/恢复等待，组件保留原生控制器与窗口资源所有权；历史构建与回归轮次见 [播放器治理验证](VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md)，测试入口修复后完整默认原生回归两轮 454/454 见 [完整回归记录](NATIVE_REGRESSION_VERIFICATION.md)。`2d25388` 基线已补验 API 26 模拟器实际 HTTPS 播放、行内/全屏及旋转、进度恢复和离开清理，见 [原生交互验收](VIDEO_NATIVE_ACCEPTANCE.md)；独立 `onSeeked` 回调、真机/传感器、微博 CDN 及全视觉矩阵未由此证明。
+播放器代码组织治理第三项已分离纯策略、全屏会话状态和进度绑定/恢复等待，组件保留原生控制器与窗口资源所有权；历史构建与回归轮次见 [播放器治理验证](VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md)，测试入口修复后完整默认原生回归两轮 454/454 见 [完整回归记录](NATIVE_REGRESSION_VERIFICATION.md)。`2d25388` 基线已补验 API 26 模拟器实际 HTTPS 播放、行内/全屏及旋转、进度恢复和离开清理，见 [原生交互验收](VIDEO_NATIVE_ACCEPTANCE.md)；后续 `3a144ab` 基线已补验 PLR-AL00/API26 的真实微博 CDN、实际重力旋转、播放交接、页面/后台恢复与离开清理，见 [真机验收](VIDEO_REAL_DEVICE_ACCEPTANCE.md)；独立 `onSeeked` 回调、其他设备/网络及全视觉矩阵未由这些记录证明。
 
 ## 图片缓存增量（2026-12-02，工作区）
 

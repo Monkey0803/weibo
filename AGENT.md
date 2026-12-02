@@ -28,7 +28,7 @@
 - 代码放置、职责拆分、依赖注入示例及存量治理顺序：见 [代码组织指南](docs/CODE_ORGANIZATION.md)；强制约束见 [AGENTS.md 的代码组织与依赖边界](AGENTS.md#代码组织与依赖边界)。
 - 私信、通知、社交列表的最小 Repository 接口与构造器注入见对应 ViewModel；行为测试为四个同名 `*.test.ets`，共用 `TestResultQueue.ets` 控制响应，验证记录见 [列表治理验证](docs/LIST_GOVERNANCE_VERIFICATION.md)。
 - 列表去重与合并：`service/ListMerge.ets` 提供保留已有项的 `appendUnique` 和整体首次优先的 `concatUnique`；排序仍由 `PostTimelineSorter` 负责，分页与筛选保留在原调用方。行为与验证见 [公共合并验证](docs/LIST_MERGE_VERIFICATION.md)。
-- 播放器职责：`service/VideoPlaybackPolicy.ets` 为纯策略，`VideoFullscreenSession.ets` 管理全屏交接状态，`VideoProgressBinding.ets` 管理进度绑定与恢复等待；组件保留原生控制器及窗口资源所有权。验证见 [播放器治理记录](docs/VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md)及[原生交互验收](docs/VIDEO_NATIVE_ACCEPTANCE.md)。
+- 播放器职责：`service/VideoPlaybackPolicy.ets` 为纯策略，`VideoFullscreenSession.ets` 管理全屏交接状态，`VideoProgressBinding.ets` 管理进度绑定与恢复等待；组件保留原生控制器及窗口资源所有权。验证见 [播放器治理记录](docs/VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md)、[模拟器交互验收](docs/VIDEO_NATIVE_ACCEPTANCE.md)及[真机真实微博视频验收](docs/VIDEO_REAL_DEVICE_ACCEPTANCE.md)。
 - Repository 业务拆分：`WeiboRepository` 为兼容门面，委托会话、微博、评论、用户、通知、私信及发布仓库；`WeiboRepositoryContext` 共享既有传输、互动状态和写保护。方法与验证见 [Repository 治理记录](docs/REPOSITORY_GOVERNANCE_VERIFICATION.md)。
 - 账号与外壳：`viewmodel/AuthAccountCoordinator.ets` 组装账号失效传播，`service/shell/NoticePresentation.ets` 管理外壳通知生命周期；`AuthViewModel` 保留账号流程，`Index` 保留共享导航、页面 Builder 和原生适配。见 [账号与外壳治理](docs/AUTH_SHELL_GOVERNANCE_VERIFICATION.md)。
 - 目录职责、V2 状态、共享状态、导航模型及窗口订阅所有权：见 `AGENTS.md`“架构、状态与导航”。
