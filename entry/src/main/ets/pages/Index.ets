@@ -643,8 +643,8 @@ struct Index {
       autoHide: false,
       minSideBarWidth: $r('app.float.rail_min_width'),
       maxSideBarWidth: $r('app.float.rail_max_width'),
-      sideBarPanelBuilder: this.sideRail,
-      contentPanelBuilder: this.wideContent
+      sideBarPanelBuilder: this.sideRail.bind(this),
+      contentPanelBuilder: this.wideContent.bind(this)
     }).width('100%').height('100%')
   }
 
@@ -899,7 +899,7 @@ struct Index {
     Stack() {
       this.BackgroundLayer()
       HdsNavigation(this.navPathStack) {
-        if (deviceService.wide) {
+        if (deviceService.navigationWide) {
           this.wideShell()
         } else {
           this.tabShell()

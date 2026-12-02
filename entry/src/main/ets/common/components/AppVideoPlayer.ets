@@ -7,6 +7,7 @@ import { VIDEO_PLAYBACK_RATE_OPTIONS } from '../../model/SettingsOptions';
 import { contentActionService } from '../../service/ContentActionService';
 import { fullscreenSystemBars } from '../../service/FullscreenSystemBarController';
 import { inlineVideoCoordinator } from '../../service/InlineVideoCoordinator';
+import { deviceService } from '../../service/DeviceService';
 import {
   mediaActionService,
   MediaActionController,
@@ -106,6 +107,7 @@ export struct AppVideoPlayer {
   private orientationRequest: Promise<void> | undefined = undefined;
   private orientationChanged: boolean = false;
   private systemBarsOwner: number = 0;
+  private navigationLayoutOwner: number = 0;
 
   aboutToAppear(): void {
     this.disposed = false;
@@ -195,9 +197,13 @@ export struct AppVideoPlayer {
     }
   }
 
-  private safeSeek(controller: VideoController, seconds: number): void {
+  private safeSeek(controller: VideoController, seconds: number, seekMode: SeekMode | undefined = undefined): void {
     try {
-      controller.setCurrentTime(seconds);
+      if (seekMode === undefined) {
+        controller.setCurrentTime(seconds);
+      } else {
+        controller.setCurrentTime(seconds, seekMode);
+      }
     } catch (_error) {
     }
   }
@@ -466,15 +472,24 @@ export struct AppVideoPlayer {
   }
 
   private async restoreFullscreenWindow(): Promise<void> {
+    // 先取走本轮令牌，重复销毁/退出回调不会释放之后的新会话。
+    const layoutOwner: number = this.navigationLayoutOwner;
+    this.navigationLayoutOwner = 0;
     const systemBarsRestore: Promise<void> = this.restoreSystemBars();
-    await this.restoreOrientation();
-    await systemBarsRestore;
+    try {
+      await this.restoreOrientation();
+      await systemBarsRestore;
+      await deviceService.waitForNavigationLayout(layoutOwner);
+    } finally {
+      deviceService.releaseNavigationLayout(layoutOwner);
+    }
   }
 
   private openFullscreen(): void {
     if (this.videoUrl.length === 0 || this.fullscreenPhase !== VideoFullscreenPhase.INLINE || this.disposed) {
       return;
     }
+    this.navigationLayoutOwner = deviceService.acquireNavigationLayout();
     this.fullscreenSession += 1;
     this.fullscreenViewSession = this.fullscreenSession;
     this.fullscreenPhase = VideoFullscreenPhase.ENTERING;
@@ -517,7 +532,7 @@ export struct AppVideoPlayer {
     }
     this.fullscreenTransferApplied = true;
     this.fullscreenPhase = VideoFullscreenPhase.ACTIVE;
-    this.safeSeek(this.fullscreenController, this.fullscreenStartTimeSeconds);
+    this.safeSeek(this.fullscreenController, this.fullscreenStartTimeSeconds, SeekMode.Accurate);
     if (this.fullscreenShouldResume) {
       this.playbackTransferTimer = setTimeout((): void => {
         this.playbackTransferTimer = -1;
@@ -558,7 +573,7 @@ export struct AppVideoPlayer {
       this.fullscreenPhase !== VideoFullscreenPhase.EXITING) {
       return;
     }
-    this.safeSeek(this.inlineController, this.fullscreenStartTimeSeconds);
+    this.safeSeek(this.inlineController, this.fullscreenStartTimeSeconds, SeekMode.Accurate);
     this.fullscreenTransferCompleted = false;
     this.fullscreenCoverAppeared = false;
     this.fullscreenVideoPrepared = false;
@@ -985,8 +1000,9 @@ export struct AppVideoPlayer {
       }
     })
     .onVisibleAreaChange([0.0, 0.25], (isVisible: boolean, currentRatio: number) => {
-      if (this.pauseWhenHidden && (!isVisible || currentRatio < 0.25)) {
-        this.inlineController.pause();
+      if (!this.disposed && this.fullscreenPhase === VideoFullscreenPhase.INLINE &&
+        this.pauseWhenHidden && (!isVisible || currentRatio < 0.25)) {
+        this.safePause(this.inlineController);
       }
     })
     .bindContextMenu(this.VideoMenu(), ResponseType.LongPress)

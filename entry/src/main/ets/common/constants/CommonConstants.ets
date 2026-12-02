@@ -27,6 +27,9 @@ export class CommonConstants {
   /** 自由窗口连续缩放时合并窗口尺寸事件，避免高频重绘信息流。 */
   static readonly WINDOW_SIZE_DEBOUNCE_MS: number = 150;
 
+  /** 旋转无需改变尺寸或窗口被永久调整时，导航恢复等待的有界回退。 */
+  static readonly FULLSCREEN_LAYOUT_RESTORE_TIMEOUT_MS: number = 2000;
+
   /** HDS 紧凑标题栏（MINI）高度（vp），用于内容顶部占位与动态隐藏距离。 */
   static readonly TITLE_BAR_HEIGHT_VP: number = 56;
 

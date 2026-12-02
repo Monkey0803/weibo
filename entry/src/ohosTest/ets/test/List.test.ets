@@ -1,3 +1,4 @@
+import deviceServiceTest from './DeviceService.test';
 import uiTypographyMetricsTest from './UiTypographyMetrics.test';
 import settingsOptionsTest from './SettingsOptions.test';
 import materialMapTest from './MaterialMap.test';
@@ -62,4 +63,5 @@ export default function testsuite() {
   weiboDirectMessageParserTest();
   feedViewModelTest();
   uiTypographyMetricsTest();
+  deviceServiceTest();
 }
