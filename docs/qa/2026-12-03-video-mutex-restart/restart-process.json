@@ -1,0 +1,6 @@
+{
+  "before_pid": "36150",
+  "after_pid": "39135",
+  "stop": "aa force-stop success",
+  "progress_method": "暂停后落盘，强停重启后同真实媒体恢复"
+}

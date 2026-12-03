@@ -1,0 +1,12 @@
+{
+  "before_pid": "39135",
+  "after_pid": "41995",
+  "before_positions": [],
+  "recovered_positions": [
+    "15.000000"
+  ],
+  "last_native_update_before_kill_seconds": 17,
+  "restored_seconds": 15,
+  "recovery_lag_seconds": 2,
+  "before_position_observation": "控制栏自动隐藏，原生进度日志最后记录为 17 秒"
+}

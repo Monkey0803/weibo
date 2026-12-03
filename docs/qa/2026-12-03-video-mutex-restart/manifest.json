@@ -1,0 +1,63 @@
+{
+  "base_commit": "5ce0d2d0117a82ddca300924efd6e4de4256322b",
+  "installed_production_source_commit": "3a144ab",
+  "production_main_tree": "0a9b63d3d70420d39c6af7364a303574b0c076a2",
+  "baseline_main_tree": "0a9b63d3d70420d39c6af7364a303574b0c076a2",
+  "production_hap_sha256": "cc58a3c0eadb14b21df5dd464711a9b5f89b69ae8ae685d919567bd4a7794db7",
+  "device_model": "PLR-AL00",
+  "api": 26,
+  "saved_accounts_at_start": 1,
+  "status": {
+    "mutex": "passed, two distinct simultaneously visible video instances, A to B to A",
+    "restart_paused": "passed, 16/25 seconds",
+    "restart_while_playing": "passed, last native 17/63 seconds, recovered saved 15/63 seconds",
+    "account_switch_isolation": "not executed: user has no second real account",
+    "add_account_cancel": "passed: original account and its 16-second progress restored"
+  },
+  "date": "2026-12-03",
+  "production_hap_sha256_kind": "本机上一轮安装产物摘要；设备安装包读取受权限限制，未现场复核其摘要",
+  "media": [
+    {
+      "label": "restart reference",
+      "host": "f.video.weibocdn.com",
+      "path": "/o0/h6X21pZflx08CQllsyWA010412008qp40E010.mp4",
+      "duration": 25
+    },
+    {
+      "label": "mutex A / active-kill",
+      "host": "f.video.weibocdn.com",
+      "path": "/o0/IaYLDOXilx08CKIDLv1u01041200jT4j0E010.mp4",
+      "duration": 63,
+      "key_label": "o:e726d1a45326"
+    },
+    {
+      "label": "mutex B",
+      "host": "f.video.weibocdn.com",
+      "path": "/u0/j4nrYTQlgx08CNIe0v1C01041201WPBy0E010.mp4",
+      "duration": 258,
+      "key_label": "o:0a67270fbba6"
+    }
+  ],
+  "files": {
+    "account-isolation-status.json": "e1837df816da67a205e5926b36af756b37784531acc8613c439a17328c7e793c",
+    "active-kill-playing-before.jpeg": "f7bfb5d1ce2ec55f8b53d55b0df0a3dc25af850292ffe8514c26f956d1f9cb0f",
+    "active-kill-process.json": "e38896f27d1cb8bf21f03eb8759532ed4e1a6328e4e2266aeccc167f45c581b3",
+    "active-kill-restored.jpeg": "bb3d7661d970f952e81afccc9f43a8de227d62865596e22a09ffdc748b0256ac",
+    "active-kill-restored.json": "1f31ad5e530c113e31235d6fe91f5ce994b2e586f9917b5be27d252c833707f1",
+    "active-kill-stable.json": "1f31ad5e530c113e31235d6fe91f5ce994b2e586f9917b5be27d252c833707f1",
+    "mutex-a-playing.jpeg": "c1604c526f66e73cddddc9a3e7b9b925e3c5bd461c8bf8412c3c96ee37deb506",
+    "mutex-a-resumed-b-paused.jpeg": "7c17808855f74675633d7c7f2c67dc4147d75c5cafd95a1f4450e73f903ba985",
+    "mutex-a-resumed-b-paused.json": "2f4889e979867294f6e4e74c64643242ca3b9c1f2b2a49cdb3e0205dd465e48e",
+    "mutex-b-playing-a-stable.json": "7085cbfceb2f0f0a69cf1e7b2e77163647c3dbacf33db3815ed710fe17ccdeff",
+    "mutex-b-start-a-paused.jpeg": "8e781a7ca3a5664b0026e8f7cb59cd1f1895a7dd4fd996a89a985cc4cfe45876",
+    "mutex-b-start-a-paused.json": "f08e8ecde8cb1db5fba999443c5bdb254f0f53b992157ab7f263a3b256f8e5fa",
+    "native-events.txt": "521f67a42c7e9073b4428001644cb97c8259e5023b7657b4ddded9d288b0688f",
+    "original-account-progress-retained.jpeg": "a55f231fd9c2324e809453835bf12f293112620ff3159b38da80311fd69065d8",
+    "original-account-progress-retained.json": "b37b4e9a44c803c7fab2de12a68f6c702b86d63a3e485ff0e6cf70c8e9ba50b2",
+    "restart-paused-before.jpeg": "2a1136a5d53a82207f4ab2ded07665722df1388f33a5248efe301ef2ad29f721",
+    "restart-paused-before.json": "507e77d012a0b3f37bf347eff1f3c34412579362f3b48f4875c8f61a9c60aa88",
+    "restart-process.json": "d0d4ea85f31d0d70fcd98676681df1894d74460092b35980ab41731ceaedb91e",
+    "restart-restored-stable.jpeg": "a752acd03d3f580a4db9f1e1a20453b29331f9e6c68a7448ba3f5be5f1e2696d",
+    "restart-restored-stable.json": "6aed27c58308ba55da2c2e9586f20fe12891761206e43bb1647fb33ebdf30986"
+  }
+}

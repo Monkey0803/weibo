@@ -1,0 +1,8 @@
+{
+  "status": "not_executed",
+  "reason": "用户明确没有第二个真实账号",
+  "saved_accounts_before": 1,
+  "saved_accounts_after": 1,
+  "original_account_restored": true,
+  "credentials_captured": false
+}
