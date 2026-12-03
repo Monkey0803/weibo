@@ -1,0 +1,85 @@
+{
+  "source": "offline-full-failed.json",
+  "selection": "Largest visible native Video parent subtree; only Video/Slider/Button/Text attributes. URL and system-window attributes omitted.",
+  "nodes": [
+    {
+      "type": "Video",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[0,0][1316,2832]",
+      "hierarchy": "ROOT9167,1,0,0"
+    },
+    {
+      "type": "Button",
+      "text": "",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[1101,0][1150,131]",
+      "hierarchy": "ROOT9167,1,0,1,0,1"
+    },
+    {
+      "type": "Text",
+      "text": "1×",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[1101,35][1150,95]",
+      "hierarchy": "ROOT9167,1,0,1,0,1,0"
+    },
+    {
+      "type": "Button",
+      "text": "",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[1162,0][1293,131]",
+      "hierarchy": "ROOT9167,1,0,1,0,2"
+    },
+    {
+      "type": "Button",
+      "text": "",
+      "enabled": "false",
+      "visible": "true",
+      "bounds": "[23,2701][154,2832]",
+      "hierarchy": "ROOT9167,1,0,1,2,0"
+    },
+    {
+      "type": "Text",
+      "text": "0:07",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[166,2742][237,2790]",
+      "hierarchy": "ROOT9167,1,0,1,2,1"
+    },
+    {
+      "type": "Slider",
+      "text": "7.000000",
+      "enabled": "false",
+      "visible": "true",
+      "bounds": "[249,2707][925,2826]",
+      "hierarchy": "ROOT9167,1,0,1,2,2"
+    },
+    {
+      "type": "Text",
+      "text": "2:37",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[936,2742][1007,2790]",
+      "hierarchy": "ROOT9167,1,0,1,2,3"
+    },
+    {
+      "type": "Button",
+      "text": "",
+      "enabled": "false",
+      "visible": "true",
+      "bounds": "[1019,2701][1150,2832]",
+      "hierarchy": "ROOT9167,1,0,1,2,4"
+    },
+    {
+      "type": "Button",
+      "text": "",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[1162,2701][1293,2832]",
+      "hierarchy": "ROOT9167,1,0,1,2,5"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "WLAN_and_mobile_restored": "User confirmed both on; network reconnected and real CDN retry succeeded",
+  "custom_1000_removed": true,
+  "netcopilot_disabled": "get active scenario failed, make sure netcopilot is enabled\n",
+  "native_logger_stopped": true,
+  "last_video_paused_seconds": 18
+}

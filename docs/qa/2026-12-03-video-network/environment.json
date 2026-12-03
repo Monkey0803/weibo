@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-03",
+  "device": "PLR-AL00",
+  "api": 26,
+  "os": "7.0.0.111(SP12C00E111R7P3)",
+  "base": "a047a6d",
+  "weak_profile": {
+    "up_kbps": 256,
+    "down_kbps": 128,
+    "latency_ms_each": 250,
+    "loss_percent_each": 1
+  },
+  "offline": "WLAN and mobile data disabled; control-center screenshots retained locally only; manual recovery confirmed by user",
+  "media": [
+    {
+      "duration_seconds": 157,
+      "key": "o:e0cdfcf671cf",
+      "url_path": "/o0/bIj2u43Glx08CP29saMM01041200vCk40E010.mp4"
+    },
+    {
+      "duration_seconds": 45,
+      "key": "o:2caa79eadd54",
+      "url_path": "/o0/duls6Cqglx08CQo3ddEc010412008IoE0E010.mp4"
+    }
+  ],
+  "main_hap_sha256": "9880baed0ea6a06ea09295f3f087e35994204ecde7a6d465b82217b071b61d36",
+  "test_hap_sha256": "7efda7bb79a1eef5dc49d61ebdd7686b3b2c62435dc9ed9eb38246e256c35fd5"
+}

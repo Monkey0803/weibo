@@ -41,6 +41,21 @@ export class VideoFullscreenSession {
     return acceptsFullscreenSession(this.session, session, this.phase);
   }
 
+  acceptsFailure(session: number): boolean {
+    return session === this.session && (this.phase === VideoFullscreenPhase.ENTERING ||
+      this.phase === VideoFullscreenPhase.ACTIVE);
+  }
+
+  prepareRetry(session: number, position: number): boolean {
+    if (!this.acceptsFailure(session)) { return false; }
+    this.phase = VideoFullscreenPhase.ENTERING;
+    this.startTimeSeconds = position;
+    this.shouldResume = false;
+    this.videoPrepared = false;
+    this.transferApplied = false;
+    return true;
+  }
+
   active(session: number): boolean {
     return session === this.session && this.phase === VideoFullscreenPhase.ACTIVE;
   }

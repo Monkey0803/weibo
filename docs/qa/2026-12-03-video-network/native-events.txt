@@ -1,0 +1,74 @@
+12-03 10:40:33.536  1618 65086 I C02B2B/media_service/PlayerServer: #2355 instance: 0x653E40 change state to preparing_state
+12-03 10:40:33.584  1618 65103 I C02B2B/media_service/PlayerServer: #2355 instance: 0x774640 change state to preparing_state
+12-03 10:40:36.721  1618 65086 E C02B2B/media_service/PlayerServer: #564 Server Prepare Failed!
+12-03 10:40:36.751  1618 65103 E C02B2B/media_service/PlayerServer: #564 Server Prepare Failed!
+12-03 10:54:36.105 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=8 dur=45 done=false
+12-03 10:54:39.333 14769 14769 I A00000/com.example.weibo/VideoProgress: failed full=true phase=1 session=2
+12-03 10:55:01.965 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=8 dur=45 done=false
+12-03 10:57:31.766 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=9 dur=45 done=false
+12-03 10:57:32.772 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=10 dur=45 done=false
+12-03 10:57:33.780 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=11 dur=45 done=false
+12-03 10:57:34.791 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=12 dur=45 done=false
+12-03 10:57:35.792 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=13 dur=45 done=false
+12-03 10:57:36.798 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=14 dur=45 done=false
+12-03 10:57:37.804 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 10:57:38.272 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 10:57:38.317 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 10:57:42.676 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 10:57:44.111 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 10:57:44.113 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 11:00:00.429 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 11:00:03.684 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 11:00:06.884 14769 14769 I A00000/com.example.weibo/VideoProgress: failed full=true phase=1 session=4
+12-03 11:00:43.074 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 11:00:43.075 14769 14769 I A00000/com.example.weibo/VideoProgress: retry full=true pos=15 session=4
+12-03 11:00:43.344 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 11:00:43.346 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 11:00:44.449 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=16 dur=45 done=false
+12-03 11:00:45.455 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=17 dur=45 done=false
+12-03 11:00:46.459 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=18 dur=45 done=false
+12-03 11:00:47.464 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=19 dur=45 done=false
+12-03 11:00:48.470 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=20 dur=45 done=false
+12-03 11:00:49.477 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=21 dur=45 done=false
+12-03 11:00:50.485 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=22 dur=45 done=false
+12-03 11:00:51.490 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=23 dur=45 done=false
+12-03 11:00:52.497 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=24 dur=45 done=false
+12-03 11:00:53.508 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=25 dur=45 done=false
+12-03 11:00:54.520 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=26 dur=45 done=false
+12-03 11:00:55.527 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=27 dur=45 done=false
+12-03 11:00:56.536 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=28 dur=45 done=false
+12-03 11:00:57.544 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=29 dur=45 done=false
+12-03 11:00:58.451 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=30 dur=45 done=false
+12-03 11:00:59.457 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=31 dur=45 done=false
+12-03 11:01:00.465 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=32 dur=45 done=false
+12-03 11:01:01.470 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=33 dur=45 done=false
+12-03 11:01:01.538 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=33 dur=45 done=false
+12-03 11:01:01.605 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=33 dur=45 done=false
+12-03 11:01:39.959 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=33 dur=45 done=false
+12-03 11:01:40.454 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=33 dur=45 done=false
+12-03 11:01:40.457 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=33 dur=45 done=false
+12-03 11:01:44.189 14769 14769 I A00000/com.example.weibo/VideoProgress: slider mode=0 user=false ready=true value=9.900001
+12-03 11:01:44.291 14769 14769 I A00000/com.example.weibo/VideoProgress: slider mode=3 user=true ready=true value=9.900001
+12-03 11:01:44.292 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=9.900001 dur=45 done=false
+12-03 11:01:44.293 14769 14769 I A00000/com.example.weibo/VideoProgress: slider mode=2 user=false ready=true value=9.900001
+12-03 11:01:44.633 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=9 dur=45 done=false
+12-03 11:01:44.634 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=9 dur=45 done=false
+12-03 11:01:55.766 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=9 dur=45 done=false
+12-03 11:01:58.231 14769 14769 I A00000/com.example.weibo/VideoProgress: failed full=true phase=1 session=5
+12-03 11:03:01.648 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=9 dur=45 done=false
+12-03 11:03:01.648 14769 14769 I A00000/com.example.weibo/VideoProgress: retry full=true pos=9 session=5
+12-03 11:03:02.254 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=9 dur=45 done=false
+12-03 11:03:02.258 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=9 dur=45 done=false
+12-03 11:03:03.362 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=10 dur=45 done=false
+12-03 11:03:04.368 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=11 dur=45 done=false
+12-03 11:03:05.374 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=12 dur=45 done=false
+12-03 11:03:06.380 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=13 dur=45 done=false
+12-03 11:03:07.394 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=14 dur=45 done=false
+12-03 11:03:08.404 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=15 dur=45 done=false
+12-03 11:03:09.416 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=16 dur=45 done=false
+12-03 11:03:10.422 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=17 dur=45 done=false
+12-03 11:03:11.428 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=18 dur=45 done=false
+12-03 11:03:11.967 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=18 dur=45 done=false
+12-03 11:03:12.037 14769 14769 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:2caa79eadd54 pos=18 dur=45 done=false
+12-03 10:51:38.600  1618 15914 I C02B2B/media_service/PlayerServer: #2355 instance: 0x774640 change state to preparing_state
+12-03 10:51:50.305  1618 15915 I C02B2B/media_service/PlayerServer: #2355 instance: 0x774640 change state to prepared_state

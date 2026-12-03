@@ -145,6 +145,53 @@ export default function videoPlayerLifecycleTest(): void {
       expect(state.activate(state.session)).assertFalse();
       expect(state.shouldResume).assertFalse();
     });
+    it('accepts_failures_during_entry_and_active_but_rejects_exit_and_old_sessions', 0, (): void => {
+      const state: VideoFullscreenSession = new VideoFullscreenSession();
+      expect(state.acceptsFailure(state.session)).assertFalse();
+      state.enter(12, false);
+      const session: number = state.session;
+      expect(state.acceptsFailure(session)).assertTrue();
+      expect(state.acceptsFailure(session - 1)).assertFalse();
+      state.coverAppeared = true; state.videoPrepared = true; state.activate(session);
+      expect(state.acceptsFailure(session)).assertTrue();
+      state.beginExit();
+      expect(state.acceptsFailure(session)).assertFalse();
+      state.dispose();
+      expect(state.acceptsFailure(session)).assertFalse();
+    });
+    it('retry_rearms_preparation_without_reusing_ready_flags_or_entry_autoplay', 0, (): void => {
+      const state: VideoFullscreenSession = new VideoFullscreenSession();
+      state.enter(12, true);
+      const session: number = state.session;
+      state.coverAppeared = true; state.videoPrepared = true; state.activate(session);
+      expect(state.prepareRetry(session, 19)).assertTrue();
+      expect(state.phase).assertEqual(VideoFullscreenPhase.ENTERING);
+      expect(state.startTimeSeconds).assertEqual(19);
+      expect(state.shouldResume).assertFalse();
+      expect(state.coverAppeared).assertTrue();
+      expect(state.videoPrepared).assertFalse();
+      expect(state.transferApplied).assertFalse();
+      expect(state.activate(session)).assertFalse();
+      state.videoPrepared = true;
+      expect(state.activate(session)).assertTrue();
+      expect(state.activate(session)).assertFalse();
+    });
+    it('entry_retry_preserves_cover_wait_and_rejects_stale_or_disposed_requests', 0, (): void => {
+      const state: VideoFullscreenSession = new VideoFullscreenSession();
+      state.enter(7, false);
+      const session: number = state.session;
+      expect(state.prepareRetry(session - 1, 99)).assertFalse();
+      expect(state.startTimeSeconds).assertEqual(7);
+      expect(state.prepareRetry(session, 7)).assertTrue();
+      state.videoPrepared = true;
+      expect(state.activate(session)).assertFalse();
+      state.coverAppeared = true;
+      expect(state.activate(session)).assertTrue();
+      state.beginExit();
+      expect(state.prepareRetry(session, 99)).assertFalse();
+      state.dispose();
+      expect(state.prepareRetry(session, 99)).assertFalse();
+    });
     it('dispose_invalidates_callbacks_and_appear_only_restores_inline_phase', 0, (): void => {
       const state: VideoFullscreenSession = new VideoFullscreenSession();
       state.enter(8, true);
