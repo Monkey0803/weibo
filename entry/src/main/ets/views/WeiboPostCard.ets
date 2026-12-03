@@ -18,6 +18,7 @@ import { CardGlowIntensity, CardGlowPalette } from '../common/constants/Settings
 import { appSettings } from '../model/AppSettings';
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel';
+import { FailurePresentation } from '../service/FailurePresentation';
 import { notificationService } from '../service/NotificationService';
 import { MaterialController } from '../service/MaterialController';
 import { ThemeColorController } from '../service/ThemeColorController';
@@ -234,15 +235,9 @@ export struct WeiboPostCard {
       return;
     }
     if (!result.success) {
-      if (result.authRequired) {
-        notificationService.showError(this.getUIContext(), $r('app.string.error_login_expired'));
-      } else if (result.failureKind === ApiFailureKind.NETWORK) {
-        notificationService.showError(this.getUIContext(), $r('app.string.mutation_result_unknown'));
-      } else if (result.message.length > 0) {
-        notificationService.showError(this.getUIContext(), result.message);
-      } else {
-        notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
-      }
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -264,7 +259,9 @@ export struct WeiboPostCard {
       this.repostEditorVisible = false;
       notificationService.showSuccess(this.getUIContext(), $r('app.string.repost_sent'));
     } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -283,7 +280,9 @@ export struct WeiboPostCard {
       notificationService.showSuccess(this.getUIContext(), postInteractionViewModel.favorited(this.post) ?
         $r('app.string.favorite_success') : $r('app.string.unfavorite_success'));
     } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -307,7 +306,9 @@ export struct WeiboPostCard {
     if (result.success) {
       notificationService.showSuccess(this.getUIContext(), $r('app.string.delete_post_success'));
     } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 

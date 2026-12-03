@@ -1,3 +1,6 @@
+import { RouterConstants } from '../common/constants/RouterConstants';
+import { appVisibility, AppVisibility } from '../service/AppVisibility';
+import { UserContentLimits } from '../common/constants/UserContentLimits';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { ListItemKeys } from '../service/ListItemKeys';
@@ -8,6 +11,7 @@ import { LoadState, Result } from '../model/WeiboModels';
 import { DirectMessageThreadViewModel } from '../viewmodel/DirectMessageThreadViewModel';
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { directMessageListViewModel } from '../viewmodel/DirectMessageListViewModel';
+import { FailurePresentation } from '../service/FailurePresentation';
 import { notificationService } from '../service/NotificationService';
 import { safeArea } from '../service/SafeAreaController';
 import { scrollers } from '../service/ScrollerRegistry';
@@ -16,8 +20,18 @@ import { PostDateDisplay, PostDateFormatter, PostDateKind } from '../service/Pos
 
 @ComponentV2
 export struct DirectMessageThreadPageView {
+  @Param navPathStack: NavPathStack = new NavPathStack();
   @Param routeParam: DirectMessageRouteParam = new DirectMessageRouteParam('', '');
-  private viewModel: DirectMessageThreadViewModel = new DirectMessageThreadViewModel();
+  @Param viewModel: DirectMessageThreadViewModel = new DirectMessageThreadViewModel();
+  private appState: AppVisibility = appVisibility;
+  private authState = authViewModel;
+  @Local accountStale: boolean = false;
+  @Local updatesPaused: boolean = false;
+  @Local newMessages: number = 0;
+  private updateTimer: number | undefined = undefined;
+  private updateReads: number = 0;
+  private pageVisible: boolean = false;
+  private nearBottom: boolean = true;
   private scrollTimer: number | undefined = undefined;
   private active: boolean = false;
   private generation: number = 0;
@@ -31,6 +45,7 @@ export struct DirectMessageThreadPageView {
   aboutToDisappear(): void {
     this.active = false;
     this.generation++;
+    this.stopUpdates();
     this.viewModel.invalidate();
     if (this.scrollTimer !== undefined) {
       clearTimeout(this.scrollTimer);
@@ -42,7 +57,52 @@ export struct DirectMessageThreadPageView {
     await this.viewModel.load(this.routeParam.userId, authViewModel.userId);
     if (this.active && generation === this.generation) {
       this.scrollToBottom(false, generation);
+      this.scheduleUpdate();
     }
+  }
+
+  @Monitor('appState.foreground')
+  private foregroundChanged(): void {
+    if (this.appState.foreground) { this.updateReads = 0; this.scheduleUpdate(); }
+    else { this.stopUpdates(); }
+  }
+  @Monitor('authState.userId', 'authState.loggedIn')
+  private accountChanged(): void { this.stopUpdates(); this.viewModel.clear(); this.newMessages = 0; this.updatesPaused = true; this.accountStale = true; }
+
+  private stopUpdates(): void {
+    this.generation++;
+    if (this.updateTimer !== undefined) { clearTimeout(this.updateTimer); this.updateTimer = undefined; }
+    this.viewModel.cancelLatest();
+  }
+
+  private scheduleUpdate(): void {
+    if (!this.active || !this.pageVisible || !this.appState.foreground || this.updatesPaused ||
+      this.updateTimer !== undefined) { return; }
+    if (this.updateReads >= UserContentLimits.MESSAGE_REFRESH_MAX_READS) { this.updatesPaused = true; return; }
+    this.updateTimer = setTimeout((): void => {
+      this.updateTimer = undefined;
+      this.refreshLatest(false);
+    }, UserContentLimits.MESSAGE_REFRESH_MS);
+  }
+
+  private async refreshLatest(manual: boolean): Promise<void> {
+    if (this.viewModel.refreshingLatest || this.viewModel.sending || !this.active || !this.pageVisible ||
+      !this.appState.foreground || this.viewModel.state === LoadState.LOADING) { this.scheduleUpdate(); return; }
+    if (this.updateTimer !== undefined) { clearTimeout(this.updateTimer); this.updateTimer = undefined; }
+    const generation: number = this.generation;
+    if (manual) { this.updateReads = 0; }
+    this.updateReads++;
+    const previous: number = this.viewModel.items.length;
+    const follow: boolean = this.nearBottom;
+    const success: boolean = await this.viewModel.refreshLatest();
+    if (!this.active || generation !== this.generation || !this.pageVisible || !this.appState.foreground) { return; }
+    this.updatesPaused = !success;
+    if (success) {
+      const added: number = Math.max(0, this.viewModel.items.length - previous);
+      if (added > 0 && follow && this.nearBottom) { this.scrollToBottom(true); }
+      else { this.newMessages += added; }
+    }
+    this.scheduleUpdate();
   }
 
   private scrollToBottom(smooth: boolean, generation: number = this.generation): void {
@@ -76,8 +136,9 @@ export struct DirectMessageThreadPageView {
       this.scrollToBottom(true, generation);
       return;
     }
-    notificationService.showError(this.getUIContext(), result.message.length > 0 ? result.message :
-      $r('app.string.direct_message_send_failed'));
+    FailurePresentation.show(this.getUIContext(), result, (): void => {
+      this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+    });
   }
 
   private dateText(value: string): ResourceStr {
@@ -124,7 +185,7 @@ export struct DirectMessageThreadPageView {
   @Builder
   private conversation() {
     List({ scroller: scrollers.directMessageThread }) {
-      ListItem() { Row().height(safeArea.contentTopInsetVp) }
+      ListItem() { Row().height(0) }
       if (this.viewModel.loadingOlder) {
         ListItem() {
           Row() { LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size')) }
@@ -176,6 +237,10 @@ export struct DirectMessageThreadPageView {
       ListItem() { Row().height($r('app.float.space_8')) }
     }
     .width('100%').layoutWeight(1).edgeEffect(EdgeEffect.Spring)
+    .onScrollIndex((_start: number, end: number): void => {
+      this.nearBottom = end >= this.viewModel.items.length;
+      if (this.nearBottom) { this.newMessages = 0; }
+    })
   }
 
   @Builder
@@ -217,9 +282,43 @@ export struct DirectMessageThreadPageView {
   build() {
     ResponsiveContent() {
       Column() {
+        Row({ space: $r('app.float.space_8') }) {
+          Button($r('app.string.dm_refresh_latest')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .buttonStyle(ButtonStyleMode.TEXTUAL).constraintSize({ minHeight: $r('app.float.control_min_height') })
+            .enabled(!this.viewModel.refreshingLatest && !this.viewModel.sending)
+            .onClick(() => this.refreshLatest(true))
+          if (this.newMessages > 0) {
+            Button($r('app.string.dm_new_messages', this.newMessages)).fontSize($r('app.float.type_body_size'))
+              .constraintSize({ minHeight: $r('app.float.control_min_height') })
+              .onClick((): void => { this.newMessages = 0; this.scrollToBottom(true); })
+          }
+        }.width('100%').margin({ top: safeArea.contentTopInsetVp })
+        if (this.updatesPaused) {
+          Text($r('app.string.dm_updates_paused')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+            .fontColor($r('app.color.hm_text_secondary')).width('100%')
+          if (this.viewModel.latestGap) {
+            Button($r('app.string.dm_reload_gap')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+              .onClick((): void => { this.updatesPaused = false; this.updateReads = 0; this.load(); })
+          }
+          if (this.viewModel.latestError.length > 0) {
+            Text(this.viewModel.latestError).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              .fontColor($r('app.color.hm_error')).width('100%')
+          }
+        }
+        if (this.accountStale) {
+          Text($r('app.string.dm_account_changed')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+            .fontColor($r('app.color.hm_text_secondary')).width('100%')
+          Button($r('app.string.action_back')).fontSize($r('app.float.type_body_size'))
+            .constraintSize({ minHeight: $r('app.float.control_min_height') }).onClick(() => this.navPathStack.pop())
+        }
         this.conversation()
         this.composer()
       }.width('100%').height('100%')
+      .onVisibleAreaChange([0], (visible: boolean): void => {
+        this.pageVisible = visible;
+        if (visible) { this.scheduleUpdate(); } else { this.stopUpdates(); }
+      })
     }
   }
 }

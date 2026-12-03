@@ -1,3 +1,6 @@
+import { searchHistoryPreferences } from '../service/SearchHistoryStore';
+import { appVisibility } from '../service/AppVisibility';
+import { composeDraftStore } from '../service/ComposeDraftStore';
 import { imageDiskStorage } from '../service/ImageResources';
 import { weiboHttpClient } from '../service/WeiboHttpClient';
 import { videoProgress } from '../service/VideoProgressService';
@@ -34,6 +37,8 @@ export default class EntryAbility extends UIAbility {
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     imageDiskStorage.initialize(this.context.cacheDir);
+    composeDraftStore.initialize(this.context);
+    searchHistoryPreferences.initialize(this.context);
     const resources = this.context.resourceManager;
     weiboHttpClient.setRateLimitMessageProvider((): string => resources.getStringByNameSync('error_rate_limited'));
     videoProgress.initialize(new VideoProgressPreferencesStorage(this.context));
@@ -82,7 +87,10 @@ export default class EntryAbility extends UIAbility {
     this.mainWindow = undefined;
   }
 
+  onForeground(): void { appVisibility.foreground = true; }
+
   onBackground(): void {
+    appVisibility.foreground = false;
     videoProgress.flush();
   }
 

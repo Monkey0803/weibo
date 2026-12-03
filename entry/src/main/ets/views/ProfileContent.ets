@@ -7,6 +7,7 @@ import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
 import { ProfileMenuButton } from './ProfileMenuButton';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { authViewModel } from '../viewmodel/AuthViewModel';
+import { FailurePresentation } from '../service/FailurePresentation';
 import { notificationService } from '../service/NotificationService';
 import { ThemeColorController } from '../service/ThemeColorController';
 import { appSettings } from '../model/AppSettings';
@@ -34,7 +35,9 @@ export struct ProfileContent {
       return;
     }
     if (!result.success) {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 

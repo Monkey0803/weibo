@@ -1,3 +1,4 @@
+import userExperienceTest from './UserExperience.test';
 import socialDateTextTest from './SocialDateText.test';
 import commentRepliesTest from './CommentReplies.test';
 import socialRichTextCacheTest from './SocialRichTextCache.test';
@@ -64,6 +65,7 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  userExperienceTest();
   socialDateTextTest();
   commentRepliesTest();
   socialRichTextCacheTest();

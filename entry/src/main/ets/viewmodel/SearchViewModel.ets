@@ -1,14 +1,14 @@
+import { SearchRepository } from '../service/SearchRepositoryContract';
+import { searchHistory, SearchHistoryStore } from '../service/SearchHistoryStore';
 import { ListMerge } from '../service/ListMerge';
 import { WeiboSession } from '../service/WeiboSession';
-import { LoadState, PageResult, Result, SearchKind, WeiboPost } from '../model/WeiboModels';
+import { LoadState, PageResult, Result, SearchKind, WeiboPost, WeiboUser } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { PostTimelineSorter } from '../service/PostTimelineSorter';
 import { SearchPostMatcher } from '../service/SearchPostMatcher';
 import { TopicPostMatcher } from '../service/TopicPostMatcher';
 
-export interface SearchRepository {
-  search(keyword: string, page: number, kind: SearchKind): Promise<Result<PageResult<WeiboPost>>>;
-}
+export { SearchRepository } from '../service/SearchRepositoryContract';
 
 @ObservedV2
 export class SearchViewModel {
@@ -16,6 +16,7 @@ export class SearchViewModel {
   @Trace query: string = '';
   @Trace focused: boolean = false;
   @Trace keyword: string = '';
+  @Trace users: WeiboUser[] = [];
   @Trace posts: WeiboPost[] = [];
   @Trace state: LoadState = LoadState.IDLE;
   @Trace loadingMore: boolean = false;
@@ -33,13 +34,15 @@ export class SearchViewModel {
   private requestSequence: number = 0;
   private readonly repository: SearchRepository;
 
-  constructor(repository: SearchRepository = weiboRepository) {
-    this.repository = repository;
+  private readonly history: SearchHistoryStore | undefined;
+  constructor(repository: SearchRepository = weiboRepository, history?: SearchHistoryStore) {
+    this.repository = repository; this.history = history;
   }
 
   setAccount(accountId: string): void {
     if (accountId === this.accountId && this.sessionGeneration === WeiboSession.generation()) { return; }
     this.accountId = accountId;
+    this.history?.setAccount(accountId);
     this.invalidate();
   }
 
@@ -47,6 +50,7 @@ export class SearchViewModel {
     this.requestSequence++;
     this.sessionGeneration = WeiboSession.generation();
     this.posts = [];
+    this.users = [];
     this.keyword = '';
     this.page = 1;
     this.state = LoadState.IDLE;
@@ -59,12 +63,18 @@ export class SearchViewModel {
     this.manualMoreRequired = false;
   }
 
+  updateQuery(value: string): void {
+    if (value.trim().length === 0) { this.invalidate(); }
+    this.query = value;
+  }
+
   async search(keyword: string): Promise<void> {
     if (this.sessionGeneration !== WeiboSession.generation()) { this.invalidate(); }
     const normalized: string = keyword.trim();
     if (normalized.length === 0) {
       return;
     }
+    this.history?.add(normalized);
     const sequence: number = ++this.requestSequence;
     this.showingPreviousResults = this.posts.length > 0 && normalized !== this.keyword;
     this.keyword = normalized;
@@ -101,6 +111,7 @@ export class SearchViewModel {
 
   private async searchFilteredBatch(sequence: number, firstPage: number, initial: boolean): Promise<void> {
     const generation: number = WeiboSession.generation();
+    if (this.kind === SearchKind.USERS) { await this.searchUserPage(sequence, firstPage, initial); return; }
     let collected: WeiboPost[] = initial ? [] : this.posts.slice();
     let found: boolean = false;
     for (let offset: number = 0; offset < SearchViewModel.SEARCH_PAGE_BATCH_SIZE; offset += 1) {
@@ -140,11 +151,27 @@ export class SearchViewModel {
     this.loadingMore = false;
   }
 
+  private async searchUserPage(sequence: number, page: number, initial: boolean): Promise<void> {
+    const generation: number = WeiboSession.generation();
+    const result: Result<PageResult<WeiboUser>> = this.repository.searchUsers !== undefined ?
+      await this.repository.searchUsers(this.keyword, page) : Result.fail<PageResult<WeiboUser>>('');
+    if (sequence !== this.requestSequence || generation !== WeiboSession.generation()) { return; }
+    this.loadingMore = false;
+    if (result.success && result.data) {
+      const previousCount: number = initial ? 0 : this.users.length;
+      this.users = ListMerge.appendUnique<WeiboUser>(initial ? [] : this.users, result.data.items, (user: WeiboUser): string => user.id);
+      this.posts = []; this.page = page; this.hasMore = result.data.hasMore && this.users.length > previousCount;
+      this.state = this.users.length > 0 ? LoadState.READY : LoadState.EMPTY; this.showingPreviousResults = false;
+    } else if (initial) { this.errorMessage = result.message; this.state = LoadState.ERROR; }
+    else { this.loadMoreFailed = true; this.loadMoreErrorMessage = result.message; }
+  }
+
   async selectKind(kind: SearchKind): Promise<void> {
     if (this.kind === kind) {
       return;
     }
     this.kind = kind;
+    this.posts = []; this.users = []; this.showingPreviousResults = false;
     if (this.keyword.length > 0) {
       await this.search(this.keyword);
     }
@@ -156,4 +183,4 @@ export class SearchViewModel {
   }
 }
 
-export const searchViewModel: SearchViewModel = new SearchViewModel();
+export const searchViewModel: SearchViewModel = new SearchViewModel(weiboRepository, searchHistory);

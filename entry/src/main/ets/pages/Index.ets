@@ -1,3 +1,4 @@
+import { ComposeExitController } from '../model/ComposeDraft';
 import { NoticePresentation, NoticeCallbacks } from '../service/shell/NoticePresentation';
 import { SocialCountFormatter } from '../service/SocialCountFormatter';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
@@ -63,6 +64,7 @@ import { backgroundImageService } from '../service/BackgroundImageService';
 import { AppNoticeBar } from '../common/components/AppNoticeBar';
 import { HotSearchPageView } from '../views/HotSearchPageView';
 import { SocialListPageView } from '../views/SocialListPageView';
+import { FavoritesPageView } from '../views/FavoritesPageView';
 import { RepostListPageView } from '../views/RepostListPageView';
 import { ComposePageView } from '../views/ComposePageView';
 import { EntitySearchPageView } from '../views/EntitySearchPageView';
@@ -85,6 +87,7 @@ struct Index {
   @Local activeNotice: NoticeRequest = new NoticeRequest('', NoticeKind.INFO, 3000);
   private noticePresentation: NoticePresentation = this.createNoticePresentation();
   private previewMediaActions: MediaActionController = new MediaActionController();
+  private composeExit: ComposeExitController = new ComposeExitController();
   private tabsController: HdsTabsController = new HdsTabsController();
   private feedSegments: SegmentButtonV2Items = new SegmentButtonV2Items([
     { text: $r('app.string.feed_following') },
@@ -94,7 +97,8 @@ struct Index {
     { text: $r('app.string.search_kind_all') },
     { text: $r('app.string.search_kind_realtime') },
     { text: $r('app.string.search_kind_hot') },
-    { text: $r('app.string.search_kind_video') }
+    { text: $r('app.string.search_kind_video') },
+    { text: $r('app.string.search_kind_users') }
   ]);
 
   aboutToAppear(): void {
@@ -196,6 +200,7 @@ struct Index {
   }
 
   private searchSegmentIndex(): number {
+    if (searchViewModel.kind === SearchKind.USERS) { return 4; }
     if (searchViewModel.kind === SearchKind.REALTIME) {
       return 1;
     }
@@ -209,7 +214,8 @@ struct Index {
   }
 
   private selectSearchSegment(index: number): void {
-    if (index === 1) {
+    if (index === 4) { searchViewModel.selectKind(SearchKind.USERS);
+    } else if (index === 1) {
       searchViewModel.selectKind(SearchKind.REALTIME);
     } else if (index === 2) {
       searchViewModel.selectKind(SearchKind.HOT);
@@ -395,7 +401,7 @@ struct Index {
         placeholder: $r('app.string.search_hint'),
         useImmersiveMaterial: true,
         onChange: (value: string) => {
-          searchViewModel.query = value;
+          searchViewModel.updateQuery(value);
         },
         onSubmit: (value: string) => {
           searchViewModel.search(value);
@@ -746,16 +752,25 @@ struct Index {
       .dynamicHideTitleBar(indexDynamicHideParams(appSettings.titleBarAutoHide))
       .bindToScrollable([scrollers.entitySearch])
       .backgroundColor($r('app.color.start_window_background'))
+    } else if (name === RouterConstants.PAGE_FAVORITES) {
+      HdsNavDestination() {
+        Stack() { this.BackgroundLayer(); FavoritesPageView({ navPathStack: this.navPathStack }) }
+          .width('100%').height('100%').backgroundColor($r('app.color.start_window_background'))
+      }
+      .titleBar(indexTitleOptions($r('app.string.favorites_title')))
+      .bindToScrollable([scrollers.favorites])
+      .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_COMPOSE) {
       HdsNavDestination() {
         Stack() {
           this.BackgroundLayer()
-          ComposePageView({ navPathStack: this.navPathStack })
+          ComposePageView({ navPathStack: this.navPathStack, exitController: this.composeExit })
         }
         .width('100%').height('100%')
         .backgroundColor($r('app.color.start_window_background'))
       }
         .titleBar(indexTitleOptions($r('app.string.compose_title')))
+      .onBackPressed((): boolean => this.composeExit.onBack())
       .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_NOTIFICATIONS) {
       HdsNavDestination() {
@@ -787,7 +802,7 @@ struct Index {
       HdsNavDestination() {
         Stack() {
           this.BackgroundLayer()
-          DirectMessageThreadPageView({ routeParam: pageInfos })
+          DirectMessageThreadPageView({ routeParam: pageInfos, navPathStack: this.navPathStack })
         }
         .width('100%').height('100%')
         .backgroundColor($r('app.color.start_window_background'))

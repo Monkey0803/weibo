@@ -28,6 +28,10 @@ export class ListItemKeys {
     return users.map((user: WeiboUser): string => user.id);
   }
 
+  static userAtKey(users: WeiboUser[], index: number, key: string): WeiboUser | undefined {
+    return users[index]?.id === key ? users[index] : users.find((user: WeiboUser): boolean => user.id === key);
+  }
+
   static comments(comments: WeiboComment[]): string[] {
     return comments.map((comment: WeiboComment): string => comment.id);
   }

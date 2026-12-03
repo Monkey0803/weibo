@@ -1,3 +1,9 @@
+import { UserContentLimits } from '../common/constants/UserContentLimits';
+import { RouterConstants } from '../common/constants/RouterConstants';
+import { appVisibility } from '../service/AppVisibility';
+import { authViewModel } from '../viewmodel/AuthViewModel';
+import { ComposeExitController } from '../model/ComposeDraft';
+import { accountManager } from '../service/AccountManager';
 import { WeiboSession } from '../service/WeiboSession';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { KeyboardAvoidMode } from '@kit.ArkUI';
@@ -15,6 +21,7 @@ import {
 import { Result, WeiboPost } from '../model/WeiboModels';
 import { ComposeViewModel } from '../viewmodel/ComposeViewModel';
 import { composeMediaService } from '../service/ComposeMediaService';
+import { FailurePresentation } from '../service/FailurePresentation';
 import { notificationService } from '../service/NotificationService';
 import { safeArea } from '../service/SafeAreaController';
 import { feedViewModel } from '../viewmodel/FeedViewModel';
@@ -81,7 +88,14 @@ struct ComposeMediaThumbnail {
 @ComponentV2
 export struct ComposePageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
-  private viewModel: ComposeViewModel = new ComposeViewModel();
+  @Param exitController: ComposeExitController = new ComposeExitController();
+  private appState = appVisibility;
+  private authState = authViewModel;
+  private editorAccount: string = '';
+  private autosaveTimer: number | undefined = undefined;
+  @Local accountStale: boolean = false;
+  private leaving: boolean = false;
+  @Param viewModel: ComposeViewModel = new ComposeViewModel();
   private active: boolean = false;
   @Local picking: boolean = false;
   private pickerGeneration: number = 0;
@@ -90,9 +104,63 @@ export struct ComposePageView {
 
   aboutToAppear(): void {
     this.active = true;
+    this.editorAccount = accountManager.activeUserId;
+    this.viewModel.restoreDraft(this.editorAccount);
+    this.exitController.onBack = (): boolean => this.requestLeave();
     this.pickerGeneration++;
     this.previousKeyboardMode = this.getUIContext().getKeyboardAvoidMode();
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+  }
+
+  @Monitor('appState.foreground')
+  private appBackgroundChanged(): void {
+    if (!this.appState.foreground && this.active && this.viewModel.hasDraft()) { this.viewModel.saveDraft(); }
+  }
+  @Monitor('authState.userId')
+  private editorAccountChanged(): void {
+    if (this.active && this.editorAccount !== this.authState.userId) {
+      this.viewModel.saveDraft();
+      this.accountStale = true;
+    }
+  }
+
+  private scheduleSave(): void {
+    if (this.autosaveTimer !== undefined) { clearTimeout(this.autosaveTimer); }
+    this.autosaveTimer = setTimeout((): void => { this.autosaveTimer = undefined; this.viewModel.saveDraft(); }, UserContentLimits.DRAFT_AUTOSAVE_MS);
+  }
+
+  private requestLeave(): boolean {
+    if (this.accountStale) { return false; }
+    if (this.viewModel.draftCleanupPending) {
+      if (this.viewModel.completePublishedDraft()) { return false; }
+      notificationService.showError(this.getUIContext(), $r('app.string.draft_sent_cleanup_failed'));
+      return true;
+    }
+    if (this.viewModel.sending) {
+      notificationService.showInfo(this.getUIContext(), $r('app.string.draft_wait_sending'));
+      return true;
+    }
+    if (!this.viewModel.hasDraft()) { return false; }
+    const options: AlertDialogParamWithOptions = {
+      title: $r('app.string.draft_leave_title'), message: $r('app.string.draft_leave_message'),
+      buttons: [
+        { value: $r('app.string.draft_keep_editing'), action: (): void => {} },
+        { value: $r('app.string.draft_discard'), action: (): void => this.leaveEditor(false) },
+        { value: $r('app.string.draft_save'), action: (): void => this.leaveEditor(true) }
+      ]
+    };
+    this.getUIContext().showAlertDialog(options);
+    return true;
+  }
+
+  private leaveEditor(save: boolean): void {
+    if (!this.active || this.leaving) { return; }
+    if (!(save ? this.viewModel.saveDraft() : this.viewModel.discardDraft())) {
+      notificationService.showError(this.getUIContext(), $r('app.string.draft_save_failed'));
+      return;
+    }
+    this.leaving = true;
+    this.navPathStack.pop();
   }
 
   private hostContext(): common.UIAbilityContext {
@@ -112,6 +180,7 @@ export struct ComposePageView {
         return;
       }
       this.viewModel.addAttachments(result.attachments);
+      this.scheduleSave();
       if (result.failedCount > 0) {
         notificationService.showError(this.getUIContext(), $r('app.string.media_pick_failed'));
       }
@@ -130,6 +199,9 @@ export struct ComposePageView {
 
   aboutToDisappear(): void {
     this.active = false;
+    this.exitController.onBack = (): boolean => false;
+    if (this.autosaveTimer !== undefined) { clearTimeout(this.autosaveTimer); this.autosaveTimer = undefined; }
+    if (!this.leaving && this.viewModel.hasDraft()) { this.viewModel.saveDraft(); }
     this.pickerGeneration++;
     this.picking = false;
     if (this.previousKeyboardMode !== undefined &&
@@ -150,17 +222,17 @@ export struct ComposePageView {
       return;
     }
     if (result.success) {
+      if (this.viewModel.draftCleanupPending) {
+        notificationService.showError(this.getUIContext(), $r('app.string.draft_sent_cleanup_failed'));
+        return;
+      }
       feedViewModel.refresh();
       notificationService.showSuccess(this.getUIContext(), $r('app.string.publish_success'));
       this.navPathStack.pop();
     } else {
-      if (result.message.length > 0) {
-        notificationService.showError(this.getUIContext(), result.message);
-      } else if (this.viewModel.hasUploadFailure()) {
-        notificationService.showError(this.getUIContext(), $r('app.string.media_upload_failed'));
-      } else {
-        notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
-      }
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -174,16 +246,34 @@ export struct ComposePageView {
 
   build() {
     ResponsiveContent() {
+      if (this.accountStale) {
+        Column({ space: $r('app.float.space_16') }) {
+          Text($r('app.string.draft_account_changed')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+            .fontColor($r('app.color.hm_text_secondary'))
+          Button($r('app.string.action_back')).fontSize($r('app.float.type_body_size'))
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            .onClick(() => this.navPathStack.pop())
+        }.width('100%').height('100%').justifyContent(FlexAlign.Center).padding($r('app.float.page_gutter'))
+      } else {
       Column({ space: $r('app.float.space_12') }) {
         Row().height(safeArea.contentTopInsetVp)
         Scroll() {
           Column({ space: $r('app.float.space_12') }) {
+            if (this.viewModel.draftCleanupPending) {
+              Text($r('app.string.draft_sent_cleanup_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+                .fontColor($r('app.color.hm_error')).width('100%')
+            }
+            if (this.viewModel.draftProblem) {
+              Text($r('app.string.draft_save_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+                .fontColor($r('app.color.hm_error')).width('100%')
+            }
             TextArea({ text: this.viewModel.text, placeholder: $r('app.string.compose_hint') })
+              .maxLength(2000)
               .fontSize($r('app.float.type_body_size'))
               .lineHeight($r('app.float.type_body_line_height'))
               .placeholderFont({ size: $r('app.float.type_secondary_size') })
               .height(this.editorHeight())
-              .onChange((value: string) => this.viewModel.text = value)
+              .onChange((value: string): void => { this.viewModel.text = value; this.scheduleSave(); })
               .width('100%')
               .backgroundColor($r('app.color.hm_card_background'))
               .borderRadius($r('app.float.radius_content_card'))
@@ -197,7 +287,7 @@ export struct ComposePageView {
                       previewUri: attachment.previewUri,
                       uploadState: attachment.uploadState,
                       removalEnabled: !this.viewModel.sending,
-                      onRemove: () => this.viewModel.removeAttachment(attachment.id)
+                      onRemove: (): void => { this.viewModel.removeAttachment(attachment.id); this.scheduleSave(); }
                     })
                   }
                 }, (attachment: ComposeMediaAttachment): string => attachment.id)
@@ -261,6 +351,7 @@ export struct ComposePageView {
       .height('100%')
       .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
         bottom: safeArea.contentBottomInsetVp })
+      }
     }
   }
 }

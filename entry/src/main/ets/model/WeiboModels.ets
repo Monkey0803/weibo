@@ -12,6 +12,7 @@ export enum FeedKind {
 }
 
 export enum SearchKind {
+  USERS = 3,
   COMPREHENSIVE = 1,
   REALTIME = 61,
   HOT = 60,

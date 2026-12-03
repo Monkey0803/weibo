@@ -1,5 +1,9 @@
+import { searchHistory } from '../service/SearchHistoryStore';
+import { RouterConstants } from '../common/constants/RouterConstants';
+import { SearchKind } from '../model/WeiboModels';
+import { SocialUserRow } from './SocialUserRow';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
-import { LoadState, WeiboPost } from '../model/WeiboModels';
+import { LoadState, WeiboPost, WeiboUser } from '../model/WeiboModels';
 import { searchViewModel } from '../viewmodel/SearchViewModel';
 import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
@@ -39,6 +43,35 @@ export struct SearchTabView {
         Row().height(safeArea.contentTopInsetVp)
         Row().height($r('app.float.search_title_segment_height'))
           .margin({ bottom: $r('app.float.space_16') })
+        if (searchViewModel.state === LoadState.IDLE) {
+          Text($r('app.string.search_start_hint')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+            .fontColor($r('app.color.hm_text_secondary')).width('100%')
+          Button($r('app.string.hot_search_title')).fontSize($r('app.float.type_body_size'))
+            .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+            .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')))
+          if (searchHistory.items.length > 0) {
+            Row() {
+              Text($r('app.string.search_history_title')).attributeModifier(new AppTextStyle(AppTextRole.SECTION)).layoutWeight(1)
+              Button($r('app.string.search_history_clear')).fontSize($r('app.float.type_body_size'))
+                .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+                .onClick(() => searchHistory.clear())
+            }.width('100%')
+            ForEach(searchHistory.items, (keyword: string) => {
+              Row() {
+                Button(keyword).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+                  .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+                  .layoutWeight(1).onClick((): void => { searchViewModel.query = keyword; searchViewModel.search(keyword); })
+                Button($r('app.string.search_history_remove')).fontSize($r('app.float.type_body_size'))
+                  .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+                  .onClick(() => searchHistory.remove(keyword))
+              }.width('100%')
+            }, (keyword: string): string => keyword)
+          }
+          if (searchHistory.saveFailed) {
+            Text($r('app.string.search_history_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              .fontColor($r('app.color.hm_error'))
+          }
+        }
         if (searchViewModel.state === LoadState.LOADING) {
           Row({ space: $r('app.float.space_8') }) {
             LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
@@ -85,7 +118,16 @@ export struct SearchTabView {
 
   @Builder
   private postItem(index: number, scrolling: boolean, key: string) {
-    this.renderPost(ListItemKeys.postAtKey(searchViewModel.posts, index, key), scrolling)
+    if (searchViewModel.kind === SearchKind.USERS) {
+      this.renderUser(ListItemKeys.userAtKey(searchViewModel.users, index, key))
+    } else {
+      this.renderPost(ListItemKeys.postAtKey(searchViewModel.posts, index, key), scrolling)
+    }
+  }
+
+  @Builder
+  private renderUser(user: WeiboUser | undefined) {
+    if (user !== undefined) { SocialUserRow({ user: user, navPathStack: this.navPathStack }) }
   }
 
   @Builder
@@ -142,7 +184,7 @@ export struct SearchTabView {
     ResponsiveContent() {
       Stack({ alignContent: gripSensor.bottomAlign }) {
         AppVirtualPagedList({
-          itemKeys: ListItemKeys.posts(searchViewModel.posts),
+          itemKeys: searchViewModel.kind === SearchKind.USERS ? ListItemKeys.users(searchViewModel.users) : ListItemKeys.posts(searchViewModel.posts),
           scroller: scrollers.search,
           cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
           prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,

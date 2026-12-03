@@ -71,6 +71,7 @@
     { "name": "hm_danger", "value": "#FFC42B1C" },
     { "name": "hm_live_active", "value": "#FFE53935" },
     { "name": "hm_live_ended", "value": "#CC424750" },
-    { "name": "hm_live_unknown", "value": "#FF8E24AA" }
+    { "name": "hm_live_unknown", "value": "#FF8E24AA" },
+    {"name": "hm_social_card_pressed", "value": "#F2E4ECEF"}
   ]
 }

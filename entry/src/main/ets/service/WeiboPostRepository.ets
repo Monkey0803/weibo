@@ -122,6 +122,25 @@ export class WeiboPostRepository {
     return this.context.mutate(WeiboRequestPolicy.like(postId, liked));
   }
 
+  async favorites(accountId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
+    if (accountId.length === 0 || accountId !== accountManager.activeUserId) {
+      return Result.fail<PageResult<WeiboPost>>('', true, ApiFailureKind.AUTH_EXPIRED);
+    }
+    const read: PostInteractionRead = this.context.interactions.beginRead();
+    const response: Result<string> = await this.context.client.get(WeiboSession.DESKTOP_ORIGIN +
+      '/ajax/favorites/all_fav?uid=' + encodeURIComponent(accountId) + '&page=' + page.toString(),
+      WeiboSession.DESKTOP_ORIGIN + '/fav');
+    if (!response.success || !response.data) {
+      return Result.fail<PageResult<WeiboPost>>(response.message, response.authRequired,
+        response.failureKind, response.statusCode, '', response.retryAfterMs);
+    }
+    try {
+      const parsed: PageResult<WeiboPost> = WeiboParser.parseFavorites(response.data, page);
+      this.context.interactions.acceptAll(parsed.items, read);
+      return Result.ok<PageResult<WeiboPost>>(parsed);
+    } catch (_) { return this.context.parseFailure<PageResult<WeiboPost>>('favorites.list', response.data); }
+  }
+
   async favorite(postId: string, favorited: boolean): Promise<Result<boolean>> {
     const operation: WeiboWriteOperation = new WeiboWriteOperation(accountManager.activeUserId, 'favorite', postId, favorited.toString());
     return this.context.write<boolean>(operation,

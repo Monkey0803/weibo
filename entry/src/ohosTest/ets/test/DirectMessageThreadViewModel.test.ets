@@ -42,6 +42,54 @@ function threadPage(ids: string[], cursor: string = '', more: boolean = false): 
 
 export default function directMessageThreadViewModelTest(): void {
   describe('DirectMessageThreadViewModel', () => {
+    it('refresh_latest_keeps_history_cursor_and_deduplicates', 0, async (): Promise<void> => {
+      const repo: ThreadTestRepository = new ThreadTestRepository(); const model: DirectMessageThreadViewModel = new DirectMessageThreadViewModel(repo);
+      repo.pages.enqueue(threadPage(['10','20'], 'older', true)); await model.load('peer','a'); model.draft = 'keep';
+      repo.pages.enqueue(threadPage(['20','30'])); expect(await model.refreshLatest()).assertTrue();
+      expect(model.items.map((item: DirectMessage): string => item.id).join(',')).assertEqual('10,20,30');
+      expect(model.draft).assertEqual('keep'); repo.pages.enqueue(threadPage(['5'])); await model.loadOlder();
+      expect(repo.reads[2].value).assertEqual('older');
+    });
+    it('refresh_latest_backfills_until_overlap_instead_of_losing_messages', 0, async (): Promise<void> => {
+      const repo: ThreadTestRepository = new ThreadTestRepository(); const model: DirectMessageThreadViewModel = new DirectMessageThreadViewModel(repo);
+      repo.pages.enqueue(threadPage(['10'])); await model.load('peer','a');
+      repo.pages.enqueue(threadPage(['40','50'], 'before40', true)); repo.pages.enqueue(threadPage(['10','20','30'], 'before10', true));
+      expect(await model.refreshLatest()).assertTrue();
+      expect(repo.reads[2].value).assertEqual('before40');
+      expect(model.items.map((item: DirectMessage): string => item.id).join(',')).assertEqual('10,20,30,40,50');
+    });
+    it('refresh_latest_stops_on_unfilled_gap_without_partial_append', 0, async (): Promise<void> => {
+      const repo: ThreadTestRepository = new ThreadTestRepository(); const model: DirectMessageThreadViewModel = new DirectMessageThreadViewModel(repo);
+      repo.pages.enqueue(threadPage(['1'])); await model.load('peer','a');
+      for (let index: number = 0; index < 5; index++) { repo.pages.enqueue(threadPage(['100' + index], 'c' + index, true)); }
+      expect(await model.refreshLatest()).assertFalse(); expect(model.latestGap).assertTrue(); expect(model.items.length).assertEqual(1);
+      expect(repo.reads.length).assertEqual(6);
+    });
+    it('refresh_failure_preserves_content_and_clear_rejects_late_response', 0, async (): Promise<void> => {
+      const repo: ThreadTestRepository = new ThreadTestRepository(); const model: DirectMessageThreadViewModel = new DirectMessageThreadViewModel(repo);
+      repo.pages.enqueue(threadPage(['1'])); await model.load('peer','a');
+      repo.pages.enqueue(Result.fail<DirectMessagePage>('limited', false, ApiFailureKind.RATE_LIMITED));
+      expect(await model.refreshLatest()).assertFalse(); expect(model.items.length).assertEqual(1); expect(model.latestError).assertEqual('limited');
+      const deferred: TestPendingResult<DirectMessagePage> = repo.pages.defer(); const pending: Promise<boolean> = model.refreshLatest();
+      model.draft = 'private'; model.clear(); deferred.finish(threadPage(['2'])); await pending;
+      expect(model.items.length).assertEqual(0); expect(model.draft).assertEqual(''); expect(model.canSend()).assertFalse();
+    });
+    it('concurrent_send_and_refresh_keep_large_ids_in_order', 0, async (): Promise<void> => {
+      const repo: ThreadTestRepository = new ThreadTestRepository(); const model: DirectMessageThreadViewModel = new DirectMessageThreadViewModel(repo);
+      repo.pages.enqueue(threadPage(['90071992547409930'])); await model.load('peer','a');
+      const deferred: TestPendingResult<DirectMessagePage> = repo.pages.defer(); const refresh: Promise<boolean> = model.refreshLatest();
+      model.draft = 'send'; repo.sends.enqueue(Result.ok<DirectMessage>(threadMessage('90071992547409932'))); await model.send();
+      deferred.finish(threadPage(['90071992547409931'])); await refresh;
+      expect(model.items.map((item: DirectMessage): string => item.id).join(',')).assertEqual('90071992547409930,90071992547409931,90071992547409932');
+    });
+    it('cancel_latest_releases_refresh_and_ignores_hidden_response', 0, async (): Promise<void> => {
+      const repo: ThreadTestRepository = new ThreadTestRepository(); const model: DirectMessageThreadViewModel = new DirectMessageThreadViewModel(repo);
+      repo.pages.enqueue(threadPage(['1'])); await model.load('peer','a');
+      const deferred: TestPendingResult<DirectMessagePage> = repo.pages.defer(); const refresh: Promise<boolean> = model.refreshLatest();
+      expect(await model.refreshLatest()).assertFalse(); expect(repo.reads.length).assertEqual(2);
+      model.cancelLatest(); deferred.finish(threadPage(['2'])); await refresh;
+      expect(model.items.length).assertEqual(1); expect(model.refreshingLatest).assertFalse();
+    });
     it('distinguishes_empty_and_initial_failure', 0, async (): Promise<void> => {
       const repository: ThreadTestRepository = new ThreadTestRepository();
       const model: DirectMessageThreadViewModel = new DirectMessageThreadViewModel(repository);

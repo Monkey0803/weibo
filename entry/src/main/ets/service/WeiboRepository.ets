@@ -1,3 +1,4 @@
+import { SearchRepository } from './SearchRepositoryContract';
 import { PostInteractionRepository, PostInteractionStore, postInteractionStore } from './PostInteractionStore';
 import { accountManager } from './AccountManager';
 import { WeiboWriteOperation, WriteVerificationSnapshot, WriteOperationGuard, writeOperationGuard } from './WriteOperationGuard';
@@ -16,7 +17,7 @@ import { WeiboDirectMessageRepository } from './WeiboDirectMessageRepository';
 import { WeiboPublishRepository } from './WeiboPublishRepository';
 
 /** 兼容门面：保留现有构造器、方法和单例；跨业务写结果核实由此协调。 */
-export class WeiboRepository implements PostInteractionRepository {
+export class WeiboRepository implements PostInteractionRepository, SearchRepository {
   private readonly writeGuard: WriteOperationGuard;
   private readonly sessionRepository: WeiboSessionRepository;
   private readonly postRepository: WeiboPostRepository;
@@ -50,6 +51,10 @@ export class WeiboRepository implements PostInteractionRepository {
   async search(keyword: string, page: number,
     kind: SearchKind = SearchKind.COMPREHENSIVE): Promise<Result<PageResult<WeiboPost>>> {
     return this.postRepository.search(keyword, page, kind);
+  }
+
+  async searchUsers(keyword: string, page: number): Promise<Result<PageResult<WeiboUser>>> {
+    return this.userRepository.searchUsers(keyword, page);
   }
 
   async postDetail(postId: string, includeFullText: boolean = true): Promise<Result<WeiboPost>> {
@@ -128,6 +133,10 @@ export class WeiboRepository implements PostInteractionRepository {
 
   async follow(userId: string, following: boolean): Promise<Result<boolean>> {
     return this.userRepository.follow(userId, following);
+  }
+
+  async favorites(accountId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
+    return this.postRepository.favorites(accountId, page);
   }
 
   async favorite(postId: string, favorited: boolean): Promise<Result<boolean>> {

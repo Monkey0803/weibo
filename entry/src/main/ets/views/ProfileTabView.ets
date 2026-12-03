@@ -189,6 +189,16 @@ export struct ProfileTabView {
       }
       .onAreaChange((_oldArea: Area, newArea: Area) => this.mainHeightVp = Number(newArea.height))
       ListItem() {
+        Flex({ wrap: FlexWrap.Wrap }) {
+          Button($r('app.string.favorites_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .buttonStyle(ButtonStyleMode.TEXTUAL).constraintSize({ minHeight: $r('app.float.control_min_height') })
+            .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_FAVORITES, '')))
+          Button($r('app.string.direct_message_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .buttonStyle(ButtonStyleMode.TEXTUAL).constraintSize({ minHeight: $r('app.float.control_min_height') })
+            .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DIRECT_MESSAGES, '')))
+        }.width('100%')
+      }
+      ListItem() {
         Row({ space: $r('app.float.space_12') }) {
           Button($r('app.string.action_manage_accounts')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
             .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))

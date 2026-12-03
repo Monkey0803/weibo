@@ -11,6 +11,17 @@ export class WeiboUserRepository {
 
   constructor(context: WeiboRepositoryContext) { this.context = context; }
 
+  async searchUsers(keyword: string, page: number): Promise<Result<PageResult<WeiboUser>>> {
+    const response: Result<string> = await this.context.client.get(WeiboSession.MOBILE_ORIGIN +
+      WeiboRequestPolicy.searchPath(keyword, page, 3));
+    if (!response.success || !response.data) {
+      return Result.fail<PageResult<WeiboUser>>(response.message, response.authRequired,
+        response.failureKind, response.statusCode, '', response.retryAfterMs);
+    }
+    try { return Result.ok<PageResult<WeiboUser>>(WeiboParser.parseSearchUsers(response.data)); }
+    catch (_) { return this.context.parseFailure<PageResult<WeiboUser>>('search.users', response.data); }
+  }
+
   async profile(userId: string): Promise<Result<WeiboUser>> {
     const url: string = WeiboSession.MOBILE_ORIGIN + '/api/container/getIndex?type=uid&value=' +
       encodeURIComponent(userId) + '&containerid=100505' + encodeURIComponent(userId);

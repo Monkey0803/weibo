@@ -24,6 +24,7 @@ export class ScrollerRegistry {
   readonly settingsPrivacy: Scroller = new Scroller();
   readonly hotSearch: Scroller = new Scroller();
   readonly socialList: Scroller = new Scroller();
+  readonly favorites: Scroller = new Scroller();
   readonly repostList: Scroller = new Scroller();
   readonly entitySearch: Scroller = new Scroller();
   readonly notifications: Scroller = new Scroller();

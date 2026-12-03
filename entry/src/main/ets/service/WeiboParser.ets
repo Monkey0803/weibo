@@ -243,6 +243,20 @@ export class WeiboParser {
     return new PageResult<WeiboPost>(posts, cursor, hasMore);
   }
 
+  static parseFavorites(content: string, currentPage: number): PageResult<WeiboPost> {
+    const envelope: ApiStatusArrayEnvelope = WeiboJson.parse<ApiStatusArrayEnvelope>(content);
+    if (!Array.isArray(envelope.data)) { throw new Error('Invalid favorites page'); }
+    if (envelope.data.some((item: ApiStatus): boolean => !item.id || !item.user)) {
+      throw new Error('Invalid favorite post');
+    }
+    const page: PageResult<WeiboPost> = WeiboParser.parsePosts(content, currentPage);
+    page.items.forEach((post: WeiboPost): void => {
+      post.favorited = true;
+      if (post.interactionFields !== undefined) { post.interactionFields.favorited = true; }
+    });
+    return page;
+  }
+
   static parseFollowingPosts(content: string): PageResult<WeiboPost> {
     const page: PageResult<WeiboPost> = WeiboParser.parsePosts(content, 1);
     const hasMore: boolean = page.nextCursor.length > 0 && page.nextCursor !== '0';
@@ -324,6 +338,25 @@ export class WeiboParser {
     const hasMore: boolean = comments.length > 0;
     const nextPage: string = hasMore ? (currentPage + 1).toString() : '';
     return new PageResult<WeiboComment>(items, nextPage, hasMore);
+  }
+
+  static parseSearchUsers(content: string): PageResult<WeiboUser> {
+    const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
+    if (!Array.isArray(envelope.data?.cards) && !Array.isArray(envelope.data?.users)) {
+      throw new Error('Invalid user search page');
+    }
+    const users: ApiUser[] = (envelope.data?.users ?? []).slice();
+    WeiboParser.collectSearchUsers(envelope.data?.cards ?? [], users, 0);
+    const items: WeiboUser[] = users.map((user: ApiUser): WeiboUser => WeiboParser.toUser(user))
+      .filter((user: WeiboUser): boolean => user.id.length > 0);
+    return new PageResult<WeiboUser>(items, '', items.length > 0);
+  }
+  private static collectSearchUsers(cards: ApiCardGroup[], users: ApiUser[], depth: number): void {
+    if (depth > 8) { return; }
+    cards.forEach((card: ApiCardGroup): void => {
+      if (card.user !== undefined) { users.push(card.user); }
+      WeiboParser.collectSearchUsers(card.card_group ?? [], users, depth + 1);
+    });
   }
 
   static parseUsers(content: string, currentPage: number): PageResult<WeiboUser> {

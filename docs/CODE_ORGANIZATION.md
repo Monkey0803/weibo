@@ -93,3 +93,7 @@
 ## 评论回复的独立生命周期（2026-12-03）
 
 完整回复由 `CommentRepliesViewModel` 持有并通过最小 Repository 接口注入；关闭后释放列表及请求上下文。`DetailViewModel` 只维护主评论与预览，避免两份回复分页实现。`CommentItemView` 统一主评论、原评论和回复的展示，`AppSheet` 仅承担原生弹层宿主。实现与验收见 [评论回复记录](COMMENT_REPLIES_VERIFICATION.md)。
+
+## 用户体验补全组织增量（2026-12-03）
+
+草稿最小存储接口及数据在 `model/ComposeDraft.ets`，本机文件所有权在 `service/ComposeDraftStore.ets`，编辑流程在原 ComposeViewModel，返回事件由原共享导航委托给当前编辑器。收藏沿用原 Repository 分工，不在页面增加网络或解析链路。用户搜索与社交列表共用 `views/SocialUserRow.ets`；SearchRepository 接口因门面及多个调用方共享，放在 `service/SearchRepositoryContract.ets` 并由原 ViewModel 兼容导出。私信前台状态由 EntryAbility 写入 `service/AppVisibility.ets`，页面拥有更新定时器并在隐藏/后台停止。行为、受控响应回归与实际验收边界见 [用户体验补全验证](UX_COMPLETION_VERIFICATION.md)。

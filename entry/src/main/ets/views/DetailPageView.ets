@@ -11,6 +11,7 @@ import { RouterConstants } from '../common/constants/RouterConstants';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { safeArea } from '../service/SafeAreaController';
 import { scrollers } from '../service/ScrollerRegistry';
+import { FailurePresentation } from '../service/FailurePresentation';
 import { notificationService } from '../service/NotificationService';
 import { MaterialController } from '../service/MaterialController';
 import { ThemeColorController } from '../service/ThemeColorController';
@@ -159,7 +160,9 @@ export struct DetailPageView {
         notificationService.showError(this.getUIContext(), $r('app.string.comment_result_unknown'));
       }
     } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), this.viewModel.lastCommentResult, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
