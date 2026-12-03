@@ -125,6 +125,7 @@ export class DetailViewModel {
   @Trace comments: WeiboComment[] = [];
   @Trace state: LoadState = LoadState.IDLE;
   @Trace commentsState: LoadState = LoadState.IDLE;
+  @Trace commentsFailure: Result<CommentPageResult> | undefined = undefined;
   @Trace mutating: boolean = false;
   @Trace errorMessage: string = '';
   @Trace commentsHasMore: boolean = false;
@@ -152,6 +153,7 @@ export class DetailViewModel {
     this.commentSequence++;
     this.mutating = false;
     this.loadingMoreComments = false;
+    this.commentsFailure = undefined;
   }
 
   private current(sequence: number, postId: string, generation: number): boolean {
@@ -190,6 +192,7 @@ export class DetailViewModel {
     const generation: number = WeiboSession.generation();
     this.loadingMoreComments = false;
     this.commentsState = LoadState.LOADING;
+    this.commentsFailure = undefined;
     this.loadMoreCommentsError = '';
     this.loadMoreCommentsFailed = false;
     const result: Result<CommentPageResult> =
@@ -207,6 +210,7 @@ export class DetailViewModel {
       this.commentsState = commentsStateAfterExhaustion(this.comments.length);
     } else {
       this.errorMessage = result.message;
+      this.commentsFailure = result;
       this.commentsState = LoadState.ERROR;
     }
   }

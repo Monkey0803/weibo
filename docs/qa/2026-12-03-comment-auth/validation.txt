@@ -1,0 +1,11 @@
+2026-12-03 / codex/comment-replies-sheet
+Scope: HEAD 5c4d54f plus only comment-auth task changes; excluded unrelated working-tree changes.
+Main HAP: BUILD SUCCESSFUL
+Hypium HAP: BUILD SUCCESSFUL
+UI checker self-test: PASS
+UI checker: PASS (184 ArkTS files, 111 dimension resources)
+Device: Codex_Weibo_VideoQA6 / 127.0.0.1:10031
+Command: hdc -t 127.0.0.1:10031 shell aa test -b com.example.weibo -m entry_test -s unittest OpenHarmonyTestRunner -s timeout 60000 -w 120000
+OHOS_REPORT_RESULT: stream=Tests run: 507, Failure: 0, Error: 0, Pass: 507, Ignore: 0
+OHOS_REPORT_CODE: 0
+TestFinished-ResultCode: 0

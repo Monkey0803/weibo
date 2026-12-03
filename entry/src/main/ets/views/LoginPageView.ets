@@ -25,7 +25,8 @@ export struct LoginPageView {
       this.completed = true;
       authViewModel.completeAddAccount();
       notificationService.showSuccess(this.getUIContext(), $r('app.string.login_success_continue'));
-      this.navPathStack.pop();
+      // An explicit result notifies the originating page's onPop callback after sign-in succeeds.
+      this.navPathStack.pop(new Object());
     } else {
       notificationService.showInfo(this.getUIContext(), $r('app.string.login_not_detected'));
     }

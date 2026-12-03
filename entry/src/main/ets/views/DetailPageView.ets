@@ -170,6 +170,27 @@ export struct DetailPageView {
     return this.commentText.trim().length > 0 && !this.viewModel.mutating;
   }
 
+  private commentsRequireLogin(): boolean {
+    const failure = this.viewModel.commentsFailure;
+    return failure !== undefined && FailurePresentation.requiresLogin(failure);
+  }
+
+  private commentsErrorMessage(): ResourceStr {
+    const failure = this.viewModel.commentsFailure;
+    return failure === undefined ? $r('app.string.error_api_unavailable') : FailurePresentation.message(failure);
+  }
+
+  private retryComments(): void {
+    if (this.commentsRequireLogin()) {
+      const postId: string = this.viewModel.post.id;
+      this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, '', (_info: PopInfo): void => {
+        if (this.active && this.viewModel.post.id === postId) { this.viewModel.loadComments(); }
+      }));
+    } else {
+      this.viewModel.loadComments();
+    }
+  }
+
   private requestCommentFocus(): void {
     try {
       this.getUIContext().getFocusController().requestFocus(COMMENT_INPUT_ID);
@@ -335,15 +356,16 @@ export struct DetailPageView {
         .padding($r('app.float.space_20'))
     } else if (this.viewModel.commentsState === LoadState.ERROR) {
       Column({ space: $r('app.float.space_8') }) {
-        Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+        Text(this.commentsErrorMessage()).attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_error'))
           .textAlign(TextAlign.Center)
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+        Button(this.commentsRequireLogin() ? $r('app.string.action_login') : $r('app.string.action_retry'))
+          .fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
           .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
           .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
             top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
           .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick(() => this.viewModel.loadComments())
+          .onClick((): void => this.retryComments())
         .constraintSize({ minHeight: $r('app.float.control_min_height') })
       }
       .width('100%')

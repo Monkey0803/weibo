@@ -3,6 +3,11 @@ import { ApiFailureKind, Result } from '../model/WeiboModels';
 import { notificationService } from './NotificationService';
 
 export class FailurePresentation {
+  static requiresLogin<T>(result: Result<T>): boolean {
+    return result.authRequired || result.failureKind === ApiFailureKind.NO_COOKIE ||
+      result.failureKind === ApiFailureKind.AUTH_EXPIRED;
+  }
+
   private static fallback(kind: ApiFailureKind): Resource {
     switch (kind) {
       case ApiFailureKind.NETWORK: return $r('app.string.failure_network');
@@ -14,7 +19,7 @@ export class FailurePresentation {
   }
   static message<T>(result: Result<T>): ResourceStr {
     // Never let a server message hide session expiry or cooldown instructions.
-    if (result.authRequired || result.failureKind === ApiFailureKind.NO_COOKIE || result.failureKind === ApiFailureKind.AUTH_EXPIRED) {
+    if (FailurePresentation.requiresLogin(result)) {
       return $r('app.string.error_login_expired');
     }
     if (result.failureKind === ApiFailureKind.RATE_LIMITED) {
@@ -29,7 +34,7 @@ export class FailurePresentation {
   }
 
   static show<T>(ui: UIContext, result: Result<T>, onLogin?: () => void): void {
-    if (result.authRequired || result.failureKind === ApiFailureKind.AUTH_EXPIRED || result.failureKind === ApiFailureKind.NO_COOKIE) {
+    if (FailurePresentation.requiresLogin(result)) {
       if (onLogin !== undefined) {
         notificationService.showWithAction(ui, FailurePresentation.message<T>(result), $r('app.string.action_login'), onLogin);
         return;

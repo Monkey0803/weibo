@@ -2,6 +2,9 @@ import { describe, it, expect } from '@ohos/hypium';
 import {
   ApiFailureKind,
   CommentPageResult,
+  CommentLoadMode,
+  PageResult,
+  WeiboComment,
   LoadState,
   Result,
   WeiboLiveState,
@@ -9,14 +12,131 @@ import {
   WeiboPost
 } from '../../../main/ets/model/WeiboModels';
 import {
+  DetailRepository,
+  DetailViewModel,
   commentsStateAfterExhaustion,
   isCommentPageExhausted,
   mergePostDetail,
   prepareDetailFallback
 } from '../../../main/ets/viewmodel/DetailViewModel';
 
+import { TestResultQueue, TestPendingResult } from './TestResultQueue';
+import { PostInteractionStore } from '../../../main/ets/service/PostInteractionStore';
+import { WeiboSession } from '../../../main/ets/service/WeiboSession';
+import { FailurePresentation } from '../../../main/ets/service/FailurePresentation';
+
+class DetailCommentsTestRepository implements DetailRepository {
+  readonly pages: TestResultQueue<CommentPageResult> = new TestResultQueue<CommentPageResult>();
+  async postDetail(id: string): Promise<Result<WeiboPost>> {
+    const post: WeiboPost = new WeiboPost(); post.id = id;
+    return Result.ok<WeiboPost>(post);
+  }
+  comments(_id: string, _mid: string, _cursor: string): Promise<Result<CommentPageResult>> { return this.pages.next(); }
+  async createCommentDetail(_id: string, _text: string): Promise<Result<WeiboComment>> {
+    return Result.fail<WeiboComment>('unused');
+  }
+}
+function commentsTestModel(repository: DetailCommentsTestRepository): DetailViewModel {
+  const model: DetailViewModel = new DetailViewModel(repository, new PostInteractionStore());
+  model.post.id = 'comment-post';
+  return model;
+}
+function emptyCommentsPage(): Result<CommentPageResult> {
+  return Result.ok<CommentPageResult>(new CommentPageResult(new PageResult<WeiboComment>([]), CommentLoadMode.HOT));
+}
+function expectMessageResource(message: ResourceStr, expected: Resource): void {
+  expect(typeof message === 'string').assertFalse();
+  if (typeof message !== 'string') { expect(message.id).assertEqual(expected.id); }
+}
+
 export default function detailViewModelTest() {
   describe('DetailViewModel', () => {
+    it('first_comment_failure_keeps_all_login_expiry_signals', 0, async (): Promise<void> => {
+      const failures: Result<CommentPageResult>[] = [
+        Result.fail<CommentPageResult>('misleading API message', true, ApiFailureKind.API_REJECTED),
+        Result.fail<CommentPageResult>('暂无数据', false, ApiFailureKind.AUTH_EXPIRED),
+        Result.fail<CommentPageResult>('', false, ApiFailureKind.NO_COOKIE)
+      ];
+      for (const failure of failures) {
+        const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+        const model: DetailViewModel = commentsTestModel(repository);
+        repository.pages.enqueue(failure);
+        await model.loadComments();
+        expect(model.commentsState).assertEqual(LoadState.ERROR);
+        expect(model.commentsFailure?.failureKind).assertEqual(failure.failureKind);
+        expect(model.commentsFailure?.authRequired).assertEqual(failure.authRequired);
+        expect(model.commentsFailure?.message).assertEqual(failure.message);
+        expect(FailurePresentation.requiresLogin(failure)).assertTrue();
+        expectMessageResource(FailurePresentation.message(failure), $r('app.string.error_login_expired'));
+      }
+    });
+    it('ordinary_comment_failure_keeps_reason_and_retry_instead_of_login', 0, async (): Promise<void> => {
+      const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+      const model: DetailViewModel = commentsTestModel(repository);
+      const failure: Result<CommentPageResult> = Result.fail<CommentPageResult>('offline detail', false, ApiFailureKind.NETWORK);
+      repository.pages.enqueue(failure); await model.loadComments();
+      expect(model.commentsState).assertEqual(LoadState.ERROR);
+      expect(model.commentsFailure?.failureKind).assertEqual(ApiFailureKind.NETWORK);
+      expect(FailurePresentation.requiresLogin(failure)).assertFalse();
+      expect(FailurePresentation.message(failure)).assertEqual('offline detail');
+      expectMessageResource(FailurePresentation.message(Result.fail<boolean>('', false, ApiFailureKind.NETWORK)),
+        $r('app.string.failure_network'));
+      expect(FailurePresentation.requiresLogin(Result.fail<boolean>('', false, ApiFailureKind.RATE_LIMITED))).assertFalse();
+      expectMessageResource(FailurePresentation.message(Result.fail<boolean>('opaque', false, ApiFailureKind.RATE_LIMITED)),
+        $r('app.string.error_rate_limited'));
+    });
+    it('comment_retry_clears_failure_while_loading_and_after_empty_success', 0, async (): Promise<void> => {
+      const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+      const model: DetailViewModel = commentsTestModel(repository);
+      repository.pages.enqueue(Result.fail<CommentPageResult>('expired', true, ApiFailureKind.AUTH_EXPIRED));
+      await model.loadComments();
+      const pending: TestPendingResult<CommentPageResult> = repository.pages.defer();
+      const retry: Promise<void> = model.loadComments();
+      expect(model.commentsState).assertEqual(LoadState.LOADING);
+      expect(model.commentsFailure).assertUndefined();
+      pending.finish(emptyCommentsPage()); await retry;
+      expect(model.commentsState).assertEqual(LoadState.EMPTY);
+      expect(model.commentsFailure).assertUndefined();
+    });
+    it('old_comment_auth_error_cannot_replace_newer_refresh_success', 0, async (): Promise<void> => {
+      const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+      const model: DetailViewModel = commentsTestModel(repository);
+      const pending: TestPendingResult<CommentPageResult> = repository.pages.defer();
+      const old: Promise<void> = model.loadComments();
+      repository.pages.enqueue(emptyCommentsPage()); await model.loadComments();
+      pending.finish(Result.fail<CommentPageResult>('expired', true, ApiFailureKind.AUTH_EXPIRED)); await old;
+      expect(model.commentsState).assertEqual(LoadState.EMPTY);
+      expect(model.commentsFailure).assertUndefined();
+    });
+    it('loading_another_post_clears_previous_comment_failure', 0, async (): Promise<void> => {
+      const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+      const model: DetailViewModel = commentsTestModel(repository);
+      repository.pages.enqueue(Result.fail<CommentPageResult>('expired', true)); await model.loadComments();
+      const post: WeiboPost = new WeiboPost(); post.id = 'next-post';
+      repository.pages.enqueue(emptyCommentsPage()); await model.load(post);
+      expect(model.post.id).assertEqual('next-post');
+      expect(model.commentsState).assertEqual(LoadState.EMPTY);
+      expect(model.commentsFailure).assertUndefined();
+    });
+    it('account_change_discards_late_comment_auth_failure', 0, async (): Promise<void> => {
+      const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+      const model: DetailViewModel = commentsTestModel(repository);
+      const pending: TestPendingResult<CommentPageResult> = repository.pages.defer();
+      const old: Promise<void> = model.loadComments();
+      WeiboSession.invalidateRequests();
+      pending.finish(Result.fail<CommentPageResult>('expired', true)); await old;
+      expect(model.commentsFailure).assertUndefined();
+    });
+    it('leaving_detail_clears_failure_and_discards_late_comment_errors', 0, async (): Promise<void> => {
+      const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+      const model: DetailViewModel = commentsTestModel(repository);
+      repository.pages.enqueue(Result.fail<CommentPageResult>('expired', true)); await model.loadComments();
+      model.invalidate(); expect(model.commentsFailure).assertUndefined();
+      const pending: TestPendingResult<CommentPageResult> = repository.pages.defer();
+      const old: Promise<void> = model.loadComments(); model.invalidate();
+      pending.finish(Result.fail<CommentPageResult>('expired', true)); await old;
+      expect(model.commentsFailure).assertUndefined();
+    });
     it('keeps_live_semantics_when_detail_only_contains_stream_video', 0, () => {
       const initial: WeiboPost = new WeiboPost();
       initial.media.kind = WeiboMediaKind.LIVE;
