@@ -9,6 +9,7 @@ import { UserRouteParam, WeiboComment, WeiboUser } from '../model/WeiboModels';
 import { contentActionService } from '../service/ContentActionService';
 import { MaterialController } from '../service/MaterialController';
 import { notificationService } from '../service/NotificationService';
+import { PostDateFormatter } from '../service/PostDateFormatter';
 import { ThemeColorController } from '../service/ThemeColorController';
 
 /** 主评论、弹层原评论与回复共用的阅读行。 */
@@ -130,7 +131,7 @@ export struct CommentItemView {
           navPathStack: this.navPathStack,
           onNavigate: (action: () => void): void => this.onNavigate(action)
         })
-        Text(this.comment.createdAt)
+        Text(PostDateFormatter.text(this.comment.createdAt))
           .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
           .fontColor($r('app.color.hm_text_secondary'))
         if (this.showPreview && (this.comment.replyCount > 0 || this.comment.replies.length > 0)) {

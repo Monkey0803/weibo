@@ -31,6 +31,35 @@ export class PostDateDisplay {
 }
 
 export class PostDateFormatter {
+  /** 帖子、评论和回复共用的本地化日期文案；详情帖子可保留完整时间。 */
+  static text(value: string, full: boolean = false, nowMillis: number = Date.now()): ResourceStr {
+    const display: PostDateDisplay = full ? PostDateFormatter.full(value) :
+      PostDateFormatter.friendly(value, nowMillis);
+    if (display.kind === PostDateKind.JUST_NOW) {
+      return $r('app.string.post_date_just_now');
+    }
+    if (display.kind === PostDateKind.MINUTES_AGO) {
+      return $r('app.string.post_date_minutes_ago', display.first);
+    }
+    if (display.kind === PostDateKind.HOURS_AGO) {
+      return $r('app.string.post_date_hours_ago', display.first);
+    }
+    if (display.kind === PostDateKind.YESTERDAY) {
+      return $r('app.string.post_date_yesterday');
+    }
+    if (display.kind === PostDateKind.MONTH_DAY) {
+      return $r('app.string.post_date_month_day', display.first, display.second);
+    }
+    if (display.kind === PostDateKind.YEAR_MONTH_DAY) {
+      return $r('app.string.post_date_year_month_day', display.first, display.second, display.third);
+    }
+    if (display.kind === PostDateKind.FULL) {
+      return $r('app.string.post_date_full', display.first, display.second, display.third,
+        PostDateFormatter.twoDigits(display.fourth), PostDateFormatter.twoDigits(display.fifth));
+    }
+    return display.raw;
+  }
+
   static twoDigits(value: number): string {
     return value.toString().padStart(2, '0');
   }

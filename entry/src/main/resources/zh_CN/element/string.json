@@ -406,7 +406,7 @@
     { "name": "post_date_yesterday", "value": "昨天" },
     { "name": "post_date_month_day", "value": "%d月%d日" },
     { "name": "post_date_year_month_day", "value": "%d年%d月%d日" },
-    { "name": "post_date_full", "value": "%d年%d月%d日 %02d:%02d" },
+    { "name": "post_date_full", "value": "%d年%d月%d日 %s:%s" },
     { "name": "post_repost_author", "value": "@%s" },
     { "name": "post_image_more", "value": "+%d" },
     { "name": "media_load_failed", "value": "图片暂时无法显示" },

@@ -21,7 +21,7 @@ import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel'
 import { notificationService } from '../service/NotificationService';
 import { MaterialController } from '../service/MaterialController';
 import { ThemeColorController } from '../service/ThemeColorController';
-import { PostDateDisplay, PostDateFormatter, PostDateKind } from '../service/PostDateFormatter';
+import { PostDateFormatter } from '../service/PostDateFormatter';
 import { WeiboMediaGrid } from './WeiboMediaGrid';
 import { WeiboMediaTile } from './WeiboMediaTile';
 import { WeiboLiveCard } from './WeiboLiveCard';
@@ -195,31 +195,7 @@ export struct WeiboPostCard {
   }
 
   private createdAtText(): ResourceStr {
-    const display: PostDateDisplay = this.expanded ? PostDateFormatter.full(this.post.createdAt) :
-      PostDateFormatter.friendly(this.post.createdAt);
-    if (display.kind === PostDateKind.JUST_NOW) {
-      return $r('app.string.post_date_just_now');
-    }
-    if (display.kind === PostDateKind.MINUTES_AGO) {
-      return $r('app.string.post_date_minutes_ago', display.first);
-    }
-    if (display.kind === PostDateKind.HOURS_AGO) {
-      return $r('app.string.post_date_hours_ago', display.first);
-    }
-    if (display.kind === PostDateKind.YESTERDAY) {
-      return $r('app.string.post_date_yesterday');
-    }
-    if (display.kind === PostDateKind.MONTH_DAY) {
-      return $r('app.string.post_date_month_day', display.first, display.second);
-    }
-    if (display.kind === PostDateKind.YEAR_MONTH_DAY) {
-      return $r('app.string.post_date_year_month_day', display.first, display.second, display.third);
-    }
-    if (display.kind === PostDateKind.FULL) {
-      return $r('app.string.post_date_full', display.first, display.second, display.third,
-        display.fourth, display.fifth);
-    }
-    return display.raw;
+    return PostDateFormatter.text(this.post.createdAt, this.expanded);
   }
 
   private repostMenu(): MenuElement[] {

@@ -1,0 +1,51 @@
+{
+  "device": "127.0.0.1:11003",
+  "profile": "Codex_Weibo_VideoQA6",
+  "api": 26,
+  "verification": "native controlled fixture using production components and same dynamic Weibo RFC timestamp",
+  "tests": {
+    "suites": [
+      "SocialDateText",
+      "PostDateFormatter"
+    ],
+    "selection": "-s class SocialDateText,PostDateFormatter",
+    "run": 9,
+    "pass": 9,
+    "failure": 0,
+    "error": 0,
+    "ignore": 0,
+    "result": [
+      "OHOS_REPORT_RESULT: stream=Tests run: 9, Failure: 0, Error: 0, Pass: 9, Ignore: 0",
+      "OHOS_REPORT_CODE: 0",
+      "OHOS_REPORT_STATUS: taskconsuming=17",
+      "TestFinished-ResultCode: 0"
+    ]
+  },
+  "visualResults": "visual-results.json",
+  "dimensions": "440vp, font scale1; Chinese light and English dark; focused date scenarios only",
+  "limitations": [
+    "Controlled sample rendering, not live multi-reply network acceptance.",
+    "Full visual matrix and unrelated tests not rerun for this narrow date change."
+  ],
+  "artifacts": {
+    "main": {
+      "path": "/tmp/weibo-comment-date/main.hap",
+      "sha256": "50387857ceaf0511cb6ac4121fbb87e095f26bce6dfc680ddc23c3b176b5573a"
+    },
+    "normalTest": {
+      "path": "/tmp/weibo-comment-date/normal-test.hap",
+      "sha256": "30c6c2ca1cf57f55f3d90f7298e1091741dada491dae751563f0ccd0b4888708"
+    },
+    "fixture": {
+      "path": "/tmp/weibo-comment-date/fixture-test.hap",
+      "sha256": "1d96a0d49466c46aed6cbcdf31482a5b601ecc27f5c91fcab1be3a5927b629ed"
+    }
+  },
+  "fixtureSourceSha256": "e6742ff1d130db5da8babc83781b7f1e3779488e5a4d7215b10a61f7d3c29399",
+  "sourceRestoration": {
+    "Index.ets": true,
+    "TestAbility.ets": true
+  },
+  "restoration": "Normal main/test packages installed; normal test HAP build output restored; both temporary test source files restored byte-for-byte; production EntryAbility foreground confirmed.",
+  "cleanup": "Only owned emulator PID98877 stopped and11003 connection removed; other sessions untouched."
+}

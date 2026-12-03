@@ -406,7 +406,7 @@
     { "name": "post_date_yesterday", "value": "Yesterday" },
     { "name": "post_date_month_day", "value": "%d/%d" },
     { "name": "post_date_year_month_day", "value": "%d/%d/%d" },
-    { "name": "post_date_full", "value": "%d/%d/%d %02d:%02d" },
+    { "name": "post_date_full", "value": "%d/%d/%d %s:%s" },
     { "name": "post_repost_author", "value": "@%s" },
     { "name": "post_image_more", "value": "+%d" },
     { "name": "media_load_failed", "value": "Image unavailable" },
