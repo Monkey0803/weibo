@@ -1,0 +1,8 @@
+OHOS_REPORT_STATUS: test=exit_invalidates_cover_and_prepared_callbacks_before_disappearance_completes
+OHOS_REPORT_STATUS: test=exit_invalidates_cover_and_prepared_callbacks_before_disappearance_completes
+OHOS_REPORT_STATUS: test=late_restore_after_switching_media_cannot_overwrite_either_video_or_release_new_writer
+OHOS_REPORT_STATUS: test=late_restore_after_switching_media_cannot_overwrite_either_video_or_release_new_writer
+OHOS_REPORT_RESULT: stream=Tests run: 483, Failure: 0, Error: 0, Pass: 483, Ignore: 0
+OHOS_REPORT_CODE: 0
+OHOS_REPORT_STATUS: taskconsuming=8315
+TestFinished-ResultCode: 0

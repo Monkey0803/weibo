@@ -1,0 +1,9 @@
+{
+  "deviceLocalTime": {
+    "RET1500_REQUESTED": "11:26:36.751574375",
+    "RET1500_RETURNED": "11:26:37.110556094",
+    "BACK_RETURNED": "11:26:37.484484531",
+    "B_REQUESTED": "11:26:37.879216094"
+  },
+  "note": "RET1500 is the native input retry marker; the application retry event is separately recorded."
+}

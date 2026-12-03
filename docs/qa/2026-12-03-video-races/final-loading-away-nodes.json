@@ -1,0 +1,25 @@
+{
+  "source": "final-loading-away.json",
+  "sourceSha256": "1410faaf27635a14adfe3931e3ae9b66159b5df2e218d35edfc31bbb4131e5cc",
+  "selection": "Largest visible Video parent subtree, only UI state and text; URLs and system windows omitted. If no Video, only Settings page markers.",
+  "nodes": [
+    {
+      "type": "Text",
+      "text": "设置",
+      "bounds": "[47,178][166,261]",
+      "visible": "true"
+    },
+    {
+      "type": "Text",
+      "text": "显示与光感",
+      "bounds": "[177,2578][1183,2649]",
+      "visible": "true"
+    },
+    {
+      "type": "Text",
+      "text": "设置",
+      "bounds": "[913,2668][979,2716]",
+      "visible": "true"
+    }
+  ]
+}

@@ -38,3 +38,5 @@
 `AppVideoPlayer` 继续负责原生事件适配、渲染、两个控制器、单实例协调及窗口方向/系统栏/导航布局令牌。控制栏/播放迁移定时器仍由组件清理；恢复定时器随进度绑定释放。超时继续保留恢复屏障，阻止旧位置反写。保存、释放、暂停、窗口恢复及 seek 的先后沿用原实现。详情及未验边界见 [播放器治理验证](VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md)。
 
 弱网、真实断网与加载失败重试的修复和本轮真机结果见[网络异常验收](VIDEO_NETWORK_ACCEPTANCE.md)。
+
+加载中离开、重试时切换视频、快速全屏及退出阶段回调校验的补验见[生命周期竞态验收](VIDEO_LIFECYCLE_RACE_ACCEPTANCE.md)。

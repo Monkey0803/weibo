@@ -1,0 +1,19 @@
+{
+  "appPid": 52541,
+  "count": 8,
+  "instances": [
+    "-----#3: pid = 52541 ins = 0x9F5B80 time = 12-3 11:20:39-----",
+    "-----#4: pid = 52541 ins = 0xDB0B80 time = 12-3 11:20:39-----",
+    "-----#5: pid = 52541 ins = 0x95D680 time = 12-3 11:20:45-----",
+    "-----#6: pid = 52541 ins = 0xB7F780 time = 12-3 11:20:45-----",
+    "-----#7: pid = 52541 ins = 0xDB0800 time = 12-3 11:20:45-----",
+    "-----#8: pid = 52541 ins = 0x95D300 time = 12-3 11:20:45-----",
+    "-----#9: pid = 52541 ins = 0x95CC00 time = 12-3 11:20:45-----",
+    "-----#10: pid = 52541 ins = 0x95C880 time = 12-3 11:20:45-----"
+  ],
+  "rawMatchedLineCount": 9,
+  "monitorSummaries": [
+    "-----Instance #:3 pid = 52541 objsize = 8 DisableMonitor"
+  ],
+  "selection": "Only own-PID PlayerServer entries containing ins; monitor summaries excluded."
+}

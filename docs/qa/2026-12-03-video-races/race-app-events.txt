@@ -1,0 +1,37 @@
+12-03 11:25:56.248 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:25:57.511 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:26:00.740 52541 52541 I A00000/com.example.weibo/VideoProgress: failed full=true phase=1 session=4
+12-03 11:26:37.078 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:26:37.079 52541 52541 I A00000/com.example.weibo/VideoProgress: retry full=true pos=7 session=4
+12-03 11:26:38.274 52541 52541 I A00000/com.example.weibo/VideoProgress: bind key=o:0a67270fbba6 aliases=o:0a67270fbba6,p:10c89cb1ea9f,u:f2f37426d94c pos=6 dur=258 done=false
+12-03 11:26:38.288 52541 52541 I A00000/com.example.weibo/VideoProgress: slider mode=2 user=false ready=false value=0.100000
+12-03 11:26:38.902 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:26:47.173 52541 52541 I A00000/com.example.weibo/VideoProgress: bind key=o:0a67270fbba6 aliases=p:10c89cb1ea9f,u:f2f37426d94c pos=6 dur=258 done=false
+12-03 11:26:48.740 52541 52541 I A00000/com.example.weibo/VideoProgress: prepared key=o:0a67270fbba6 owner=0 dur=258 saved=6
+12-03 11:29:14.391 52541 52541 I A00000/com.example.weibo/VideoProgress: begin owner=2 key=o:0a67270fbba6 pos=6
+12-03 11:29:16.413 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=7 dur=258 done=false
+12-03 11:29:17.423 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=8 dur=258 done=false
+12-03 11:29:18.428 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=9 dur=258 done=false
+12-03 11:29:19.441 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=10 dur=258 done=false
+12-03 11:29:20.448 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=11 dur=258 done=false
+12-03 11:29:21.459 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=12 dur=258 done=false
+12-03 11:29:21.514 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=12 dur=258 done=false
+12-03 11:29:21.587 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=12 dur=258 done=false
+12-03 11:29:24.114 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=12 dur=258 done=false
+12-03 11:29:24.127 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=2 key=o:0a67270fbba6 pos=12 dur=258 done=false
+12-03 11:29:24.128 52541 52541 I A00000/com.example.weibo/VideoProgress: release owner=2
+12-03 11:30:01.722 52541 52541 I A00000/com.example.weibo/VideoProgress: begin owner=3 key=o:b78d8648378e pos=7
+12-03 11:30:03.027 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:03.306 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:05.496 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:07.297 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:09.318 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:09.367 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:12.142 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:12.979 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:12.981 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:30:15.995 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:32:35.904 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:32:36.736 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:32:36.740 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
+12-03 11:32:39.921 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=3 key=o:b78d8648378e pos=8 dur=22 done=false
