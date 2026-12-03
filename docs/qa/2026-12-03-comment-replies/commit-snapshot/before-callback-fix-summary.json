@@ -1,0 +1,21 @@
+{
+  "snapshot": "initial exported staged snapshot with original AppVirtualPagedList primitive callback",
+  "result": "FAIL",
+  "expected_last_rows": [
+    47,
+    48,
+    49,
+    50
+  ],
+  "actual_last_rows": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "loaded_footer_count": 50,
+  "rechecked": "same after delay",
+  "fixture_sha256": "24d1f1b97bc2f9bdf2d425a37b55ee43622317da5473c8215f254f718cd43f36",
+  "evidence": "before-index-reuse-fix-end50.jpeg",
+  "followup": "await scoped fix and native retest; this is not accepted final evidence"
+}

@@ -1,4 +1,5 @@
 import { WeiboJson } from './WeiboJson';
+import { CommentReplyCursor } from './CommentReplyCursor';
 import { MediaUrlPolicy } from './MediaUrlPolicy';
 import {
   PageResult,
@@ -188,6 +189,14 @@ interface ApiCommentData {
   comment?: ApiComment;
   max_id?: number | string;
   max_id_str?: string;
+  max_id_type?: number | string;
+}
+
+interface ApiReplyEnvelope {
+  data?: ApiCommentData | ApiComment[];
+  max_id?: number | string;
+  max_id_str?: string;
+  max_id_type?: number | string;
 }
 
 interface ApiCommentEnvelope {
@@ -278,12 +287,27 @@ export class WeiboParser {
   }
 
   static parseCommentReplies(content: string): PageResult<WeiboComment> {
-    const envelope: ApiCommentEnvelope = WeiboJson.parse<ApiCommentEnvelope>(content);
-    const comments: ApiComment[] = envelope.data?.data ?? envelope.data?.comments ?? [];
+    const envelope: ApiReplyEnvelope = WeiboJson.parse<ApiReplyEnvelope>(content);
+    const payload: ApiCommentData | ApiComment[] | undefined = envelope.data;
+    let comments: ApiComment[];
+    let cursor: string;
+    let cursorType: string;
+    if (Array.isArray(payload)) {
+      comments = payload;
+      cursor = WeiboJson.id(envelope.max_id_str ?? envelope.max_id);
+      cursorType = (envelope.max_id_type ?? 0).toString();
+    } else if (payload !== undefined && (Array.isArray(payload.data) || Array.isArray(payload.comments))) {
+      comments = payload.data ?? payload.comments ?? [];
+      cursor = WeiboJson.id(payload.max_id_str ?? payload.max_id ?? envelope.max_id_str ?? envelope.max_id);
+      cursorType = (payload.max_id_type ?? envelope.max_id_type ?? 0).toString();
+    } else {
+      throw new Error('missing reply list');
+    }
     const items: WeiboComment[] = comments.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item))
       .filter((item: WeiboComment): boolean => item.id.length > 0);
-    const cursor: string = envelope.data?.max_id_str ?? (envelope.data?.max_id?.toString() ?? '');
-    return new PageResult<WeiboComment>(items, cursor, cursor.length > 0 && cursor !== '0');
+    if (comments.length > 0 && items.length === 0) { throw new Error('missing reply identities'); }
+    const next: string = CommentReplyCursor.encode(cursor, cursorType);
+    return new PageResult<WeiboComment>(items, next, next.length > 0);
   }
 
   static parseBasicComments(content: string, currentPage: number): PageResult<WeiboComment> {
@@ -641,7 +665,6 @@ export class WeiboParser {
     comment.replyCount = raw.total_number ?? replies.length;
     comment.replies = depth < 8 ? replies.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item, depth + 1))
       .filter((item: WeiboComment): boolean => item.id.length > 0) : [];
-    comment.repliesLoaded = comment.replyCount > 0 && comment.replies.length >= comment.replyCount;
     return comment;
   }
 

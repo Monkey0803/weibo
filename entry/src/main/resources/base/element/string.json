@@ -559,6 +559,11 @@
     {"name": "image_read_long", "value": "Read at screen width"},
     {"name": "image_read_exit", "value": "Full preview"},
     {"name": "image_loading", "value": "Loading image"},
-    {"name": "image_cache_open_failed", "value": "Could not open confirmation. Please retry."}
+    {"name": "image_cache_open_failed", "value": "Could not open confirmation. Please retry."},
+    {"name": "action_view_all_replies", "value": "View all %d replies"},
+    {"name": "replies_sheet_title", "value": "Replies · %d"},
+    {"name": "replies_list_heading", "value": "Replies"},
+    {"name": "replies_visible_end", "value": "%d replies loaded · No more replies available"},
+    {"name": "replies_pagination_stalled", "value": "Reply pagination did not advance. Close and reopen to retry."}
   ]
 }

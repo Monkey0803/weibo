@@ -3,10 +3,10 @@ import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { CommentLoadMode, LoadState, PostRouteParam,
-  UserRouteParam, WeiboComment,
-  WeiboPost, WeiboUser } from '../model/WeiboModels';
+  WeiboComment,
+  WeiboPost } from '../model/WeiboModels';
 import { CommentSubmitOutcome, DetailViewModel } from '../viewmodel/DetailViewModel';
-import { authViewModel } from '../viewmodel/AuthViewModel';
+import { AuthViewModel, authViewModel } from '../viewmodel/AuthViewModel';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { safeArea } from '../service/SafeAreaController';
@@ -17,13 +17,13 @@ import { ThemeColorController } from '../service/ThemeColorController';
 import { appSettings } from '../model/AppSettings';
 import { MaterialKind } from '../common/constants/SettingsConstants';
 import { HdsBarWidthRangeOptions, HdsTabs, HdsTabsFloatingStyle } from '@kit.UIDesignKit';
-import { common } from '@kit.AbilityKit';
 import { ResponsiveContent } from './ResponsiveContent';
 import { WeiboPostCard } from './WeiboPostCard';
-import { MenuItemSpec, MenuSpec } from '../common/components/MenuSpec';
-import { AppMenu } from '../common/components/AppMenu';
-import { contentActionService } from '../service/ContentActionService';
-import { SocialRichText } from '../common/components/SocialRichText';
+import { AppSheet } from '../common/components/AppSheet';
+import { CommentItemView } from './CommentItemView';
+import { CommentRepliesView } from './CommentRepliesView';
+import { CommentRepliesViewModel } from '../viewmodel/CommentRepliesViewModel';
+import { AccountManager, accountManager } from '../service/AccountManager';
 
 const COMMENT_INPUT_ID: string = 'detail-comment-input';
 
@@ -40,8 +40,54 @@ export struct DetailPageView {
   @Local commentsHeaderHeightVp: number = 0;
   @Local commentsStateHeightVp: number = 0;
   private viewModel: DetailViewModel = new DetailViewModel();
+  @Local repliesVisible: boolean = false;
+  private replies: CommentRepliesViewModel = new CommentRepliesViewModel();
+  private accountState: AccountManager = accountManager;
+  private authState: AuthViewModel = authViewModel;
+  private afterRepliesDismiss: (() => void) | undefined = undefined;
   private active: boolean = false;
   private commentScrollTimer: number | undefined = undefined;
+
+  @Monitor('accountState.activeUserId', 'authState.loggedIn')
+  private accountChanged(): void {
+    this.afterRepliesDismiss = undefined;
+    this.repliesVisible = false;
+    this.replies.close();
+  }
+
+  @Monitor('replies.state')
+  private repliesStateChanged(): void {
+    if (this.replies.state === LoadState.IDLE) { this.repliesVisible = false; }
+  }
+
+  private openReplies(comment: WeiboComment): void {
+    this.getUIContext().getFocusController().clearFocus();
+    this.replies.open(this.viewModel.post.mid.length > 0 ? this.viewModel.post.mid : this.viewModel.post.id, comment);
+    this.repliesVisible = true;
+  }
+
+  private navigateFromReplies(action: () => void): void {
+    this.afterRepliesDismiss = action;
+    this.repliesVisible = false;
+    this.replies.invalidate();
+  }
+
+  private repliesDismissed(): void {
+    this.repliesVisible = false;
+    this.replies.close();
+    const action: (() => void) | undefined = this.afterRepliesDismiss;
+    this.afterRepliesDismiss = undefined;
+    if (this.active && action !== undefined) { action(); }
+  }
+
+  @Builder
+  private repliesContent() {
+    CommentRepliesView({
+      model: this.replies,
+      navPathStack: this.navPathStack,
+      onNavigate: (action: () => void): void => this.navigateFromReplies(action)
+    })
+  }
 
   aboutToAppear(): void {
     this.active = true;
@@ -52,6 +98,9 @@ export struct DetailPageView {
   aboutToDisappear(): void {
     this.active = false;
     this.viewModel.invalidate();
+    this.afterRepliesDismiss = undefined;
+    this.repliesVisible = false;
+    this.replies.close();
     if (this.commentScrollTimer !== undefined) { clearTimeout(this.commentScrollTimer); }
     this.commentScrollTimer = undefined;
   }
@@ -116,36 +165,6 @@ export struct DetailPageView {
 
   private canSendComment(): boolean {
     return this.commentText.trim().length > 0 && !this.viewModel.mutating;
-  }
-
-  private openUser(user: WeiboUser): void {
-    this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_PROFILE,
-      new UserRouteParam(user.id, user.name)));
-  }
-
-  private hostContext(): common.UIAbilityContext {
-    return this.getUIContext().getHostContext() as common.UIAbilityContext;
-  }
-
-  private async copyComment(comment: WeiboComment): Promise<void> {
-    const success: boolean = await contentActionService.copy(comment.text);
-    if (success) {
-      notificationService.showSuccess(this.getUIContext(), $r('app.string.notice_copied'));
-    } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.notice_copy_failed'));
-    }
-  }
-
-  private commentMenuSpec(comment: WeiboComment): MenuSpec {
-    return MenuSpec.fromItems([
-      new MenuItemSpec('author', $r('app.string.action_view_author'), () => this.openUser(comment.user)),
-      new MenuItemSpec('copy', $r('app.string.action_copy_text'), () => this.copyComment(comment))
-    ]);
-  }
-
-  @Builder
-  CommentMenu(comment: WeiboComment) {
-    AppMenu(this.commentMenuSpec(comment));
   }
 
   private requestCommentFocus(): void {
@@ -271,76 +290,6 @@ export struct DetailPageView {
   }
 
   @Builder
-  commentRow(comment: WeiboComment) {
-    Row({ space: $r('app.float.space_12') }) {
-      Image(comment.user.avatarUrl)
-        .width($r('app.float.avatar_comment_size'))
-        .height($r('app.float.avatar_comment_size'))
-        .borderRadius('50%')
-        .objectFit(ImageFit.Cover)
-        .onClick(() => this.openUser(comment.user))
-      Column({ space: $r('app.float.space_4') }) {
-        Text(comment.user.name)
-          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.hm_text_secondary'))
-          .onClick(() => this.openUser(comment.user))
-        SocialRichText({
-          text: comment.text,
-          entities: comment.textEntities,
-          brandColor: ThemeColorController.brand(),
-          navPathStack: this.navPathStack
-        })
-        Text(comment.createdAt)
-          .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-          .fontColor($r('app.color.hm_text_secondary'))
-        if (comment.replyCount > 0 || comment.replies.length > 0) {
-          Button(comment.repliesLoaded ? (comment.repliesHasMore ? $r('app.string.action_load_more_replies') :
-            $r('app.string.replies_loaded')) : $r('app.string.action_view_replies', comment.replyCount)).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-            .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .enabled(!comment.repliesLoading && (!comment.repliesLoaded || comment.repliesHasMore))
-            .onClick(() => this.viewModel.loadReplies(comment))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
-        }
-        ForEach(comment.replies, (reply: WeiboComment) => {
-          Column({ space: $r('app.float.space_4') }) {
-            Text(reply.user.name).attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-              .fontColor(ThemeColorController.brand())
-              .onClick(() => this.openUser(reply.user))
-            SocialRichText({
-              text: reply.text,
-              entities: reply.textEntities,
-              fontSize: $r('app.float.type_secondary_size'),
-          lineHeight: $r('app.float.type_secondary_line_height'),
-              fontColor: $r('app.color.hm_text_primary'),
-              brandColor: ThemeColorController.brand(),
-              navPathStack: this.navPathStack
-            })
-          }.width('100%').alignItems(HorizontalAlign.Start).padding($r('app.float.space_8'))
-            .backgroundColor($r('app.color.hm_search_background')).borderRadius($r('app.float.radius_media'))
-        }, (reply: WeiboComment) => reply.id)
-      }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-      Button() {
-        SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('app.color.hm_text_secondary')])
-      }
-      .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.control_min_height'))
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
-      .accessibilityText($r('app.string.action_more'))
-      .bindMenu(this.CommentMenu(comment), MaterialController.menuOptions(appSettings.immersiveOn))
-    }
-    .width('100%')
-    .padding({ top: $r('app.float.space_12'), bottom: $r('app.float.space_12') })
-    .alignItems(VerticalAlign.Top)
-    .bindContextMenu(this.CommentMenu(comment), ResponseType.LongPress)
-  }
-
-  @Builder
   commentsHeader() {
     Column({ space: $r('app.float.space_4') }) {
       Row() {
@@ -422,7 +371,12 @@ export struct DetailPageView {
       ForEach(this.viewModel.comments, (comment: WeiboComment) => {
         ListItem() {
           Column() {
-            this.commentRow(comment)
+            CommentItemView({
+              comment: comment,
+              navPathStack: this.navPathStack,
+              showPreview: true,
+              onOpenReplies: (): void => this.openReplies(comment)
+            })
             Divider()
               .color($r('app.color.hm_divider'))
               .margin({ left: $r('app.float.detail_comment_indent') })
@@ -512,8 +466,17 @@ export struct DetailPageView {
   }
 
   build() {
-    ResponsiveContent() {
-      this.detailTabs()
-    }
+    Stack() {
+      ResponsiveContent() {
+        this.detailTabs()
+      }
+      AppSheet({
+        visible: this.repliesVisible,
+        initialSize: SheetSize.LARGE,
+        onClosing: (): void => this.replies.invalidate(),
+        onDismiss: (): void => this.repliesDismissed(),
+        content: this.repliesContent.bind(this)
+      })
+    }.width('100%').height('100%')
   }
 }

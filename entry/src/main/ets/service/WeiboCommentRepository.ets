@@ -1,4 +1,5 @@
 import { accountManager } from './AccountManager';
+import { CommentReplyCursor } from './CommentReplyCursor';
 import { WeiboWriteOperation } from './WriteOperationGuard';
 import { ApiFailureKind, CommentLoadMode, CommentPageResult, PageResult, Result, WeiboComment } from '../model/WeiboModels';
 import { WeiboParser } from './WeiboParser';
@@ -96,10 +97,11 @@ export class WeiboCommentRepository {
 
   async commentReplies(postId: string, commentId: string,
     cursor: string): Promise<Result<PageResult<WeiboComment>>> {
+    const pagination: CommentReplyCursor = new CommentReplyCursor(cursor);
     let url: string = WeiboSession.MOBILE_ORIGIN + '/comments/hotFlowChild?cid=' +
-      encodeURIComponent(commentId) + '&max_id_type=0';
-    if (cursor.length > 0) {
-      url += '&max_id=' + encodeURIComponent(cursor);
+      encodeURIComponent(commentId) + '&max_id_type=' + encodeURIComponent(pagination.type);
+    if (pagination.id.length > 0) {
+      url += '&max_id=' + encodeURIComponent(pagination.id);
     }
     const referer: string = WeiboRequestPolicy.statusReferer(postId) +
       '?cid=' + encodeURIComponent(commentId);

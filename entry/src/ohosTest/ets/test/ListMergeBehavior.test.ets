@@ -1,3 +1,4 @@
+import { CommentRepliesRepository, CommentRepliesViewModel } from '../../../main/ets/viewmodel/CommentRepliesViewModel';
 import { describe, expect, it } from '@ohos/hypium';
 import { CommentLoadMode, CommentPageResult, FeedKind, PageResult, Result, SearchKind,
   WeiboComment, WeiboPost, WeiboUser } from '../../../main/ets/model/WeiboModels';
@@ -49,7 +50,7 @@ class MergePostRepository implements FeedRepository, SearchRepository, ProfileRe
   }
 }
 
-class MergeDetailRepository implements DetailRepository {
+class MergeDetailRepository implements DetailRepository, CommentRepliesRepository {
   readonly cursors: string[] = [];
   readonly replyCursors: string[] = [];
   readonly pages: TestResultQueue<CommentPageResult> = new TestResultQueue<CommentPageResult>();
@@ -205,23 +206,21 @@ export default function listMergeBehaviorTest(): void {
 
     it('reply_deduplication_is_scoped_to_each_parent_and_failure_retries_cursor', 0, async (): Promise<void> => {
       const repository: MergeDetailRepository = new MergeDetailRepository();
-      const model: DetailViewModel = new DetailViewModel(repository);
+      const model: CommentRepliesViewModel = new CommentRepliesViewModel(repository);
       const parent: WeiboComment = mergeComment('parent');
       const other: WeiboComment = mergeComment('other-parent');
-      repository.pages.enqueue(mergeComments([parent, other]));
-      await model.load(mergePost('post'));
       const first: WeiboComment = mergeComment('same', 'first');
       repository.replies.enqueue(Result.ok<PageResult<WeiboComment>>(new PageResult<WeiboComment>([first], 'next', true)));
-      await model.loadReplies(parent);
+      await model.open('post', parent);
       repository.replies.enqueue(Result.fail<PageResult<WeiboComment>>('offline'));
-      await model.loadReplies(parent);
+      await model.loadMore();
       repository.replies.enqueue(Result.ok<PageResult<WeiboComment>>(new PageResult<WeiboComment>([mergeComment('same'), mergeComment('new')], '', false)));
-      await model.loadReplies(parent);
-      expect(parent.replies.map((item: WeiboComment): string => item.id).join(',')).assertEqual('same,new');
-      expect(parent.replies[0] === first).assertTrue();
+      await model.loadMore();
+      expect(model.items.map((item: WeiboComment): string => item.id).join(',')).assertEqual('same,new');
+      expect(model.items[0] === first).assertTrue();
       repository.replies.enqueue(Result.ok<PageResult<WeiboComment>>(new PageResult<WeiboComment>([mergeComment('same', 'other')])));
-      await model.loadReplies(other);
-      expect(other.replies[0].text).assertEqual('other');
+      await model.open('post', other);
+      expect(model.items[0].text).assertEqual('other');
       expect(repository.replyCursors.join(',')).assertEqual('parent:,parent:next,parent:next,other-parent:');
     });
 

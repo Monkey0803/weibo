@@ -5,6 +5,8 @@
  * 一律走 resources（color.json / string.json / float.json）。
  */
 export class CommonConstants {
+  static readonly COMMENT_REPLY_PREVIEW_COUNT: number = 2;
+  static readonly COMMENT_REPLY_PREVIEW_LINES: number = 2;
   /** 应用启动时的默认页签下标。 */
   static readonly DEFAULT_TAB_INDEX: number = 0;
 

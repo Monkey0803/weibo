@@ -1,0 +1,22 @@
+{
+  "device": "127.0.0.1:11003",
+  "profile": "Codex_Weibo_VideoQA6",
+  "api": 26,
+  "suite": "final normal full List.test.ets suite; fixture removed",
+  "result": [
+    "OHOS_REPORT_RESULT: stream=Tests run: 479, Failure: 0, Error: 0, Pass: 479, Ignore: 0",
+    "OHOS_REPORT_CODE: 0",
+    "OHOS_REPORT_STATUS: taskconsuming=8790",
+    "TestFinished-ResultCode: 0"
+  ],
+  "artifacts": {
+    "main": {
+      "path": "/tmp/weibo-comment-final/main.hap",
+      "sha256": "47c347fe622a60f9733ac9f2d484b885ce94c8567da6e19053154f444a06bf83"
+    },
+    "test": {
+      "path": "/tmp/weibo-comment-final/test.hap",
+      "sha256": "20a21e4ce53f7103ac8e33451b0e04d219207da981d289250610813946298e30"
+    }
+  }
+}

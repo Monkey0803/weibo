@@ -1,0 +1,14 @@
+[
+  "system close button dismissed",
+  "reopen starts at first reply",
+  "drag to medium",
+  "drag to compact",
+  "swipe dismissal",
+  "preview author navigates directly without sheet",
+  "plain preview text opens sheet",
+  "sheet author dismissed before profile navigation",
+  "sheet mention dismissed before entity navigation",
+  "first page error visible and retry loads replies",
+  "more-error retained replies and explicit 重试 continued",
+  "duplicate retained replies and explicit 加载更多回复 continued"
+]

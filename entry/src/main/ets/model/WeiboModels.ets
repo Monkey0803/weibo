@@ -233,10 +233,6 @@ export class WeiboComment {
   likesCount: number = 0;
   replyCount: number = 0;
   replies: WeiboComment[] = [];
-  repliesLoaded: boolean = false;
-  repliesLoading: boolean = false;
-  repliesHasMore: boolean = false;
-  repliesCursor: string = '';
 }
 
 export class WeiboHotTopic {

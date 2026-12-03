@@ -137,6 +137,16 @@ export default function weiboRepositoryCompositionTest(): void {
       expect(f.client.calls[1].url).assertEqual('https://m.weibo.cn/comments/hotFlowChild?cid=c%2F1&max_id_type=0&max_id=r%2F1');
       expect(f.client.calls[1].referer.endsWith('?cid=c%2F1')).assertTrue();
     });
+    it('reply_cursor_keeps_server_type_and_direct_envelope', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":[{"idstr":"r1"}],"max_id":"123","max_id_type":1}'));
+      const first = await f.repository.commentReplies('p', 'c', '');
+      expect(first.data?.items.length).assertEqual(1);
+      expect(first.data?.nextCursor).assertEqual('reply:1:123');
+      f.client.reads.enqueue(Result.ok<string>('{"data":[],"max_id":0}'));
+      await f.repository.commentReplies('p', 'c', first.data?.nextCursor ?? '');
+      expect(f.client.calls[1].url).assertEqual('https://m.weibo.cn/comments/hotFlowChild?cid=c&max_id_type=1&max_id=123');
+    });
     it('profile_detail_failure_does_not_discard_summary_and_social_route_is_desktop', 0, async (): Promise<void> => {
       const f: RepositoryFixture = new RepositoryFixture();
       f.client.reads.enqueue(Result.ok<string>('{"data":{"userInfo":{"idstr":"123","screen_name":"fixture"}}}'));
