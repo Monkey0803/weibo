@@ -406,7 +406,7 @@
     { "name": "post_date_yesterday", "value": "昨天" },
     { "name": "post_date_month_day", "value": "%d月%d日" },
     { "name": "post_date_year_month_day", "value": "%d年%d月%d日" },
-    { "name": "post_date_full", "value": "%d年%d月%d日 %02d:%02d" },
+    { "name": "post_date_full", "value": "%d年%d月%d日 %s:%s" },
     { "name": "post_repost_author", "value": "@%s" },
     { "name": "post_image_more", "value": "+%d" },
     { "name": "media_load_failed", "value": "图片暂时无法显示" },
@@ -559,6 +559,11 @@
     {"name": "image_read_long", "value": "适宽阅读"},
     {"name": "image_read_exit", "value": "完整预览"},
     {"name": "image_loading", "value": "正在加载图片"},
-    {"name": "image_cache_open_failed", "value": "无法打开确认弹窗，请重试"}
+    {"name": "image_cache_open_failed", "value": "无法打开确认弹窗，请重试"},
+    {"name": "action_view_all_replies", "value": "查看全部 %d 条回复"},
+    {"name": "replies_sheet_title", "value": "回复 · %d"},
+    {"name": "replies_list_heading", "value": "全部回复"},
+    {"name": "replies_visible_end", "value": "已加载 %d 条回复，暂无更多可展示回复"},
+    {"name": "replies_pagination_stalled", "value": "回复分页异常，请关闭后重新打开重试。"}
   ]
 }

@@ -1,3 +1,6 @@
+import socialDateTextTest from './SocialDateText.test';
+import commentRepliesTest from './CommentReplies.test';
+import socialRichTextCacheTest from './SocialRichTextCache.test';
 import nativeTestRunGateTest from './NativeTestRunGate.test';
 import animatedPreviewSessionTest from './AnimatedPreviewSession.test';
 import animatedFrameBudgetTest from './AnimatedFrameBudget.test';
@@ -61,6 +64,9 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  socialDateTextTest();
+  commentRepliesTest();
+  socialRichTextCacheTest();
   nativeTestRunGateTest();
   animatedPreviewSessionTest();
   animatedFrameBudgetTest();

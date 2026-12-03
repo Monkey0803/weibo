@@ -1,0 +1,35 @@
+{
+  "snapshot": "exported staged index with reply-only reuseItems:false; production source/config unchanged during packaging repair",
+  "device": "127.0.0.1:11003",
+  "emulator": "Codex_Weibo_VideoQA6",
+  "api": 26,
+  "suite": "normal full staged List.test.ets",
+  "result": [
+    "OHOS_REPORT_RESULT: stream=Tests run: 473, Failure: 0, Error: 0, Pass: 473, Ignore: 0",
+    "OHOS_REPORT_CODE: 0",
+    "OHOS_REPORT_STATUS: taskconsuming=9232",
+    "TestFinished-ResultCode: 0"
+  ],
+  "counts": {
+    "run": 473,
+    "pass": 473,
+    "failure": 0,
+    "error": 0,
+    "ignore": 0
+  },
+  "resultCode": 0,
+  "dependencyPackaging": "same versions physically copied into isolated snapshot before clean build; prior external symlink omitted Hypium record",
+  "previousFailureEvidence": "before-dependency-packaging-test-failure.json",
+  "artifacts": {
+    "main": {
+      "path": "/tmp/weibo-comment-commit-native/main.hap",
+      "sha256": "a47890a82b1cc28b39df9691211dfb9869e7dfdaf8bc63e7a6d4841c5edde4d4"
+    },
+    "test": {
+      "path": "/tmp/weibo-comment-commit-native/normal-test.hap",
+      "sha256": "d3082ac473d22068a76de8a9edcc03613b492123ba9a059eb1b3692631d9c4e3"
+    }
+  },
+  "restoration": "Fresh normal staged main/test packages installed; EntryAbility and production home UI confirmed foreground before stopping only task emulator.",
+  "cleanup": "Stopped owned Codex_Weibo_VideoQA6 PID62921 and removed11003 connection; other sessions untouched."
+}

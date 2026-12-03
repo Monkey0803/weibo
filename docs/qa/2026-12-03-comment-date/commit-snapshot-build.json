@@ -1,0 +1,24 @@
+{
+  "kind": "exact staged snapshot exported independently; original unrelated worktree changes excluded",
+  "mainBuild": "BUILD SUCCESSFUL",
+  "testBuild": "BUILD SUCCESSFUL",
+  "uiCheck": "passed self-test and full check",
+  "hostTests": {
+    "suites": [
+      "SocialDateText",
+      "PostDateFormatter"
+    ],
+    "run": 8,
+    "pass": 8
+  },
+  "nativeScope": "Prior worktree native9/9 and visual date comparisons are recorded separately; not rerun on this exact snapshot",
+  "sourceSha256": {
+    "entry/src/main/ets/service/PostDateFormatter.ets": "59b81f1f6e6114fd0010b097c64ce307ea1107d3acec799eb77fa4a7b9bf0870",
+    "entry/src/main/ets/views/CommentItemView.ets": "e6a61a495aa336082453c2771ff39ec1ebb4b062738d1468e742a69561a4bcbf",
+    "entry/src/main/ets/views/WeiboPostCard.ets": "585dbeea8ab6c7d8e7206f57a89e9905251ea5c5b9362ad4268a98dc71b7917f",
+    "entry/src/main/resources/base/element/string.json": "734c089279e6cbb433d396ab6837dd31b2bed57ef598e130ff579c68f047846b",
+    "entry/src/main/resources/zh_CN/element/string.json": "3d4c7fe182ba8deedcbcdf043f9157710a68532f69433e307272fa506848b4d5",
+    "entry/src/ohosTest/ets/test/List.test.ets": "912b4481ffdbd39992422064972b8d4f9bad6bb63382e2963d3a3d43e9d6fb2a",
+    "entry/src/ohosTest/ets/test/SocialDateText.test.ets": "abd3cbdd7d7293834c5110fe41b924fe22f42d24e86f09f8c41f3b7b15e91598"
+  }
+}

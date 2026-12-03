@@ -424,6 +424,18 @@ export class MaterialController {
     return options;
   }
 
+  /** 半模态沿用弹窗材质与能力守卫，不在页面另建材质配方。 */
+  static sheetOptions(options: SheetOptions, enabled: boolean): SheetOptions {
+    if (!MaterialController.componentApiAvailable() || !deviceInfo.apiAvailable('26.0.0')) {
+      return options;
+    }
+    const material: uiMaterial.Material | undefined = MaterialController.dialogMaterial(enabled);
+    if (material !== undefined && deviceInfo.apiAvailable('26.0.0')) {
+      options.systemMaterial = material;
+    }
+    return options;
+  }
+
   /** 自定义弹窗背板材质；关闭总开关时显式覆盖应用级默认材质。 */
   static dialogMaterial(enabled: boolean): uiMaterial.Material | undefined {
     if (!MaterialController.componentApiAvailable() || !deviceInfo.apiAvailable('26.0.0')) {

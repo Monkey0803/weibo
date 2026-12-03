@@ -6,7 +6,6 @@ import {
   CommentLoadMode,
   CommentPageResult,
   LoadState,
-  PageResult,
   Result,
   WeiboComment,
   WeiboLiveState,
@@ -118,7 +117,6 @@ export interface DetailRepository extends PostInteractionReader {
   postDetail(postId: string): Promise<Result<WeiboPost>>;
   comments(postId: string, mid: string, cursor: string): Promise<Result<CommentPageResult>>;
   createCommentDetail(postId: string, text: string): Promise<Result<WeiboComment>>;
-  commentReplies(postId: string, commentId: string, cursor: string): Promise<Result<PageResult<WeiboComment>>>;
 }
 
 @ObservedV2
@@ -276,33 +274,6 @@ export class DetailViewModel {
       if (succeeded && this.interactions.current(interaction)) { this.interactions.refresh(target, this.repository); }
       if (sequence === this.sequence) { this.mutating = false; }
     }
-  }
-
-  async loadReplies(comment: WeiboComment): Promise<void> {
-    if (comment.repliesLoading || comment.repliesLoaded && !comment.repliesHasMore) {
-      return;
-    }
-    const sequence: number = this.sequence;
-    const postId: string = this.post.id;
-    const generation: number = WeiboSession.generation();
-    comment.repliesLoading = true;
-    const cursor: string = comment.repliesLoaded ? comment.repliesCursor : '';
-    const contentId: string = this.post.mid.length > 0 ? this.post.mid : this.post.id;
-    const result: Result<PageResult<WeiboComment>> =
-      await this.repository.commentReplies(contentId, comment.id, cursor);
-    if (!this.current(sequence, postId, generation) || !this.comments.includes(comment)) {
-      comment.repliesLoading = false;
-      return;
-    }
-    if (result.success && result.data) {
-      comment.replies = this.mergeComments(comment.replies, result.data.items);
-      comment.repliesCursor = result.data.nextCursor;
-      comment.repliesHasMore = result.data.hasMore;
-      comment.repliesLoaded = true;
-      this.comments = this.comments.slice();
-    }
-    comment.repliesLoading = false;
-    this.comments = this.comments.slice();
   }
 
   private mergeComments(current: WeiboComment[], incoming: WeiboComment[]): WeiboComment[] {

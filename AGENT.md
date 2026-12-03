@@ -25,6 +25,8 @@
 
 ## 结构与规则索引
 
+- 评论回复：`CommentItemView` 统一阅读行，`CommentRepliesViewModel` 管理弹层独立分页，`AppSheet` 是根 Stack 内的原生半模态宿主；协议与验证见 [评论回复记录](docs/COMMENT_REPLIES_VERIFICATION.md)。
+
 - 代码放置、职责拆分、依赖注入示例及存量治理顺序：见 [代码组织指南](docs/CODE_ORGANIZATION.md)；强制约束见 [AGENTS.md 的代码组织与依赖边界](AGENTS.md#代码组织与依赖边界)。
 - 私信、通知、社交列表的最小 Repository 接口与构造器注入见对应 ViewModel；行为测试为四个同名 `*.test.ets`，共用 `TestResultQueue.ets` 控制响应，验证记录见 [列表治理验证](docs/LIST_GOVERNANCE_VERIFICATION.md)。
 - 列表去重与合并：`service/ListMerge.ets` 提供保留已有项的 `appendUnique` 和整体首次优先的 `concatUnique`；排序仍由 `PostTimelineSorter` 负责，分页与筛选保留在原调用方。行为与验证见 [公共合并验证](docs/LIST_MERGE_VERIFICATION.md)。

@@ -1,0 +1,42 @@
+{
+  "snapshot": "/tmp/weibo-comment-commit-check exported staged index plus scoped reuseItems:false fix",
+  "callback": "original AppVirtualPagedList (index,scrolling,key); only reply sheet opts out of node reuse, virtualization retained",
+  "pagination": "PASS loaded50",
+  "name_body_pairs": [
+    [
+      47,
+      47
+    ],
+    [
+      48,
+      48
+    ],
+    [
+      49,
+      49
+    ],
+    [
+      50,
+      50
+    ]
+  ],
+  "last_author_navigation": "PASS sheet dismissed then profile destination opened",
+  "scope": "native controlled fixture at440vp; full visual matrix not repeated; live API not tested",
+  "artifacts": {
+    "main": {
+      "path": "/tmp/weibo-comment-commit-native/main.hap",
+      "sha256": "72a384e835a372659d5a0314aea3aa6e087b261e71dd66225e70abfa2de076b5"
+    },
+    "fixture": {
+      "path": "/tmp/weibo-comment-commit-native/fixture-test.hap",
+      "sha256": "cac644f2a2784a9c94cf3af821da37d8d4f24fe01023818da6d8c313553e1ef8"
+    },
+    "normalTest": {
+      "path": "/tmp/weibo-comment-commit-native/normal-test.hap",
+      "sha256": "cccbda5b85d297941f200af221c65cbe43224876b9d864f76e5978a69414d2c2"
+    }
+  },
+  "artifact_paths_at_execution_time": true,
+  "source_unchanged_after_ui_test": true,
+  "packaging_followup": "Normal packages rebuilt with same dependency versions physically inside isolated snapshot. Final native suite and artifact hashes are recorded separately in native-test-summary.json."
+}

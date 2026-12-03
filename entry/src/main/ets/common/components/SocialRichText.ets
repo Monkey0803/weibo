@@ -2,18 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { SocialTextEntity } from '../../model/WeiboModels';
 import { socialEntityActionService } from '../../service/SocialEntityActionService';
 import { socialEntityInteractionGuard } from '../../service/SocialEntityInteractionGuard';
-
-class SocialRichTextPart {
-  readonly key: string;
-  readonly text: string;
-  readonly entity?: SocialTextEntity;
-
-  constructor(key: string, text: string, entity?: SocialTextEntity) {
-    this.key = key;
-    this.text = text;
-    this.entity = entity;
-  }
-}
+import { SocialRichTextPart, socialRichTextCache } from '../../service/SocialRichTextCache';
 
 @ComponentV2
 export struct SocialRichText {
@@ -26,35 +15,22 @@ export struct SocialRichText {
   @Param brandColor: ResourceColor = $r('app.color.hm_brand');
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Event onPlainTap: () => void = (): void => {};
+  /** 弹层可延迟导航至关闭动画结束；普通调用方仍直接执行。 */
+  @Event onNavigate: (action: () => void) => void = (action: () => void): void => action();
 
   private parts(): SocialRichTextPart[] {
-    const parts: SocialRichTextPart[] = [];
-    let cursor: number = 0;
-    for (let index: number = 0; index < this.entities.length; index++) {
-      const entity: SocialTextEntity = this.entities[index];
-      const end: number = entity.start + entity.length;
-      if (entity.start < cursor || entity.length <= 0 || end > this.text.length) {
-        continue;
-      }
-      if (entity.start > cursor) {
-        parts.push(new SocialRichTextPart(`plain-${cursor}-${entity.start}`,
-          this.text.substring(cursor, entity.start)));
-      }
-      parts.push(new SocialRichTextPart(`entity-${entity.start}-${end}`,
-        this.text.substring(entity.start, end), entity));
-      cursor = end;
-    }
-    if (cursor < this.text.length) {
-      parts.push(new SocialRichTextPart(`plain-${cursor}-${this.text.length}`, this.text.substring(cursor)));
-    }
-    return parts;
+    return socialRichTextCache.parts(this.text, this.entities);
   }
 
   private openEntity(entity: SocialTextEntity): void {
     socialEntityInteractionGuard.blockCurrentClick();
     const hostContext: common.UIAbilityContext =
       this.getUIContext().getHostContext() as common.UIAbilityContext;
-    socialEntityActionService.open(entity, this.navPathStack, hostContext, this.getUIContext());
+    const uiContext: UIContext = this.getUIContext();
+    const stack: NavPathStack = this.navPathStack;
+    this.onNavigate((): void => {
+      socialEntityActionService.open(entity, stack, hostContext, uiContext);
+    });
   }
 
   build() {

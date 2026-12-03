@@ -89,3 +89,7 @@
 - 测试是否按现有入口注册，导航和治理记录是否随实际迁移更新？
 
 测试组织与注册入口见 [AGENT.md 的测试导航](../AGENT.md#按任务定位实现)；本指南不引入新的检查工具或独立验收流程。
+
+## 评论回复的独立生命周期（2026-12-03）
+
+完整回复由 `CommentRepliesViewModel` 持有并通过最小 Repository 接口注入；关闭后释放列表及请求上下文。`DetailViewModel` 只维护主评论与预览，避免两份回复分页实现。`CommentItemView` 统一主评论、原评论和回复的展示，`AppSheet` 仅承担原生弹层宿主。实现与验收见 [评论回复记录](COMMENT_REPLIES_VERIFICATION.md)。

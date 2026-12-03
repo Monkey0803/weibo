@@ -1,0 +1,32 @@
+[
+  {
+    "scenario": "320-1-light-zh",
+    "result": "pass",
+    "sheet": "sheet-320-1-light-zh.jpeg"
+  },
+  {
+    "scenario": "320-1.3-light-zh",
+    "result": "pass",
+    "sheet": "sheet-320-1.3-light-zh.jpeg"
+  },
+  {
+    "scenario": "320-1.75-dark-en",
+    "result": "pass",
+    "sheet": "sheet-320-1.75-dark-en.jpeg"
+  },
+  {
+    "scenario": "440-1.75-dark-zh",
+    "result": "pass",
+    "sheet": "sheet-440-1.75-dark-zh.jpeg"
+  },
+  {
+    "scenario": "600-1.3-light-en",
+    "result": "pass",
+    "sheet": "sheet-600-1.3-light-en.jpeg"
+  },
+  {
+    "scenario": "840-1-dark-zh",
+    "result": "pass",
+    "sheet": "sheet-840-1-dark-zh.jpeg"
+  }
+]

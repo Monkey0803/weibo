@@ -1,6 +1,10 @@
 {
   "float": [
     {
+      "name": "sheet_compact_height",
+      "value": "320vp"
+    },
+    {
       "name": "space_2",
       "value": "2vp"
     },

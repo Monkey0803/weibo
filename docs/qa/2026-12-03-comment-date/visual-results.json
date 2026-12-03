@@ -1,0 +1,42 @@
+[
+  {
+    "scenario": "recent-zh-light",
+    "result": "PASS",
+    "actualDateLabels": [
+      "5 分钟前",
+      "5 分钟前",
+      "5 分钟前"
+    ],
+    "components": [
+      "WeiboPostCard(expanded=false)",
+      "CommentItemView main comment",
+      "CommentItemView reply"
+    ],
+    "sourceTimestamp": "same dynamic Weibo RFC Date.now()-5minutes"
+  },
+  {
+    "scenario": "recent-en-dark",
+    "result": "PASS",
+    "actualDateLabels": [
+      "5 min ago",
+      "5 min ago",
+      "5 min ago"
+    ],
+    "components": [
+      "WeiboPostCard(expanded=false)",
+      "CommentItemView main comment",
+      "CommentItemView reply"
+    ],
+    "sourceTimestamp": "same dynamic Weibo RFC Date.now()-5minutes"
+  },
+  {
+    "scenario": "calendar-zh-light",
+    "result": "PASS",
+    "actualDateLabels": [
+      "11月26日",
+      "2025年7月7日",
+      "unknown date"
+    ],
+    "scope": "same-year RFC, previous-year RFC, unparseable raw fallback"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "result": "BLOCKED before test execution",
+  "attempts": 2,
+  "resultCode": -1,
+  "message": "App died",
+  "sanitizedCrashCause": "ReferenceError: cannot find record '&@ohos/hypium/index&1.0.25' in entry_test/ets/modules.abc",
+  "testCounts": null,
+  "scope": "Isolated exported index with dependency symlink; does not invalidate green native end50/profile UI checks. Prior whole-worktree479 count is not a result for this staged snapshot.",
+  "artifacts": {
+    "main": {
+      "sha256": "72a384e835a372659d5a0314aea3aa6e087b261e71dd66225e70abfa2de076b5"
+    },
+    "normalTest": {
+      "sha256": "cccbda5b85d297941f200af221c65cbe43224876b9d864f76e5978a69414d2c2"
+    }
+  }
+}

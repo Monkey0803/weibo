@@ -1,5 +1,6 @@
 {
   "resources": {
+    "sheet_compact_height": "原生半模态的320vp紧凑吸附挡位；内容仍独立滚动，不作为普通卡片或行高。",
     "direct_message_meta_min_height": "私信右侧时间/角标对齐槽位；仅最小高度，允许字体放大时自然增高。",
     "tab_item_height": "系统壳层、弹层宽度、分段控件或响应式槽位；保留原生结构。",
     "tab_clearance": "系统壳层、弹层宽度、分段控件或响应式槽位；保留原生结构。",

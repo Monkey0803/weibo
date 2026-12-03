@@ -406,7 +406,7 @@
     { "name": "post_date_yesterday", "value": "Yesterday" },
     { "name": "post_date_month_day", "value": "%d/%d" },
     { "name": "post_date_year_month_day", "value": "%d/%d/%d" },
-    { "name": "post_date_full", "value": "%d/%d/%d %02d:%02d" },
+    { "name": "post_date_full", "value": "%d/%d/%d %s:%s" },
     { "name": "post_repost_author", "value": "@%s" },
     { "name": "post_image_more", "value": "+%d" },
     { "name": "media_load_failed", "value": "Image unavailable" },
@@ -559,6 +559,11 @@
     {"name": "image_read_long", "value": "Read at screen width"},
     {"name": "image_read_exit", "value": "Full preview"},
     {"name": "image_loading", "value": "Loading image"},
-    {"name": "image_cache_open_failed", "value": "Could not open confirmation. Please retry."}
+    {"name": "image_cache_open_failed", "value": "Could not open confirmation. Please retry."},
+    {"name": "action_view_all_replies", "value": "View all %d replies"},
+    {"name": "replies_sheet_title", "value": "Replies · %d"},
+    {"name": "replies_list_heading", "value": "Replies"},
+    {"name": "replies_visible_end", "value": "%d replies loaded · No more replies available"},
+    {"name": "replies_pagination_stalled", "value": "Reply pagination did not advance. Close and reopen to retry."}
   ]
 }

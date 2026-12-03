@@ -1,0 +1,51 @@
+{
+  "device": "127.0.0.1:11003",
+  "profile": "Codex_Weibo_VideoQA6",
+  "kind": "native controlled UI fixture; no production mock data",
+  "interactions": [
+    "system close button dismissed",
+    "reopen starts at first reply",
+    "drag to medium",
+    "drag to compact",
+    "swipe dismissal",
+    "preview author navigates directly without sheet",
+    "plain preview text opens sheet",
+    "sheet author dismissed before profile navigation",
+    "sheet mention dismissed before entity navigation",
+    "first page error visible and retry loads replies",
+    "more-error retained replies and explicit 重试 continued",
+    "duplicate retained replies and explicit 加载更多回复 continued"
+  ],
+  "pagination": {
+    "loaded": 50,
+    "last_visible_author_body_pairs": [
+      [
+        47,
+        47
+      ],
+      [
+        48,
+        48
+      ],
+      [
+        49,
+        49
+      ],
+      [
+        50,
+        50
+      ]
+    ],
+    "evidence": "sheet-paged-50.jpeg"
+  },
+  "matrix": "visual-matrix.json",
+  "limitations": [
+    "Requested 320vp is actual 330vp due 1320px display and custom-density cap4.",
+    "No logged-in simulator session: live multi-reply API acceptance not executed.",
+    "Simulator cannot establish physical-device immersive material visual effects.",
+    "Failure and duplicate-page scenarios use injected test-only Repository; test source changes restored by parent."
+  ],
+  "fixture_sha256": "9cb9ed2417095f2a26b945872fad795f7c371fa12ae5bd8f8fd7906081af9beb",
+  "restoration": "Final normal main and test HAPs restored; EntryAbility confirmed foreground before emulator shutdown.",
+  "live_read_observation": "Guest profile shows login entry; final home read reports content temporarily unavailable / web interface may have changed. No real multi-reply thread could be opened."
+}
