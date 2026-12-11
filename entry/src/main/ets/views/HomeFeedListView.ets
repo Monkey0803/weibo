@@ -1,3 +1,4 @@
+import { FailurePresentation } from '../service/FailurePresentation';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
@@ -90,6 +91,29 @@ export struct HomeFeedListView {
     this.listScroller().scrollToIndex(0, true, ScrollAlign.START);
   }
 
+  private paginationErrorMessage(): ResourceStr {
+    if (this.timeline.loadMoreAuthRequired && this.feedKind === FeedKind.HOT && !authViewModel.loggedIn) {
+      return $r('app.string.guest_pagination_limited');
+    }
+    const failure = this.timeline.loadMoreFailure;
+    return failure === undefined ? $r('app.string.pagination_load_failed') : FailurePresentation.message(failure);
+  }
+
+  @Builder
+  private guestAccess() {
+    if (this.feedKind === FeedKind.HOT && !authViewModel.loggedIn && !authViewModel.addingAccount) {
+      Text($r('app.string.guest_browsing_offer'))
+        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+        .fontColor($r('app.color.hm_text_secondary'))
+      Button($r('app.string.guest_browsing_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+        .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+        .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        .onClick((): void => this.login(true))
+    }
+  }
+
   @Builder
   statusContent() {
     if (this.timeline.state === LoadState.LOADING) {
@@ -110,17 +134,7 @@ export struct HomeFeedListView {
         } else {
           Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         }
-        if (this.feedKind === FeedKind.HOT && !authViewModel.loggedIn && !authViewModel.addingAccount) {
-          Text($r('app.string.guest_browsing_offer'))
-            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-            .fontColor($r('app.color.hm_text_secondary'))
-          Button($r('app.string.guest_browsing_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .onClick((): void => this.login(true))
-        }
+        this.guestAccess()
         Row({ space: $r('app.float.space_12') }) {
           if (this.timeline.authRequired) {
             AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
@@ -186,18 +200,20 @@ export struct HomeFeedListView {
     } else if (this.timeline.loadMoreFailed || this.timeline.loadMoreAuthRequired) {
       ListItem() {
         Column({ space: $r('app.float.space_8') }) {
-          Text(this.timeline.loadMoreAuthRequired
-            ? $r('app.string.error_login_required')
-            : (this.timeline.loadMoreErrorMessage.length > 0
-              ? this.timeline.loadMoreErrorMessage : $r('app.string.error_api_unavailable'))).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+          Text(this.paginationErrorMessage()).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error'))
             .textAlign(TextAlign.Center)
           if (this.timeline.loadMoreAuthRequired) {
-            AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
-              onTap: (): void => { this.login(); } })
+            this.guestAccess()
           }
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { feedViewModel.loadMore(this.feedKind); } })
+          Row({ space: $r('app.float.space_12') }) {
+            if (this.timeline.loadMoreAuthRequired) {
+              AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
+                controlId: 'home_more_login', onTap: (): void => { this.login(); } })
+            }
+            AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+              controlId: 'home_more_retry', onTap: (): void => { feedViewModel.loadMore(this.feedKind); } })
+          }.width('100%').justifyContent(FlexAlign.Center)
         }.width('100%').padding($r('app.float.space_12'))
       }
     }

@@ -1,3 +1,4 @@
+import { CommentFlowCursor } from './CommentFlowCursor';
 import { WeiboJson } from './WeiboJson';
 import { CommentReplyCursor } from './CommentReplyCursor';
 import { MediaUrlPolicy } from './MediaUrlPolicy';
@@ -121,7 +122,13 @@ interface ApiPageInfoContainer {
   total?: number;
 }
 
+interface ApiCardListInfo {
+  since_id?: string | number;
+  total?: number;
+}
+
 interface ApiData {
+  cardlistInfo?: ApiCardListInfo;
   statuses?: ApiStatus[];
   cards?: ApiCardGroup[];
   data?: ApiStatus[];
@@ -246,10 +253,11 @@ export class WeiboParser {
     const posts: WeiboPost[] = WeiboParser.deduplicate(
       rawItems.map((item: ApiStatus) => WeiboParser.toPost(item)));
     if (rawItems.length > 0 && posts.length === 0) { throw new Error('post identities missing'); }
-    const cursor: string = envelope.data?.max_id_str ?? arrayEnvelope.max_id_str ??
-      (envelope.data?.max_id?.toString() ?? arrayEnvelope.max_id?.toString() ?? '');
-    const total: number = envelope.data?.pageInfo?.total ?? 0;
-    const hasMore: boolean = cursor.length > 0 && cursor !== '0' || posts.length > 0 && (total === 0 || currentPage * 10 < total);
+    const cursor: string = WeiboJson.id(envelope.data?.cardlistInfo?.since_id) || (envelope.data?.max_id_str ?? arrayEnvelope.max_id_str ??
+      (envelope.data?.max_id?.toString() ?? arrayEnvelope.max_id?.toString() ?? ''));
+    const total: number = envelope.data?.cardlistInfo?.total ?? envelope.data?.pageInfo?.total ?? 0;
+    const hasMore: boolean = cursor !== '0' && (cursor.length > 0 ||
+      posts.length > 0 && (total === 0 || currentPage * 10 < total));
     return new PageResult<WeiboPost>(posts, cursor, hasMore);
   }
 
@@ -311,8 +319,9 @@ export class WeiboParser {
     const items: WeiboComment[] = comments.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item))
       .filter((item: WeiboComment): boolean => item.id.length > 0);
     if (comments.length > 0 && items.length === 0) { throw new Error('comment identities missing'); }
-    const cursor: string = envelope.data?.max_id_str ?? (envelope.data?.max_id?.toString() ?? '');
-    return new PageResult<WeiboComment>(items, cursor, cursor.length > 0 && cursor !== '0');
+    const id: string = WeiboJson.id(envelope.data?.max_id_str ?? envelope.data?.max_id);
+    const cursor: string = CommentFlowCursor.encode(id, (envelope.data?.max_id_type ?? 0).toString());
+    return new PageResult<WeiboComment>(items, cursor, cursor.length > 0);
   }
 
   static parseCommentReplies(content: string): PageResult<WeiboComment> {

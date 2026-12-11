@@ -600,6 +600,8 @@
     {"name": "guest_browsing_notice", "value": "After trending posts appear, return using the button below. Complete any verification requested by the official website here."},
     {"name": "guest_browsing_finished", "value": "Return and refresh trending posts"},
     {"name": "guest_browsing_offer", "value": "You can also initialize guest access on the official website, then return to trending posts."},
-    {"name": "guest_browsing_required", "value": "Weibo requires a browsing session. Try guest access or sign in."}
+    {"name": "guest_browsing_required", "value": "Weibo requires a browsing session. Try guest access or sign in."},
+    {"name": "pagination_load_failed", "value": "Unable to load more. Please try again."},
+    {"name": "guest_pagination_limited", "value": "Weibo has limited access to more posts. Try guest browsing or sign in, then retry."}
   ]
 }

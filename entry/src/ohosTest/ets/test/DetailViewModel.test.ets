@@ -26,12 +26,15 @@ import { WeiboSession } from '../../../main/ets/service/WeiboSession';
 import { FailurePresentation } from '../../../main/ets/service/FailurePresentation';
 
 class DetailCommentsTestRepository implements DetailRepository {
+  readonly cursors: string[] = [];
   readonly pages: TestResultQueue<CommentPageResult> = new TestResultQueue<CommentPageResult>();
   async postDetail(id: string): Promise<Result<WeiboPost>> {
     const post: WeiboPost = new WeiboPost(); post.id = id;
     return Result.ok<WeiboPost>(post);
   }
-  comments(_id: string, _mid: string, _cursor: string): Promise<Result<CommentPageResult>> { return this.pages.next(); }
+  comments(_id: string, _mid: string, cursor: string): Promise<Result<CommentPageResult>> {
+    this.cursors.push(cursor); return this.pages.next();
+  }
   async createCommentDetail(_id: string, _text: string): Promise<Result<WeiboComment>> {
     return Result.fail<WeiboComment>('unused');
   }
@@ -51,6 +54,43 @@ function expectMessageResource(message: ResourceStr, expected: Resource): void {
 
 export default function detailViewModelTest() {
   describe('DetailViewModel', () => {
+    it('comment_pagination_keeps_typed_failure_and_retries_same_cursor', 0, async (): Promise<void> => {
+      const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+      const model: DetailViewModel = commentsTestModel(repository);
+      const comment: WeiboComment = new WeiboComment(); comment.id = 'c';
+      repository.pages.enqueue(Result.ok<CommentPageResult>(new CommentPageResult(
+        new PageResult<WeiboComment>([comment], 'hot:flow:1:next', true), CommentLoadMode.HOT)));
+      await model.loadComments();
+      const failure = Result.fail<CommentPageResult>('', true, ApiFailureKind.AUTH_EXPIRED, 200);
+      repository.pages.enqueue(failure); await model.loadMoreComments();
+      expect(model.loadMoreCommentsFailure?.failureKind).assertEqual(ApiFailureKind.AUTH_EXPIRED);
+      expect(model.comments.length).assertEqual(1);
+      expect(model.commentsState).assertEqual(LoadState.READY);
+      repository.pages.enqueue(emptyCommentsPage()); await model.loadMoreComments();
+      expect(model.loadMoreCommentsFailure).assertUndefined();
+      expect(repository.cursors[1]).assertEqual('hot:flow:1:next');
+      expect(repository.cursors[1]).assertEqual(repository.cursors[2]);
+      expect(model.loadMoreCommentsFailed).assertFalse();
+    });
+    it('comment_pagination_preserves_cooldown_and_drops_late_failure', 0, async (): Promise<void> => {
+      const repository: DetailCommentsTestRepository = new DetailCommentsTestRepository();
+      const model: DetailViewModel = commentsTestModel(repository);
+      const comment: WeiboComment = new WeiboComment(); comment.id = 'c';
+      repository.pages.enqueue(Result.ok<CommentPageResult>(new CommentPageResult(
+        new PageResult<WeiboComment>([comment], 'hot:next', true), CommentLoadMode.HOT)));
+      await model.loadComments();
+      repository.pages.enqueue(Result.fail<CommentPageResult>('', false, ApiFailureKind.RATE_LIMITED, 429, '', 12000));
+      await model.loadMoreComments();
+      expect(model.loadMoreCommentsFailure?.retryAfterMs).assertEqual(12000);
+      expectMessageResource(FailurePresentation.message(model.loadMoreCommentsFailure ?? Result.fail<CommentPageResult>('')),
+        $r('app.string.error_rate_limited_wait', 12));
+      const pending: TestPendingResult<CommentPageResult> = repository.pages.defer();
+      const loading: Promise<void> = model.loadMoreComments();
+      model.invalidate(); pending.finish(Result.fail<CommentPageResult>('', true, ApiFailureKind.AUTH_EXPIRED));
+      await loading;
+      expect(model.loadMoreCommentsFailure).assertUndefined();
+      expect(model.comments[0].id).assertEqual('c');
+    });
     it('first_comment_failure_keeps_all_login_expiry_signals', 0, async (): Promise<void> => {
       const failures: Result<CommentPageResult>[] = [
         Result.fail<CommentPageResult>('misleading API message', true, ApiFailureKind.API_REJECTED),

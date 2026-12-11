@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { FeedKind, LoadState, PageResult, Result, WeiboPost } from '../../../main/ets/model/WeiboModels';
+import { ApiFailureKind, FeedKind, LoadState, PageResult, Result, WeiboPost } from '../../../main/ets/model/WeiboModels';
 import { FeedRepository, FeedViewModel } from '../../../main/ets/viewmodel/FeedViewModel';
 
 class FeedTestCall {
@@ -67,6 +67,24 @@ function feedTestPage(ids: string[], cursor: string = '', hasMore: boolean = fal
 
 export default function feedViewModelTest() {
   describe('FeedViewModel', () => {
+    it('hot_pagination_preserves_auth_and_rate_limit_metadata', 0, async (): Promise<void> => {
+      const repository: FeedTestRepository = new FeedTestRepository();
+      const model: FeedViewModel = new FeedViewModel(repository);
+      repository.enqueue(feedTestPage(['a'], 'since', true)); await model.refresh();
+      repository.enqueue(Result.fail<PageResult<WeiboPost>>('', false, ApiFailureKind.AUTH_EXPIRED, 200));
+      await model.loadMore();
+      expect(model.hot.loadMoreAuthRequired).assertTrue();
+      expect(model.hot.loadMoreFailure?.failureKind).assertEqual(ApiFailureKind.AUTH_EXPIRED);
+      expect(model.hot.posts[0].id).assertEqual('a');
+      repository.enqueue(Result.fail<PageResult<WeiboPost>>('', false, ApiFailureKind.RATE_LIMITED, 429, '', 12000));
+      await model.loadMore();
+      expect(model.hot.loadMoreFailure?.retryAfterMs).assertEqual(12000);
+      expect(repository.calls[1].cursor).assertEqual(repository.calls[2].cursor);
+      expect(repository.calls[1].page).assertEqual(repository.calls[2].page);
+      repository.enqueue(feedTestPage(['b'])); await model.loadMore();
+      expect(model.hot.loadMoreFailure).assertUndefined();
+      expect(model.hot.posts.length).assertEqual(2);
+    });
     it('fetches_each_category_once_and_preserves_both_reading_positions', 0, async (): Promise<void> => {
       const repository: FeedTestRepository = new FeedTestRepository();
       repository.enqueue(feedTestPage(['hot']));

@@ -1,3 +1,4 @@
+import { FailurePresentation } from '../service/FailurePresentation';
 import { ListMerge } from '../service/ListMerge';
 import { FeedKind, LoadState, PageResult, Result, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
@@ -21,6 +22,7 @@ export class FeedTimelineState {
   @Trace loadMoreErrorMessage: string = '';
   @Trace loadMoreAuthRequired: boolean = false;
   @Trace loadMoreFailed: boolean = false;
+  @Trace loadMoreFailure: Result<PageResult<WeiboPost>> | undefined = undefined;
   @Trace resetSequence: number = 0;
   page: number = 1;
   cursor: string = '';
@@ -85,6 +87,7 @@ export class FeedViewModel {
     timeline.errorMessage = '';
     timeline.authRequired = false;
     timeline.loadMoreErrorMessage = '';
+    timeline.loadMoreFailure = undefined;
     timeline.loadMoreAuthRequired = false;
     timeline.loadMoreFailed = false;
     const result: Result<PageResult<WeiboPost>> = await this.repository.feed(kind, 1, '');
@@ -100,7 +103,7 @@ export class FeedViewModel {
       timeline.state = timeline.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
       timeline.errorMessage = result.message;
-      timeline.authRequired = result.authRequired;
+      timeline.authRequired = FailurePresentation.requiresLogin(result);
       timeline.state = LoadState.ERROR;
     }
     timeline.refreshing = false;
@@ -115,6 +118,7 @@ export class FeedViewModel {
     const sequence: number = timeline.requestSequence;
     const cursor: string = timeline.cursor;
     timeline.loadMoreErrorMessage = '';
+    timeline.loadMoreFailure = undefined;
     timeline.loadMoreAuthRequired = false;
     timeline.loadMoreFailed = false;
     const nextPage: number = timeline.page + 1;
@@ -137,7 +141,8 @@ export class FeedViewModel {
     } else {
       timeline.loadMoreFailed = true;
       timeline.loadMoreErrorMessage = result.message;
-      timeline.loadMoreAuthRequired = result.authRequired;
+      timeline.loadMoreAuthRequired = FailurePresentation.requiresLogin(result);
+      timeline.loadMoreFailure = result;
     }
     timeline.loadingMore = false;
   }
@@ -167,6 +172,7 @@ export class FeedViewModel {
     timeline.errorMessage = '';
     timeline.authRequired = false;
     timeline.loadMoreErrorMessage = '';
+    timeline.loadMoreFailure = undefined;
     timeline.loadMoreAuthRequired = false;
     timeline.loadMoreFailed = false;
     timeline.scrollOffsetVp = 0;

@@ -183,6 +183,29 @@ export struct DetailPageView {
     return failure === undefined ? $r('app.string.error_api_unavailable') : FailurePresentation.message(failure);
   }
 
+  private moreCommentsRequireLogin(): boolean {
+    const failure = this.viewModel.loadMoreCommentsFailure;
+    return failure !== undefined && FailurePresentation.requiresLogin(failure);
+  }
+
+  private moreCommentsErrorMessage(): ResourceStr {
+    const failure = this.viewModel.loadMoreCommentsFailure;
+    if (this.moreCommentsRequireLogin() && !authViewModel.loggedIn) {
+      return $r('app.string.error_login_required');
+    }
+    return failure === undefined ? $r('app.string.pagination_load_failed') : FailurePresentation.message(failure);
+  }
+
+  private retryMoreComments(): void {
+    if (!this.moreCommentsRequireLogin()) { this.viewModel.loadMoreComments(); return; }
+    const postId: string = this.viewModel.post.id;
+    this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, '', (info: PopInfo): void => {
+      if (info.result !== undefined && this.active && this.viewModel.post.id === postId) {
+        this.viewModel.loadComments();
+      }
+    }));
+  }
+
   private retryComments(): void {
     if (this.commentsRequireLogin()) {
       const postId: string = this.viewModel.post.id;
@@ -411,12 +434,11 @@ export struct DetailPageView {
       } else if (this.viewModel.loadMoreCommentsFailed) {
         ListItem() {
           Column({ space: $r('app.float.space_8') }) {
-            Text(this.viewModel.loadMoreCommentsError.length > 0
-              ? this.viewModel.loadMoreCommentsError : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-              .fontColor($r('app.color.hm_error'))
-              .textAlign(TextAlign.Center)
-            AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-              onTap: (): void => { this.viewModel.loadMoreComments(); } })
+            Text(this.moreCommentsErrorMessage()).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+              .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
+            AppIconButton({ icon: this.moreCommentsRequireLogin() ? AppIconName.LOGIN : AppIconName.REFRESH,
+              label: this.moreCommentsRequireLogin() ? $r('app.string.action_login') : $r('app.string.action_retry'),
+              controlId: 'comments_more_action', onTap: (): void => this.retryMoreComments() })
           }.width('100%').padding($r('app.float.space_12'))
         }
       }

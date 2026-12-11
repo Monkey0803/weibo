@@ -1,3 +1,4 @@
+import { CommentFlowCursor } from './CommentFlowCursor';
 import { accountManager } from './AccountManager';
 import { CommentReplyCursor } from './CommentReplyCursor';
 import { WeiboWriteOperation } from './WriteOperationGuard';
@@ -31,10 +32,11 @@ export class WeiboCommentRepository {
   }
 
   private async hotComments(contentId: string, cursor: string): Promise<Result<CommentPageResult>> {
+    const pagination: CommentFlowCursor = new CommentFlowCursor(cursor);
     let url: string = WeiboSession.MOBILE_ORIGIN + '/comments/hotflow?id=' + encodeURIComponent(contentId) +
-      '&mid=' + encodeURIComponent(contentId) + '&max_id_type=0';
-    if (cursor.length > 0) {
-      url += '&max_id=' + encodeURIComponent(cursor);
+      '&mid=' + encodeURIComponent(contentId) + '&max_id_type=' + encodeURIComponent(pagination.type);
+    if (pagination.id.length > 0) {
+      url += '&max_id=' + encodeURIComponent(pagination.id);
     }
     const referer: string = WeiboRequestPolicy.statusReferer(contentId);
     const response: Result<string> = await this.context.client.get(url, referer);

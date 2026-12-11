@@ -600,6 +600,8 @@
     {"name": "guest_browsing_notice", "value": "看到热门内容后，点击下方按钮返回。若官网要求验证，请在此网页内完成。"},
     {"name": "guest_browsing_finished", "value": "返回并刷新热门"},
     {"name": "guest_browsing_offer", "value": "也可以先通过官方网页启用游客访问，再返回查看热门。"},
-    {"name": "guest_browsing_required", "value": "微博要求先建立访问会话，可尝试游客浏览或登录。"}
+    {"name": "guest_browsing_required", "value": "微博要求先建立访问会话，可尝试游客浏览或登录。"},
+    {"name": "pagination_load_failed", "value": "加载更多失败，请重试。"},
+    {"name": "guest_pagination_limited", "value": "微博限制了后续内容访问，可尝试游客浏览或登录后重试。"}
   ]
 }

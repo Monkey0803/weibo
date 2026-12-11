@@ -133,6 +133,7 @@ export class DetailViewModel {
   @Trace loadingMoreComments: boolean = false;
   @Trace loadMoreCommentsError: string = '';
   @Trace loadMoreCommentsFailed: boolean = false;
+  @Trace loadMoreCommentsFailure: Result<CommentPageResult> | undefined = undefined;
   lastCommentResult: Result<WeiboComment> = Result.fail<WeiboComment>('');
   private cursor: string = '';
   private sequence: number = 0;
@@ -154,6 +155,7 @@ export class DetailViewModel {
     this.mutating = false;
     this.loadingMoreComments = false;
     this.commentsFailure = undefined;
+    this.loadMoreCommentsFailure = undefined;
   }
 
   private current(sequence: number, postId: string, generation: number): boolean {
@@ -193,6 +195,7 @@ export class DetailViewModel {
     this.loadingMoreComments = false;
     this.commentsState = LoadState.LOADING;
     this.commentsFailure = undefined;
+    this.loadMoreCommentsFailure = undefined;
     this.loadMoreCommentsError = '';
     this.loadMoreCommentsFailed = false;
     const result: Result<CommentPageResult> =
@@ -226,6 +229,7 @@ export class DetailViewModel {
     const generation: number = WeiboSession.generation();
     this.loadingMoreComments = true;
     this.loadMoreCommentsError = '';
+    this.loadMoreCommentsFailure = undefined;
     this.loadMoreCommentsFailed = false;
     const result: Result<CommentPageResult> =
       await this.repository.comments(postId, this.post.mid, this.cursor);
@@ -240,6 +244,7 @@ export class DetailViewModel {
       this.commentsHasMore = false;
     } else {
       this.loadMoreCommentsFailed = true;
+      this.loadMoreCommentsFailure = result;
       this.loadMoreCommentsError = result.message;
     }
     this.loadingMoreComments = false;

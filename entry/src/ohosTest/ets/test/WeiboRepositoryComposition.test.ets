@@ -300,6 +300,32 @@ export default function weiboRepositoryCompositionTest(): void {
       expect(f.client.calls[1].url).assertEqual('https://m.weibo.cn/comments/hotFlowChild?cid=c%2F1&max_id_type=0&max_id=r%2F1');
       expect(f.client.calls[1].referer.endsWith('?cid=c%2F1')).assertTrue();
     });
+    it('hot_comment_cursor_round_trips_type_and_large_id', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"data":[{"idstr":"c1"}],"max_id":90071992547409935555,"max_id_type":1}}'));
+      const first = await f.repository.comments('p', '', '');
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"data":[],"max_id":0,"max_id_type":1}}'));
+      const last = await f.repository.comments('p', '', first.data?.nextCursor ?? '');
+      expect(f.client.calls[1].url).assertEqual('https://m.weibo.cn/comments/hotflow?id=p&mid=p&max_id_type=1&max_id=90071992547409935555');
+      expect(last.data?.hasMore).assertFalse();
+      expect(f.client.calls.length).assertEqual(2);
+    });
+    it('hot_feed_uses_cardlist_since_id_on_next_request', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"cards":[{"mblog":{"idstr":"p"}}],"cardlistInfo":{"since_id":"next/large","total":30}}}'));
+      const first = await f.repository.feed(FeedKind.HOT, 1, '');
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"cards":[{"mblog":{"idstr":"last"}}],"cardlistInfo":{"since_id":"0"}}}'));
+      const last = await f.repository.feed(FeedKind.HOT, 2, first.data?.nextCursor ?? '');
+      expect(f.client.calls[1].url).assertEqual('https://m.weibo.cn/api/container/getIndex?containerid=102803&openApp=0&page=2&since_id=next%2Flarge');
+      expect(last.data?.hasMore).assertFalse();
+    });
+    it('numeric_zero_hot_cursor_ends_even_with_last_page_posts', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"cards":[{"mblog":{"idstr":"last"}}],"cardlistInfo":{"since_id":0,"total":999}}}'));
+      const last = await f.repository.feed(FeedKind.HOT, 2, '1');
+      expect(last.data?.items.length).assertEqual(1);
+      expect(last.data?.hasMore).assertFalse();
+    });
     it('reply_cursor_keeps_server_type_and_direct_envelope', 0, async (): Promise<void> => {
       const f: RepositoryFixture = new RepositoryFixture();
       f.client.reads.enqueue(Result.ok<string>('{"data":[{"idstr":"r1"}],"max_id":"123","max_id_type":1}'));
