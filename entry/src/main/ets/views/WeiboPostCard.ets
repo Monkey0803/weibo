@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
@@ -354,9 +356,7 @@ export struct WeiboPostCard {
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
       Button() {
-        SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('app.color.hm_text_secondary')])
+        AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .width($r('app.float.control_min_height'))
@@ -508,12 +508,10 @@ export struct WeiboPostCard {
   }
 
   @Builder
-  metricItem(symbol: Resource, label: ResourceStr, active: boolean) {
+  metricItem(symbol: AppIconName, label: ResourceStr, active: boolean) {
     Row({ space: $r('app.float.space_4') }) {
       if (active) {
-        SymbolGlyph(symbol)
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([ThemeColorController.brand()])
+        AppIcon({ icon: symbol, iconSize: $r('app.float.icon_disclosure_size'), tint: ThemeColorController.brand() })
           .flexShrink(0)
         Text(label)
           .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
@@ -521,9 +519,7 @@ export struct WeiboPostCard {
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       } else {
-        SymbolGlyph(symbol)
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('app.color.hm_text_secondary')])
+        AppIcon({ icon: symbol, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
           .flexShrink(0)
         Text(label)
           .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
@@ -553,9 +549,7 @@ export struct WeiboPostCard {
             .borderRadius($r('app.float.radius_media'))
           if (this.repostText.length > 0) {
             Button() {
-              SymbolGlyph($r('sys.symbol.xmark_circle_fill'))
-                .fontSize($r('app.float.icon_disclosure_size'))
-                .fontColor([$r('app.color.hm_text_secondary')])
+              AppIcon({ icon: AppIconName.CLOSE_CIRCLE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
             }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
@@ -569,9 +563,7 @@ export struct WeiboPostCard {
         Row({ space: $r('app.float.space_8') }) {
           Blank()
           Button() {
-            SymbolGlyph($r('sys.symbol.xmark'))
-              .fontSize($r('app.float.icon_disclosure_size'))
-              .fontColor([$r('app.color.hm_text_secondary')])
+            AppIcon({ icon: AppIconName.CLOSE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
           }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
@@ -583,10 +575,8 @@ export struct WeiboPostCard {
               this.repostText = '';
             })
           Button() {
-            SymbolGlyph($r('sys.symbol.paperplane_fill'))
-              .fontSize($r('app.float.icon_disclosure_size'))
-              .fontColor([this.canSendEditedRepost()
-                ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')])
+            AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_disclosure_size'), tint: this.canSendEditedRepost()
+                ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
           }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
@@ -614,7 +604,7 @@ export struct WeiboPostCard {
   metrics() {
     Row() {
       Button() {
-        this.metricItem($r('sys.symbol.repeat'),
+        this.metricItem(AppIconName.REPOST,
           $r('app.string.post_reposts_compact', SocialCountFormatter.format(
             postInteractionViewModel.repostsCount(this.post), appSettings.languageMode)), false)
       }
@@ -632,7 +622,7 @@ export struct WeiboPostCard {
       })
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        this.metricItem($r('sys.symbol.ellipsis_bubble'),
+        this.metricItem(AppIconName.MESSAGE,
           $r('app.string.post_comments_compact', SocialCountFormatter.format(
             postInteractionViewModel.commentsCount(this.post), appSettings.languageMode)), false)
       }
@@ -649,11 +639,11 @@ export struct WeiboPostCard {
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
         if (postInteractionViewModel.liked(this.post)) {
-          this.metricItem($r('sys.symbol.heart_fill'),
+          this.metricItem(AppIconName.HEART,
             $r('app.string.post_likes_compact', SocialCountFormatter.format(
               postInteractionViewModel.likesCount(this.post), appSettings.languageMode)), true)
         } else {
-          this.metricItem($r('sys.symbol.heart'),
+          this.metricItem(AppIconName.HEART,
             $r('app.string.post_likes_compact', SocialCountFormatter.format(
               postInteractionViewModel.likesCount(this.post), appSettings.languageMode)), false)
         }

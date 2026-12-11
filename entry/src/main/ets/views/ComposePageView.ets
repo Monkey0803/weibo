@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { appVisibility } from '../service/AppVisibility';
@@ -309,10 +311,7 @@ export struct ComposePageView {
           Row({ space: $r('app.float.space_8') }) {
             Button() {
               Row({ space: $r('app.float.space_4') }) {
-                Image($r('app.media.icon_image'))
-                  .width($r('app.float.icon_primary_size'))
-                  .height($r('app.float.icon_primary_size'))
-                  .fillColor($r('app.color.hm_brand'))
+                AppIcon({ icon: AppIconName.IMAGE, iconSize: $r('app.float.icon_primary_size'), tint: $r('app.color.hm_brand') })
                 Text(this.viewModel.attachments.length.toString() + ' / ' +
                   ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
                   .attributeModifier(new AppTextStyle(AppTextRole.METADATA))

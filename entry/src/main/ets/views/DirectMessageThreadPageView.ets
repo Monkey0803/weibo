@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { appVisibility, AppVisibility } from '../service/AppVisibility';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
@@ -261,8 +263,7 @@ export struct DirectMessageThreadPageView {
         if (this.viewModel.sending) {
           LoadingProgress().width($r('app.float.icon_primary_size')).height($r('app.float.icon_primary_size'))
         } else {
-          SymbolGlyph($r('sys.symbol.paperplane_fill')).fontSize($r('app.float.icon_primary_size'))
-            .fontColor([this.viewModel.canSend() ? Color.White : $r('app.color.hm_text_secondary')])
+          AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_primary_size'), tint: this.viewModel.canSend() ? Color.White : $r('app.color.hm_text_secondary') })
         }
       }
       .width($r('app.float.icon_button_size'))

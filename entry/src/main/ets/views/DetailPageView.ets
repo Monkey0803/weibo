@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
@@ -268,10 +270,8 @@ export struct DetailPageView {
           .borderRadius($r('app.float.radius_media'))
         if (this.commentText.length > 0) {
           Button() {
-            SymbolGlyph($r('sys.symbol.xmark_circle_fill'))
-              .fontSize($r('app.float.icon_disclosure_size'))
-              .fontColor([this.materialActive()
-                ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary')])
+            AppIcon({ icon: AppIconName.CLOSE_CIRCLE, iconSize: $r('app.float.icon_disclosure_size'), tint: this.materialActive()
+                ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary') })
           }
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .width($r('app.float.control_min_height'))
@@ -282,10 +282,8 @@ export struct DetailPageView {
       }
       .layoutWeight(1)
       Button() {
-        SymbolGlyph($r('sys.symbol.paperplane_fill'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([this.canSendComment()
-            ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')])
+        AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_disclosure_size'), tint: this.canSendComment()
+            ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
       }
         .buttonStyle(ButtonStyleMode.TEXTUAL)
         .width($r('app.float.control_min_height'))

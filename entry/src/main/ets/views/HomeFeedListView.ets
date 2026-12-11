@@ -1,3 +1,4 @@
+import { AppIconName } from '../common/constants/AppIconName';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { FeedKind, LoadState, LoginRouteParam, WeiboPost } from '../model/WeiboModels';
 import { authViewModel } from '../viewmodel/AuthViewModel';
@@ -249,7 +250,7 @@ export struct HomeFeedListView {
 
         if (this.showBackToTop) {
           GlassIconButton({
-            icon: $r('sys.symbol.chevron_up'),
+            icon: AppIconName.UP,
             label: $r('app.string.action_back_to_top'),
             controlId: this.feedKind === FeedKind.HOT ? 'home_hot_back_to_top' : 'home_following_back_to_top',
             onTap: () => this.scrollToTop()

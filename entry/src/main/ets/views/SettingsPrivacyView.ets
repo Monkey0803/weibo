@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /* 交互与隐私：设备能力相关的开关与就近提示。 */
 import { common } from '@kit.AbilityKit';
@@ -9,7 +11,6 @@ import { safeArea } from '../service/SafeAreaController';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { scrollers } from '../service/ScrollerRegistry';
 import { ResponsiveContent } from './ResponsiveContent';
-import { AppIcon } from './AppIcon';
 import { ThemeColorController } from '../service/ThemeColorController';
 
 @ComponentV2
@@ -30,11 +31,11 @@ export struct SettingsPrivacyView {
   }
 
   @Builder
-  SwitchRow(icon: Resource, title: ResourceStr, isOn: boolean, toggle: (value: boolean) => void) {
+  SwitchRow(icon: AppIconName, title: ResourceStr, isOn: boolean, toggle: (value: boolean) => void) {
     Row({ space: $r('app.float.icon_text_gap') }) {
       Row({ space: $r('app.float.space_12') }) {
         AppIcon({
-          source: icon,
+          icon: icon,
           iconSize: $r('app.float.icon_primary_size'),
           tint: isOn ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')
         })
@@ -63,7 +64,7 @@ export struct SettingsPrivacyView {
             Row().height(safeArea.contentTopInsetVp)
             this.SectionTitle($r('app.string.section_interaction'))
             Column() {
-              this.SwitchRow($r('app.media.icon_grip'), $r('app.string.row_grip'), appSettings.gripEnabled,
+              this.SwitchRow(AppIconName.GRIP, $r('app.string.row_grip'), appSettings.gripEnabled,
                 (value: boolean) => settingsViewModel.setGripEnabled(value))
             }
             .width('100%')
@@ -78,7 +79,7 @@ export struct SettingsPrivacyView {
 
             this.SectionTitle($r('app.string.section_privacy'))
             Column() {
-              this.SwitchRow($r('app.media.icon_eye_closed'), $r('app.string.row_antipeep'),
+              this.SwitchRow(AppIconName.EYE_OFF, $r('app.string.row_antipeep'),
                 appSettings.antiPeepEnabled,
                 (value: boolean) => settingsViewModel.setAntiPeepEnabled(value, this.hostContext()))
             }

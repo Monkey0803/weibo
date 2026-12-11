@@ -1,3 +1,9 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
+import { SlidersHorizontalIconSource } from '@yostar/keyline-icons/src/main/ets/icons/sliders-horizontal';
+import { UserIconSource } from '@yostar/keyline-icons/src/main/ets/icons/user';
+import { SearchIconSource } from '@yostar/keyline-icons/src/main/ets/icons/search';
+import { HouseIconSource } from '@yostar/keyline-icons/src/main/ets/icons/house';
 import { ComposeExitController } from '../model/ComposeDraft';
 import { NoticePresentation, NoticeCallbacks } from '../service/shell/NoticePresentation';
 import { SocialCountFormatter } from '../service/SocialCountFormatter';
@@ -5,7 +11,7 @@ import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { AppUnreadBadge } from '../common/components/AppUnreadBadge';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { common } from '@kit.AbilityKit';
-import { SegmentButtonV2Items, SymbolGlyphModifier, promptAction } from '@kit.ArkUI';
+import { SegmentButtonV2Items, promptAction } from '@kit.ArkUI';
 import {
   HdsTabs,
   HdsTabsController,
@@ -50,7 +56,6 @@ import { VideoPageView } from '../views/VideoPageView';
 import { ImagePreviewTitle, ImagePreviewView } from '../views/ImagePreviewView';
 import { MediaActionController } from '../service/MediaActionService';
 import { PrivacyVeil } from '../views/PrivacyVeil';
-import { AppIcon } from '../views/AppIcon';
 import { AppSegmentButton } from '../common/components/AppSegmentButton';
 import { AppSearch } from '../common/components/AppSearch';
 import { feedViewModel } from '../viewmodel/FeedViewModel';
@@ -264,18 +269,18 @@ struct Index {
 
   private railItems(): HdsSideMenuMainItem[] {
     const items: HdsSideMenuMainItem[] = [];
-    items.push(this.railItem('home', $r('app.string.tab_home'), $r('sys.symbol.house'), TabIndex.HOME));
-    items.push(this.railItem('search', $r('app.string.tab_search'), $r('sys.symbol.magnifyingglass'), TabIndex.SEARCH));
-    items.push(this.railItem('profile', $r('app.string.tab_profile'), $r('sys.symbol.person_crop_circle_fill'), TabIndex.PROFILE));
-    items.push(this.railItem('settings', $r('app.string.tab_settings'), $r('sys.symbol.gearshape'), TabIndex.SETTINGS));
+    items.push(this.railItem('home', $r('app.string.tab_home'), HouseIconSource, TabIndex.HOME));
+    items.push(this.railItem('search', $r('app.string.tab_search'), SearchIconSource, TabIndex.SEARCH));
+    items.push(this.railItem('profile', $r('app.string.tab_profile'), UserIconSource, TabIndex.PROFILE));
+    items.push(this.railItem('settings', $r('app.string.tab_settings'), SlidersHorizontalIconSource, TabIndex.SETTINGS));
     return items;
   }
 
-  private railItem(id: string, label: ResourceStr, symbol: Resource, index: number): HdsSideMenuMainItem {
+  private railItem(id: string, label: ResourceStr, icon: ResourceStr, index: number): HdsSideMenuMainItem {
     return new HdsSideMenuMainItem({
       itemId: id,
       label: label,
-      symbol: new SymbolGlyphModifier(symbol),
+      icon: icon,
       action: () => this.selectTab(index)
     });
   }
@@ -311,8 +316,7 @@ struct Index {
       .layoutWeight(1)
       .constraintSize({ minWidth: 0 })
       Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.flame')).fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.font_primary')])
+        AppIcon({ icon: AppIconName.HOT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('sys.color.font_primary') })
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
@@ -325,8 +329,7 @@ struct Index {
       .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')))
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.square_and_pencil')).fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.font_primary')])
+        AppIcon({ icon: AppIconName.COMPOSE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('sys.color.font_primary') })
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
@@ -346,8 +349,7 @@ struct Index {
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button({ type: ButtonType.Circle }) {
         Stack({ alignContent: Alignment.TopEnd }) {
-          SymbolGlyph($r('sys.symbol.bell')).fontSize($r('app.float.icon_disclosure_size'))
-            .fontColor([$r('sys.color.font_primary')])
+          AppIcon({ icon: AppIconName.BELL, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('sys.color.font_primary') })
           if (notificationCenterViewModel.unreadAvailable && notificationCenterViewModel.counts.total() > 0) {
             AppUnreadBadge({ count: notificationCenterViewModel.counts.total(), compact: true,
               tint: $r('app.color.hm_error') })
@@ -373,7 +375,7 @@ struct Index {
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button({ type: ButtonType.Circle }) {
         AppIcon({
-          source: $r('app.media.icon_refresh'),
+          icon: AppIconName.REFRESH,
           iconSize: $r('app.float.icon_disclosure_size'),
           tint: $r('sys.color.font_primary')
         })
@@ -547,14 +549,14 @@ struct Index {
   tabShell() {
     HdsTabs({ controller: this.tabsController, index: this.currentTab }) {
       TabContent() { this.homeContent() }
-        .tabBar(this.barBuilder($r('app.media.icon_house'), $r('app.string.tab_home'), this.currentTab === TabIndex.HOME))
+        .tabBar(this.barBuilder(AppIconName.HOME, $r('app.string.tab_home'), this.currentTab === TabIndex.HOME))
       TabContent() { this.searchContent() }
-        .tabBar(this.barBuilder($r('app.media.icon_magnifier'), $r('app.string.tab_search'), this.currentTab === TabIndex.SEARCH))
+        .tabBar(this.barBuilder(AppIconName.SEARCH, $r('app.string.tab_search'), this.currentTab === TabIndex.SEARCH))
       TabContent() { this.profileContent() }
-        .tabBar(this.barBuilder($r('app.media.icon_person'), $r('app.string.tab_profile'),
+        .tabBar(this.barBuilder(AppIconName.PERSON, $r('app.string.tab_profile'),
           this.currentTab === TabIndex.PROFILE))
       TabContent() { this.settingsContent() }
-        .tabBar(this.barBuilder($r('app.media.icon_sliders'), $r('app.string.tab_settings'), this.currentTab === TabIndex.SETTINGS))
+        .tabBar(this.barBuilder(AppIconName.SETTINGS, $r('app.string.tab_settings'), this.currentTab === TabIndex.SETTINGS))
     }
     .barPosition(BarPosition.End)
     .scrollable(false)
@@ -609,10 +611,10 @@ struct Index {
   }
 
   @Builder
-  barBuilder(icon: Resource, label: ResourceStr, active: boolean) {
+  barBuilder(icon: AppIconName, label: ResourceStr, active: boolean) {
     Column({ space: $r('app.float.label_gap') }) {
       AppIcon({
-        source: icon,
+        icon: icon,
         iconSize: $r('app.float.icon_navigation_size'),
         tint: active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')
       })

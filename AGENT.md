@@ -69,9 +69,11 @@
   不要在滚动视口外加底部占位。
 - **改标题栏/内容关系**：检查 `pages/Index.ets` 的内容穿透、安全区及滚动联动，标题栏/状态栏的滑动显隐由 `TITLE_BAR_DYNAMIC_HIDE`（+ `TITLE_BAR_HIDE_OFFSET_VP` / `TITLE_BAR_HIDE_RATIO`）等配置控制；具体组装位置以当前外壳实现为准。
 
-## 图标：应用图标集 + HM Symbol
+## 图标：Keyline + 业务标识 + HM Symbol
 
-图标源文件、构建产物与页面入口遵循 `AGENTS.md`“资源、国际化与图标”。以下为仅接受 Symbol 的 HDS 侧栏、系统 Menu、SnackBar 等平台接口的使用参考。
+功能图标入口为 `common/components/AppIcon.ets`，名称见 `common/constants/AppIconName.ets`；`views/AppIcon.ets` 仅兼容转导出。Keyline 共享外部 HAR（`../HAR/keyline-icons`）的固定版本、许可、搜索及再生成方法见 [共享模块说明](../HAR/keyline-icons/README.md)。组件尺寸继续使用 `float.json` 的 vp 资源，颜色使用资源或现有主题色入口。
+
+图标源文件、构建产物与页面入口遵循 `AGENTS.md`“资源、国际化与图标”。本机 SDK 的 Search、HDS 侧栏和 SnackBar 均支持图片来源，本项目已使用对应的 Keyline `*IconSource`；不要将当前曾使用 Symbol 的写法误认为接口只支持 Symbol。以下为确需 Symbol 的接口及系统图形使用参考。
 
 - 平台接口中的独立图标 `SymbolGlyph($r('sys.symbol.*'))`；文本内混排用 `SymbolSpan`，但它**必须放在 `Text` 里**
   （放别处不显示），且不支持通用属性和事件。

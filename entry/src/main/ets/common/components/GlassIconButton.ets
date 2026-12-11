@@ -1,3 +1,5 @@
+import { AppIconName } from '../constants/AppIconName';
+import { AppIcon } from './AppIcon';
 /*
  * GlassIconButton.ets — 玻璃质感的圆形图标按钮。
  *
@@ -8,7 +10,7 @@ import { ThemeColorController } from '../../service/ThemeColorController';
 
 @ComponentV2
 export struct GlassIconButton {
-  @Param icon: Resource = $r('sys.symbol.checkmark');
+  @Param icon: AppIconName = AppIconName.CHECK;
   @Param label: Resource = $r('app.string.action_refresh');
   @Param disabled: boolean = false;
   @Param danger: boolean = false;
@@ -29,9 +31,7 @@ export struct GlassIconButton {
       buttonStyle: ButtonStyleMode.NORMAL,
       stateEffect: !this.disabled
     }) {
-      SymbolGlyph(this.icon)
-        .fontSize($r('app.float.icon_primary_size'))
-        .fontColor([this.glyphColor()])
+      AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.glyphColor() })
     }
     .width($r('app.float.icon_button_size'))
     .height($r('app.float.icon_button_size'))

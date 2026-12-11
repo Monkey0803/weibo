@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { animatedImageService, AnimatedPreviewSession } from '../service/AnimatedImageService';
 import { ImagePreviewItem } from './ImagePreviewItem';
 import { ImageQualityPolicy } from '../service/ImageQualityPolicy';
@@ -105,9 +107,7 @@ export struct ImagePreviewTitle {
           color: $r('app.color.hm_scrim'), offsetX: 0, offsetY: $r('app.float.stroke_width') })
       Blank()
       Button() {
-        SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.white')])
+        AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('sys.color.white') })
       }
       .width($r('app.float.icon_button_size'))
       .height($r('app.float.icon_button_size'))
@@ -294,9 +294,7 @@ export struct ImagePreviewView {
   BottomControls() {
     Row({ space: $r('app.float.space_16') }) {
       Button() {
-        SymbolGlyph($r('sys.symbol.xmark'))
-          .fontSize($r('app.float.icon_primary_size'))
-          .fontColor([ThemeColorController.brand()])
+        AppIcon({ icon: AppIconName.CLOSE, iconSize: $r('app.float.icon_primary_size'), tint: ThemeColorController.brand() })
       }
       .width($r('app.float.icon_button_size'))
       .height($r('app.float.icon_button_size'))
@@ -308,10 +306,8 @@ export struct ImagePreviewView {
       .id('image-preview-close')
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        SymbolGlyph($r('sys.symbol.square_and_arrow_down'))
-          .fontSize($r('app.float.icon_primary_size'))
-          .fontColor([this.currentUrl().length === 0 || this.mediaActions.busy()
-            ? $r('app.color.hm_text_secondary') : ThemeColorController.brand()])
+        AppIcon({ icon: AppIconName.DOWNLOAD, iconSize: $r('app.float.icon_primary_size'), tint: this.currentUrl().length === 0 || this.mediaActions.busy()
+            ? $r('app.color.hm_text_secondary') : ThemeColorController.brand() })
       }
       .width($r('app.float.icon_button_size'))
       .height($r('app.float.icon_button_size'))

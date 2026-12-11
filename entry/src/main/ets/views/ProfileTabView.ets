@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { SocialRichText } from '../common/components/SocialRichText';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
@@ -9,7 +11,6 @@ import { scrollers } from '../service/ScrollerRegistry';
 import { deviceService } from '../service/DeviceService';
 import { ResponsiveContent } from './ResponsiveContent';
 import { ProfileContent } from './ProfileContent';
-import { AppIcon } from './AppIcon';
 import { gripSensor } from '../service/GripSensor';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { GlassIconButton } from '../common/components/GlassIconButton';
@@ -147,7 +148,7 @@ export struct ProfileTabView {
       ListItem() {
         Column({ space: $r('app.float.space_16') }) {
           AppIcon({
-            source: $r('app.media.icon_person'),
+            icon: AppIconName.PERSON,
             iconSize: $r('app.float.icon_hero_size'),
             tint: ThemeColorController.brand()
           })
@@ -298,7 +299,7 @@ export struct ProfileTabView {
 
         if (this.showBackToTop) {
           GlassIconButton({
-            icon: $r('sys.symbol.chevron_up'),
+            icon: AppIconName.UP,
             label: $r('app.string.action_back_to_top'),
             controlId: 'profile_back_to_top',
             onTap: () => this.scrollToTop()

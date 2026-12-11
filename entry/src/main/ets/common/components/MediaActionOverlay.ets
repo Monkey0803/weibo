@@ -1,3 +1,5 @@
+import { AppIconName } from '../constants/AppIconName';
+import { AppIcon } from './AppIcon';
 import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
 import { MediaActionController, MediaActionStage } from '../../service/MediaActionService';
 import { ThemeColorController } from '../../service/ThemeColorController';
@@ -23,9 +25,7 @@ export struct MediaActionOverlay {
         .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('sys.color.white'))
       Button() {
-        SymbolGlyph($r('sys.symbol.stop_circle'))
-          .fontSize($r('app.float.icon_primary_size'))
-          .fontColor([ThemeColorController.brand()])
+        AppIcon({ icon: AppIconName.STOP, iconSize: $r('app.float.icon_primary_size'), tint: ThemeColorController.brand() })
       }
         .width($r('app.float.icon_button_size'))
         .height($r('app.float.icon_button_size'))

@@ -1,3 +1,4 @@
+import { AppIcon } from './AppIcon';
 import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
 import { LengthMetrics } from '@kit.ArkUI';
 import { MenuItemSpec, MenuSectionSpec, MenuSpec } from './MenuSpec';
@@ -21,9 +22,7 @@ function AppMenuRow(item: MenuItemSpec) {
   Stack() {
     Row({ space: $r('app.float.space_8') }) {
       if (item.icon !== undefined) {
-        SymbolGlyph(item.icon)
-          .fontSize($r('app.float.icon_primary_size'))
-          .fontColor([appMenuIconColor(item)])
+        AppIcon({ icon: item.icon, iconSize: $r('app.float.icon_primary_size'), tint: appMenuIconColor(item) })
       }
       Text(item.label)
         .attributeModifier(new AppTextStyle(AppTextRole.BODY))

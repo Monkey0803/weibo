@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { SegmentButtonV2Items } from '@kit.ArkUI';
 import { NotificationKind, WeiboNotification } from '../model/NotificationModels';
@@ -99,16 +101,14 @@ export struct NotificationCenterPageView {
       .margin({ bottom: $r('app.float.space_12') })
     ListItem() {
       Row({ space: $r('app.float.space_12') }) {
-        SymbolGlyph($r('sys.symbol.ellipsis_bubble'))
-          .fontSize($r('app.float.icon_primary_size')).fontColor([$r('app.color.hm_brand')])
+        AppIcon({ icon: AppIconName.MESSAGE, iconSize: $r('app.float.icon_primary_size'), tint: $r('app.color.hm_brand') })
         Column({ space: $r('app.float.label_gap') }) {
           Text($r('app.string.direct_message_title')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.hm_text_primary'))
           Text($r('app.string.direct_message_entry_hint')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('app.color.hm_text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-        SymbolGlyph($r('sys.symbol.chevron_right'))
-          .fontSize($r('app.float.icon_disclosure_size')).fontColor([$r('app.color.hm_text_secondary')])
+        AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
       }
       .width('100%').padding($r('app.float.list_card_padding'))
       .margin({ bottom: $r('app.float.space_12') })
@@ -191,8 +191,7 @@ export struct NotificationCenterPageView {
         this.opener.openingPostId.length > 0) {
         LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
       } else if (notificationCenterViewModel.items[item.index].targetPostId.length > 0) {
-        SymbolGlyph($r('sys.symbol.chevron_right'))
-          .fontSize($r('app.float.icon_disclosure_size')).fontColor([$r('app.color.hm_text_secondary')])
+        AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
       }
     }
     .width('100%').padding($r('app.float.list_card_padding'))

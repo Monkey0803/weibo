@@ -1,5 +1,7 @@
+import { AppIconName } from '../constants/AppIconName';
+import { AppIcon } from './AppIcon';
 import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
-import { NoticeKind, noticeIcon } from '../../service/NotificationService';
+import { NoticeKind, noticeIconName } from '../../service/NotificationService';
 import { ThemeColorController } from '../../service/ThemeColorController';
 
 /** 非模态即时反馈的内容；系统弹窗背板负责沉浸光感。 */
@@ -22,9 +24,7 @@ export struct AppNoticeBar {
     Column({ space: $r('app.float.space_8') }) {
       Row({ space: $r('app.float.space_12') }) {
         Stack({ alignContent: Alignment.Center }) {
-          SymbolGlyph(noticeIcon(this.kind))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([this.iconColor()])
+          AppIcon({ icon: noticeIconName(this.kind), iconSize: $r('app.float.icon_primary_size'), tint: this.iconColor() })
         }
         .width($r('app.float.icon_button_size'))
         .height($r('app.float.icon_button_size'))
@@ -36,9 +36,7 @@ export struct AppNoticeBar {
           .layoutWeight(1)
 
         Button() {
-          SymbolGlyph($r('sys.symbol.xmark'))
-            .fontSize($r('app.float.icon_disclosure_size'))
-            .fontColor([$r('app.color.hm_text_secondary')])
+          AppIcon({ icon: AppIconName.CLOSE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
         }
         .width($r('app.float.icon_button_size'))
         .height($r('app.float.icon_button_size'))

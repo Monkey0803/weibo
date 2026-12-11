@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { AppMenu } from '../common/components/AppMenu';
 import { MenuItemSpec, MenuSpec } from '../common/components/MenuSpec';
 import { SocialRichText } from '../common/components/SocialRichText';
@@ -114,9 +116,7 @@ export struct CommentItemView {
             .layoutWeight(1)
             .onClick((): void => this.openUser(this.comment.user))
           Button() {
-            SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-              .fontSize($r('app.float.icon_primary_size'))
-              .fontColor([$r('app.color.hm_text_secondary')])
+            AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_primary_size'), tint: $r('app.color.hm_text_secondary') })
           }
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .width($r('app.float.icon_button_size'))

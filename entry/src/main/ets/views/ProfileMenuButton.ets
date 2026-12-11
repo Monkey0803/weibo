@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { common } from '@kit.AbilityKit';
 import { WeiboUser } from '../model/WeiboModels';
 import { MenuItemSpec, MenuSpec } from '../common/components/MenuSpec';
@@ -59,9 +61,7 @@ export struct ProfileMenuButton {
 
   build() {
     Button() {
-      SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-        .fontSize($r('app.float.icon_disclosure_size'))
-        .fontColor([$r('app.color.hm_text_secondary')])
+      AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
     }
     .buttonStyle(ButtonStyleMode.TEXTUAL)
     .width($r('app.float.control_min_height'))

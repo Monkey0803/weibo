@@ -1,3 +1,5 @@
+import { AppIconName } from '../constants/AppIconName';
+import { AppIcon } from './AppIcon';
 import { VideoFullscreenSession } from '../../service/VideoFullscreenSession';
 import { VideoProgressBinding, VideoProgressBindOutcome } from '../../service/VideoProgressBinding';
 import { acceptsFullscreenSession, formatVideoPlaybackTime, acceptsVideoProgressChange,
@@ -808,9 +810,7 @@ export struct AppVideoPlayer {
       .bindMenu(this.VideoSpeedMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.white')])
+        AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('sys.color.white') })
       }
       .width($r('app.float.icon_button_size'))
       .height($r('app.float.icon_button_size'))
@@ -834,13 +834,9 @@ export struct AppVideoPlayer {
     Row({ space: $r('app.float.space_4') }) {
       Button() {
         if (this.playbackActive) {
-          SymbolGlyph($r('sys.symbol.pause_fill'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
+          AppIcon({ icon: AppIconName.PAUSE, iconSize: $r('app.float.icon_primary_size'), tint: $r('sys.color.white') })
         } else {
-          SymbolGlyph($r('sys.symbol.play_fill'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
+          AppIcon({ icon: AppIconName.PLAY, iconSize: $r('app.float.icon_primary_size'), tint: $r('sys.color.white') })
         }
       }
       .width($r('app.float.icon_button_size'))
@@ -896,9 +892,7 @@ export struct AppVideoPlayer {
         .fontFeature('tnum')
       if (fullscreenMode) {
         Button() {
-          SymbolGlyph($r('sys.symbol.arrow_clockwise'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
+          AppIcon({ icon: AppIconName.REFRESH, iconSize: $r('app.float.icon_primary_size'), tint: $r('sys.color.white') })
         }
         .width($r('app.float.icon_button_size'))
         .height($r('app.float.icon_button_size'))
@@ -916,13 +910,9 @@ export struct AppVideoPlayer {
       }
       Button() {
         if (fullscreenMode) {
-          SymbolGlyph($r('sys.symbol.arrow_down_right_and_arrow_up_left'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
+          AppIcon({ icon: AppIconName.MINIMIZE, iconSize: $r('app.float.icon_primary_size'), tint: $r('sys.color.white') })
         } else {
-          SymbolGlyph($r('sys.symbol.arrow_up_left_and_arrow_down_right'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
+          AppIcon({ icon: AppIconName.MAXIMIZE, iconSize: $r('app.float.icon_primary_size'), tint: $r('sys.color.white') })
         }
       }
       .width($r('app.float.icon_button_size'))
@@ -977,9 +967,7 @@ export struct AppVideoPlayer {
   @Builder
   PlaybackError() {
     Column({ space: $r('app.float.space_8') }) {
-      SymbolGlyph($r('sys.symbol.exclamationmark_triangle'))
-        .fontSize($r('app.float.icon_primary_size'))
-        .fontColor([$r('sys.color.white')])
+      AppIcon({ icon: AppIconName.WARNING, iconSize: $r('app.float.icon_primary_size'), tint: $r('sys.color.white') })
       Text($r('app.string.video_error'))
         .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('sys.color.white'))

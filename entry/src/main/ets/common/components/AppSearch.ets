@@ -1,4 +1,5 @@
-import { SymbolGlyphModifier } from '@kit.ArkUI';
+import { SearchIconSource } from '@yostar/keyline-icons/src/main/ets/icons/search';
+import { CircleXIconSource } from '@yostar/keyline-icons/src/main/ets/icons/circle-x';
 import { appSettings } from '../../model/AppSettings';
 import { MaterialController } from '../../service/MaterialController';
 import { ThemeColorController } from '../../service/ThemeColorController';
@@ -19,18 +20,20 @@ export struct AppSearch {
     return this.useImmersiveMaterial && MaterialController.materialUsable() && appSettings.immersiveOn;
   }
 
-  private searchSymbol(): SymbolGlyphModifier {
-    const symbol: SymbolGlyphModifier = new SymbolGlyphModifier($r('sys.symbol.magnifyingglass'));
-    symbol.fontSize($r('app.float.icon_primary_size'));
-    symbol.fontColor([this.materialActive() ? $r('sys.color.font_secondary') : ThemeColorController.brand()]);
-    return symbol;
+  private searchIconOptions(): IconOptions {
+    return {
+      src: SearchIconSource,
+      size: $r('app.float.icon_primary_size'),
+      color: this.materialActive() ? $r('sys.color.font_secondary') : ThemeColorController.brand()
+    };
   }
 
-  private clearSymbol(): SymbolGlyphModifier {
-    const symbol: SymbolGlyphModifier = new SymbolGlyphModifier($r('sys.symbol.xmark_circle_fill'));
-    symbol.fontSize($r('app.float.icon_primary_size'));
-    symbol.fontColor([this.materialActive() ? $r('sys.color.font_primary') : ThemeColorController.brand()]);
-    return symbol;
+  private clearIconOptions(): IconOptions {
+    return {
+      src: CircleXIconSource,
+      size: $r('app.float.icon_primary_size'),
+      color: this.materialActive() ? $r('sys.color.font_primary') : ThemeColorController.brand()
+    };
   }
 
   @Builder
@@ -47,8 +50,8 @@ export struct AppSearch {
       .fontColor(this.materialActive() ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'))
       .caretStyle({ color: ThemeColorController.brand() })
       .selectedBackgroundColor(ThemeColorController.soft())
-      .searchIcon(this.searchSymbol())
-      .cancelButton({ style: CancelButtonStyle.INPUT, icon: this.clearSymbol() })
+      .searchIcon(this.searchIconOptions())
+      .cancelButton({ style: CancelButtonStyle.INPUT, icon: this.clearIconOptions() })
       .onChange((value: string) => this.onChange(value))
       .onSubmit((value: string) => this.onSubmit(value))
       .onFocus(() => this.onSearchFocus())

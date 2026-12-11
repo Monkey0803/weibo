@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { ChoiceSet, THEME_OPTIONS } from '../model/SettingsOptions';
 import { appSettings } from '../model/AppSettings';
@@ -5,7 +7,6 @@ import { MaterialController } from '../service/MaterialController';
 import { ThemeColorController } from '../service/ThemeColorController';
 import { AppMenu } from '../common/components/AppMenu';
 import { choiceMenu } from '../common/components/ChoiceMenu';
-import { AppIcon } from './AppIcon';
 
 function settingsChoiceMenuOptions(immersiveOn: boolean): MenuOptions {
   const options: MenuOptions = MaterialController.menuOptions(immersiveOn);
@@ -16,7 +17,7 @@ function settingsChoiceMenuOptions(immersiveOn: boolean): MenuOptions {
 /** 设置页通用的响应式单选行。 */
 @ComponentV2
 export struct SettingsOptionRow {
-  @Param icon: Resource = $r('app.media.icon_rings');
+  @Param icon: AppIconName = AppIconName.RINGS;
   @Param title: ResourceStr = '';
   @Param choice: ChoiceSet = THEME_OPTIONS;
   @Param currentId: string = '';
@@ -26,7 +27,7 @@ export struct SettingsOptionRow {
     Row({ space: $r('app.float.icon_text_gap') }) {
       Row({ space: $r('app.float.space_12') }) {
         AppIcon({
-          source: this.icon,
+          icon: this.icon,
           iconSize: $r('app.float.icon_primary_size'),
           tint: ThemeColorController.brand()
         })
@@ -44,7 +45,7 @@ export struct SettingsOptionRow {
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
       AppIcon({
-        source: $r('app.media.icon_chevron_down'),
+        icon: AppIconName.DOWN,
         iconSize: $r('app.float.icon_disclosure_size'),
         tint: $r('app.color.hm_text_secondary')
       })

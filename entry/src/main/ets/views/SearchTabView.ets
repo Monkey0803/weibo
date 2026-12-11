@@ -1,3 +1,4 @@
+import { AppIconName } from '../common/constants/AppIconName';
 import { searchHistory } from '../service/SearchHistoryStore';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { SearchKind } from '../model/WeiboModels';
@@ -206,7 +207,7 @@ export struct SearchTabView {
 
         if (this.showBackToTop) {
           GlassIconButton({
-            icon: $r('sys.symbol.chevron_up'),
+            icon: AppIconName.UP,
             label: $r('app.string.action_back_to_top'),
             controlId: 'search_back_to_top',
             onTap: () => this.scrollToTop()

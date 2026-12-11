@@ -1,9 +1,10 @@
+import { AppIconName } from '../constants/AppIconName';
 /** 一条菜单项。id 在同一张菜单中必须唯一。 */
 export class MenuItemSpec {
   readonly id: string;
   readonly label: ResourceStr;
   readonly action: () => void;
-  icon: Resource | undefined = undefined;
+  icon: AppIconName | undefined = undefined;
   selected: boolean = false;
   danger: boolean = false;
   itemEnabled: boolean = true;
@@ -14,7 +15,7 @@ export class MenuItemSpec {
     this.action = action;
   }
 
-  withIcon(icon: Resource): MenuItemSpec {
+  withIcon(icon: AppIconName): MenuItemSpec {
     this.icon = icon;
     return this;
   }
