@@ -1,3 +1,5 @@
+import { ComposeAssistPage } from '../model/ComposeAssistModels';
+import { WeiboComposeAssistRepository } from './WeiboComposeAssistRepository';
 import { SearchRepository } from './SearchRepositoryContract';
 import { PostInteractionRepository, PostInteractionStore, postInteractionStore } from './PostInteractionStore';
 import { accountManager } from './AccountManager';
@@ -25,12 +27,14 @@ export class WeiboRepository implements PostInteractionRepository, SearchReposit
   private readonly userRepository: WeiboUserRepository;
   private readonly notificationRepository: WeiboNotificationRepository;
   private readonly directmessageRepository: WeiboDirectMessageRepository;
+  private readonly composeAssistRepository: WeiboComposeAssistRepository;
   private readonly publishRepository: WeiboPublishRepository;
 
   constructor(client: WeiboHttpClient = weiboHttpClient, guard: WriteOperationGuard = writeOperationGuard,
     interactions: PostInteractionStore = postInteractionStore) {
     const context: WeiboRepositoryContext = new WeiboRepositoryContext(client, guard, interactions);
     this.writeGuard = guard;
+    this.composeAssistRepository = new WeiboComposeAssistRepository(context);
     this.sessionRepository = new WeiboSessionRepository(context);
     this.postRepository = new WeiboPostRepository(context);
     this.commentRepository = new WeiboCommentRepository(context);
@@ -55,6 +59,14 @@ export class WeiboRepository implements PostInteractionRepository, SearchReposit
 
   async searchUsers(keyword: string, page: number): Promise<Result<PageResult<WeiboUser>>> {
     return this.userRepository.searchUsers(keyword, page);
+  }
+
+  async searchComposeTopics(keyword: string, page: number): Promise<Result<ComposeAssistPage>> {
+    return this.composeAssistRepository.searchComposeTopics(keyword, page);
+  }
+
+  async composeEmotions(): Promise<Result<ComposeAssistPage>> {
+    return this.composeAssistRepository.composeEmotions();
   }
 
   async postDetail(postId: string, includeFullText: boolean = true): Promise<Result<WeiboPost>> {

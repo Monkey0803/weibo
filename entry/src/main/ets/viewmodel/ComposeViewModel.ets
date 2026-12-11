@@ -1,3 +1,4 @@
+import { ComposeTextEditing, ComposeTextEdit } from '../service/ComposeTextEditing';
 import { ComposeDraft, ComposeDraftStorage } from '../model/ComposeDraft';
 import { composeDraftStore } from '../service/ComposeDraftStore';
 import { WeiboWriteOperation } from '../service/WriteOperationGuard';
@@ -68,8 +69,10 @@ export class ComposeViewModel {
     return !this.draftCleanupPending && ComposeMediaPolicy.canSend(this.text, this.attachments.length, this.sending);
   }
 
+  canEdit(): boolean { return !this.sending && !this.draftCleanupPending; }
+
   canAddImages(): boolean {
-    return !this.sending && this.attachments.length < ComposeMediaPolicy.MAX_IMAGE_COUNT;
+    return this.canEdit() && this.attachments.length < ComposeMediaPolicy.MAX_IMAGE_COUNT;
   }
 
   remainingImageCount(): number {
@@ -77,7 +80,7 @@ export class ComposeViewModel {
   }
 
   addAttachments(attachments: ComposeMediaAttachment[]): void {
-    if (this.sending || attachments.length === 0) {
+    if (!this.canEdit() || attachments.length === 0) {
       return;
     }
     const remaining: number = this.remainingImageCount();
@@ -88,7 +91,7 @@ export class ComposeViewModel {
   }
 
   removeAttachment(id: string): void {
-    if (this.sending) {
+    if (!this.canEdit()) {
       return;
     }
     const retained: ComposeMediaAttachment[] = [];
@@ -100,6 +103,25 @@ export class ComposeViewModel {
       }
     });
     this.attachments = retained;
+  }
+
+  insertText(start: number, end: number, insertion: string): ComposeTextEdit {
+    if (!this.canEdit()) { return new ComposeTextEdit(this.text, start, false); }
+    const edit: ComposeTextEdit = ComposeTextEditing.insert(this.text, start, end, insertion);
+    if (edit.accepted) { this.text = edit.text; }
+    return edit;
+  }
+
+  moveAttachment(id: string, direction: number): boolean {
+    if (!this.canEdit() || Math.abs(direction) !== 1) { return false; }
+    const index: number = this.attachments.findIndex((item: ComposeMediaAttachment): boolean => item.id === id);
+    const target: number = index + direction;
+    if (index < 0 || target < 0 || target >= this.attachments.length) { return false; }
+    const reordered: ComposeMediaAttachment[] = this.attachments.slice();
+    const item: ComposeMediaAttachment = reordered[index];
+    reordered[index] = reordered[target]; reordered[target] = item;
+    this.attachments = reordered;
+    return true;
   }
 
   hasUploadFailure(): boolean {

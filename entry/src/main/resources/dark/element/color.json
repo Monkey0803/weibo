@@ -1,5 +1,6 @@
 {
   "color": [
+    { "name": "hm_compose_surface", "value": "#FF20232A" },
     {
       "name": "start_window_background",
       "value": "#0D0F14"

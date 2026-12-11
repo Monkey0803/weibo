@@ -1,6 +1,12 @@
+import { AppSheet } from '../common/components/AppSheet';
+import { ComposeAssistKind } from '../model/ComposeAssistModels';
+import { ComposeAssistViewModel } from '../viewmodel/ComposeAssistViewModel';
+import { ComposeEmotionCache } from '../service/ComposeEmotionCache';
+import { ComposeTextEdit, ComposeTextEditing } from '../service/ComposeTextEditing';
+import { ComposeAssistPanel } from './ComposeAssistPanel';
+import { ComposeAttachmentPreview } from './ComposeAttachmentPreview';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
-import { AppIcon } from '../common/components/AppIcon';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { appVisibility } from '../service/AppVisibility';
@@ -35,6 +41,8 @@ struct ComposeMediaThumbnail {
   @Param previewUri: string = '';
   @Param uploadState: ComposeMediaUploadState = ComposeMediaUploadState.PENDING;
   @Param removalEnabled: boolean = true;
+  @Param imageIndex: number = 0;
+  @Event onPreview: () => void = (): void => {};
   @Event onRemove: () => void = (): void => {};
 
   build() {
@@ -44,6 +52,9 @@ struct ComposeMediaThumbnail {
         .height('100%')
         .objectFit(ImageFit.Cover)
         .borderRadius($r('app.float.radius_media'))
+        .onClick((): void => this.onPreview())
+        .accessibilityText($r('app.string.compose_image_preview', this.imageIndex + 1))
+        .focusable(true)
       if (this.uploadState === ComposeMediaUploadState.UPLOADING) {
         Column({ space: $r('app.float.space_4') }) {
           LoadingProgress()
@@ -66,7 +77,7 @@ struct ComposeMediaThumbnail {
           .fontColor(Color.White)
           .backgroundColor($r('app.color.hm_error'))
       }
-      AppIconButton({ icon: AppIconName.REMOVE_IMAGE, label: $r('app.string.action_remove_image'),
+      AppIconButton({ icon: AppIconName.REMOVE_IMAGE, label: $r('app.string.compose_image_remove', this.imageIndex + 1),
         tint: $r('sys.color.white'), disabled: !this.removalEnabled, controlId: 'compose_remove_image',
         iconShadow: { radius: $r('app.float.compose_remove_shadow_radius'), color: $r('app.color.hm_scrim'),
           offsetX: 0, offsetY: $r('app.float.stroke_width') },
@@ -93,12 +104,21 @@ export struct ComposePageView {
   @Local picking: boolean = false;
   private pickerGeneration: number = 0;
   @Local editorViewportHeight: number = 0;
+  private editorController: TextAreaController = new TextAreaController();
+  private emotionCache: ComposeEmotionCache = new ComposeEmotionCache();
+  @Local assist: ComposeAssistViewModel = new ComposeAssistViewModel(this.emotionCache);
+  @Local previewId: string = '';
+  private selectionStart: number = 0;
+  private selectionEnd: number = 0;
+  private restoreCaret: number = -1;
   private previousKeyboardMode: KeyboardAvoidMode | undefined = undefined;
 
   aboutToAppear(): void {
     this.active = true;
+    this.emotionCache.initialize(this.hostContext());
     this.editorAccount = accountManager.activeUserId;
     this.viewModel.restoreDraft(this.editorAccount);
+    this.selectionStart = this.viewModel.text.length; this.selectionEnd = this.selectionStart;
     this.exitController.onBack = (): boolean => this.requestLeave();
     this.pickerGeneration++;
     this.previousKeyboardMode = this.getUIContext().getKeyboardAvoidMode();
@@ -114,6 +134,7 @@ export struct ComposePageView {
     if (this.active && this.editorAccount !== this.authState.userId) {
       this.viewModel.saveDraft();
       this.accountStale = true;
+      this.closeAssist();
     }
   }
 
@@ -123,6 +144,7 @@ export struct ComposePageView {
   }
 
   private requestLeave(): boolean {
+    if (this.assist.kind !== ComposeAssistKind.NONE || this.previewId.length > 0) { this.closeAssist(); return true; }
     if (this.accountStale) { return false; }
     if (this.viewModel.draftCleanupPending) {
       if (this.viewModel.completePublishedDraft()) { return false; }
@@ -192,6 +214,7 @@ export struct ComposePageView {
 
   aboutToDisappear(): void {
     this.active = false;
+    this.closeAssist();
     this.exitController.onBack = (): boolean => false;
     if (this.autosaveTimer !== undefined) { clearTimeout(this.autosaveTimer); this.autosaveTimer = undefined; }
     if (!this.leaving && this.viewModel.hasDraft()) { this.viewModel.saveDraft(); }
@@ -237,7 +260,57 @@ export struct ComposePageView {
     return AdaptiveLayoutMetrics.editorHeight(this.editorViewportHeight, this.imageGridHeight(), gap, minimum);
   }
 
+  private openAssist(kind: ComposeAssistKind): void {
+    if (!this.viewModel.canEdit() || this.accountStale) { return; }
+    this.previewId = ''; this.assist.open(kind); this.editorController.stopEditing();
+  }
+  private closeAssist(): void { this.assist.close(); this.previewId = ''; }
+  private insertAssist(text: string): void {
+    if (!this.active || this.accountStale || this.editorAccount !== accountManager.activeUserId) { return; }
+    const edit: ComposeTextEdit = this.viewModel.insertText(this.selectionStart, this.selectionEnd, text);
+    if (!edit.accepted) { notificationService.showError(this.getUIContext(), $r('app.string.compose_limit_reached')); return; }
+    this.selectionStart = edit.caret; this.selectionEnd = edit.caret; this.restoreCaret = edit.caret;
+    this.scheduleSave(); this.closeAssist();
+  }
+  private sheetDismissed(): void {
+    this.closeAssist();
+    if (this.active && !this.accountStale && this.restoreCaret >= 0) {
+      this.getUIContext().getFocusController().requestFocus('compose_editor');
+      this.editorController.caretPosition(this.restoreCaret); this.restoreCaret = -1;
+    }
+  }
+  private attachmentIndex(id: string): number {
+    return this.viewModel.attachments.findIndex((item: ComposeMediaAttachment): boolean => item.id === id);
+  }
+  private previewIndex(): number { return this.attachmentIndex(this.previewId); }
+  private previewUri(): string { return this.viewModel.attachments[this.previewIndex()]?.previewUri ?? ''; }
+  private navigatePreview(direction: number): void {
+    const item: ComposeMediaAttachment | undefined = this.viewModel.attachments[this.previewIndex() + direction];
+    if (item !== undefined) { this.previewId = item.id; }
+  }
+  private movePreview(direction: number): void {
+    if (this.viewModel.moveAttachment(this.previewId, direction)) { this.scheduleSave(); }
+  }
+  private removePreview(): void {
+    const index: number = this.previewIndex();
+    this.viewModel.removeAttachment(this.previewId); this.scheduleSave();
+    this.previewId = this.viewModel.attachments[Math.min(index, this.viewModel.attachments.length - 1)]?.id ?? '';
+  }
+  @Builder
+  private AssistSheet() {
+    if (this.previewId.length > 0) {
+      ComposeAttachmentPreview({ previewUri: this.previewUri(), imageIndex: this.previewIndex(), imageCount: this.viewModel.attachments.length,
+        onNavigate: (direction: number): void => this.navigatePreview(direction),
+        onMove: (direction: number): void => this.movePreview(direction), onRemove: (): void => this.removePreview() })
+    } else {
+      ComposeAssistPanel({ model: this.assist, onInsert: (text: string): void => this.insertAssist(text),
+        onLogin: (): void => { this.closeAssist(); this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, '')); } })
+    }
+  }
+
   build() {
+    Stack() {
+    Column() {
     ResponsiveContent() {
       if (this.accountStale) {
         Column({ space: $r('app.float.space_16') }) {
@@ -248,7 +321,6 @@ export struct ComposePageView {
         }.width('100%').height('100%').justifyContent(FlexAlign.Center).padding($r('app.float.page_gutter'))
       } else {
       Column({ space: $r('app.float.space_12') }) {
-        Row().height(safeArea.contentTopInsetVp)
         Scroll() {
           Column({ space: $r('app.float.space_12') }) {
             if (this.viewModel.draftCleanupPending) {
@@ -259,26 +331,35 @@ export struct ComposePageView {
               Text($r('app.string.draft_save_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
                 .fontColor($r('app.color.hm_error')).width('100%')
             }
-            TextArea({ text: this.viewModel.text, placeholder: $r('app.string.compose_hint') })
-              .maxLength(2000)
+            TextArea({ controller: this.editorController, text: this.viewModel.text, placeholder: $r('app.string.compose_hint') })
+              .id('compose_editor')
+              .maxLength(ComposeTextEditing.MAX_LENGTH)
+              .onTextSelectionChange((start: number, end: number): void => {
+                if (this.assist.kind === ComposeAssistKind.NONE && this.previewId.length === 0) { this.selectionStart = start; this.selectionEnd = end; }
+              })
               .fontSize($r('app.float.type_body_size'))
               .lineHeight($r('app.float.type_body_line_height'))
               .placeholderFont({ size: $r('app.float.type_secondary_size') })
               .height(this.editorHeight())
               .onChange((value: string): void => { this.viewModel.text = value; this.scheduleSave(); })
               .width('100%')
-              .backgroundColor($r('app.color.hm_card_background'))
+              .backgroundColor(Color.Transparent)
+              .fontColor($r('app.color.hm_text_primary'))
+              .placeholderColor($r('app.color.hm_text_secondary'))
               .borderRadius($r('app.float.radius_content_card'))
               .padding($r('app.float.space_16'))
-              .enabled(!this.viewModel.sending)
+              .enabled(this.viewModel.canEdit())
             if (this.viewModel.attachments.length > 0) {
               Grid() {
                 ForEach(this.viewModel.attachments, (attachment: ComposeMediaAttachment) => {
                   GridItem() {
                     ComposeMediaThumbnail({
-                      previewUri: attachment.previewUri,
+                      previewUri: attachment.previewUri, imageIndex: this.attachmentIndex(attachment.id),
+                      onPreview: (): void => {
+                        if (this.viewModel.canEdit()) { this.assist.close(); this.previewId = attachment.id; this.editorController.stopEditing(); }
+                      },
                       uploadState: attachment.uploadState,
-                      removalEnabled: !this.viewModel.sending,
+                      removalEnabled: this.viewModel.canEdit(),
                       onRemove: (): void => { this.viewModel.removeAttachment(attachment.id); this.scheduleSave(); }
                     })
                   }
@@ -294,53 +375,53 @@ export struct ComposePageView {
           }.width('100%')
         }
         .width('100%').layoutWeight(1).align(Alignment.Top)
+        .padding({ left: $r('app.float.space_12'), right: $r('app.float.space_12') })
         .onSizeChange((_oldSize: SizeOptions, newSize: SizeOptions): void => {
           this.editorViewportHeight = Number(newSize.height);
         })
-        Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
-          Row({ space: $r('app.float.space_8') }) {
-            Button() {
-              Row({ space: $r('app.float.space_4') }) {
-                AppIcon({ icon: AppIconName.ATTACH_IMAGE, iconSize: $r('app.float.icon_primary_size'), tint: $r('app.color.hm_brand') })
-                Text(this.viewModel.attachments.length.toString() + ' / ' +
-                  ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
-                  .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-                  .fontColor($r('app.color.hm_text_secondary'))
-              }
+        Column() {
+          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+            Row() {
+              AppIconButton({ icon: AppIconName.ATTACH_IMAGE, label: $r('app.string.action_add_images'),
+                disabled: this.picking || !this.viewModel.canAddImages(), controlId: 'compose_add_images',
+                onTap: (): void => { this.editorController.stopEditing(); this.pickImages(); } })
+              AppIconButton({ icon: AppIconName.COMPOSE_MENTION, label: $r('app.string.compose_mention'),
+                disabled: !this.viewModel.canEdit(), controlId: 'compose_mentions', onTap: (): void => this.openAssist(ComposeAssistKind.USERS) })
+              AppIconButton({ icon: AppIconName.COMPOSE_TOPIC, label: $r('app.string.compose_topic'),
+                disabled: !this.viewModel.canEdit(), controlId: 'compose_topics', onTap: (): void => this.openAssist(ComposeAssistKind.TOPICS) })
+              AppIconButton({ icon: AppIconName.COMPOSE_EMOTION, label: $r('app.string.compose_emotion'),
+                disabled: !this.viewModel.canEdit(), controlId: 'compose_emotions', onTap: (): void => this.openAssist(ComposeAssistKind.EMOTIONS) })
             }
-            .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .enabled(!this.picking && this.viewModel.canAddImages())
-            .accessibilityText($r('app.string.action_add_images'))
-            .onClick(() => this.pickImages())
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-            Text(this.viewModel.text.length.toString() + ' / 2000')
-              .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-              .fontColor($r('app.color.hm_text_secondary'))
-          }
-          if (this.viewModel.sending) {
-            Button($r('app.string.media_publishing')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            Text(this.viewModel.attachments.length.toString() + ' / ' + ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
+              .attributeModifier(new AppTextStyle(AppTextRole.METADATA)).fontColor($r('app.color.hm_text_secondary'))
+          }.width('100%')
+          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
+            Text(this.viewModel.text.length.toString() + ' / ' + ComposeTextEditing.MAX_LENGTH.toString())
+              .attributeModifier(new AppTextStyle(AppTextRole.METADATA)).fontColor($r('app.color.hm_text_secondary'))
+            Button(this.viewModel.sending ? $r('app.string.media_publishing') : $r('app.string.action_publish'))
+              .id('compose_publish').fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
               .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
               .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
                 top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-              .enabled(false)
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-          } else {
-            Button($r('app.string.action_publish')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-              .enabled(this.viewModel.canSend())
-              .onClick(() => this.send())
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-          }
-        }
-        .width('100%')
+              .constraintSize({ minHeight: $r('app.float.control_min_height') })
+              .enabled(this.viewModel.canSend()).onClick((): void => { this.editorController.stopEditing(); this.send(); })
+          }.width('100%')
+        }.width('100%').padding($r('app.float.space_12'))
+          .border({ width: { top: $r('app.float.stroke_width') }, color: $r('app.color.hm_divider') })
       }
       .width('100%')
       .height('100%')
-      .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
-        bottom: safeArea.contentBottomInsetVp })
+      .padding({ top: $r('app.float.space_12') })
+      .backgroundColor($r('app.color.hm_compose_surface')).borderRadius($r('app.float.radius_content_card'))
+      .clip(true)
+
+
       }
     }
+    }.width('100%').height('100%').padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
+      top: safeArea.contentTopInsetVp, bottom: safeArea.contentBottomInsetVp })
+    AppSheet({ visible: this.assist.kind !== ComposeAssistKind.NONE || this.previewId.length > 0,
+      content: this.AssistSheet.bind(this), onClosing: (): void => this.closeAssist(), onDismiss: (): void => this.sheetDismissed() })
+    }.width('100%').height('100%')
   }
 }

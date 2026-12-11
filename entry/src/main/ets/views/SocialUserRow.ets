@@ -8,7 +8,10 @@ import { socialEntityInteractionGuard } from '../service/SocialEntityInteraction
 export struct SocialUserRow {
   @Param user: WeiboUser = new WeiboUser();
   @Param navPathStack: NavPathStack = new NavPathStack();
+  @Param selectionMode: boolean = false;
+  @Event onSelect: () => void = (): void => {};
   private openUser(): void {
+    if (this.selectionMode) { this.onSelect(); return; }
     if (!socialEntityInteractionGuard.blocked()) {
       this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_PROFILE, new UserRouteParam(this.user.id, this.user.name)));
     }
@@ -25,7 +28,7 @@ export struct SocialUserRow {
           .attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontWeight(FontWeight.Medium).fontColor($r('app.color.hm_text_primary'))
           .width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-        if (this.user.description.length > 0) {
+        if (this.user.description.length > 0 && !this.selectionMode) {
           SocialRichText({
             text: this.user.description,
             entities: this.user.descriptionEntities,

@@ -79,4 +79,7 @@ export enum AppIconName {
   BACK,
   LOGOUT,
   REMOVE_IMAGE,
+  COMPOSE_MENTION,
+  COMPOSE_TOPIC,
+  COMPOSE_EMOTION,
 }

@@ -1,3 +1,6 @@
+import { AtIcon } from '@yostar/keyline-icons/src/main/ets/icons/at';
+import { HashIcon } from '@yostar/keyline-icons/src/main/ets/icons/hash';
+import { FaceSmileIcon } from '@yostar/keyline-icons/src/main/ets/icons/face-smile';
 import { ArrowLeftIcon } from '@yostar/keyline-icons/src/main/ets/icons/arrow-left';
 import { LogOutIcon } from '@yostar/keyline-icons/src/main/ets/icons/log-out';
 import { LogInIcon } from '@yostar/keyline-icons/src/main/ets/icons/log-in';
@@ -85,7 +88,13 @@ export struct AppIcon {
 
   build() {
     Stack() {
-      if (this.icon === AppIconName.BRAND) {
+      if (this.icon === AppIconName.COMPOSE_MENTION) {
+        AtIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.COMPOSE_TOPIC) {
+        HashIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.COMPOSE_EMOTION) {
+        FaceSmileIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.BRAND) {
         Image($r('app.media.icon_ripple_chat'))
           .width(this.iconSize)
           .height(this.iconSize)

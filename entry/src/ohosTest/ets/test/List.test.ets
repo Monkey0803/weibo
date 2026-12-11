@@ -1,3 +1,4 @@
+import composeEditingTest from './ComposeEditing.test';
 import weiboHttpResponseTest from './WeiboHttpResponse.test';
 import userExperienceTest from './UserExperience.test';
 import socialDateTextTest from './SocialDateText.test';
@@ -97,6 +98,7 @@ export default function testsuite() {
   followupP2SafetyTest();
   p2DataSafetyTest();
   p2AsyncSafetyTest();
+  composeEditingTest();
   composeSafetyTest();
   accountSafetyTest();
   writeOperationGuardTest();
