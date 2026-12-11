@@ -2,6 +2,14 @@ import { AppIconName } from '../constants/AppIconName';
 import { AppIcon } from './AppIcon';
 import { ThemeColorController } from '../../service/ThemeColorController';
 
+/** 媒体图形阴影只模糊字形，不投影按钮容器。 */
+export interface AppIconShadowOptions {
+  radius: Resource;
+  color: ResourceColor;
+  offsetX: Length;
+  offsetY: Length;
+}
+
 /** 普通及悬浮图标按钮共用点击、禁用和无障碍行为。 */
 @ComponentV2
 export struct AppIconButton {
@@ -12,11 +20,19 @@ export struct AppIconButton {
   @Param danger: boolean = false;
   @Param glass: boolean = false;
   @Param tint: ResourceColor | undefined = undefined;
+  @Param iconShadow: AppIconShadowOptions | undefined = undefined;
   @Param controlId: string = '';
   @Event onTap: () => void = (): void => {};
 
   private glyphColor(): ResourceColor {
     return this.danger ? $r('app.color.hm_error') : (this.tint ?? ThemeColorController.brand());
+  }
+
+  private iconShadowBlurRadius(): number {
+    const shadow: AppIconShadowOptions | undefined = this.iconShadow;
+    const context = this.getUIContext().getHostContext();
+    if (shadow === undefined || context === undefined) { return 0; }
+    try { return this.getUIContext().px2vp(context.resourceManager.getNumber(shadow.radius.id)); } catch (error) { return 0; }
   }
 
   build() {
@@ -30,6 +46,14 @@ export struct AppIconButton {
             .height($r('app.float.icon_primary_size'))
             .color(this.glyphColor())
             .accessibilityLevel('no-hide-descendants')
+        } else if (this.iconShadow !== undefined) {
+          Stack() {
+            AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.iconShadow.color })
+              .blur(this.iconShadowBlurRadius())
+              .offset({ x: this.iconShadow.offsetX, y: this.iconShadow.offsetY })
+              .accessibilityLevel('no-hide-descendants')
+            AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.glyphColor() })
+          }
         } else {
           AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.glyphColor() })
         }

@@ -48,9 +48,8 @@ export struct SearchTabView {
         if (searchViewModel.state === LoadState.IDLE) {
           Text($r('app.string.search_start_hint')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_text_secondary')).width('100%')
-          Button($r('app.string.hot_search_title')).fontSize($r('app.float.type_body_size'))
-            .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')))
+          AppIconButton({ icon: AppIconName.HOT, label: $r('app.string.hot_search_title'), controlId: 'search_hot_topics',
+            onTap: (): void => { this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')); } })
           if (searchHistory.items.length > 0) {
             Row() {
               Text($r('app.string.search_history_title')).attributeModifier(new AppTextStyle(AppTextRole.SECTION)).layoutWeight(1)

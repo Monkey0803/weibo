@@ -1,3 +1,4 @@
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
@@ -65,22 +66,12 @@ struct ComposeMediaThumbnail {
           .fontColor(Color.White)
           .backgroundColor($r('app.color.hm_error'))
       }
-      Button() {
-        Text('×')
-          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
-          .fontWeight(FontWeight.Bold)
-          .fontColor(Color.White)
-          .textShadow({ radius: $r('app.float.compose_remove_shadow_radius'),
-            color: $r('app.color.hm_scrim'), offsetX: 0, offsetY: $r('app.float.stroke_width') })
-      }
-        .width($r('app.float.compose_remove_hit_size'))
-        .height($r('app.float.compose_remove_hit_size'))
+      AppIconButton({ icon: AppIconName.REMOVE_IMAGE, label: $r('app.string.action_remove_image'),
+        tint: $r('sys.color.white'), disabled: !this.removalEnabled, controlId: 'compose_remove_image',
+        iconShadow: { radius: $r('app.float.compose_remove_shadow_radius'), color: $r('app.color.hm_scrim'),
+          offsetX: 0, offsetY: $r('app.float.stroke_width') },
+        onTap: (): void => this.onRemove() })
         .margin($r('app.float.space_4'))
-        .backgroundColor(Color.Transparent)
-        .enabled(this.removalEnabled)
-        .accessibilityText($r('app.string.action_remove_image'))
-        .onClick(() => this.onRemove())
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
     }
     .width('100%')
     .height($r('app.float.compose_attachment_height'))
@@ -252,9 +243,8 @@ export struct ComposePageView {
         Column({ space: $r('app.float.space_16') }) {
           Text($r('app.string.draft_account_changed')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_text_secondary'))
-          Button($r('app.string.action_back')).fontSize($r('app.float.type_body_size'))
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .onClick(() => this.navPathStack.pop())
+          AppIconButton({ icon: AppIconName.BACK, label: $r('app.string.action_back'), controlId: 'compose_account_back',
+            onTap: (): void => { this.navPathStack.pop(); } })
         }.width('100%').height('100%').justifyContent(FlexAlign.Center).padding($r('app.float.page_gutter'))
       } else {
       Column({ space: $r('app.float.space_12') }) {

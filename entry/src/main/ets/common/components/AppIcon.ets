@@ -1,3 +1,5 @@
+import { ArrowLeftIcon } from '@yostar/keyline-icons/src/main/ets/icons/arrow-left';
+import { LogOutIcon } from '@yostar/keyline-icons/src/main/ets/icons/log-out';
 import { LogInIcon } from '@yostar/keyline-icons/src/main/ets/icons/log-in';
 import { ArrowDownIcon } from '@yostar/keyline-icons/src/main/ets/icons/arrow-down';
 import { BinIcon } from '@yostar/keyline-icons/src/main/ets/icons/bin';
@@ -128,7 +130,7 @@ export struct AppIcon {
         PauseIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.MORE) {
         MoreHorizontalIcon({ iconSize: this.iconVp(), iconColor: this.tint })
-      } else if (this.icon === AppIconName.CLOSE || this.icon === AppIconName.REMOVE_HISTORY) {
+      } else if (this.icon === AppIconName.CLOSE || this.icon === AppIconName.REMOVE_HISTORY || this.icon === AppIconName.REMOVE_IMAGE) {
         XIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.CLOSE_CIRCLE) {
         CircleXIcon({ iconSize: this.iconVp(), iconColor: this.tint })
@@ -216,6 +218,10 @@ export struct AppIcon {
         BinIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.NEW_MESSAGES) {
         ArrowDownIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.BACK) {
+        ArrowLeftIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.LOGOUT) {
+        LogOutIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.LOGIN) {
         LogInIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       }

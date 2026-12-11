@@ -976,14 +976,8 @@ export struct AppVideoPlayer {
       Row({ space: $r('app.float.space_8') }) {
         AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'), tint: $r('sys.color.white'),
           onTap: (): void => { this.retryPlayback(); } })
-        Button($r('app.string.action_open_browser')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .fontColor($r('sys.color.white'))
-          .onClick(() => this.openVideoLink())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        AppIconButton({ icon: AppIconName.OPEN_BROWSER, label: $r('app.string.action_open_browser'), tint: $r('sys.color.white'), controlId: 'video_error_open_browser',
+          onTap: (): void => { this.openVideoLink(); } })
       }
     }
     .padding($r('app.float.space_12'))

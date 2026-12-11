@@ -312,8 +312,8 @@ export struct DirectMessageThreadPageView {
         if (this.accountStale) {
           Text($r('app.string.dm_account_changed')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_text_secondary')).width('100%')
-          Button($r('app.string.action_back')).fontSize($r('app.float.type_body_size'))
-            .constraintSize({ minHeight: $r('app.float.control_min_height') }).onClick(() => this.navPathStack.pop())
+          AppIconButton({ icon: AppIconName.BACK, label: $r('app.string.action_back'), controlId: 'dm_account_back',
+            onTap: (): void => { this.navPathStack.pop(); } })
         }
         this.conversation()
         this.composer()

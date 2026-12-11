@@ -1,0 +1,82 @@
+[
+  {
+    "case": "controls",
+    "cfg": [
+      440,
+      1,
+      "light",
+      "zh"
+    ],
+    "counts": "A=4;P=0;S=0;N=0"
+  },
+  {
+    "case": "remove",
+    "cfg": [
+      440,
+      1,
+      "light",
+      "zh"
+    ],
+    "counts": "R=1;P=0"
+  },
+  {
+    "case": "details",
+    "cfg": [
+      440,
+      1,
+      "light",
+      "zh"
+    ],
+    "expandedAndCollapsed": true
+  },
+  {
+    "case": "logout",
+    "cfg": [
+      440,
+      1,
+      "light",
+      "zh"
+    ],
+    "cancelledOnly": true
+  },
+  {
+    "case": "controls",
+    "cfg": [
+      440,
+      1,
+      "dark",
+      "en"
+    ],
+    "counts": "A=4;P=0;S=0;N=0"
+  },
+  {
+    "case": "remove",
+    "cfg": [
+      440,
+      1,
+      "dark",
+      "en"
+    ],
+    "counts": "R=1;P=0"
+  },
+  {
+    "case": "details",
+    "cfg": [
+      440,
+      1,
+      "dark",
+      "en"
+    ],
+    "expandedAndCollapsed": true
+  },
+  {
+    "case": "logout",
+    "cfg": [
+      440,
+      1,
+      "dark",
+      "en"
+    ],
+    "cancelledOnly": true
+  }
+]

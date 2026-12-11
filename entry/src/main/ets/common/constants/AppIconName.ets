@@ -76,4 +76,7 @@ export enum AppIconName {
   RETRY_IMAGE,
   NEW_MESSAGES,
   LOGIN,
+  BACK,
+  LOGOUT,
+  REMOVE_IMAGE,
 }

@@ -135,19 +135,9 @@ export struct ProfileContent {
           Blank()
         }
         if (this.hasProfileDetails()) {
-          Button(this.detailsExpanded ? $r('app.string.profile_details_collapse') :
-            $r('app.string.profile_details_expand')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-            .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .fontSize($r('app.float.type_secondary_size'))
-            .fontColor(ThemeColorController.brand())
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .flexShrink(1)
-            .onClick((): void => {
-              this.detailsExpanded = !this.detailsExpanded;
-            })
+          AppIconButton({ icon: this.detailsExpanded ? AppIconName.UP : AppIconName.DOWN, label: this.detailsExpanded ? $r('app.string.profile_details_collapse') :
+            $r('app.string.profile_details_expand'), controlId: 'profile_details_toggle',
+            onTap: (): void => { this.detailsExpanded = !this.detailsExpanded; } })
         }
       }
       .width('100%')

@@ -1,0 +1,22 @@
+[
+  {
+    "image": "attachments-440-1-light-zh-white-first.jpeg",
+    "darkPixelsInWhiteGlyphNeighborhood": 938,
+    "bbox": [
+      1125,
+      504,
+      1191,
+      571
+    ]
+  },
+  {
+    "image": "attachments-440-1-light-zh-white-glyph-final.jpeg",
+    "darkPixelsInWhiteGlyphNeighborhood": 232,
+    "bbox": [
+      1144,
+      526,
+      1173,
+      554
+    ]
+  }
+]

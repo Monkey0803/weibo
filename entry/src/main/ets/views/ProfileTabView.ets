@@ -214,12 +214,6 @@ export struct ProfileTabView {
               top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
             .onClick(() => this.openAccounts())
           .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
-          Button($r('app.string.action_logout')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .fontColor($r('app.color.hm_error')).onClick(() => this.confirmLogout())
-          .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
         }
         .width('100%')
         .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
@@ -262,12 +256,10 @@ export struct ProfileTabView {
     }
     if (authViewModel.loggedIn) {
       ListItem() {
-        Button($r('app.string.action_logout')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-          .fontColor($r('app.color.hm_error')).width('100%').onClick(() => this.confirmLogout())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        Row() {
+          AppIconButton({ icon: AppIconName.LOGOUT, label: $r('app.string.action_logout'), danger: true, controlId: 'profile_logout',
+            onTap: (): void => { this.confirmLogout(); } })
+        }.width('100%').justifyContent(FlexAlign.Center)
       }
       .onAreaChange((_oldArea: Area, newArea: Area) => this.footerHeightVp = Number(newArea.height))
     }
