@@ -1,10 +1,38 @@
+import { ComposeAssistItem } from '../../../main/ets/model/ComposeAssistModels';
 import { describe, expect, it } from '@ohos/hypium';
 import { SocialTextEntity, SocialTextEntityKind } from '../../../main/ets/model/WeiboModels';
-import { SocialRichTextCache } from '../../../main/ets/service/SocialRichTextCache';
+import { SocialRichTextCache, SocialRichTextPart } from '../../../main/ets/service/SocialRichTextCache';
 import { SocialTextParser } from '../../../main/ets/service/SocialTextParser';
 
 export default function socialRichTextCacheTest(): void {
   describe('SocialRichTextCache', (): void => {
+    it('renders_repeated_emotions_without_changing_entity_offsets', 0, (): void => {
+      const cache: SocialRichTextCache = new SocialRichTextCache();
+      const content = SocialTextParser.parse('#陈天润#@南方日报[浪]\n[杰瑞][浪][未知]');
+      const before = cache.parts(content.text, content.entities);
+      cache.setEmotions([new ComposeAssistItem('[浪]', '[浪]', '[浪]', 'https://h5.sinaimg.cn/lang.png'),
+        new ComposeAssistItem('[杰瑞]', '[杰瑞]', '[杰瑞]', 'https://h5.sinaimg.cn/jerry.png')]);
+      const parts = cache.parts(content.text, content.entities);
+      expect(before === parts).assertFalse();
+      expect(parts.length).assertEqual(7);
+      expect(parts[0].entity?.query).assertEqual('陈天润');
+      expect(parts[1].entity?.query).assertEqual('南方日报');
+      expect(parts[2].imageUrl).assertEqual('https://h5.sinaimg.cn/lang.png');
+      expect(parts[3].text).assertEqual('\n');
+      expect(parts[4].imageUrl).assertEqual('https://h5.sinaimg.cn/jerry.png');
+      expect(parts[5].key === parts[2].key).assertFalse();
+      expect(parts[6].text).assertEqual('[未知]');
+      expect(parts.map((part: SocialRichTextPart): string => part.text).join('')).assertEqual(content.text);
+      const oldKey: string = parts[2].key;
+      cache.setEmotions([new ComposeAssistItem('[浪]', '[浪]', '[浪]', 'https://h5.sinaimg.cn/new.png')]);
+      expect(cache.parts(content.text, content.entities)[2].key === oldKey).assertFalse();
+    });
+    it('does_not_replace_markers_inside_links_or_topics', 0, (): void => {
+      const cache: SocialRichTextCache = new SocialRichTextCache();
+      cache.setEmotions([new ComposeAssistItem('[浪]', '[浪]', '[浪]', 'https://h5.sinaimg.cn/lang.png')]);
+      const content = SocialTextParser.parse('#话题[浪]# https://example.com/[浪]/');
+      expect(cache.parts(content.text, content.entities).some((part: SocialRichTextPart): boolean => part.imageUrl.length > 0)).assertFalse();
+    });
     it('renders_raw_and_html_super_topics_with_the_same_label_and_keeps_surroundings', 0, (): void => {
       const cache: SocialRichTextCache = new SocialRichTextCache();
       const raw = SocialTextParser.parse('前 #猫[超话]# 后 #普通#');

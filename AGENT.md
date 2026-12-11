@@ -27,6 +27,8 @@
 
 ## 结构与规则索引
 
+- 阅读表情：`SocialEmotionCatalog` 复用公开表情目录与安全 URL 策略，`SocialRichTextCache` 拆分普通文本，`SocialRichText` 统一正文/转发/评论内联显示；目录与图片失败保留标记。见 [阅读表情验证](docs/RICH_TEXT_EMOTION_VERIFICATION.md)。
+
 - 发布编辑辅助：`ComposeAssistViewModel` 管理用户/话题搜索与动态表情目录，`ComposeTextEditing` 管理选区插入，附件预览沿用 `ImageViewport`；数据来源、缓存及验证边界见 [编辑页验证](docs/COMPOSE_EDITING_VERIFICATION.md)。
 
 - 评论回复：`CommentItemView` 统一阅读行，`CommentRepliesViewModel` 管理弹层独立分页，`AppSheet` 是根 Stack 内的原生半模态宿主；协议与验证见 [评论回复记录](docs/COMMENT_REPLIES_VERIFICATION.md)。 主评论与楼中楼的 ID/type 游标复用 `CommentFlowCursor`；评论及未登录热门的续页参数、失败提示和实测边界见 [分页验证](docs/PAGINATION_FAILURE_VERIFICATION.md)。

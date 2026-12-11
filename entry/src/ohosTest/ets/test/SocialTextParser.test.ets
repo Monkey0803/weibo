@@ -4,6 +4,13 @@ import { SocialTextParser } from '../../../main/ets/service/SocialTextParser';
 
 export default function socialTextParserTest() {
   describe('SocialTextParser', () => {
+    it('preserves_html_emotion_alt_markers_and_following_link_offsets', 0, () => {
+      const content = SocialTextParser.parse('', '<img alt="[浪]" src="//h5.sinaimg.cn/lang.png">' +
+        "<img src='//h5.sinaimg.cn/jerry.png' alt='[杰瑞]'><a href='/n/Alice'>@Alice</a><img src='x'>");
+      expect(content.text).assertEqual('[浪][杰瑞]@Alice');
+      expect(content.entities[0].start).assertEqual(7);
+      expect(SocialTextParser.parse('[浪]', '<img alt="[浪]">').text).assertEqual('[浪]');
+    });
     it('finds_topics_and_mentions_in_plain_text', 0, () => {
       const content = SocialTextParser.parse('看 #鸿蒙#，关注 @开发者小明。');
       expect(content.entities.length).assertEqual(2);

@@ -4,6 +4,7 @@ import weiboHttpResponseTest from './WeiboHttpResponse.test';
 import userExperienceTest from './UserExperience.test';
 import socialDateTextTest from './SocialDateText.test';
 import commentRepliesTest from './CommentReplies.test';
+import socialEmotionCatalogTest from './SocialEmotionCatalog.test';
 import socialRichTextCacheTest from './SocialRichTextCache.test';
 import nativeTestRunGateTest from './NativeTestRunGate.test';
 import animatedPreviewSessionTest from './AnimatedPreviewSession.test';
@@ -74,6 +75,7 @@ export default function testsuite() {
   socialDateTextTest();
   commentRepliesTest();
   socialRichTextCacheTest();
+  socialEmotionCatalogTest();
   nativeTestRunGateTest();
   animatedPreviewSessionTest();
   animatedFrameBudgetTest();

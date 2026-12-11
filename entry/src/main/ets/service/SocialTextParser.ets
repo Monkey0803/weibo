@@ -24,6 +24,11 @@ export class SocialTextParser {
   static clean(value: string): string {
     return SocialTextParser.decodeEntities(value
       .replace(/<br\s*\/?>/gi, '\n')
+      // Preserve emotion markers before stripping HTML; other image tags remain non-text.
+      .replace(/<img\b[^>]*>/gi, (tag: string): string => {
+        const alt: RegExpExecArray | null = /\balt\s*=\s*(?:"(\[[^\[\]<>\r\n]+\])"|'(\[[^\[\]<>\r\n]+\])')/i.exec(tag);
+        return alt === null ? '' : (alt[1] ?? alt[2] ?? '');
+      })
       .replace(/<[^>]+>/g, ''))
       .trim();
   }

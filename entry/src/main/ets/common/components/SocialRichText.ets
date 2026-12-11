@@ -5,6 +5,7 @@ import { SocialTextEntity } from '../../model/WeiboModels';
 import { socialEntityActionService } from '../../service/SocialEntityActionService';
 import { socialEntityInteractionGuard } from '../../service/SocialEntityInteractionGuard';
 import { SocialRichTextPart, socialRichTextCache } from '../../service/SocialRichTextCache';
+import { SocialEmotionCatalog, socialEmotionCatalog } from '../../service/SocialEmotionCatalog';
 
 @ComponentV2
 export struct SocialRichText {
@@ -16,12 +17,18 @@ export struct SocialRichText {
   @Param maxLines: number = 100000;
   @Param brandColor: ResourceColor = $r('app.color.hm_brand');
   @Param navPathStack: NavPathStack = new NavPathStack();
+  @Local emotionCatalog: SocialEmotionCatalog = socialEmotionCatalog;
+  @Local failedEmotions: string[] = [];
   @Event onPlainTap: () => void = (): void => {};
   /** 弹层可延迟导航至关闭动画结束；普通调用方仍直接执行。 */
   @Event onNavigate: (action: () => void) => void = (action: () => void): void => action();
 
-  private parts(): SocialRichTextPart[] {
+  private parts(_revision: number): SocialRichTextPart[] {
     return socialRichTextCache.parts(this.text, this.entities);
+  }
+
+  aboutToAppear(): void {
+    this.emotionCatalog.ensureLoaded();
   }
 
   private superTopicIconFilter(): drawing.ColorFilter {
@@ -43,8 +50,18 @@ export struct SocialRichText {
 
   build() {
     Text() {
-      ForEach(this.parts(), (part: SocialRichTextPart) => {
-        if (part.entity !== undefined) {
+      ForEach(this.parts(this.emotionCatalog.revision), (part: SocialRichTextPart) => {
+        if (part.imageUrl.length > 0 && !this.failedEmotions.includes(part.imageUrl)) {
+          ImageSpan(part.imageUrl)
+            .size({ width: this.fontSize, height: this.fontSize })
+            .verticalAlign(ImageSpanAlignment.CENTER)
+            .objectFit(ImageFit.Contain)
+            .onError((): void => {
+              if (!this.failedEmotions.includes(part.imageUrl)) {
+                this.failedEmotions = this.failedEmotions.concat([part.imageUrl]);
+              }
+            })
+        } else if (part.entity !== undefined) {
           if (part.entity.isSuperTopic) {
             ImageSpan($r('app.media.icon_supertopic'))
               .size({ width: this.fontSize, height: this.fontSize })
