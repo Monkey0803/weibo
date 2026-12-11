@@ -1,6 +1,7 @@
 import { ComposeAssistItem, ComposeAssistKind } from '../model/ComposeAssistModels';
 import { ComposeAssistViewModel } from '../viewmodel/ComposeAssistViewModel';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
+import { AppSearch } from '../common/components/AppSearch';
 import { AppVirtualPagedList } from '../common/components/AppVirtualPagedList';
 import { CachedNetworkImage } from './CachedNetworkImage';
 import { SocialUserRow } from './SocialUserRow';
@@ -48,9 +49,9 @@ export struct ComposeAssistPanel {
     Column({ space: $r('app.float.space_12') }) {
       Text(this.title()).attributeModifier(new AppTextStyle(AppTextRole.SECTION)).fontColor($r('app.color.hm_text_primary'))
       if (this.model.kind !== ComposeAssistKind.EMOTIONS) {
-        TextInput({ text: this.model.keyword, placeholder: $r('app.string.compose_assist_search') })
-          .fontSize($r('app.float.type_body_size')).constraintSize({ minHeight: $r('app.float.input_min_height') })
-          .onChange((text: string): void => this.model.search(text))
+        AppSearch({ text: this.model.keyword, placeholder: $r('app.string.compose_assist_search'),
+          onChange: (text: string): void => this.model.search(text),
+          onSubmit: (text: string): void => { if (text !== this.model.keyword) { this.model.search(text); } } })
       } else {
         Scroll() {
           Row({ space: $r('app.float.space_8') }) {
