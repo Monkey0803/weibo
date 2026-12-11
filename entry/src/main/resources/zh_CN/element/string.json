@@ -1,5 +1,8 @@
 {
   "string": [
+    {"name": "search_history_clear_accessibility", "value": "清空搜索历史"},
+    {"name": "search_history_remove_accessibility", "value": "删除搜索记录：%s"},
+    {"name": "image_retry_accessibility", "value": "重新加载图片"},
     {"name": "notification_tab_comments_count", "value": "评论 %s"},
     {"name": "notification_tab_likes_count", "value": "赞 %s"},
     {"name": "notification_tab_mentions_count", "value": "@我 %s"},

@@ -1,0 +1,550 @@
+> hvigor Finished :entry:clean... after 1 ms
+> hvigor Finished :keyline_icons:clean... after 1 ms
+> hvigor WARN: Missing module info for local modules '@yostar/keyline-icons'. Check project-level build-profile.json5.
+> hvigor Finished :entry:default@PreBuild... after 68 ms
+> hvigor WARN: keyline_icons: HAR modules cannot be installed independently. As a result, the "applyToProducts" configuration will not take effect. See more details.
+> hvigor Finished :keyline_icons:default@PreBuild... after 29 ms
+> hvigor Finished :entry:default@CreateModuleInfo... after 1 ms
+> hvigor Finished :entry:default@GenerateMetadata... after 1 ms
+> hvigor Finished :entry:default@PreCheckSyscap... after 1 ms
+> hvigor Finished :entry:default@GeneratePkgContextInfo... after 4 ms
+> hvigor Finished :entry:default@GeneratePkgSdkInfo... after 1 ms
+> hvigor Finished :entry:default@ProcessIntegratedHsp... after 1 ms
+> hvigor Finished :keyline_icons:default@CreateHarBuildProfile... after 1 ms
+> hvigor Finished :keyline_icons:default@ConfigureCmake... after 1 ms
+> hvigor Finished :keyline_icons:default@MergeProfile... after 2 ms
+> hvigor Finished :entry:default@SyscapTransform... after 1 ms
+> hvigor Finished :entry:default@ProcessRouterMap... after 1 ms
+> hvigor Finished :entry:default@ProcessShareConfig... after 1 ms
+> hvigor Finished :entry:default@ProcessStartupConfig... after 1 ms
+> hvigor Finished :entry:default@CreateBuildProfile... after 1 ms
+> hvigor Finished :keyline_icons:default@BuildNativeWithCmake... after 1 ms
+> hvigor Finished :entry:default@MergeProfile... after 17 ms
+> hvigor Finished :entry:default@GenerateLoaderJson... after 3 ms
+> hvigor Finished :keyline_icons:default@BuildNativeWithNinja... after 1 ms
+> hvigor Finished :entry:default@ConfigureCmake... after 1 ms
+> hvigor Finished :entry:default@MakePackInfo... after 1 ms
+> hvigor Finished :entry:default@ProcessProfile... after 44 ms
+> hvigor Finished :keyline_icons:default@ProcessLibs... after 2 ms
+> hvigor Finished :entry:default@BuildNativeWithCmake... after 1 ms
+> hvigor Finished :entry:default@ProcessResource... after 1 ms
+> hvigor Finished :keyline_icons:default@DoNativeStrip... after 2 ms
+> hvigor Finished :entry:default@CompileResource... after 110 ms
+> hvigor Finished :entry:default@BuildNativeWithNinja... after 1 ms
+> hvigor Finished :entry:default@BuildJS... after 2 ms
+> hvigor Finished :entry:default@ProcessLibs... after 2 ms
+> hvigor Finished :entry:default@DoNativeStrip... after 2 ms
+> hvigor Finished :entry:default@CacheNativeLibs... after 5 ms
+> hvigor WARN: WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/HomeFeedListView.ets:237:53
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/HomeFeedListView.ets:238:40
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/HomeFeedListView.ets:239:55
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/SearchTabView.ets:200:51
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/SearchTabView.ets:201:38
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/SearchTabView.ets:202:53
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfileTabView.ets:298:53
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfileTabView.ets:299:40
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfileTabView.ets:300:55
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/CommentRepliesView.ets:158:47
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/CommentRepliesView.ets:159:39
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/CommentRepliesView.ets:160:49
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/DetailPageView.ets:501:38
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfilePageView.ets:94:49
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfilePageView.ets:95:36
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfilePageView.ets:96:51
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/FavoritesPageView.ets:127:49
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/FavoritesPageView.ets:128:36
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/FavoritesPageView.ets:129:51
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/RepostListPageView.ets:101:49
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/RepostListPageView.ets:102:36
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/RepostListPageView.ets:103:51
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/EntitySearchPageView.ets:130:49
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/EntitySearchPageView.ets:131:36
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/EntitySearchPageView.ets:132:51
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/NotificationCenterPageView.ets:247:51
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/NotificationCenterPageView.ets:248:46
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/NotificationCenterPageView.ets:249:53
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/pages/Index.ets:608:42
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/pages/Index.ets:609:45
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN: For details about ArkTS syntax errors, see FAQs
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:32:17
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:33:58
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:88:17
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:89:47
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:90:25
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:92:12
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:31:56
+ The system capacity of this api 'createMd' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:31:56
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:32:18
+ The system capacity of this api 'update' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:32:18
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:33:59
+ The system capacity of this api 'digest' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:33:59
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:50:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:66:19
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:67:36
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:69:36
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:75:40
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:80:26
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:88:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:92:42
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:95:18
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:96:28
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:97:16
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:99:20
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:99:50
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:105:18
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:105:43
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:110:8
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureMediaTransport.ets:32:58
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressService.ets:40:54
+ The system capacity of this api 'createMd' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressService.ets:40:54
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressService.ets:42:10
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressService.ets:43:28
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressPreferencesStorage.ets:11:36
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressPreferencesStorage.ets:12:23
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressPreferencesStorage.ets:16:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressPreferencesStorage.ets:18:16
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/VideoProgressPreferencesStorage.ets:19:22
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:16:66
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:17:67
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:18:69
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:30:71
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:31:70
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:32:74
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:33:70
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:34:75
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:51:71
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:52:74
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:53:65
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:54:69
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/entryability/EntryAbility.ets:31:23
+ This API is unavailable to phone, tablet.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/MaterialController.ets:434:15
+ The 'systemMaterial' API is supported since SDK version 26.0.0. However, the current compatible SDK version is 6.1.0(23).
+ It is recommended to use apiAvailable to safeguard API compatibility.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:100:22
+ The system capacity of this api 'dlpAntiPeep' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:100:34
+ The system capacity of this api 'getDlpAntiPeepInfo' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:100:59
+ The system capacity of this api 'dlpAntiPeep' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:100:71
+ The system capacity of this api 'DlpAntiPeepStatus' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:100:89
+ The system capacity of this api 'HIDE' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:118:13
+ The system capacity of this api 'dlpAntiPeep' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:118:25
+ The system capacity of this api 'requestAntiPeepOptions' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:161:33
+ The system capacity of this api 'dlpAntiPeep' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:161:45
+ The system capacity of this api 'DlpAntiPeepStatus' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/AntiPeep.ets:161:63
+ The system capacity of this api 'HIDE' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/GripSensor.ets:43:7
+ The system capacity of this api 'motion' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/GripSensor.ets:43:14
+ The system capacity of this api 'on' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/GripSensor.ets:59:9
+ The system capacity of this api 'motion' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/GripSensor.ets:59:16
+ The system capacity of this api 'off' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/GripSensor.ets:74:36
+ The system capacity of this api 'motion' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/GripSensor.ets:74:43
+ The system capacity of this api 'HoldingHandStatus' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/GripSensor.ets:74:61
+ The system capacity of this api 'LEFT_HAND_HELD' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:22:36
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:31:35
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:51:11
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:52:17
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:57:20
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:60:16
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:105:47
+ The system capacity of this api 'createRandom' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:105:47
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:105:62
+ The system capacity of this api 'generateRandomSync' is not supported on all devices
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:105:62
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:110:56
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:111:54
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:130:56
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/SecureAccountVault.ets:131:54
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:30:47
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:55:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:59:30
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:71:49
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:99:51
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:111:27
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:132:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:137:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:140:41
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:148:14
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/WriteVerificationPresenter.ets:62:51
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/service/MediaActionService.ets:308:22
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/components/SocialRichText.ets:28:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/SettingsImageCacheSection.ets:27:43
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/SettingsImageCacheSection.ets:46:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ImagePreviewItem.ets:121:75
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ImagePreviewItem.ets:122:79
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ImagePreviewItem.ets:123:76
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ImagePreviewItem.ets:124:77
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/components/AppSegmentButton.ets:28:25
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/components/AppSegmentButton.ets:33:25
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/components/AppSegmentButton.ets:38:25
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/common/components/AppSegmentButton.ets:43:48
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ComposePageView.ets:197:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ComposePageView.ets:198:44
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ComposePageView.ets:245:75
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/pages/Index.ets:151:50
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/SearchTabView.ets:200:11
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/SearchTabView.ets:201:11
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/SearchTabView.ets:202:11
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfileTabView.ets:298:13
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfileTabView.ets:299:13
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfileTabView.ets:300:13
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/DetailPageView.ets:54:12
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/DetailPageView.ets:54:40
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/DetailPageView.ets:61:12
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/DetailPageView.ets:501:9
+ '@BuilderParam' attribute 'content' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfilePageView.ets:94:9
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfilePageView.ets:95:9
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ProfilePageView.ets:96:9
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/FavoritesPageView.ets:28:12
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/FavoritesPageView.ets:28:31
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/FavoritesPageView.ets:127:9
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/FavoritesPageView.ets:128:9
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/FavoritesPageView.ets:129:9
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/RepostListPageView.ets:101:9
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/RepostListPageView.ets:102:9
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/RepostListPageView.ets:103:9
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ComposePageView.ets:117:12
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/ComposePageView.ets:121:12
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/NotificationCenterPageView.ets:247:11
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/NotificationCenterPageView.ets:248:11
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/NotificationCenterPageView.ets:249:11
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/EntitySearchPageView.ets:22:12
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/EntitySearchPageView.ets:130:9
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/EntitySearchPageView.ets:131:9
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/EntitySearchPageView.ets:132:9
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/DirectMessageThreadPageView.ets:68:12
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/DirectMessageThreadPageView.ets:73:12
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/DirectMessageThreadPageView.ets:73:31
+ The '@Monitor' decorator needs to monitor the state variables that exist.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/HomeFeedListView.ets:237:13
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/HomeFeedListView.ets:238:13
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/HomeFeedListView.ets:239:13
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/CommentRepliesView.ets:158:11
+ '@BuilderParam' attribute 'leadingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/CommentRepliesView.ets:159:11
+ '@BuilderParam' attribute 'itemContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /private/tmp/weibo-icons-index-check/weibo/entry/src/main/ets/views/CommentRepliesView.ets:160:11
+ '@BuilderParam' attribute 'trailingContent' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+
+> hvigor Finished :entry:default@CompileArkTS... after 19 s 218 ms
+> hvigor Finished :entry:default@GeneratePkgModuleJson... after 1 ms
+> hvigor Finished :entry:default@ProcessCompiledResources... after 1 ms
+> hvigor Finished :entry:default@PackageHap... after 321 ms
+> hvigor Finished :entry:default@PackingCheck... after 2 ms
+> hvigor WARN: No signingConfig found for product default
+> hvigor Finished :entry:default@SignHap... after 1 ms
+> hvigor Finished :entry:default@CollectDebugSymbol... after 1 ms
+> hvigor Finished :entry:assembleHap... after 1 ms
+> hvigor BUILD SUCCESSFUL in 21 s 113 ms
+
+43 tasks in total: 43 executed, 0 up-to-date

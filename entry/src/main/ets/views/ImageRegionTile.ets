@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { image } from '@kit.ImageKit';
 import { DecodedImageLease, decodeImage } from '../service/ImageResources';
@@ -49,8 +51,8 @@ export struct ImageRegionTile {
         Column({ space: $r('app.float.space_8') }) {
           Text($r('app.string.media_load_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('sys.color.white'))
-          Button($r('app.string.image_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .constraintSize({ minHeight: $r('app.float.control_min_height') }).onClick((): void => { this.load(true); })
+          AppIconButton({ icon: AppIconName.RETRY_IMAGE, label: $r('app.string.image_retry_accessibility'), tint: $r('sys.color.white'),
+            onTap: (): void => { this.load(true); } })
         }
       }
     }.width('100%').height('100%')

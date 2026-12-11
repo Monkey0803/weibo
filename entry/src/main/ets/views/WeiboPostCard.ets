@@ -155,19 +155,19 @@ export struct WeiboPostCard {
   private postMenuSpec(): MenuSpec {
     const items: MenuItemSpec[] = [];
     if (!this.expanded) {
-      items.push(new MenuItemSpec('detail', $r('app.string.action_view_detail'), () => this.openPost()));
+      items.push(new MenuItemSpec('detail', $r('app.string.action_view_detail'), () => this.openPost()).withIcon(AppIconName.VIEW_POST));
     }
-    items.push(new MenuItemSpec('author', $r('app.string.action_view_author'), () => this.openUser()));
-    items.push(new MenuItemSpec('copy-text', $r('app.string.action_copy_text'), () => this.copyPostText()));
-    items.push(new MenuItemSpec('copy-link', $r('app.string.action_copy_link'), () => this.copyPostLink())
+    items.push(new MenuItemSpec('author', $r('app.string.action_view_author'), () => this.openUser()).withIcon(AppIconName.VIEW_AUTHOR));
+    items.push(new MenuItemSpec('copy-text', $r('app.string.action_copy_text'), () => this.copyPostText()).withIcon(AppIconName.COPY_TEXT));
+    items.push(new MenuItemSpec('copy-link', $r('app.string.action_copy_link'), () => this.copyPostLink()).withIcon(AppIconName.COPY_LINK)
       .withEnabled(contentActionService.postUrl(this.post).length > 0));
-    items.push(new MenuItemSpec('share', $r('app.string.action_share'), () => this.sharePost()));
+    items.push(new MenuItemSpec('share', $r('app.string.action_share'), () => this.sharePost()).withIcon(AppIconName.SHARE));
     if (authViewModel.loggedIn) {
       items.push(new MenuItemSpec('favorite', postInteractionViewModel.favorited(this.post) ?
-        $r('app.string.action_unfavorite') : $r('app.string.action_favorite'), () => this.toggleFavorite()));
+        $r('app.string.action_unfavorite') : $r('app.string.action_favorite'), () => this.toggleFavorite()).withIcon(AppIconName.FAVORITE));
     }
     if (authViewModel.userId.length > 0 && authViewModel.userId === this.post.user.id) {
-      items.push(new MenuItemSpec('delete', $r('app.string.action_delete_post'), () => this.confirmDelete()));
+      items.push(new MenuItemSpec('delete', $r('app.string.action_delete_post'), () => this.confirmDelete()).withIcon(AppIconName.DELETE));
     }
     return MenuSpec.fromItems(items);
   }
@@ -622,7 +622,7 @@ export struct WeiboPostCard {
       })
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        this.metricItem(AppIconName.MESSAGE,
+        this.metricItem(AppIconName.COMMENT,
           $r('app.string.post_comments_compact', SocialCountFormatter.format(
             postInteractionViewModel.commentsCount(this.post), appSettings.languageMode)), false)
       }

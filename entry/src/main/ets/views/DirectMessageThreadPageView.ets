@@ -1,3 +1,5 @@
+import { AppActionLabel } from '../common/components/AppActionLabel';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { RouterConstants } from '../common/constants/RouterConstants';
@@ -284,12 +286,17 @@ export struct DirectMessageThreadPageView {
     ResponsiveContent() {
       Column() {
         Row({ space: $r('app.float.space_8') }) {
-          Button($r('app.string.dm_refresh_latest')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .buttonStyle(ButtonStyleMode.TEXTUAL).constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .enabled(!this.viewModel.refreshingLatest && !this.viewModel.sending)
-            .onClick(() => this.refreshLatest(true))
+          AppIconButton({ icon: AppIconName.REFRESH_MESSAGES, label: $r('app.string.dm_refresh_latest'),
+            disabled: this.viewModel.sending, loading: this.viewModel.refreshingLatest,
+            controlId: 'dm_refresh_latest', onTap: (): void => { this.refreshLatest(true); } })
           if (this.newMessages > 0) {
-            Button($r('app.string.dm_new_messages', this.newMessages)).fontSize($r('app.float.type_body_size'))
+            Button() {
+              AppActionLabel({ icon: AppIconName.NEW_MESSAGES, label: $r('app.string.dm_new_messages', this.newMessages),
+                tint: Color.White, stretch: true })
+            }
+              .accessibilityText($r('app.string.dm_new_messages', this.newMessages))
+              .layoutWeight(1)
+              .id('dm_new_messages')
               .constraintSize({ minHeight: $r('app.float.control_min_height') })
               .onClick((): void => { this.newMessages = 0; this.scrollToBottom(true); })
           }

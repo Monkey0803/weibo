@@ -41,8 +41,8 @@ export struct CommentItemView {
 
   private menuSpec(): MenuSpec {
     return MenuSpec.fromItems([
-      new MenuItemSpec('author', $r('app.string.action_view_author'), (): void => this.openUser(this.comment.user)),
-      new MenuItemSpec('copy', $r('app.string.action_copy_text'), (): void => { this.copyText(); })
+      new MenuItemSpec('author', $r('app.string.action_view_author'), (): void => this.openUser(this.comment.user)).withIcon(AppIconName.VIEW_AUTHOR),
+      new MenuItemSpec('copy', $r('app.string.action_copy_text'), (): void => { this.copyText(); }).withIcon(AppIconName.COPY_TEXT)
     ]);
   }
 

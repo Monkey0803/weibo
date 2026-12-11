@@ -1,0 +1,8 @@
+CAPTURED mine-320-1-light-zh-profile-final
+profile-final-320-1-light-zh-actions [ { text: '管理账户', bounds: '[304,1067][560,1142]' } ]
+CAPTURED mine-440-1-light-zh-profile-final
+profile-final-440-1-light-zh-actions [ { text: '管理账户', bounds: '[219,813][406,868]' } ]
+CAPTURED mine-320-1.75-light-en-profile-final
+profile-final-320-1.75-light-en-actions [ { text: 'Manage accounts', bounds: '[304,1381][763,1643]' } ]
+CAPTURED mine-440-1.75-dark-en-profile-final
+profile-final-440-1.75-dark-en-actions [ { text: 'Manage accounts', bounds: '[219,1536][876,1631]' } ]

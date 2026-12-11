@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppActionLabel } from '../common/components/AppActionLabel';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { AccountSummary } from '../model/AccountModels';
@@ -66,7 +68,7 @@ export struct AccountsPageView {
 
   @Builder
   private accountRow(account: AccountSummary) {
-    Row({ space: $r('app.float.space_12') }) {
+    Column({ space: $r('app.float.space_12') }) {
       Column({ space: $r('app.float.space_4') }) {
         Text($r('app.string.account_user_id', account.userId))
           .attributeModifier(new AppTextStyle(AppTextRole.BODY))
@@ -75,25 +77,42 @@ export struct AccountsPageView {
           .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor(account.active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary'))
       }
-      .layoutWeight(1)
+      .width('100%')
       .alignItems(HorizontalAlign.Start)
-      if (!account.active) {
-        Button($r('app.string.action_switch_account')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+      Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.End, alignItems: ItemAlign.Center }) {
+        if (!account.active) {
+          Button() {
+            AppActionLabel({ icon: AppIconName.ACCOUNT_SWITCH, label: $r('app.string.action_switch_account') })
+          }
+          .accessibilityText($r('app.string.action_switch_account'))
+          .fontSize($r('app.float.type_body_size'))
+          .labelStyle({ maxLines: 2 })
+          .type(ButtonType.Normal)
+          .borderRadius($r('app.float.radius_control'))
           .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+          .buttonStyle(ButtonStyleMode.TEXTUAL)
           .enabled(this.busyUserId.length === 0)
           .onClick(() => this.switchAccount(account))
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
-      }
-      Button($r('app.string.action_remove_account')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-        .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+          .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
+        }
+        Button() {
+          AppActionLabel({ icon: AppIconName.ACCOUNT_REMOVE, label: $r('app.string.action_remove_account'),
+            tint: $r('app.color.hm_error') })
+        }
+        .accessibilityText($r('app.string.action_remove_account'))
+        .fontSize($r('app.float.type_body_size'))
+        .labelStyle({ maxLines: 2 })
+        .type(ButtonType.Normal)
+        .borderRadius($r('app.float.radius_control'))
         .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+        .buttonStyle(ButtonStyleMode.TEXTUAL)
         .fontColor($r('app.color.hm_error'))
         .enabled(this.busyUserId.length === 0)
         .onClick(() => this.removeAccount(account))
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
+      }.width('100%')
     }
     .width('100%')
     .attributeModifier(new AppCardStyle(AppCardRole.LIST))
@@ -123,7 +142,10 @@ export struct AccountsPageView {
           .layoutWeight(1)
           .width('100%')
         }
-        Button($r('app.string.action_add_account')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+        Button() {
+            AppActionLabel({ icon: AppIconName.ACCOUNT_ADD, label: $r('app.string.action_add_account'), tint: Color.White })
+          }
+          .accessibilityText($r('app.string.action_add_account')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
           .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
           .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
             top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })

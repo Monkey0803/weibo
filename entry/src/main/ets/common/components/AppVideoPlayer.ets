@@ -764,13 +764,13 @@ export struct AppVideoPlayer {
   private videoMenuSpec(): MenuSpec {
     const available: boolean = this.videoUrl.length > 0 && !this.mediaActions.busy();
     return MenuSpec.fromItems([
-      new MenuItemSpec('save-video', $r('app.string.action_save_video'), () => this.saveVideo())
+      new MenuItemSpec('save-video', $r('app.string.action_save_video'), () => this.saveVideo()).withIcon(AppIconName.DOWNLOAD)
         .withEnabled(available),
-      new MenuItemSpec('share-video', $r('app.string.action_share_video'), () => this.shareVideo())
+      new MenuItemSpec('share-video', $r('app.string.action_share_video'), () => this.shareVideo()).withIcon(AppIconName.SHARE)
         .withEnabled(available),
-      new MenuItemSpec('copy-video-link', $r('app.string.action_copy_link'), () => this.copyVideoLink())
+      new MenuItemSpec('copy-video-link', $r('app.string.action_copy_link'), () => this.copyVideoLink()).withIcon(AppIconName.COPY_LINK)
         .withEnabled(available),
-      new MenuItemSpec('open-video-link', $r('app.string.action_open_browser'), () => this.openVideoLink())
+      new MenuItemSpec('open-video-link', $r('app.string.action_open_browser'), () => this.openVideoLink()).withIcon(AppIconName.OPEN_BROWSER)
         .withEnabled(available)
     ]);
   }

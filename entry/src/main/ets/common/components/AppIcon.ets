@@ -1,3 +1,29 @@
+import { ArrowDownIcon } from '@yostar/keyline-icons/src/main/ets/icons/arrow-down';
+import { BinIcon } from '@yostar/keyline-icons/src/main/ets/icons/bin';
+import { FileTextIcon } from '@yostar/keyline-icons/src/main/ets/icons/file-text';
+import { SquareArrowUpRightIcon } from '@yostar/keyline-icons/src/main/ets/icons/square-arrow-up-right';
+import { ShareIcon } from '@yostar/keyline-icons/src/main/ets/icons/share';
+import { LinkIcon } from '@yostar/keyline-icons/src/main/ets/icons/link';
+import { CopyIcon } from '@yostar/keyline-icons/src/main/ets/icons/copy';
+import { UserXIcon } from '@yostar/keyline-icons/src/main/ets/icons/user-x';
+import { ArrowLeftRightIcon } from '@yostar/keyline-icons/src/main/ets/icons/arrow-left-right';
+import { UserPlusIcon } from '@yostar/keyline-icons/src/main/ets/icons/user-plus';
+import { UserCogIcon } from '@yostar/keyline-icons/src/main/ets/icons/user-cog';
+import { BookmarkIcon } from '@yostar/keyline-icons/src/main/ets/icons/bookmark';
+import { MessagesIcon } from '@yostar/keyline-icons/src/main/ets/icons/messages';
+import { AppWindowIcon } from '@yostar/keyline-icons/src/main/ets/icons/app-window';
+import { SparklesIcon } from '@yostar/keyline-icons/src/main/ets/icons/sparkles';
+import { ImageOffIcon } from '@yostar/keyline-icons/src/main/ets/icons/image-off';
+import { ImagePlusIcon } from '@yostar/keyline-icons/src/main/ets/icons/image-plus';
+import { HardDriveIcon } from '@yostar/keyline-icons/src/main/ets/icons/hard-drive';
+import { ImagesIcon } from '@yostar/keyline-icons/src/main/ets/icons/images';
+import { PaintbrushIcon } from '@yostar/keyline-icons/src/main/ets/icons/paintbrush';
+import { GaugeIcon } from '@yostar/keyline-icons/src/main/ets/icons/gauge';
+import { PanelBottomCloseIcon } from '@yostar/keyline-icons/src/main/ets/icons/panel-bottom-close';
+import { PanelTopCloseIcon } from '@yostar/keyline-icons/src/main/ets/icons/panel-top-close';
+import { SlidersVerticalIcon } from '@yostar/keyline-icons/src/main/ets/icons/sliders-vertical';
+import { LayersIcon } from '@yostar/keyline-icons/src/main/ets/icons/layers';
+import { PaletteIcon } from '@yostar/keyline-icons/src/main/ets/icons/palette';
 import { AppIconName } from '../constants/AppIconName';
 import { HouseIcon } from '@yostar/keyline-icons/src/main/ets/icons/house';
 import { SearchIcon } from '@yostar/keyline-icons/src/main/ets/icons/search';
@@ -67,19 +93,19 @@ export struct AppIcon {
         HouseIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.SEARCH) {
         SearchIcon({ iconSize: this.iconVp(), iconColor: this.tint })
-      } else if (this.icon === AppIconName.PERSON) {
+      } else if (this.icon === AppIconName.PERSON || this.icon === AppIconName.VIEW_AUTHOR) {
         UserIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.SETTINGS) {
         SlidersHorizontalIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.HEART) {
         HeartIcon({ iconSize: this.iconVp(), iconColor: this.tint })
-      } else if (this.icon === AppIconName.MESSAGE) {
+      } else if (this.icon === AppIconName.MESSAGE || this.icon === AppIconName.COMMENT) {
         MessageIcon({ iconSize: this.iconVp(), iconColor: this.tint })
-      } else if (this.icon === AppIconName.REFRESH) {
+      } else if (this.icon === AppIconName.REFRESH || this.icon === AppIconName.REFRESH_MESSAGES || this.icon === AppIconName.RETRY_IMAGE) {
         RefreshCwIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.REPOST) {
         RepeatIcon({ iconSize: this.iconVp(), iconColor: this.tint })
-      } else if (this.icon === AppIconName.SUN) {
+      } else if (this.icon === AppIconName.SUN || this.icon === AppIconName.APPEARANCE || this.icon === AppIconName.CARD_GLOW) {
         SunIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.MOON) {
         MoonIcon({ iconSize: this.iconVp(), iconColor: this.tint })
@@ -101,7 +127,7 @@ export struct AppIcon {
         PauseIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.MORE) {
         MoreHorizontalIcon({ iconSize: this.iconVp(), iconColor: this.tint })
-      } else if (this.icon === AppIconName.CLOSE) {
+      } else if (this.icon === AppIconName.CLOSE || this.icon === AppIconName.REMOVE_HISTORY) {
         XIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.CLOSE_CIRCLE) {
         CircleXIcon({ iconSize: this.iconVp(), iconColor: this.tint })
@@ -137,6 +163,58 @@ export struct AppIcon {
         SquarePenIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.CHECK) {
         CheckIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.THEME_COLOR) {
+        PaletteIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.MATERIAL_TYPE) {
+        LayersIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.MATERIAL_LEVEL) {
+        SlidersVerticalIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.TITLE_BAR_AUTO_HIDE) {
+        PanelTopCloseIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.TAB_BAR_AUTO_HIDE) {
+        PanelBottomCloseIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.CARD_GLOW_INTENSITY || this.icon === AppIconName.VIDEO_SPEED) {
+        GaugeIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.CARD_GLOW_PALETTE) {
+        PaintbrushIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.IMAGE_QUALITY) {
+        ImagesIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.CACHE_CAPACITY) {
+        HardDriveIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.BACKGROUND_ADD || this.icon === AppIconName.ATTACH_IMAGE) {
+        ImagePlusIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.BACKGROUND_REMOVE) {
+        ImageOffIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.IMMERSIVE_EFFECT) {
+        SparklesIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.DIALOG_PREVIEW) {
+        AppWindowIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.DIRECT_MESSAGES) {
+        MessagesIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.FAVORITE) {
+        BookmarkIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.ACCOUNT_MANAGE) {
+        UserCogIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.ACCOUNT_ADD) {
+        UserPlusIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.ACCOUNT_SWITCH) {
+        ArrowLeftRightIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.ACCOUNT_REMOVE) {
+        UserXIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.COPY_TEXT) {
+        CopyIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.COPY_LINK) {
+        LinkIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.SHARE) {
+        ShareIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.OPEN_BROWSER) {
+        SquareArrowUpRightIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.VIEW_POST) {
+        FileTextIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.DELETE || this.icon === AppIconName.CLEAR_HISTORY) {
+        BinIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.NEW_MESSAGES) {
+        ArrowDownIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       }
     }
     .width(this.iconSize)

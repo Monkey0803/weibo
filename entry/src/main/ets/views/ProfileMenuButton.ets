@@ -45,11 +45,11 @@ export struct ProfileMenuButton {
   private profileMenuSpec(): MenuSpec {
     const hasId: boolean = this.user.id.length > 0;
     return MenuSpec.fromItems([
-      new MenuItemSpec('copy-link', $r('app.string.action_copy_link'), () => this.copyProfileLink())
+      new MenuItemSpec('copy-link', $r('app.string.action_copy_link'), () => this.copyProfileLink()).withIcon(AppIconName.COPY_LINK)
         .withEnabled(hasId),
-      new MenuItemSpec('share', $r('app.string.action_share'), () => this.shareProfile())
+      new MenuItemSpec('share', $r('app.string.action_share'), () => this.shareProfile()).withIcon(AppIconName.SHARE)
         .withEnabled(hasId),
-      new MenuItemSpec('open', $r('app.string.action_open_browser'), () => this.openProfileLink())
+      new MenuItemSpec('open', $r('app.string.action_open_browser'), () => this.openProfileLink()).withIcon(AppIconName.OPEN_BROWSER)
         .withEnabled(hasId)
     ]);
   }

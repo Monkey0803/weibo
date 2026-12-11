@@ -1,3 +1,4 @@
+import { AppActionLabel } from '../common/components/AppActionLabel';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { SocialRichText } from '../common/components/SocialRichText';
@@ -169,7 +170,10 @@ export struct ProfileTabView {
               top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).onClick(() => this.login())
           .constraintSize({ minHeight: $r('app.float.control_min_height') })
           if (authViewModel.accounts.length > 0) {
-            Button($r('app.string.action_manage_accounts')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            Button() {
+            AppActionLabel({ icon: AppIconName.ACCOUNT_MANAGE, label: $r('app.string.action_manage_accounts') })
+          }
+          .accessibilityText($r('app.string.action_manage_accounts')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
               .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
               .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
                 top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
@@ -191,28 +195,37 @@ export struct ProfileTabView {
       .onAreaChange((_oldArea: Area, newArea: Area) => this.mainHeightVp = Number(newArea.height))
       ListItem() {
         Flex({ wrap: FlexWrap.Wrap }) {
-          Button($r('app.string.favorites_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          Button() {
+            AppActionLabel({ icon: AppIconName.FAVORITE, label: $r('app.string.favorites_title') })
+          }
+          .accessibilityText($r('app.string.favorites_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
             .buttonStyle(ButtonStyleMode.TEXTUAL).constraintSize({ minHeight: $r('app.float.control_min_height') })
             .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_FAVORITES, '')))
-          Button($r('app.string.direct_message_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          Button() {
+            AppActionLabel({ icon: AppIconName.DIRECT_MESSAGES, label: $r('app.string.direct_message_title') })
+          }
+          .accessibilityText($r('app.string.direct_message_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
             .buttonStyle(ButtonStyleMode.TEXTUAL).constraintSize({ minHeight: $r('app.float.control_min_height') })
             .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DIRECT_MESSAGES, '')))
         }.width('100%')
       }
       ListItem() {
-        Row({ space: $r('app.float.space_12') }) {
-          Button($r('app.string.action_manage_accounts')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+        Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
+          Button() {
+            AppActionLabel({ icon: AppIconName.ACCOUNT_MANAGE, label: $r('app.string.action_manage_accounts') })
+          }
+          .accessibilityText($r('app.string.action_manage_accounts')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
             .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
             .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
               top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .layoutWeight(1).onClick(() => this.openAccounts())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            .onClick(() => this.openAccounts())
+          .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
           Button($r('app.string.action_logout')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
             .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
             .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
               top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .fontColor($r('app.color.hm_error')).layoutWeight(1).onClick(() => this.confirmLogout())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            .fontColor($r('app.color.hm_error')).onClick(() => this.confirmLogout())
+          .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
         }
         .width('100%')
         .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })

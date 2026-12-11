@@ -80,13 +80,13 @@ export struct ImagePreviewTitle {
   private imageMenuSpec(): MenuSpec {
     const available: boolean = this.currentUrl().length > 0 && !this.mediaActions.busy();
     return MenuSpec.fromItems([
-      new MenuItemSpec('save-image', $r('app.string.action_save_image'), () => this.saveImage())
+      new MenuItemSpec('save-image', $r('app.string.action_save_image'), () => this.saveImage()).withIcon(AppIconName.DOWNLOAD)
         .withEnabled(available),
-      new MenuItemSpec('share-image', $r('app.string.action_share_image'), () => this.shareImage())
+      new MenuItemSpec('share-image', $r('app.string.action_share_image'), () => this.shareImage()).withIcon(AppIconName.SHARE)
         .withEnabled(available),
-      new MenuItemSpec('copy-image-link', $r('app.string.action_copy_link'), () => this.copyImageLink())
+      new MenuItemSpec('copy-image-link', $r('app.string.action_copy_link'), () => this.copyImageLink()).withIcon(AppIconName.COPY_LINK)
         .withEnabled(available),
-      new MenuItemSpec('open-image-link', $r('app.string.action_open_browser'), () => this.openImageLink())
+      new MenuItemSpec('open-image-link', $r('app.string.action_open_browser'), () => this.openImageLink()).withIcon(AppIconName.OPEN_BROWSER)
         .withEnabled(available)
     ]);
   }

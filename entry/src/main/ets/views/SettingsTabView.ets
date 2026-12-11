@@ -86,7 +86,7 @@ export struct SettingsTabView {
               })
               Divider().color($r('app.color.hm_divider'))
               SettingsOptionRow({
-                icon: AppIconName.PLAY,
+                icon: AppIconName.VIDEO_SPEED,
                 title: $r('app.string.row_video_playback_rate'),
                 choice: VIDEO_PLAYBACK_RATE_OPTIONS,
                 currentId: appSettings.videoPlaybackRate,
@@ -102,7 +102,7 @@ export struct SettingsTabView {
 
             this.SectionTitle($r('app.string.section_more_settings'))
             Column() {
-              this.LinkRow(AppIconName.SUN, $r('app.string.settings_appearance_title'),
+              this.LinkRow(AppIconName.APPEARANCE, $r('app.string.settings_appearance_title'),
                 RouterConstants.PAGE_SETTINGS_APPEARANCE)
               Divider().color($r('app.color.hm_divider'))
               this.LinkRow(AppIconName.EYE_OFF, $r('app.string.settings_privacy_title'),

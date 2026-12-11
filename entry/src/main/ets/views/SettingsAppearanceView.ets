@@ -149,7 +149,7 @@ export struct SettingsAppearanceView {
   @Builder
   BackgroundRow() {
     Row({ space: $r('app.float.icon_text_gap') }) {
-      this.Leading(AppIconName.IMAGE, $r('app.string.row_background_image'))
+      this.Leading(AppIconName.BACKGROUND_ADD, $r('app.string.row_background_image'))
 
       Text(appSettings.backgroundImagePath.length > 0 ? $r('app.string.background_configured') :
         $r('app.string.background_not_set'))
@@ -169,7 +169,7 @@ export struct SettingsAppearanceView {
   @Builder
   ClearBackgroundRow() {
     Row({ space: $r('app.float.icon_text_gap') }) {
-      this.Leading(AppIconName.IMAGE, $r('app.string.row_remove_background'), false)
+      this.Leading(AppIconName.BACKGROUND_REMOVE, $r('app.string.row_remove_background'), false)
 
     }
     .width('100%')
@@ -183,7 +183,7 @@ export struct SettingsAppearanceView {
   AdvancedContent() {
     Column() {
       SettingsOptionRow({
-        icon: AppIconName.RINGS,
+        icon: AppIconName.MATERIAL_TYPE,
         title: $r('app.string.row_material_type'),
         choice: MATERIAL_TYPE_OPTIONS,
         currentId: appSettings.materialType,
@@ -191,7 +191,7 @@ export struct SettingsAppearanceView {
       })
       Divider().color($r('app.color.hm_divider'))
       SettingsOptionRow({
-        icon: AppIconName.SETTINGS,
+        icon: AppIconName.MATERIAL_LEVEL,
         title: $r('app.string.row_material_level'),
         choice: MATERIAL_LEVEL_OPTIONS,
         currentId: appSettings.materialLevel,
@@ -199,7 +199,7 @@ export struct SettingsAppearanceView {
       })
       Divider().color($r('app.color.hm_divider'))
       Row() {
-        this.Leading(AppIconName.SUN, $r('app.string.row_dialog_preview'))
+        this.Leading(AppIconName.DIALOG_PREVIEW, $r('app.string.row_dialog_preview'))
 
         AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
       }
@@ -232,7 +232,7 @@ export struct SettingsAppearanceView {
             this.SectionTitle($r('app.string.section_personalization'))
             Column() {
               SettingsOptionRow({
-                icon: AppIconName.RINGS,
+                icon: AppIconName.THEME_COLOR,
                 title: $r('app.string.row_theme_color'),
                 choice: THEME_COLOR_OPTIONS,
                 currentId: appSettings.themeColor,
@@ -251,10 +251,10 @@ export struct SettingsAppearanceView {
 
             this.SectionTitle($r('app.string.section_interface'))
             Column() {
-              this.SwitchRow(AppIconName.SETTINGS, $r('app.string.row_title_bar_auto_hide'),
+              this.SwitchRow(AppIconName.TITLE_BAR_AUTO_HIDE, $r('app.string.row_title_bar_auto_hide'),
                 appSettings.titleBarAutoHide, (value: boolean) => settingsViewModel.setTitleBarAutoHide(value))
               Divider().color($r('app.color.hm_divider'))
-              this.SwitchRow(AppIconName.SETTINGS, $r('app.string.row_tab_bar_auto_hide'),
+              this.SwitchRow(AppIconName.TAB_BAR_AUTO_HIDE, $r('app.string.row_tab_bar_auto_hide'),
                 appSettings.tabBarAutoHide, (value: boolean) => settingsViewModel.setTabBarAutoHide(value))
             }
             .width('100%')
@@ -263,7 +263,7 @@ export struct SettingsAppearanceView {
 
             this.SectionTitle($r('app.string.section_light_effects'))
             Column() {
-              this.SwitchRow(AppIconName.SUN, $r('app.string.row_immersive'),
+              this.SwitchRow(AppIconName.IMMERSIVE_EFFECT, $r('app.string.row_immersive'),
                 appSettings.immersiveOn, (value: boolean) => settingsViewModel.setImmersiveOn(value))
               Divider().color($r('app.color.hm_divider'))
               this.SwitchRow(AppIconName.BOLT, $r('app.string.row_light_effect'),
@@ -281,12 +281,12 @@ export struct SettingsAppearanceView {
 
             this.SectionTitle($r('app.string.section_card_effects'))
             Column() {
-              this.SwitchRow(AppIconName.SUN, $r('app.string.row_card_glow'),
+              this.SwitchRow(AppIconName.CARD_GLOW, $r('app.string.row_card_glow'),
                 appSettings.cardGlowEnabled, (value: boolean) => settingsViewModel.setCardGlowEnabled(value))
               if (appSettings.cardGlowEnabled) {
                 Divider().color($r('app.color.hm_divider'))
                 SettingsOptionRow({
-                  icon: AppIconName.SETTINGS,
+                  icon: AppIconName.CARD_GLOW_INTENSITY,
                   title: $r('app.string.row_card_glow_intensity'),
                   choice: CARD_GLOW_INTENSITY_OPTIONS,
                   currentId: appSettings.cardGlowIntensity,
@@ -294,7 +294,7 @@ export struct SettingsAppearanceView {
                 })
                 Divider().color($r('app.color.hm_divider'))
                 SettingsOptionRow({
-                  icon: AppIconName.RINGS,
+                  icon: AppIconName.CARD_GLOW_PALETTE,
                   title: $r('app.string.row_card_glow_palette'),
                   choice: CARD_GLOW_PALETTE_OPTIONS,
                   currentId: appSettings.cardGlowPalette,

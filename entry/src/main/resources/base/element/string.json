@@ -1,5 +1,8 @@
 {
   "string": [
+    {"name": "search_history_clear_accessibility", "value": "Clear search history"},
+    {"name": "search_history_remove_accessibility", "value": "Remove search history: %s"},
+    {"name": "image_retry_accessibility", "value": "Retry loading image"},
     {"name": "notification_tab_comments_count", "value": "Comments %s"},
     {"name": "notification_tab_likes_count", "value": "Likes %s"},
     {"name": "notification_tab_mentions_count", "value": "Mentions %s"},

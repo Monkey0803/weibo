@@ -101,7 +101,7 @@ export struct NotificationCenterPageView {
       .margin({ bottom: $r('app.float.space_12') })
     ListItem() {
       Row({ space: $r('app.float.space_12') }) {
-        AppIcon({ icon: AppIconName.MESSAGE, iconSize: $r('app.float.icon_primary_size'), tint: $r('app.color.hm_brand') })
+        AppIcon({ icon: AppIconName.DIRECT_MESSAGES, iconSize: $r('app.float.icon_primary_size'), tint: $r('app.color.hm_brand') })
         Column({ space: $r('app.float.label_gap') }) {
           Text($r('app.string.direct_message_title')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.hm_text_primary'))

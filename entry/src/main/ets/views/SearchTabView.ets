@@ -1,3 +1,4 @@
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { searchHistory } from '../service/SearchHistoryStore';
 import { RouterConstants } from '../common/constants/RouterConstants';
@@ -53,18 +54,17 @@ export struct SearchTabView {
           if (searchHistory.items.length > 0) {
             Row() {
               Text($r('app.string.search_history_title')).attributeModifier(new AppTextStyle(AppTextRole.SECTION)).layoutWeight(1)
-              Button($r('app.string.search_history_clear')).fontSize($r('app.float.type_body_size'))
-                .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-                .onClick(() => searchHistory.clear())
+              AppIconButton({ icon: AppIconName.CLEAR_HISTORY, label: $r('app.string.search_history_clear_accessibility'),
+                controlId: 'search_history_clear', onTap: (): void => searchHistory.clear() })
             }.width('100%')
             ForEach(searchHistory.items, (keyword: string) => {
               Row() {
                 Button(keyword).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
                   .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
                   .layoutWeight(1).onClick((): void => { searchViewModel.query = keyword; searchViewModel.search(keyword); })
-                Button($r('app.string.search_history_remove')).fontSize($r('app.float.type_body_size'))
-                  .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-                  .onClick(() => searchHistory.remove(keyword))
+                AppIconButton({ icon: AppIconName.REMOVE_HISTORY,
+                  label: $r('app.string.search_history_remove_accessibility', keyword),
+                  onTap: (): void => searchHistory.remove(keyword) })
               }.width('100%')
             }, (keyword: string): string => keyword)
           }

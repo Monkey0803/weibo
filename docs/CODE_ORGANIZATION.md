@@ -20,7 +20,7 @@
 | `common/styles/`、`common/modifiers/` | 文字和视觉角色、组件属性修饰 | `AppVisualStyles.ets`、`SystemMaterialModifiers.ets` |
 | `common/constants/` | 用途明确的逻辑常量 | `RouterConstants.ets`、`VideoProgressConstants.ets` |
 
-`ResponsiveContent` 仍位于 `views/`；图标公共实现已移至 `common/components/AppIcon`，原 `views/AppIcon` 保留兼容转导出。功能图标语义标识位于 `common/constants/AppIconName`，不依赖展示组件。Keyline 实现由共享外部模块 `../HAR/keyline-icons` 提供，微澜不维护模块副本。目录表不要求立即搬迁其他历史组件。
+`ResponsiveContent` 仍位于 `views/`；图标公共实现已移至 `common/components/AppIcon`，原 `views/AppIcon` 保留兼容转导出。功能图标语义标识位于 `common/constants/AppIconName`，不依赖展示组件。Keyline 实现由共享外部模块 `../HAR/keyline-icons` 提供，微澜不维护模块副本。目录表不要求立即搬迁其他历史组件。 `AppIconButton` 统一纯图标操作的点击、禁用及无障碍行为，`GlassIconButton` 为其兼容样式入口；`AppActionLabel` 仅提供原生图文按钮展示，不接管业务事件。
 
 依赖方向及展示层读取已有共享服务状态的边界以 [架构规则](../AGENTS.md#架构状态与导航)为准。上表不是“相邻层必须逐层转发”的要求，也不要求为纯展示事件增加空壳 ViewModel。
 

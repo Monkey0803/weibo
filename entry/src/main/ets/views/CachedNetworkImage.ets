@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { ImageDisplayViewModel } from '../viewmodel/ImageDisplayViewModel';
 import { AppTextRole, AppTextStyle } from '../common/styles/AppVisualStyles';
 
@@ -47,9 +49,8 @@ export struct CachedNetworkImage {
             this.vm.offline ? $r('app.string.image_offline') : $r('app.string.media_load_failed'))
             .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('app.color.hm_text_primary')).textAlign(TextAlign.Center)
-          Button($r('app.string.image_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .onClick((): void => { this.load(true); })
+          AppIconButton({ icon: AppIconName.RETRY_IMAGE, label: $r('app.string.image_retry_accessibility'),
+            onTap: (): void => { this.load(true); } })
         }
         .padding($r('app.float.space_12')).backgroundColor($r('app.color.hm_card_background'))
         .borderRadius($r('app.float.radius_control'))

@@ -311,7 +311,7 @@ export struct ComposePageView {
           Row({ space: $r('app.float.space_8') }) {
             Button() {
               Row({ space: $r('app.float.space_4') }) {
-                AppIcon({ icon: AppIconName.IMAGE, iconSize: $r('app.float.icon_primary_size'), tint: $r('app.color.hm_brand') })
+                AppIcon({ icon: AppIconName.ATTACH_IMAGE, iconSize: $r('app.float.icon_primary_size'), tint: $r('app.color.hm_brand') })
                 Text(this.viewModel.attachments.length.toString() + ' / ' +
                   ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
                   .attributeModifier(new AppTextStyle(AppTextRole.METADATA))

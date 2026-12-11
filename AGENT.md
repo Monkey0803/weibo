@@ -73,6 +73,8 @@
 
 功能图标入口为 `common/components/AppIcon.ets`，名称见 `common/constants/AppIconName.ets`；`views/AppIcon.ets` 仅兼容转导出。Keyline 共享外部 HAR（`../HAR/keyline-icons`）的固定版本、许可、搜索及再生成方法见 [共享模块说明](../HAR/keyline-icons/README.md)。组件尺寸继续使用 `float.json` 的 vp 资源，颜色使用资源或现有主题色入口。
 
+功能图标按业务用途选择 `AppIconName`（如 `THEME_COLOR`、`CACHE_CAPACITY`），相同图形在 `AppIcon` 内复用渲染分支。纯图标操作使用 `AppIconButton` 并提供字符串资源读屏标签；`GlassIconButton` 保留悬浮玻璃入口并复用该实现。原生图文按钮使用 `AppActionLabel`，由外层 Button 继续维护事件、禁用状态和完整读屏标签；公共图标本身不重复获得读屏焦点。菜单通过现有 `MenuItemSpec.withIcon()` 配置图标，选项及倍速列表继续使用文字和选中反馈。
+
 图标源文件、构建产物与页面入口遵循 `AGENTS.md`“资源、国际化与图标”。本机 SDK 的 Search、HDS 侧栏和 SnackBar 均支持图片来源，本项目已使用对应的 Keyline `*IconSource`；不要将当前曾使用 Symbol 的写法误认为接口只支持 Symbol。以下为确需 Symbol 的接口及系统图形使用参考。
 
 - 平台接口中的独立图标 `SymbolGlyph($r('sys.symbol.*'))`；文本内混排用 `SymbolSpan`，但它**必须放在 `Text` 里**

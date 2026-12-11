@@ -66,7 +66,7 @@ export struct SettingsImageCacheSection {
 
   build() {
     Column() {
-      SettingsOptionRow({ icon: AppIconName.RINGS, title: $r('app.string.image_quality'),
+      SettingsOptionRow({ icon: AppIconName.IMAGE_QUALITY, title: $r('app.string.image_quality'),
         choice: IMAGE_QUALITY_OPTIONS, currentId: appSettings.imageQuality,
         onPick: (id: string): void => settingsViewModel.setImageQuality(id) })
       this.Hint($r('app.string.image_quality_hint'))
@@ -82,7 +82,7 @@ export struct SettingsImageCacheSection {
       .padding($r('app.float.list_card_padding'))
       this.Hint($r('app.string.image_cache_hint'))
       Divider().color($r('app.color.hm_divider'))
-      SettingsOptionRow({ icon: AppIconName.RINGS, title: $r('app.string.image_cache_capacity'),
+      SettingsOptionRow({ icon: AppIconName.CACHE_CAPACITY, title: $r('app.string.image_cache_capacity'),
         choice: IMAGE_CACHE_SIZE_OPTIONS, currentId: appSettings.imageCacheSize,
         onPick: (id: string): void => settingsViewModel.setImageCacheSize(id) })
       this.Hint($r('app.string.image_cache_usage', formatImageBytes(imageCacheUsage.bytes), formatImageBytes(imageCacheUsage.pendingBytes)))

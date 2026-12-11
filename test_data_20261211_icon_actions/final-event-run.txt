@@ -1,0 +1,1 @@
+[{"step":"initial","counts":"P=0;A=0;G=0;D=0;L=0;M=0"},{"step":"probe-plain","counts":"P=0;A=1;G=0;D=0;L=0;M=0"},{"step":"probe-disabled","counts":"P=0;A=1;G=0;D=0;L=0;M=0"},{"step":"probe-loading","counts":"P=0;A=1;G=0;D=0;L=0;M=0"},{"step":"probe-glass","counts":"P=0;A=1;G=1;D=0;L=0;M=0"},{"step":"probe-retry","counts":"P=0;A=11;G=1;D=0;L=0;M=0"}]
