@@ -98,7 +98,11 @@ Text(summary).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
 
 输入框最小高度应覆盖 `行高 × 字号缩放 × 可见行数 + 上下内边距`，复用 `AppTypographyMetrics.inputMinHeight`；48vp 只是下限，不能扣除内边距后压住文字。发布页为编辑区预留三行预算，附件与编辑区共享滚动视口，底部操作栏允许换行；打开键盘时使用 RESIZE 避让，离开恢复原模式。
 
+发布页正文左右边距由外层滚动容器统一负责，均为12vp；编辑器不再叠加水平内边距。附件删除按钮保留44×44vp命中区，28vp圆形背景在命中区内靠右上对齐，距缩略图上、右边缘各4vp；其他图标按钮默认居中。
+
 纯图标按钮使用 `AppIconButton`，点击区域复用 `icon_button_size`（44vp），名称必须使用完整操作说明资源；带动态对象的删除操作需在读屏名称中包含对象信息。图文按钮由 `AppActionLabel` 提供图形和最多两行文字，外层原生 Button 提供完整读屏名称及自适应高度，不重复暴露装饰性子节点。
+
+附件缩略图的删除按钮通过 `AppIconButton.surfaceSize` 使用 `compose_remove_surface_size`（28vp）圆形背板，减少对媒体的遮挡；原生按钮点击区域仍为44vp。该媒体背板尺寸登记在 `ui-size-exceptions.json`，其他图标按钮保持默认背景与玻璃样式。
 
 `AppUnreadBadge` 是私信与导航未读数的共同实现。大数字仍显示 `99+`，无障碍描述保留实际数量。头像尺寸不能借用按钮高度，文字行高不能借用间距。
 

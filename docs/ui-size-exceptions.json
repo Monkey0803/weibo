@@ -44,6 +44,7 @@
     "hot_search_divider_width": "内容对齐槽位或专用布局；仅由对应组件使用。",
     "hot_search_divider_inset": "内容对齐槽位或专用布局；仅由对应组件使用。",
     "compose_remove_hit_size": "附件移除图标的44vp点击区域，与缩略图大小独立。",
+    "compose_remove_surface_size": "附件媒体上的28vp圆形背板，减少遮挡缩略图；仅控制可见背景，点击区域仍为44vp。",
     "compose_attachment_height": "发布页附件缩略图96vp预览高度；保持图片预览用途。",
     "notification_badge_offset": "附件预览/移除按钮阴影或紧凑角标光学偏移。",
     "input_max_height": "输入控件去除单行固定上限的布局上限；配合minHeight让文字自然增高。",

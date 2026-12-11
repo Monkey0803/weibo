@@ -53,6 +53,7 @@ export struct EmotionTextEditor {
   @Param hintColor: ResourceColor = $r('app.color.hm_text_secondary');
   @Param contentHeight: Length | undefined = undefined;
   @Param verticalInset: Resource = $r('app.float.space_8');
+  @Param editorInsets: Padding | undefined = undefined;
   @Param visibleLines: number = 4;
   @Local measuredLines: number = 1;
   @Param caretTint: ResourceColor = $r('app.color.hm_brand');
@@ -304,6 +305,7 @@ export struct EmotionTextEditor {
 
   build() {
     RichEditor({ controller: this.native })
+      .padding(this.editorInsets)
       .id(this.controlId)
       .placeholder(this.placeholder, { font: { size: $r('app.float.type_secondary_size') }, fontColor: this.hintColor })
       .caretColor(this.caretTint)

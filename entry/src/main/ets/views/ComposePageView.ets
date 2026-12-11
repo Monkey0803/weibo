@@ -79,6 +79,8 @@ struct ComposeMediaThumbnail {
       }
       AppIconButton({ icon: AppIconName.REMOVE_IMAGE, label: $r('app.string.compose_image_remove', this.imageIndex + 1),
         tint: $r('sys.color.white'), surfaceColor: $r('app.color.hm_preview_control'),
+        surfaceSize: $r('app.float.compose_remove_surface_size'),
+        surfaceAlignment: Alignment.TopEnd,
         disabled: !this.removalEnabled, controlId: 'compose_remove_image',
         iconShadow: { radius: $r('app.float.compose_remove_shadow_radius'), color: $r('app.color.hm_scrim'),
           offsetX: 0, offsetY: $r('app.float.stroke_width') },
@@ -335,6 +337,7 @@ export struct ComposePageView {
               placeholder: $r('app.string.compose_hint'), controlId: 'compose_editor',
               limit: ComposeTextEditing.MAX_LENGTH, editable: this.viewModel.canEdit() && !this.accountStale,
               contentHeight: this.editorHeight(), verticalInset: $r('app.float.space_16'),
+              editorInsets: { left: 0, right: 0, top: 0, bottom: 0 },
               onSelection: (start: number, end: number): void => {
                 if (this.assist.kind === ComposeAssistKind.NONE && this.previewId.length === 0) { this.selectionStart = start; this.selectionEnd = end; }
               },
@@ -342,7 +345,7 @@ export struct ComposePageView {
               .width('100%')
               .backgroundColor(Color.Transparent)
               .borderRadius($r('app.float.radius_content_card'))
-              .padding($r('app.float.space_16'))
+              .padding({ top: $r('app.float.space_16'), bottom: $r('app.float.space_16') })
             if (this.viewModel.attachments.length > 0) {
               Grid() {
                 ForEach(this.viewModel.attachments, (attachment: ComposeMediaAttachment) => {

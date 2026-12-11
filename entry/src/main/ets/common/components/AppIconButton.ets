@@ -21,6 +21,9 @@ export struct AppIconButton {
   @Param glass: boolean = false;
   // Ordinary buttons may opt into a backplate; glass keeps its own material recipe.
   @Param surfaceColor: ResourceColor = Color.Transparent;
+  // Optional compact backplate; the native button keeps its full 44vp hit area.
+  @Param surfaceSize: Resource | undefined = undefined;
+  @Param surfaceAlignment: Alignment = Alignment.Center;
   @Param tint: ResourceColor | undefined = undefined;
   @Param iconShadow: AppIconShadowOptions | undefined = undefined;
   @Param controlId: string = '';
@@ -42,28 +45,37 @@ export struct AppIconButton {
     Stack() {
       Button({ type: ButtonType.Normal, stateEffect: !this.disabled && !this.loading,
         buttonStyle: this.glass ? ButtonStyleMode.NORMAL : ButtonStyleMode.TEXTUAL }) {
-        if (this.loading) {
-          LoadingProgress()
-            .width($r('app.float.icon_primary_size'))
-            .height($r('app.float.icon_primary_size'))
-            .color(this.glyphColor())
-            .accessibilityLevel('no-hide-descendants')
-        } else if (this.iconShadow !== undefined) {
+        Stack({ alignContent: !this.glass && this.surfaceSize !== undefined ? this.surfaceAlignment : Alignment.Center }) {
           Stack() {
-            AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.iconShadow.color })
-              .blur(this.iconShadowBlurRadius())
-              .offset({ x: this.iconShadow.offsetX, y: this.iconShadow.offsetY })
-              .accessibilityLevel('no-hide-descendants')
-            AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.glyphColor() })
+            if (this.loading) {
+              LoadingProgress()
+                .width($r('app.float.icon_primary_size'))
+                .height($r('app.float.icon_primary_size'))
+                .color(this.glyphColor())
+                .accessibilityLevel('no-hide-descendants')
+            } else if (this.iconShadow !== undefined) {
+              Stack() {
+                AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.iconShadow.color })
+                  .blur(this.iconShadowBlurRadius())
+                  .offset({ x: this.iconShadow.offsetX, y: this.iconShadow.offsetY })
+                  .accessibilityLevel('no-hide-descendants')
+                AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.glyphColor() })
+              }
+            } else {
+              AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.glyphColor() })
+            }
           }
-        } else {
-          AppIcon({ icon: this.icon, iconSize: $r('app.float.icon_primary_size'), tint: this.glyphColor() })
-        }
+          .width(!this.glass && this.surfaceSize !== undefined ? this.surfaceSize : '100%')
+          .height(!this.glass && this.surfaceSize !== undefined ? this.surfaceSize : '100%')
+          .backgroundColor(!this.glass && this.surfaceSize !== undefined ? this.surfaceColor : Color.Transparent)
+          .borderRadius('50%')
+        }.width('100%').height('100%')
       }
       .width('100%')
       .height('100%')
       .padding(0)
-      .backgroundColor(this.glass ? $r('app.color.hm_action_glass_fill') : this.surfaceColor)
+      .backgroundColor(this.glass ? $r('app.color.hm_action_glass_fill') :
+        (this.surfaceSize !== undefined ? Color.Transparent : this.surfaceColor))
       .backdropBlur(this.glass ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
       .border({ width: this.glass ? $r('app.float.action_glass_stroke') : 0,
         color: this.glass ? $r('app.color.hm_action_glass_stroke') : Color.Transparent })

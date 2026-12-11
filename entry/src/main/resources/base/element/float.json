@@ -417,6 +417,10 @@
       "value": "44vp"
     },
     {
+      "name": "compose_remove_surface_size",
+      "value": "28vp"
+    },
+    {
       "name": "compose_attachment_height",
       "value": "96vp"
     },
