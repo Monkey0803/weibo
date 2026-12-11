@@ -1,3 +1,4 @@
+import attachmentSwipeSessionTest from './AttachmentSwipeSession.test';
 import composeEditingTest from './ComposeEditing.test';
 import weiboHttpResponseTest from './WeiboHttpResponse.test';
 import userExperienceTest from './UserExperience.test';
@@ -67,6 +68,7 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  attachmentSwipeSessionTest();
   weiboHttpResponseTest();
   userExperienceTest();
   socialDateTextTest();

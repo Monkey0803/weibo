@@ -14,6 +14,10 @@ export class CommonConstants {
   static readonly IMAGE_PREVIEW_MAX_SCALE: number = 4;
   static readonly IMAGE_PREVIEW_DOUBLE_TAP_SCALE: number = 2.5;
 
+  /** 附件切图：越过图片边缘后的距离比例与水平意图比。 */
+  static readonly ATTACHMENT_SWIPE_WIDTH_RATIO: number = 0.15;
+  static readonly ATTACHMENT_SWIPE_AXIS_RATIO: number = 1.5;
+
   /** 信息流距末尾剩余条目数达到该阈值时预加载下一页。 */
   static readonly AUTO_LOAD_MORE_THRESHOLD: number = 3;
   /** 复杂微博卡片在可见区域外保留的预加载数量。 */

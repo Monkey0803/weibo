@@ -31,8 +31,11 @@ export class ImageViewport {
     this.scale = next;
   }
   pan(x: number, y: number): void { this.offsetX = this.startX + x; this.offsetY = this.startY + y; }
+  horizontalLimit(): number {
+    return Math.max(0, (this.fittedWidth() * this.scale - this.viewportWidth) / 2);
+  }
   clamp(): void {
-    const x: number = Math.max(0, (this.fittedWidth() * this.scale - this.viewportWidth) / 2);
+    const x: number = this.horizontalLimit();
     const y: number = Math.max(0, (this.fittedHeight() * this.scale - this.viewportHeight) / 2);
     this.offsetX = Math.max(-x, Math.min(x, this.offsetX));
     this.offsetY = Math.max(-y, Math.min(y, this.offsetY));

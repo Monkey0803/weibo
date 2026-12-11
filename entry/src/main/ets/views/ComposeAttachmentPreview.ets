@@ -1,6 +1,7 @@
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppActionLabel } from '../common/components/AppActionLabel';
 import { AppIconName } from '../common/constants/AppIconName';
+import { AttachmentSwipeSession } from '../service/AttachmentSwipeSession';
 import { ImageViewport } from '../service/ImageViewport';
 import { AppTextRole, AppTextStyle } from '../common/styles/AppVisualStyles';
 
@@ -15,9 +16,38 @@ export struct ComposeAttachmentPreview {
   @Event onRemove: () => void = (): void => {};
   @Local viewport: ImageViewport = new ImageViewport();
   @Local failed: boolean = false;
+  private swipe: AttachmentSwipeSession = new AttachmentSwipeSession();
+  private panBlocked: boolean = false;
+  private pinching: boolean = false;
   @Monitor('previewUri')
-  private sourceChanged(): void { this.viewport.reset(); this.failed = false; }
+  private sourceChanged(): void {
+    this.cancelPan(); this.pinching = false; this.viewport.reset(); this.failed = false;
+    this.viewport.sourceWidth = 0; this.viewport.sourceHeight = 0;
+  }
+  aboutToDisappear(): void { this.cancelPan(); this.pinching = false; }
+  private cancelPan(): void { this.swipe.cancel(); this.panBlocked = true; }
+  private touchChanged(event: TouchEvent): void {
+    if (event.type === TouchType.Down && event.touches.length === 1) { this.panBlocked = false; }
+    if (event.touches.length > 1 || event.type === TouchType.Cancel) { this.cancelPan(); }
+  }
+  private beginPan(): void {
+    if (this.panBlocked || this.pinching) { return; }
+    this.viewport.clamp(); this.viewport.begin();
+    this.swipe.begin(this.viewport.viewportWidth, this.viewport.offsetX, this.viewport.horizontalLimit());
+  }
+  private updatePan(event: GestureEvent): void {
+    if (this.panBlocked || this.pinching) { return; }
+    if (this.viewport.scale > 1) { this.viewport.pan(event.offsetX, event.offsetY); this.viewport.clamp(); }
+  }
+  private endPan(event: GestureEvent): void {
+    const direction: number = this.swipe.finish(event.offsetX, event.offsetY, this.imageIndex, this.imageCount);
+    this.viewport.clamp();
+    if (!this.panBlocked && !this.pinching && direction !== 0) {
+      this.cancelPan(); this.viewport.reset(); this.onNavigate(direction);
+    }
+  }
   private zoom(): void {
+    this.cancelPan();
     if (this.failed) { return; }
     if (this.viewport.scale > 1) { this.viewport.reset(); }
     else { this.viewport.begin(); this.viewport.zoom(2, this.viewport.viewportWidth / 2, this.viewport.viewportHeight / 2); this.viewport.clamp(); }
@@ -57,15 +87,24 @@ export struct ComposeAttachmentPreview {
         }
       }.width('100%').layoutWeight(1).clip(true)
         .onSizeChange((_previous: SizeOptions, current: SizeOptions): void => {
+          this.cancelPan();
           this.viewport.viewportWidth = Number(current.width); this.viewport.viewportHeight = Number(current.height); this.viewport.clamp();
         })
         .gesture(TapGesture({ count: 2 }).onAction((): void => this.zoom()))
-        .parallelGesture(PinchGesture().onActionStart((): void => this.viewport.begin())
-          .onActionUpdate((event: GestureEvent): void => this.viewport.zoom(event.scale, event.pinchCenterX, event.pinchCenterY))
-          .onActionEnd((): void => this.viewport.clamp()).onActionCancel((): void => this.viewport.clamp()))
-        .parallelGesture(PanGesture().onActionStart((): void => this.viewport.begin())
-          .onActionUpdate((event: GestureEvent): void => { if (this.viewport.scale > 1) { this.viewport.pan(event.offsetX, event.offsetY); } })
-          .onActionEnd((): void => this.viewport.clamp()).onActionCancel((): void => this.viewport.clamp()))
+        .id('compose_preview_image_area')
+        .onTouch((event: TouchEvent): void => this.touchChanged(event))
+        .parallelGesture(PinchGesture().onActionStart((): void => {
+          this.cancelPan(); this.pinching = true; this.viewport.begin();
+        })
+          .onActionUpdate((event: GestureEvent): void => {
+            if (this.pinching) { this.viewport.zoom(event.scale, event.pinchCenterX, event.pinchCenterY); }
+          })
+          .onActionEnd((): void => { this.pinching = false; this.viewport.clamp(); })
+          .onActionCancel((): void => { this.pinching = false; this.viewport.clamp(); }))
+        .parallelGesture(PanGesture({ fingers: 1 }).onActionStart((): void => this.beginPan())
+          .onActionUpdate((event: GestureEvent): void => this.updatePan(event))
+          .onActionEnd((event: GestureEvent): void => this.endPan(event))
+          .onActionCancel((): void => { this.cancelPan(); this.viewport.clamp(); }))
       Flex({ wrap: FlexWrap.Wrap, justifyContent: this.imageCount > 1 ? FlexAlign.SpaceBetween : FlexAlign.Center,
         alignItems: ItemAlign.Center }) {
         if (this.imageCount > 1) {
