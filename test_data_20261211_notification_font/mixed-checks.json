@@ -1,0 +1,208 @@
+[
+  {
+    "mode": "light",
+    "lang": "zh",
+    "frame": 0,
+    "rows": [
+      {
+        "name": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "action": "赞了你的微博",
+        "bounds": "[64,1176][1216,2734]",
+        "origBounds": "[64,1176][1216,2828]",
+        "height": 1652
+      }
+    ]
+  },
+  {
+    "mode": "light",
+    "lang": "zh",
+    "frame": 1,
+    "rows": [
+      {
+        "name": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省略策略。",
+        "action": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[64,312][1216,1039]",
+        "origBounds": "[64,-613][1216,1039]",
+        "height": 1652
+      },
+      {
+        "name": "短用户名",
+        "action": "评论了你",
+        "bounds": "[64,1071][1216,1803]",
+        "origBounds": "[64,1071][1216,1803]",
+        "height": 732
+      },
+      {
+        "name": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "action": "提到了你",
+        "bounds": "[64,1835][1216,2734]",
+        "origBounds": "[64,1835][1216,3127]",
+        "height": 1292
+      }
+    ]
+  },
+  {
+    "mode": "light",
+    "lang": "zh",
+    "frame": 2,
+    "rows": [
+      {
+        "name": "短用户名",
+        "action": "评论了你",
+        "bounds": "[64,312][1216,926]",
+        "origBounds": "[64,194][1216,926]",
+        "height": 732
+      },
+      {
+        "name": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "action": "提到了你",
+        "bounds": "[64,958][1216,2250]",
+        "origBounds": "[64,958][1216,2250]",
+        "height": 1292
+      },
+      {
+        "name": "微博用户",
+        "action": "赞了你的微博",
+        "bounds": "[64,2282][1216,2702]",
+        "origBounds": "[64,2282][1216,2702]",
+        "height": 420
+      }
+    ]
+  },
+  {
+    "mode": "light",
+    "lang": "zh",
+    "frame": "back",
+    "rows": [
+      {
+        "name": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "action": "赞了你的微博",
+        "bounds": "[64,312][1216,1948]",
+        "origBounds": "[64,296][1216,1948]",
+        "height": 1652
+      },
+      {
+        "name": "短用户名",
+        "action": "评论了你",
+        "bounds": "[64,1980][1216,2712]",
+        "origBounds": "[64,1980][1216,2712]",
+        "height": 732
+      }
+    ]
+  },
+  {
+    "mode": "light",
+    "lang": "zh",
+    "allFourVisible": true,
+    "lastFullyVisible": true,
+    "heights": [
+      1652,
+      732,
+      1292,
+      420
+    ]
+  },
+  {
+    "mode": "dark",
+    "lang": "en",
+    "frame": 0,
+    "rows": [
+      {
+        "name": "A very long synthetic notification actor name including English and 中文 repeated for overflow",
+        "action": "liked your post",
+        "bounds": "[64,1456][1216,2734]",
+        "origBounds": "[64,1456][1216,3108]",
+        "height": 1652
+      }
+    ]
+  },
+  {
+    "mode": "dark",
+    "lang": "en",
+    "frame": 1,
+    "rows": [
+      {
+        "name": "Synthetic notification body: first line, second line, third line; this intentionally long preview should retain the existing THREE-LINE ELLIPSIS policy. Synthetic notification body: first line, second line, third line; this intentionally long preview should retain the existing THREE-LINE ELLIPSIS policy. Synthetic notification body: first line, second line, third line; this intentionally long preview should retain the existing THREE-LINE ELLIPSIS policy. Synthetic notification body: first line, second line, third line; this intentionally long preview should retain the existing THREE-LINE ELLIPSIS policy. ",
+        "action": "Synthetic quoted post; this intentionally long preview should retain the existing TWO-LINE ELLIPSIS policy. Synthetic quoted post; this intentionally long preview should retain the existing TWO-LINE ELLIPSIS policy. Synthetic quoted post; this intentionally long preview should retain the existing TWO-LINE ELLIPSIS policy. Synthetic quoted post; this intentionally long preview should retain the existing TWO-LINE ELLIPSIS policy. Synthetic quoted post; this intentionally long preview should retain the existing TWO-LINE ELLIPSIS policy. ",
+        "bounds": "[64,312][1216,1294]",
+        "origBounds": "[64,-358][1216,1294]",
+        "height": 1652
+      },
+      {
+        "name": "Short actor",
+        "action": "commented",
+        "bounds": "[64,1326][1216,2226]",
+        "origBounds": "[64,1326][1216,2226]",
+        "height": 900
+      },
+      {
+        "name": "A very long synthetic notification actor name including English and 中文 repeated for overflow",
+        "action": "mentioned you",
+        "bounds": "[64,2258][1216,2734]",
+        "origBounds": "[64,2258][1216,3550]",
+        "height": 1292
+      }
+    ]
+  },
+  {
+    "mode": "dark",
+    "lang": "en",
+    "frame": 2,
+    "rows": [
+      {
+        "name": "commented",
+        "action": "Short comment.",
+        "bounds": "[64,312][1216,926]",
+        "origBounds": "[64,26][1216,926]",
+        "height": 900
+      },
+      {
+        "name": "A very long synthetic notification actor name including English and 中文 repeated for overflow",
+        "action": "mentioned you",
+        "bounds": "[64,958][1216,2250]",
+        "origBounds": "[64,958][1216,2250]",
+        "height": 1292
+      },
+      {
+        "name": "Weibo user",
+        "action": "liked your post",
+        "bounds": "[64,2282][1216,2702]",
+        "origBounds": "[64,2282][1216,2702]",
+        "height": 420
+      }
+    ]
+  },
+  {
+    "mode": "dark",
+    "lang": "en",
+    "frame": "back",
+    "rows": [
+      {
+        "name": "A very long synthetic notification actor name including English and 中文 repeated for overflow",
+        "action": "liked your post",
+        "bounds": "[64,312][1216,1775]",
+        "origBounds": "[64,123][1216,1775]",
+        "height": 1652
+      },
+      {
+        "name": "Short actor",
+        "action": "commented",
+        "bounds": "[64,1807][1216,2707]",
+        "origBounds": "[64,1807][1216,2707]",
+        "height": 900
+      }
+    ]
+  },
+  {
+    "mode": "dark",
+    "lang": "en",
+    "allFourVisible": true,
+    "lastFullyVisible": true,
+    "heights": [
+      1652,
+      900,
+      1292,
+      420
+    ]
+  }
+]

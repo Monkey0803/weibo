@@ -3,7 +3,7 @@ import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
-import { SegmentButtonV2Items } from '@kit.ArkUI';
+import { LengthMetrics, SegmentButtonV2Items } from '@kit.ArkUI';
 import { NotificationKind, WeiboNotification } from '../model/NotificationModels';
 import { LoadState, PostRouteParam, Result, WeiboPost } from '../model/WeiboModels';
 import { RouterConstants } from '../common/constants/RouterConstants';
@@ -18,6 +18,8 @@ import { ListItemKeys } from '../service/ListItemKeys';
 import { notificationService } from '../service/NotificationService';
 import { NotificationPostViewModel } from '../viewmodel/NotificationPostViewModel';
 import { ResponsiveContent } from './ResponsiveContent';
+
+const NOTIFICATION_HEADER_GAP: LengthMetrics = LengthMetrics.resource($r('app.float.space_4'));
 
 @ComponentV2
 export struct NotificationCenterPageView {
@@ -158,18 +160,23 @@ export struct NotificationCenterPageView {
       Image(notificationCenterViewModel.items[item.index].actor.avatarUrl)
         .width($r('app.float.avatar_list_size')).height($r('app.float.avatar_list_size'))
         .borderRadius('50%').objectFit(ImageFit.Cover)
+        .flexShrink(0)
       Column({ space: $r('app.float.space_4') }) {
-        Row({ space: $r('app.float.space_4') }) {
+        Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Center,
+          space: { main: NOTIFICATION_HEADER_GAP, cross: NOTIFICATION_HEADER_GAP } }) {
           Text(notificationCenterViewModel.items[item.index].actor.name.length > 0
             ? notificationCenterViewModel.items[item.index].actor.name : $r('app.string.notification_unknown_user')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontWeight(FontWeight.Medium).fontColor($r('app.color.hm_text_primary'))
+            .constraintSize({ maxWidth: '100%' }).flexShrink(0)
             .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           Text(this.actionText(notificationCenterViewModel.items[item.index].kind))
             .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY)).fontColor($r('app.color.hm_text_secondary'))
-        }
+            .constraintSize({ maxWidth: '100%' }).flexShrink(0)
+        }.width('100%')
         if (notificationCenterViewModel.items[item.index].text.length > 0) {
           Text(notificationCenterViewModel.items[item.index].text)
             .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_primary'))
+            .width('100%')
             .maxLines(3).textOverflow({ overflow: TextOverflow.Ellipsis })
         }
         if (notificationCenterViewModel.items[item.index].targetPostText.length > 0) {
@@ -183,13 +190,16 @@ export struct NotificationCenterPageView {
         if (notificationCenterViewModel.items[item.index].createdAt.length > 0) {
           Text(notificationCenterViewModel.items[item.index].createdAt)
             .attributeModifier(new AppTextStyle(AppTextRole.METADATA)).fontColor($r('app.color.hm_text_secondary'))
+            .width('100%')
         }
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       if (this.opener.openingPostId === notificationCenterViewModel.items[item.index].targetPostId &&
         this.opener.openingPostId.length > 0) {
         LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
+          .flexShrink(0)
       } else if (notificationCenterViewModel.items[item.index].targetPostId.length > 0) {
         AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
+          .flexShrink(0)
       }
     }
     .width('100%').padding($r('app.float.list_card_padding'))
