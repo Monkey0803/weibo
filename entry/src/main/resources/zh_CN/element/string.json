@@ -591,6 +591,12 @@
     {"name": "draft_account_changed", "value": "账号已变化，原草稿按原账号保存。请返回后重新打开编辑器。"},
     {"name": "action_back", "value": "返回"},
     {"name": "failure_http", "value": "微博服务返回 HTTP %d，请稍后重试"},
-    {"name": "dm_account_changed", "value": "账号已变化，请返回会话列表继续使用"}
+    {"name": "dm_account_changed", "value": "账号已变化，请返回会话列表继续使用"},
+    {"name": "guest_browsing_title", "value": "游客浏览"},
+    {"name": "guest_browsing_intro", "value": "通过微博官方网页尝试游客访问，网页会沿用已有会话。"},
+    {"name": "guest_browsing_notice", "value": "看到热门内容后，点击下方按钮返回。若官网要求验证，请在此网页内完成。"},
+    {"name": "guest_browsing_finished", "value": "返回并刷新热门"},
+    {"name": "guest_browsing_offer", "value": "也可以先通过官方网页启用游客访问，再返回查看热门。"},
+    {"name": "guest_browsing_required", "value": "微博要求先建立访问会话，可尝试游客浏览或登录。"}
   ]
 }

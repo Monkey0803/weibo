@@ -19,7 +19,7 @@ import {
   HdsNavigationTitleBarOptions
 } from '@kit.UIDesignKit';
 import { appSettings } from '../model/AppSettings';
-import { EntitySearchRouteParam, FeedKind, ImagePreviewRouteParam, LoadState, PostRouteParam,
+import { EntitySearchRouteParam, FeedKind, ImagePreviewRouteParam, LoadState, LoginRouteParam, PostRouteParam,
   RepostListRouteParam, SearchKind,
   SocialListKind, SocialListRouteParam, UserRouteParam,
   VideoRouteParam } from '../model/WeiboModels';
@@ -643,12 +643,14 @@ struct Index {
       HdsNavDestination() {
         Stack() {
           this.BackgroundLayer()
-          LoginPageView({ navPathStack: this.navPathStack })
+          LoginPageView({ navPathStack: this.navPathStack,
+            guestMode: pageInfos instanceof LoginRouteParam && pageInfos.guestMode })
         }
         .width('100%').height('100%')
         .backgroundColor($r('app.color.start_window_background'))
       }
-      .titleBar(indexTitleOptions($r('app.string.login_title')))
+      .titleBar(indexTitleOptions(pageInfos instanceof LoginRouteParam && pageInfos.guestMode ?
+        $r('app.string.guest_browsing_title') : $r('app.string.login_title')))
       .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_ACCOUNTS) {
       HdsNavDestination() {

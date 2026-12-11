@@ -10,7 +10,7 @@ export class SocialRichTextPart {
   constructor(key: string, text: string, entity?: SocialTextEntity) {
     // ForEach 相同键不会重建 Span；虚拟行复用时必须同时识别正文与点击目标。
     this.key = JSON.stringify([key, text, entity?.kind.toString() ?? '',
-      entity?.query ?? '', entity?.userId ?? '', entity?.url ?? '']);
+      entity?.query ?? '', entity?.userId ?? '', entity?.url ?? '', entity?.isSuperTopic ?? false]);
     this.text = text;
     this.entity = entity;
   }
@@ -49,7 +49,8 @@ export class SocialRichTextCache {
     for (let index: number = 0; index < entities.length; index += 1) {
       const entity: SocialTextEntity = entities[index];
       key += '|' + entity.kind.toString() + ':' + entity.start.toString() + ':' + entity.length.toString() +
-        ':' + entity.displayText + ':' + entity.query + ':' + entity.userId + ':' + entity.url;
+        ':' + entity.displayText + ':' + entity.query + ':' + entity.userId + ':' + entity.url +
+        ':' + entity.isSuperTopic.toString();
     }
     return key;
   }
@@ -68,7 +69,7 @@ export class SocialRichTextCache {
           text.substring(cursor, entity.start)));
       }
       parts.push(new SocialRichTextPart('entity-' + entity.start.toString() + '-' + end.toString(),
-        text.substring(entity.start, end), entity));
+        entity.isSuperTopic ? entity.query : text.substring(entity.start, end), entity));
       cursor = end;
     }
     if (cursor < text.length) {

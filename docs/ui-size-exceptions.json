@@ -53,6 +53,7 @@
     "media_text_shadow_radius": "媒体比例、播放工具条或输入上限；不作为普通卡片/行高复用。"
   },
   "nativeBoundaries": {
+    "SocialRichText.ImageSpan": "超话标识属于正文内联字形，宽高复用传入的文字字号fp资源，随BODY/SECONDARY/METADATA及系统字号同步缩放；不用于独立图标按钮或布局槽位。",
     "CommonConstants.TITLE_BAR_HEIGHT_VP": "HDS 原生标题栏 56vp，安全区滚动计算与系统组件保持一致。",
     "BreakpointConstants.WINDOW_BREAKPOINTS": "保留 600/840vp 窗口断点，属于响应式行为边界。",
     "AdaptiveLayoutMetrics": "运行时窗口、键盘、媒体比例计算允许保留计算公式。",

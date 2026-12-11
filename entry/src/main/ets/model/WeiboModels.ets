@@ -68,9 +68,10 @@ export class SocialTextEntity {
   readonly query: string;
   readonly userId: string;
   readonly url: string;
+  readonly isSuperTopic: boolean;
 
   constructor(kind: SocialTextEntityKind, start: number, length: number, displayText: string,
-    query: string, userId: string = '', url: string = '') {
+    query: string, userId: string = '', url: string = '', isSuperTopic: boolean = false) {
     this.kind = kind;
     this.start = start;
     this.length = length;
@@ -78,6 +79,7 @@ export class SocialTextEntity {
     this.query = query;
     this.userId = userId;
     this.url = url;
+    this.isSuperTopic = isSuperTopic;
   }
 }
 
@@ -306,6 +308,15 @@ export class RepostListRouteParam {
 
   constructor(postId: string) {
     this.postId = postId;
+  }
+}
+
+/** 仅允许既有登录页或固定官方游客首页，不接受任意网页 URL。 */
+export class LoginRouteParam {
+  readonly guestMode: boolean;
+
+  constructor(guestMode: boolean = false) {
+    this.guestMode = guestMode;
   }
 }
 

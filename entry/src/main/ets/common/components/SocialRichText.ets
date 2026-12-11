@@ -1,4 +1,6 @@
 import { common } from '@kit.AbilityKit';
+import { ColorMetrics } from '@kit.ArkUI';
+import { common2D, drawing } from '@kit.ArkGraphics2D';
 import { SocialTextEntity } from '../../model/WeiboModels';
 import { socialEntityActionService } from '../../service/SocialEntityActionService';
 import { socialEntityInteractionGuard } from '../../service/SocialEntityInteractionGuard';
@@ -22,6 +24,12 @@ export struct SocialRichText {
     return socialRichTextCache.parts(this.text, this.entities);
   }
 
+  private superTopicIconFilter(): drawing.ColorFilter {
+    const tint: ColorMetrics = ColorMetrics.resourceColor(this.brandColor);
+    const color: common2D.Color = { alpha: tint.alpha, red: tint.red, green: tint.green, blue: tint.blue };
+    return drawing.ColorFilter.createBlendModeColorFilter(color, drawing.BlendMode.SRC_IN);
+  }
+
   private openEntity(entity: SocialTextEntity): void {
     socialEntityInteractionGuard.blockCurrentClick();
     const hostContext: common.UIAbilityContext =
@@ -37,6 +45,15 @@ export struct SocialRichText {
     Text() {
       ForEach(this.parts(), (part: SocialRichTextPart) => {
         if (part.entity !== undefined) {
+          if (part.entity.isSuperTopic) {
+            ImageSpan($r('app.media.icon_supertopic'))
+              .size({ width: this.fontSize, height: this.fontSize })
+              .verticalAlign(ImageSpanAlignment.CENTER)
+              .colorFilter(this.superTopicIconFilter())
+              .onClick((_event: ClickEvent): void => {
+                this.openEntity(part.entity as SocialTextEntity);
+              })
+          }
           Span(part.text)
             .fontColor(this.brandColor)
             .fontWeight(FontWeight.Medium)

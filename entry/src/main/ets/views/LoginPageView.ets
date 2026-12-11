@@ -11,15 +11,23 @@ import { ThemeColorController } from '../service/ThemeColorController';
 @ComponentV2
 export struct LoginPageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
+  @Param guestMode: boolean = false;
   @Local checking: boolean = false;
   @Local currentUrl: string = '';
   private completed: boolean = false;
+  private active: boolean = true;
   private controller: webview.WebviewController = new webview.WebviewController();
 
   private async finish(): Promise<void> {
+    if (this.checking) { return; }
     this.checking = true;
     await authViewModel.refresh();
-    if (authViewModel.state === LoadState.ERROR) {
+    if (!this.active) { return; }
+    if (this.guestMode) {
+      // 会话探测复用既有 Cookie 保存策略；返回后的热门请求决定是否真正可读。
+      this.completed = true;
+      this.navPathStack.pop(new Object());
+    } else if (authViewModel.state === LoadState.ERROR) {
       notificationService.showError(this.getUIContext(), $r('app.string.login_check_failed'));
     } else if (authViewModel.loggedIn) {
       this.completed = true;
@@ -33,8 +41,14 @@ export struct LoginPageView {
     this.checking = false;
   }
 
+  aboutToAppear(): void {
+    this.active = true;
+    this.checking = false;
+  }
+
   aboutToDisappear(): void {
-    if (!this.completed && authViewModel.addingAccount) {
+    this.active = false;
+    if (!this.guestMode && !this.completed && authViewModel.addingAccount) {
       authViewModel.cancelAddAccount();
     }
   }
@@ -43,14 +57,14 @@ export struct LoginPageView {
     ResponsiveContent() {
       Column({ space: $r('app.float.space_12') }) {
         Row().height(safeArea.contentTopInsetVp)
-        Text($r('app.string.login_intro'))
+        Text(this.guestMode ? $r('app.string.guest_browsing_intro') : $r('app.string.login_intro'))
           .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor($r('app.color.hm_text_secondary'))
           .width('100%')
-        Text($r('app.string.web_login_notice'))
+        Text(this.guestMode ? $r('app.string.guest_browsing_notice') : $r('app.string.web_login_notice'))
           .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor(ThemeColorController.brand())
-        Web({ src: WeiboSession.LOGIN_URL, controller: this.controller })
+        Web({ src: this.guestMode ? WeiboSession.MOBILE_ORIGIN + '/' : WeiboSession.LOGIN_URL, controller: this.controller })
           .javaScriptAccess(true)
           .domStorageAccess(true)
           .layoutWeight(1)
@@ -59,7 +73,8 @@ export struct LoginPageView {
           .onPageEnd((event: OnPageEndEvent) => {
             this.currentUrl = event.url;
           })
-        Button(this.checking ? $r('app.string.loading') : $r('app.string.login_finished')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+        Button(this.checking ? $r('app.string.loading') : (this.guestMode ?
+          $r('app.string.guest_browsing_finished') : $r('app.string.login_finished'))).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
           .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
           .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
             top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })

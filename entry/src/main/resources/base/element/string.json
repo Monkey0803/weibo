@@ -591,6 +591,12 @@
     {"name": "draft_account_changed", "value": "Your account changed. The previous draft stays with its original account. Return and reopen the editor to continue."},
     {"name": "action_back", "value": "Back"},
     {"name": "failure_http", "value": "Weibo returned HTTP %d. Please try again later."},
-    {"name": "dm_account_changed", "value": "Your account changed. Return to conversations to continue."}
+    {"name": "dm_account_changed", "value": "Your account changed. Return to conversations to continue."},
+    {"name": "guest_browsing_title", "value": "Browse as guest"},
+    {"name": "guest_browsing_intro", "value": "Try guest access through the official Weibo website. Existing website sessions will be reused."},
+    {"name": "guest_browsing_notice", "value": "After trending posts appear, return using the button below. Complete any verification requested by the official website here."},
+    {"name": "guest_browsing_finished", "value": "Return and refresh trending posts"},
+    {"name": "guest_browsing_offer", "value": "You can also initialize guest access on the official website, then return to trending posts."},
+    {"name": "guest_browsing_required", "value": "Weibo requires a browsing session. Try guest access or sign in."}
   ]
 }

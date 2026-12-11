@@ -47,15 +47,14 @@ export class SocialTextParser {
       const href: string = SocialTextParser.decodeEntities(match[1] ?? match[2] ?? '');
       const label: string = SocialTextParser.clean(match[3] ?? '');
       let kind: SocialTextEntityKind | undefined = SocialTextParser.kindForLabel(label);
-      let query: string = '';
+      const superTopicQuery: string = SocialTextParser.superTopicQueryFromHref(href, label);
+      let isSuperTopic: boolean = superTopicQuery.length > 0;
+      let query: string = superTopicQuery;
       let url: string = '';
-      if (kind === undefined) {
-        query = SocialTextParser.superTopicQueryFromHref(href, label);
-        if (query.length > 0) {
-          kind = SocialTextEntityKind.TOPIC;
-        } else {
-          url = SocialTextParser.linkUrlFromHref(href);
-        }
+      if (isSuperTopic) {
+        kind = SocialTextEntityKind.TOPIC;
+      } else if (kind === undefined) {
+        url = SocialTextParser.linkUrlFromHref(href);
         if (kind === undefined && url.length > 0) {
           kind = SocialTextEntityKind.LINK;
         }
@@ -66,14 +65,31 @@ export class SocialTextParser {
           start = displayText.indexOf(label);
         }
         if (start >= 0) {
+          let entityLabel: string = label;
+          if (isSuperTopic) {
+            // HTML 仅含短名称时，实体必须覆盖原始正文中的完整标记。
+            const opening: number = displayText.lastIndexOf('#', start);
+            const closing: number = displayText.indexOf('#', start + label.length);
+            if (opening >= searchOffset && closing >= 0) {
+              const marker: string = displayText.substring(opening, closing + 1);
+              if (marker.endsWith('[超话]#') && SocialTextParser.trimTopicMarkers(marker) === query) {
+                start = opening;
+                entityLabel = marker;
+              }
+            }
+          }
           if (query.length === 0 && kind !== SocialTextEntityKind.LINK) {
             query = SocialTextParser.queryForLabel(label, kind);
+          }
+          if (kind === SocialTextEntityKind.TOPIC && entityLabel.endsWith('[超话]#')) {
+            isSuperTopic = true;
+            query = SocialTextParser.trimTopicMarkers(entityLabel);
           }
           const userId: string = kind === SocialTextEntityKind.MENTION ?
             SocialTextParser.userIdFromHref(href) : '';
           SocialTextParser.addEntity(entities,
-            new SocialTextEntity(kind, start, label.length, label, query, userId, url));
-          searchOffset = start + label.length;
+            new SocialTextEntity(kind, start, entityLabel.length, entityLabel, query, userId, url, isSuperTopic));
+          searchOffset = start + entityLabel.length;
         }
       }
       match = anchorPattern.exec(htmlText);
@@ -132,11 +148,11 @@ export class SocialTextParser {
   }
 
   private static trimTopicMarkers(value: string): string {
-    const trimmed: string = value.trim();
+    let trimmed: string = value.trim();
     if (trimmed.length >= 3 && trimmed.startsWith('#') && trimmed.endsWith('#')) {
-      return trimmed.substring(1, trimmed.length - 1).trim();
+      trimmed = trimmed.substring(1, trimmed.length - 1).trim();
     }
-    return trimmed;
+    return trimmed.endsWith('[超话]') ? trimmed.substring(0, trimmed.length - '[超话]'.length).trim() : trimmed;
   }
 
   private static userIdFromHref(href: string): string {
@@ -259,8 +275,10 @@ export class SocialTextParser {
       const content: string = text.substring(opening + 1, closing);
       if (content.length > 0 && content.length <= 100 && content.indexOf('\n') < 0 && content.trim().length > 0) {
         const display: string = text.substring(opening, closing + 1);
+        const isSuperTopic: boolean = content.trim().endsWith('[超话]');
+        const query: string = isSuperTopic ? SocialTextParser.trimTopicMarkers(display) : content.trim();
         SocialTextParser.addEntity(entities, new SocialTextEntity(SocialTextEntityKind.TOPIC,
-          opening, display.length, display, content.trim()));
+          opening, display.length, display, query, '', '', isSuperTopic));
       }
       opening = text.indexOf('#', closing + 1);
     }
@@ -306,6 +324,10 @@ export class SocialTextParser {
       const existing: SocialTextEntity = entities[index];
       const existingEnd: number = existing.start + existing.length;
       if (candidate.start < existingEnd && candidateEnd > existing.start) {
+        if (candidate.isSuperTopic && existing.kind === SocialTextEntityKind.TOPIC &&
+          candidate.start === existing.start && candidate.length === existing.length) {
+          entities[index] = candidate;
+        }
         return;
       }
     }

@@ -52,6 +52,54 @@ export default function socialTextParserTest() {
       expect(content.entities[0].url).assertEqual('https://huacheng.gz-cmc.com/article.html');
     });
 
+    it('keeps_a_super_topic_marker_inside_a_url_as_one_link', 0, () => {
+      const content = SocialTextParser.parse('https://example.com/#猫[超话]#');
+      expect(content.entities.length).assertEqual(1);
+      expect(content.entities[0].kind).assertEqual(SocialTextEntityKind.LINK);
+      expect(content.entities[0].url).assertEqual(content.text);
+      expect(content.entities[0].isSuperTopic).assertFalse();
+    });
+
+    it('keeps_raw_super_topic_range_when_html_uses_a_short_label', 0, () => {
+      const raw: string = '#猫[超话]# 两个月前 #领养# @Alice';
+      const content: SocialTextContent = SocialTextParser.parse(raw,
+        '<a href="/p/index?containerid=100808cat&amp;extparam=%E7%8C%AB">猫</a>' +
+          ' 两个月前 <a href="/topic">#领养#</a> <a href="/u/123456">@Alice</a>');
+      expect(content.text).assertEqual(raw);
+      expect(content.entities.length).assertEqual(3);
+      expect(content.entities[0].start).assertEqual(0);
+      expect(content.entities[0].length).assertEqual('#猫[超话]#'.length);
+      expect(content.entities[0].query).assertEqual('猫');
+      expect(content.entities[0].isSuperTopic).assertTrue();
+      expect(content.entities[1].isSuperTopic).assertFalse();
+      expect(content.entities[2].userId).assertEqual('123456');
+    });
+
+    it('recognizes_html_icon_and_plain_super_topic_markers_equally', 0, () => {
+      const html: SocialTextContent = SocialTextParser.parse('',
+        '<a href="/p/index?containerid=100808cat&amp;extparam=%23%E7%8C%AB%5B%E8%B6%85%E8%AF%9D%5D%23">' +
+          '<span><img src="https://example.com/icon.png"></span><span>猫</span></a> 后文');
+      const raw: SocialTextContent = SocialTextParser.parse('#猫[超话]# 后文');
+      expect(html.entities.length).assertEqual(1);
+      expect(html.entities[0].isSuperTopic).assertTrue();
+      expect(html.entities[0].query).assertEqual(raw.entities[0].query);
+      expect(raw.entities[0].query).assertEqual('猫');
+    });
+
+    it('keeps_repeated_super_topics_separate_and_ordinary_topics_unchanged', 0, () => {
+      const content: SocialTextContent = SocialTextParser.parse('#猫[超话]##猫[超话]# #猫# 网页',
+        '<a href="/p/index?containerid=100808cat">猫</a>' +
+          '<a href="/p/index?containerid=100808cat">猫</a> #猫# <a href="https://example.com">网页</a>');
+      expect(content.entities.length).assertEqual(4);
+      expect(content.entities[0].isSuperTopic).assertTrue();
+      expect(content.entities[1].isSuperTopic).assertTrue();
+      expect(content.entities[1].start).assertEqual('#猫[超话]#'.length);
+      expect(content.entities[2].displayText).assertEqual('#猫#');
+      expect(content.entities[2].isSuperTopic).assertFalse();
+      expect(content.entities[3].kind).assertEqual(SocialTextEntityKind.LINK);
+      expect(SocialTextParser.parse('#[超话]#').entities.length).assertEqual(0);
+    });
+
     it('treats_weibo_super_topic_link_as_topic', 0, () => {
       const content: SocialTextContent = SocialTextParser.parse('',
         '<a href="https://m.weibo.cn/p/index?extparam=%E6%96%B0%E4%B8%96%E7%95%8C%E9%BB%91%E5%B8%82' +

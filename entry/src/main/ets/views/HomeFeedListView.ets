@@ -1,5 +1,6 @@
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
-import { FeedKind, LoadState, WeiboPost } from '../model/WeiboModels';
+import { FeedKind, LoadState, LoginRouteParam, WeiboPost } from '../model/WeiboModels';
+import { authViewModel } from '../viewmodel/AuthViewModel';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { feedViewModel, FeedTimelineState } from '../viewmodel/FeedViewModel';
 import { deviceService } from '../service/DeviceService';
@@ -68,8 +69,12 @@ export struct HomeFeedListView {
     this.updateBackToTopVisibility(offsetVp);
   }
 
-  private login(): void {
-    this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+  private login(guestMode: boolean = false): void {
+    const kind: FeedKind = this.feedKind;
+    this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, new LoginRouteParam(guestMode),
+      (info: PopInfo): void => {
+        if (info.result !== undefined) { feedViewModel.refresh(kind); }
+      }));
   }
 
   private updateBackToTopVisibility(offsetVp: number): void {
@@ -93,13 +98,26 @@ export struct HomeFeedListView {
     } else if (this.timeline.state === LoadState.ERROR) {
       Column({ space: $r('app.float.space_12') }) {
         if (this.timeline.authRequired) {
-          Text($r('app.string.error_login_required')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
+          Text(this.feedKind === FeedKind.HOT && !authViewModel.loggedIn ?
+            $r('app.string.guest_browsing_required') : $r('app.string.error_login_required'))
+            .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         } else if (this.timeline.posts.length > 0) {
           Text($r('app.string.refresh_failed_showing_previous')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         } else if (this.timeline.errorMessage.length > 0) {
           Text(this.timeline.errorMessage).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         } else {
           Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
+        }
+        if (this.feedKind === FeedKind.HOT && !authViewModel.loggedIn && !authViewModel.addingAccount) {
+          Text($r('app.string.guest_browsing_offer'))
+            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+            .fontColor($r('app.color.hm_text_secondary'))
+          Button($r('app.string.guest_browsing_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            .onClick((): void => this.login(true))
         }
         if (this.timeline.authRequired) {
           Button($r('app.string.action_login')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
