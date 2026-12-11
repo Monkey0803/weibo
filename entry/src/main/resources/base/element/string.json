@@ -1,5 +1,8 @@
 {
   "string": [
+    {"name": "compose_image_position_compact", "value": "%d / %d"},
+    {"name": "compose_image_move_before_accessibility", "value": "Move image %d earlier"},
+    {"name": "compose_image_move_after_accessibility", "value": "Move image %d later"},
     {"name": "compose_mention", "value": "Mention someone"},
     {"name": "compose_topic", "value": "Add a topic"},
     {"name": "compose_emotion", "value": "Weibo emoticons"},
@@ -17,8 +20,8 @@
     {"name": "compose_image_position", "value": "Image %d of %d"},
     {"name": "compose_image_previous", "value": "Previous image"},
     {"name": "compose_image_next", "value": "Next image"},
-    {"name": "compose_image_move_left", "value": "Move earlier"},
-    {"name": "compose_image_move_right", "value": "Move later"},
+    {"name": "compose_image_move_left", "value": "Earlier"},
+    {"name": "compose_image_move_right", "value": "Later"},
     {"name": "compose_image_zoom", "value": "Zoom image"},
     {"name": "compose_image_reset", "value": "Reset zoom"},
     {"name": "compose_image_unavailable", "value": "Unable to open this image"},

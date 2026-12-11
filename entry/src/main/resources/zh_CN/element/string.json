@@ -1,5 +1,8 @@
 {
   "string": [
+    {"name": "compose_image_position_compact", "value": "%d / %d"},
+    {"name": "compose_image_move_before_accessibility", "value": "将第 %d 张图片前移"},
+    {"name": "compose_image_move_after_accessibility", "value": "将第 %d 张图片后移"},
     {"name": "compose_mention", "value": "提及用户"},
     {"name": "compose_topic", "value": "添加话题"},
     {"name": "compose_emotion", "value": "微博表情"},

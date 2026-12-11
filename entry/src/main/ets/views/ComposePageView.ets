@@ -78,7 +78,8 @@ struct ComposeMediaThumbnail {
           .backgroundColor($r('app.color.hm_error'))
       }
       AppIconButton({ icon: AppIconName.REMOVE_IMAGE, label: $r('app.string.compose_image_remove', this.imageIndex + 1),
-        tint: $r('sys.color.white'), disabled: !this.removalEnabled, controlId: 'compose_remove_image',
+        tint: $r('sys.color.white'), surfaceColor: $r('app.color.hm_preview_control'),
+        disabled: !this.removalEnabled, controlId: 'compose_remove_image',
         iconShadow: { radius: $r('app.float.compose_remove_shadow_radius'), color: $r('app.color.hm_scrim'),
           offsetX: 0, offsetY: $r('app.float.stroke_width') },
         onTap: (): void => this.onRemove() })

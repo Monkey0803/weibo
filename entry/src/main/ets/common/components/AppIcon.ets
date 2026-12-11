@@ -1,3 +1,8 @@
+import { ChevronLeftIcon } from '@yostar/keyline-icons/src/main/ets/icons/chevron-left';
+import { Search2PlusIcon } from '@yostar/keyline-icons/src/main/ets/icons/search-2-plus';
+import { Search2MinusIcon } from '@yostar/keyline-icons/src/main/ets/icons/search-2-minus';
+import { ImageArrowLeftIcon } from '@yostar/keyline-icons/src/main/ets/icons/image-arrow-left';
+import { ImageArrowRightIcon } from '@yostar/keyline-icons/src/main/ets/icons/image-arrow-right';
 import { AtIcon } from '@yostar/keyline-icons/src/main/ets/icons/at';
 import { HashIcon } from '@yostar/keyline-icons/src/main/ets/icons/hash';
 import { FaceSmileIcon } from '@yostar/keyline-icons/src/main/ets/icons/face-smile';
@@ -88,7 +93,19 @@ export struct AppIcon {
 
   build() {
     Stack() {
-      if (this.icon === AppIconName.COMPOSE_MENTION) {
+      if (this.icon === AppIconName.PREVIEW_PREVIOUS) {
+        ChevronLeftIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.PREVIEW_NEXT) {
+        ChevronRightIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.PREVIEW_ZOOM_IN) {
+        Search2PlusIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.PREVIEW_ZOOM_RESET) {
+        Search2MinusIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.ATTACHMENT_MOVE_BEFORE) {
+        ImageArrowLeftIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.ATTACHMENT_MOVE_AFTER) {
+        ImageArrowRightIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.COMPOSE_MENTION) {
         AtIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.COMPOSE_TOPIC) {
         HashIcon({ iconSize: this.iconVp(), iconColor: this.tint })

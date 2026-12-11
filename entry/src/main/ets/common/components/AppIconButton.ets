@@ -19,6 +19,8 @@ export struct AppIconButton {
   @Param loading: boolean = false;
   @Param danger: boolean = false;
   @Param glass: boolean = false;
+  // Ordinary buttons may opt into a backplate; glass keeps its own material recipe.
+  @Param surfaceColor: ResourceColor = Color.Transparent;
   @Param tint: ResourceColor | undefined = undefined;
   @Param iconShadow: AppIconShadowOptions | undefined = undefined;
   @Param controlId: string = '';
@@ -61,7 +63,7 @@ export struct AppIconButton {
       .width('100%')
       .height('100%')
       .padding(0)
-      .backgroundColor(this.glass ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
+      .backgroundColor(this.glass ? $r('app.color.hm_action_glass_fill') : this.surfaceColor)
       .backdropBlur(this.glass ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
       .border({ width: this.glass ? $r('app.float.action_glass_stroke') : 0,
         color: this.glass ? $r('app.color.hm_action_glass_stroke') : Color.Transparent })
