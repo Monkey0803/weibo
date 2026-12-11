@@ -1,4 +1,4 @@
-/** Plain-text insertion uses the same UTF-16 offsets as TextArea selection callbacks. */
+/** Plain-text insertion uses persisted UTF-16 offsets, including rich-editor selection conversion. */
 export class ComposeTextEdit {
   readonly text: string;
   readonly caret: number;
@@ -9,7 +9,7 @@ export class ComposeTextEdit {
 }
 export class ComposeTextEditing {
   static readonly MAX_LENGTH: number = 2000;
-  private static boundary(text: string, offset: number, end: boolean): number {
+  static boundary(text: string, offset: number, end: boolean): number {
     const position: number = Math.max(0, Math.min(text.length, Math.floor(offset)));
     if (position > 0 && position < text.length && /[\uD800-\uDBFF]/.test(text[position - 1]) &&
       /[\uDC00-\uDFFF]/.test(text[position])) { return position + (end ? 1 : -1); }

@@ -1,7 +1,10 @@
+import { EmotionTextEditor } from '../common/components/EmotionTextEditor';
+import { EmotionEditorLimits } from '../common/constants/EmotionEditorLimits';
 import { AppActionLabel } from '../common/components/AppActionLabel';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
+import { SocialRichText } from '../common/components/SocialRichText';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { appVisibility, AppVisibility } from '../service/AppVisibility';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
@@ -163,9 +166,7 @@ export struct DirectMessageThreadPageView {
           Blank().layoutWeight(1)
         }
         Column({ space: $r('app.float.label_gap') }) {
-          Text(item.text)
-            .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_primary'))
-            .copyOption(CopyOptions.LocalDevice)
+          SocialRichText({ text: item.text, emotionsOnly: true, copyPlainText: true, fillWidth: false })
           if (item.createdAt.length > 0) {
             Text(this.dateText(item.createdAt)).attributeModifier(new AppTextStyle(AppTextRole.METADATA))
               .fontColor($r('app.color.hm_text_secondary'))
@@ -245,16 +246,14 @@ export struct DirectMessageThreadPageView {
   @Builder
   private composer() {
     Row({ space: $r('app.float.space_8') }) {
-      TextInput({ text: this.viewModel.draft, placeholder: $r('app.string.direct_message_input_hint') })
-        .onChange((value: string): void => { this.viewModel.draft = value; })
-        .fontSize($r('app.float.type_body_size'))
-        .placeholderFont({ size: $r('app.float.type_secondary_size') })
+      EmotionTextEditor({ text: this.viewModel.draft, placeholder: $r('app.string.direct_message_input_hint'),
+        limit: EmotionEditorLimits.MESSAGE_LENGTH, editable: !this.viewModel.sending && !this.accountStale,
+        onChange: (text: string): void => { this.viewModel.draft = text; } })
         .padding({ top: $r('app.float.space_8'), bottom: $r('app.float.space_8'),
           left: $r('app.float.space_12'), right: $r('app.float.space_12') })
         .constraintSize({ minHeight: appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_8')) })
         .borderRadius($r('app.float.radius_control'))
-        .maxLength(1000).layoutWeight(1)
-        .enabled(!this.viewModel.sending)
+        .layoutWeight(1)
         .backgroundColor($r('app.color.hm_card_background'))
       Button() {
         if (this.viewModel.sending) {

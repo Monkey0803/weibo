@@ -1,3 +1,4 @@
+import { EmotionTextEditor } from '../common/components/EmotionTextEditor';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
@@ -263,22 +264,12 @@ export struct DetailPageView {
   commentComposer() {
     Row({ space: $r('app.float.space_8') }) {
       Stack({ alignContent: Alignment.End }) {
-        TextArea({ text: this.commentText, placeholder: $r('app.string.comment_hint') })
-          .id(COMMENT_INPUT_ID)
-          .focusOnTouch(true)
-          .onClick(() => this.requestCommentFocus())
-          .onChange((value: string) => this.commentText = value)
-          .enterKeyType(EnterKeyType.NEW_LINE)
-          .minLines(1)
-          .textOverflow(TextOverflow.Clip)
-          .maxLines(4, { overflowMode: MaxLinesMode.SCROLL })
-          .barState(BarState.Auto)
-          .fontSize($r('app.float.type_body_size'))
-          .lineHeight($r('app.float.type_body_line_height'))
-          .fontColor(this.materialActive() ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'))
-          .placeholderColor(this.materialActive()
-            ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary'))
-          .caretColor(ThemeColorController.brand())
+        EmotionTextEditor({ text: this.commentText, placeholder: $r('app.string.comment_hint'),
+          controlId: COMMENT_INPUT_ID, onInputTap: (): void => this.requestCommentFocus(),
+          textColor: this.materialActive() ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'),
+          hintColor: this.materialActive() ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary'),
+          caretTint: ThemeColorController.brand(),
+          onChange: (text: string): void => { this.commentText = text; } })
           .padding({
             left: $r('app.float.space_12'),
             right: $r('app.float.control_min_height'),

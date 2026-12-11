@@ -63,6 +63,7 @@ Text(summary).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
 - 普通文字跟随系统字号，不统一锁定字体缩放。只有未读角标固定缩放比例，并通过无障碍描述提供完整数量。
 - `SocialRichText` 的字号和行高必须成对传入，默认 BODY；引用内容与简介使用 SECONDARY，时间来源用 METADATA。链接和实体索引不因样式迁移改变。
 - `SocialRichText` 的微博表情与超话标识是内联字形，使用与正文相同的 fp 字号作为 `ImageSpan` 宽高，随系统字号缩放并居中对齐；此平台内联边界登记在 `ui-size-exceptions.json`，独立图标仍使用 vp。
+- `EmotionTextEditor` 统一发布、评论、转发及私信编辑；图片表情使用正文 fp 字号作为 `ImageAttachment` 宽高，沿用内联字形边界。输入高度复用 `AppTypographyMetrics`，按实际排版行数增长并保留原场景的可见行数预算；预编辑期间不重建内容。
 - 原生标题栏和分段控件保留平台结构及自适应行为，不自行复刻系统布局。
 
 ## 4. 圆角与表面

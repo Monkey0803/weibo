@@ -5,6 +5,7 @@ import { weiboRepository } from '../service/WeiboRepository';
 import { WeiboSession } from '../service/WeiboSession';
 import { accountManager } from '../service/AccountManager';
 import { ComposeEmotionRecord, ComposeEmotionStorage } from '../service/ComposeEmotionCache';
+import { SocialEmotionCatalog, socialEmotionCatalog } from '../service/SocialEmotionCatalog';
 import { ComposeAssistLimits } from '../common/constants/ComposeAssistLimits';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
 import { FailurePresentation } from '../service/FailurePresentation';
@@ -32,9 +33,11 @@ export class ComposeAssistViewModel {
   private generation: number = 0;
   private timer: number | undefined = undefined;
   private readonly repository: ComposeAssistRepository;
-  private readonly storage: ComposeEmotionStorage;
-  constructor(storage: ComposeEmotionStorage, repository: ComposeAssistRepository = weiboRepository) {
-    this.storage = storage; this.repository = repository;
+  private readonly storage?: ComposeEmotionStorage;
+  private readonly emotionCatalog: SocialEmotionCatalog;
+  constructor(storage?: ComposeEmotionStorage, repository: ComposeAssistRepository = weiboRepository,
+    emotionCatalog: SocialEmotionCatalog = socialEmotionCatalog) {
+    this.storage = storage; this.repository = repository; this.emotionCatalog = emotionCatalog;
   }
   close(): void {
     this.sequence++;
@@ -46,10 +49,15 @@ export class ComposeAssistViewModel {
     this.close(); this.kind = kind;
     this.account = accountManager.activeUserId; this.generation = WeiboSession.generation(); this.page = 0;
     if (kind === ComposeAssistKind.EMOTIONS) {
+      if (this.storage === undefined) {
+        this.showSavedEmotions(this.emotionCatalog.items);
+        if (this.emotionCatalog.needsRefresh()) { this.load(); }
+        return;
+      }
       let record: ComposeEmotionRecord = new ComposeEmotionRecord();
       try { record = this.storage.read(this.account); } catch (_) {}
-      this.items = record.items; this.cached = this.items.length > 0; this.updateCategories();
-      if (!this.cached || Date.now() - record.updatedAt >= ComposeAssistLimits.EMOTION_TTL_MS) { this.load(); }
+      this.showSavedEmotions(record.items);
+      if (record.items.length === 0 || Date.now() - record.updatedAt >= ComposeAssistLimits.EMOTION_TTL_MS) { this.load(); }
     }
   }
   search(keyword: string): void {
@@ -67,6 +75,11 @@ export class ComposeAssistViewModel {
   }
   visibleItems(): ComposeAssistItem[] {
     return this.kind === ComposeAssistKind.EMOTIONS ? this.items.filter((item: ComposeAssistItem): boolean => item.category === this.category) : this.items;
+  }
+  private showSavedEmotions(items: ComposeAssistItem[]): void {
+    this.items = items.filter((item: ComposeAssistItem): boolean => item.selectable);
+    this.cached = this.items.length > 0;
+    this.updateCategories();
   }
   private updateCategories(): void {
     const names: string[] = [];
@@ -89,7 +102,9 @@ export class ComposeAssistViewModel {
           Result.fail<ComposeAssistPage>(users.message, users.authRequired, users.failureKind, users.statusCode, '', users.retryAfterMs);
       } else if (this.kind === ComposeAssistKind.TOPICS) {
         result = await this.repository.searchComposeTopics(this.keyword.trim(), nextPage);
-      } else { result = await this.repository.composeEmotions(); }
+      } else {
+        result = this.storage === undefined ? await this.emotionCatalog.composeEmotions() : await this.repository.composeEmotions();
+      }
       if (!this.valid(sequence)) { return; }
       if (!result.success || result.data === undefined) {
         this.requiresLogin = FailurePresentation.requiresLogin<ComposeAssistPage>(result);
@@ -97,14 +112,15 @@ export class ComposeAssistViewModel {
       }
       const existing: ComposeAssistItem[] = this.kind === ComposeAssistKind.EMOTIONS ? [] : this.items;
       const incoming: ComposeAssistItem[] = result.data.items.filter((item: ComposeAssistItem): boolean =>
+        (this.kind !== ComposeAssistKind.EMOTIONS || item.selectable) &&
         !existing.some((old: ComposeAssistItem): boolean => old.id === item.id));
       this.items = ListMerge.appendUnique<ComposeAssistItem>(existing, incoming, (item: ComposeAssistItem): string => item.id);
       this.page = nextPage; this.hasMore = result.data.hasMore && incoming.length > 0 && nextPage < ComposeAssistLimits.MAX_SEARCH_PAGES;
       if (this.kind === ComposeAssistKind.EMOTIONS) {
         this.cached = false; this.updateCategories();
         const record: ComposeEmotionRecord = new ComposeEmotionRecord();
-        record.accountId = this.account; record.updatedAt = Date.now(); record.items = this.items;
-        try { this.storage.write(record); } catch (_) {}
+        record.accountId = this.account; record.updatedAt = Date.now(); record.items = result.data.items;
+        try { this.storage?.write(record); } catch (_) {}
       }
     } catch (_) {
       if (this.valid(sequence)) { this.error = FailurePresentation.message<ComposeAssistPage>(Result.fail<ComposeAssistPage>('', false, ApiFailureKind.NETWORK)); }

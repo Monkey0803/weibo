@@ -1,6 +1,7 @@
-import { ComposeAssistPage } from '../model/ComposeAssistModels';
-import { Result } from '../model/WeiboModels';
+import { ComposeAssistItem, ComposeAssistPage } from '../model/ComposeAssistModels';
+import { ApiFailureKind, Result } from '../model/WeiboModels';
 import { ComposeAssistLimits } from '../common/constants/ComposeAssistLimits';
+import { composeEmotionCache, ComposeEmotionRecord, ComposeEmotionStorage } from './ComposeEmotionCache';
 import { SocialRichTextCache, socialRichTextCache } from './SocialRichTextCache';
 import { weiboRepository } from './WeiboRepository';
 
@@ -12,32 +13,80 @@ export interface SocialEmotionRepository {
 @ObservedV2
 export class SocialEmotionCatalog {
   @Trace revision: number = 0;
-  private loading: boolean = false;
-  private nextAttempt: number = 0;
+  @Trace items: ComposeAssistItem[] = [];
+  private updatedAt: number = 0;
+  private nextRetry: number = 0;
+  private pending?: Promise<Result<ComposeAssistPage>>;
+  private failure: Result<ComposeAssistPage> = Result.fail<ComposeAssistPage>('', false, ApiFailureKind.NETWORK);
   private readonly repository: SocialEmotionRepository;
   private readonly cache: SocialRichTextCache;
+  private readonly storage?: ComposeEmotionStorage;
 
-  constructor(repository: SocialEmotionRepository = weiboRepository, cache: SocialRichTextCache = socialRichTextCache) {
+  constructor(repository: SocialEmotionRepository = weiboRepository, cache: SocialRichTextCache = socialRichTextCache,
+    storage?: ComposeEmotionStorage) {
     this.repository = repository;
     this.cache = cache;
+    this.storage = storage;
+  }
+
+  restore(): void {
+    if (this.items.length > 0) { return; }
+    try {
+      const record: ComposeEmotionRecord | undefined = this.storage?.read('');
+      if (record !== undefined && record.items.length > 0) {
+        this.update(record.items, record.updatedAt);
+      }
+    } catch (_) {}
+  }
+
+  needsRefresh(): boolean {
+    return this.items.length === 0 || Date.now() - this.updatedAt >= ComposeAssistLimits.EMOTION_TTL_MS;
   }
 
   async ensureLoaded(): Promise<void> {
-    if (this.loading || Date.now() < this.nextAttempt) { return; }
-    this.loading = true;
-    this.nextAttempt = Date.now() + ComposeAssistLimits.EMOTION_RETRY_MS;
-    try {
-      const result: Result<ComposeAssistPage> = await this.repository.composeEmotions();
-      if (!result.success || result.data === undefined || result.data.items.length === 0) { return; }
-      this.cache.setEmotions(result.data.items);
-      this.nextAttempt = Date.now() + ComposeAssistLimits.EMOTION_TTL_MS;
-      this.revision++;
-    } catch (_) {
-      // Keep readable markers (or the last directory) when offline; no request loop.
-    } finally {
-      this.loading = false;
+    await this.composeEmotions();
+  }
+
+  composeEmotions(): Promise<Result<ComposeAssistPage>> {
+    if (this.pending !== undefined) { return this.pending; }
+    if (!this.needsRefresh()) {
+      return Promise.resolve(Result.ok<ComposeAssistPage>(new ComposeAssistPage(this.items)));
     }
+    if (Date.now() < this.nextRetry) { return Promise.resolve(this.failure); }
+    this.pending = this.refresh().then((result: Result<ComposeAssistPage>): Result<ComposeAssistPage> => {
+      this.pending = undefined;
+      return result;
+    });
+    return this.pending;
+  }
+
+  private async refresh(): Promise<Result<ComposeAssistPage>> {
+    let result: Result<ComposeAssistPage>;
+    try {
+      result = await this.repository.composeEmotions();
+    } catch (_) {
+      result = Result.fail<ComposeAssistPage>('', false, ApiFailureKind.NETWORK);
+    }
+    if (result.success && result.data !== undefined && result.data.items.length > 0) {
+      this.update(result.data.items, Date.now());
+      const record: ComposeEmotionRecord = new ComposeEmotionRecord();
+      record.items = this.items;
+      record.updatedAt = this.updatedAt;
+      try { this.storage?.write(record); } catch (_) {}
+      return result;
+    }
+    this.failure = result.success ? Result.fail<ComposeAssistPage>('', false, ApiFailureKind.PARSE) : result;
+    this.nextRetry = Date.now() + ComposeAssistLimits.EMOTION_RETRY_MS;
+    return this.failure;
+  }
+
+  private update(items: ComposeAssistItem[], updatedAt: number): void {
+    this.cache.setEmotions(items);
+    this.updatedAt = Math.min(updatedAt, Date.now());
+    this.items = items;
+    this.revision++;
   }
 }
 
-export const socialEmotionCatalog: SocialEmotionCatalog = new SocialEmotionCatalog();
+export const socialEmotionCatalog: SocialEmotionCatalog =
+  new SocialEmotionCatalog(undefined, socialRichTextCache, composeEmotionCache);

@@ -43,6 +43,27 @@ export class SocialRichTextCache {
     return parts;
   }
 
+  plainSelection(text: string, start: number, end: number, failedImages: string[]): string {
+    const first: number = Math.min(start, end);
+    const last: number = Math.max(start, end);
+    const parts: SocialRichTextPart[] = this.parts(text, []);
+    let cursor: number = 0;
+    let selected: string = '';
+    for (const part of parts) {
+      const isImage: boolean = part.imageUrl.length > 0 && !failedImages.includes(part.imageUrl);
+      // Text selection counts each ImageSpan as one UTF-16 position.
+      const next: number = cursor + (isImage ? 1 : part.text.length);
+      const from: number = Math.max(first, cursor);
+      const to: number = Math.min(last, next);
+      if (from < to) {
+        selected += isImage ? part.text : part.text.substring(from - cursor, to - cursor);
+      }
+      if (next >= last) { break; }
+      cursor = next;
+    }
+    return selected;
+  }
+
   setEmotions(items: ComposeAssistItem[]): void {
     this.emotions.clear();
     items.forEach((item: ComposeAssistItem): void => { this.emotions.set(item.insertion, item.imageUrl); });
@@ -75,7 +96,7 @@ export class SocialRichTextCache {
   }
 
   private cacheKey(text: string, entities: SocialTextEntity[]): string {
-    let key: string = text;
+    let key: string = JSON.stringify(text);
     for (let index: number = 0; index < entities.length; index += 1) {
       const entity: SocialTextEntity = entities[index];
       key += '|' + entity.kind.toString() + ':' + entity.start.toString() + ':' + entity.length.toString() +

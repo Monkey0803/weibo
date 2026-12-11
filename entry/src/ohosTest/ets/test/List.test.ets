@@ -1,3 +1,5 @@
+import emotionEditorDocumentTest from './EmotionEditorDocument.test';
+import emotionEditorStyledTextTest from './EmotionEditorStyledText.test';
 import attachmentSwipeSessionTest from './AttachmentSwipeSession.test';
 import composeEditingTest from './ComposeEditing.test';
 import weiboHttpResponseTest from './WeiboHttpResponse.test';
@@ -69,6 +71,8 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  emotionEditorDocumentTest();
+  emotionEditorStyledTextTest();
   attachmentSwipeSessionTest();
   weiboHttpResponseTest();
   userExperienceTest();

@@ -5,8 +5,11 @@ export class ComposeAssistItem {
   readonly insertion: string;
   readonly imageUrl: string;
   readonly category: string;
-  constructor(id: string, title: string, insertion: string, imageUrl: string = '', category: string = '') {
+  readonly selectable: boolean;
+  constructor(id: string, title: string, insertion: string, imageUrl: string = '', category: string = '',
+    selectable: boolean = true) {
     this.id = id; this.title = title; this.insertion = insertion; this.imageUrl = imageUrl; this.category = category;
+    this.selectable = selectable;
   }
 }
 export class ComposeAssistPage {

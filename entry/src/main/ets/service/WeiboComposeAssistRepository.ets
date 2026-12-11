@@ -28,8 +28,8 @@ export class WeiboComposeAssistRepository {
   }
   async composeEmotions(): Promise<Result<ComposeAssistPage>> {
     let status: number = 0;
-    const response: SecureMediaResponse | undefined = await secureMediaTransport.follow('https://h5.sinaimg.cn/m/emoticon/all.json',
-      async (target: string, _cookie: string): Promise<SecureMediaResponse> => {
+    const response: SecureMediaResponse | undefined = await secureMediaTransport.followPublic('https://h5.sinaimg.cn/m/emoticon/all.json',
+      async (target: string): Promise<SecureMediaResponse> => {
         // Public directory: never attach account cookies or CSRF, including after a redirect.
         const result: SecureMediaResponse = await this.publicClient.fetch(target, http.RequestMethod.GET, '', ComposeAssistLimits.CACHE_MAX_BYTES);
         status = result.status; return result;

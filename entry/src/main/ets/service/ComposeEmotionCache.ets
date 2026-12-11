@@ -30,7 +30,10 @@ export class ComposeEmotionCache implements ComposeEmotionStorage {
           record.items = record.items.filter((item: ComposeAssistItem): boolean => item !== null && typeof item === 'object' &&
             typeof item.title === 'string' && typeof item.insertion === 'string' && /^\[[^\[\]<>\r\n]+\]$/.test(item.insertion) &&
             typeof item.imageUrl === 'string' && ComposeAssistParser.emotionImage(item.imageUrl).length > 0 &&
-            typeof item.category === 'string' && typeof item.id === 'string');
+            typeof item.category === 'string' && typeof item.id === 'string')
+            .map((item: ComposeAssistItem): ComposeAssistItem =>
+              new ComposeAssistItem(item.id, item.title, item.insertion, item.imageUrl, item.category,
+                item.selectable !== false && item.category !== '_'));
           return record;
         });
     } catch (_) { return []; }
@@ -40,12 +43,33 @@ export class ComposeEmotionCache implements ComposeEmotionStorage {
     catch (_) { return []; }
   }
   read(accountId: string): ComposeEmotionRecord {
+    if (accountId.length === 0) {
+      try {
+        const record: ComposeEmotionRecord | undefined =
+          ComposeEmotionCache.decode(this.store?.getSync('public_records', '[]') as string ?? '[]')[0];
+        if (record !== undefined && record.accountId.length === 0 && record.items.length > 0) { return record; }
+      } catch (_) {}
+      // Each legacy per-account cache came from the same public endpoint and omitted hidden markers.
+      const fallback: ComposeEmotionRecord = new ComposeEmotionRecord();
+      const legacy: ComposeEmotionRecord | undefined = this.records()
+        .filter((record: ComposeEmotionRecord): boolean => record.items.length > 0)
+        .sort((left: ComposeEmotionRecord, right: ComposeEmotionRecord): number => right.updatedAt - left.updatedAt)[0];
+      fallback.items = legacy?.items ?? [];
+      return fallback;
+    }
     const record: ComposeEmotionRecord | undefined = this.records().find((item: ComposeEmotionRecord): boolean => item.accountId === accountId);
     if (record === undefined) { return new ComposeEmotionRecord(); }
     return record;
   }
   write(record: ComposeEmotionRecord): void {
-    if (record.accountId.length === 0 || record.items.length === 0) { return; }
+    if (record.items.length === 0) { return; }
+    if (record.accountId.length === 0) {
+      const content: string = JSON.stringify([record]);
+      if (content.length * 3 <= ComposeAssistLimits.CACHE_MAX_BYTES) {
+        try { this.store?.putSync('public_records', content); this.store?.flushSync(); } catch (_) {}
+      }
+      return;
+    }
     const records: ComposeEmotionRecord[] = [record].concat(this.records().filter((item: ComposeEmotionRecord): boolean => item.accountId !== record.accountId))
       .slice(0, UserContentLimits.MAX_DRAFT_ACCOUNTS);
     while (records.length > 1 && JSON.stringify(records).length * 3 > ComposeAssistLimits.CACHE_MAX_BYTES) { records.pop(); }
@@ -54,3 +78,5 @@ export class ComposeEmotionCache implements ComposeEmotionStorage {
     try { this.store?.putSync('records', content); this.store?.flushSync(); } catch (_) {}
   }
 }
+
+export const composeEmotionCache: ComposeEmotionCache = new ComposeEmotionCache();

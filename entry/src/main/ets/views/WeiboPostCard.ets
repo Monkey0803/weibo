@@ -1,3 +1,4 @@
+import { EmotionTextEditor } from '../common/components/EmotionTextEditor';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
@@ -536,11 +537,8 @@ export struct WeiboPostCard {
     if (this.repostEditorVisible) {
       Column({ space: $r('app.float.space_8') }) {
         Stack({ alignContent: Alignment.TopEnd }) {
-          TextArea({ text: this.repostText, placeholder: $r('app.string.repost_hint') })
-            .onChange((value: string) => this.repostText = value)
-            .maxLines(4, { overflowMode: MaxLinesMode.SCROLL })
-            .fontSize($r('app.float.type_body_size')).lineHeight($r('app.float.type_body_line_height'))
-            .placeholderFont({ size: $r('app.float.type_secondary_size') })
+          EmotionTextEditor({ text: this.repostText, placeholder: $r('app.string.repost_hint'),
+            onChange: (text: string): void => { this.repostText = text; } })
             .padding({ left: $r('app.float.space_12'), right: $r('app.float.control_min_height'),
               top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
             .constraintSize({ minHeight: appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_8')) })

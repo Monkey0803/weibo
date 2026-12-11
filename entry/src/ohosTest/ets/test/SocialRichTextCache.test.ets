@@ -80,5 +80,15 @@ export default function socialRichTextCacheTest(): void {
       cache.clear();
       expect(cache.parts('相同内容', [])[0].key).assertEqual(first[0].key);
     });
+    it('copies_selected_image_spans_as_original_markers_and_keeps_failed_images_as_text', 0, (): void => {
+      const cache: SocialRichTextCache = new SocialRichTextCache();
+      const url: string = 'https://h5.sinaimg.cn/lang.png';
+      cache.setEmotions([new ComposeAssistItem('[浪]', '[浪]', '[浪]', url)]);
+      const text: string = '😀A[浪]B[未知]';
+      expect(cache.plainSelection(text, 3, 4, [])).assertEqual('[浪]');
+      expect(cache.plainSelection(text, 4, 5, [])).assertEqual('B');
+      expect(cache.plainSelection(text, 9, 0, [])).assertEqual(text);
+      expect(cache.plainSelection(text, 4, 5, [url])).assertEqual('浪');
+    });
   });
 }

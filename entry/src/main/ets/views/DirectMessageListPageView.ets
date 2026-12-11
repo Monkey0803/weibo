@@ -2,6 +2,7 @@ import { AppIconName } from '../common/constants/AppIconName';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
 import { AppUnreadBadge } from '../common/components/AppUnreadBadge';
+import { SocialRichText } from '../common/components/SocialRichText';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { DirectMessageConversation, DirectMessageRouteParam } from '../model/DirectMessageModels';
 import { LoadState } from '../model/WeiboModels';
@@ -97,12 +98,18 @@ export struct DirectMessageListPageView {
             .fontColor($r('app.color.hm_text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(item.lastMessage.text.length > 0 ? item.lastMessage.text : $r('app.string.direct_message_no_preview'))
-            .width('100%')
-            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-            .fontColor($r('app.color.hm_text_secondary'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (item.lastMessage.text.length > 0) {
+            SocialRichText({ text: item.lastMessage.text, emotionsOnly: true, maxLines: 1,
+              fontSize: $r('app.float.type_secondary_size'), lineHeight: $r('app.float.type_secondary_line_height'),
+              fontColor: $r('app.color.hm_text_secondary') })
+          } else {
+            Text($r('app.string.direct_message_no_preview'))
+              .width('100%')
+              .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              .fontColor($r('app.color.hm_text_secondary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)

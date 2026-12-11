@@ -27,6 +27,8 @@
 
 ## 结构与规则索引
 
+- 表情编辑：`common/components/EmotionTextEditor` 管理原生编辑与图片租约，`service/EmotionEditorDocument` 统一纯文本 UTF-16 与图文位置映射，`EmotionEditorStyledText` 管理图片元数据和增量更新；发送/草稿仍用原标记。验证与未验边界见 [表情编辑验证](docs/EMOTION_EDITOR_VERIFICATION.md)。
+
 - 阅读表情：`SocialEmotionCatalog` 复用公开表情目录与安全 URL 策略，`SocialRichTextCache` 拆分普通文本，`SocialRichText` 统一正文/转发/评论内联显示；目录与图片失败保留标记。见 [阅读表情验证](docs/RICH_TEXT_EMOTION_VERIFICATION.md)。
 
 - 发布编辑辅助：`ComposeAssistViewModel` 管理用户/话题搜索与动态表情目录，`ComposeTextEditing` 管理选区插入，附件预览沿用 `ImageViewport`；数据来源、缓存及验证边界见 [编辑页验证](docs/COMPOSE_EDITING_VERIFICATION.md)。

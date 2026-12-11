@@ -1,0 +1,12 @@
+{
+  "string": [
+    { "name": "emotion_editor_test_title", "value": "表情编辑器测试" },
+    { "name": "emotion_editor_test_reset", "value": "重置" },
+    { "name": "emotion_editor_test_insert", "value": "插入" },
+    { "name": "emotion_editor_test_undo", "value": "撤销" },
+    { "name": "emotion_editor_test_redo", "value": "重做" },
+    { "name": "emotion_editor_test_paste", "value": "在这里粘贴复制的文本" },
+    { "name": "emotion_editor_test_text", "value": "文本：%s" },
+    { "name": "emotion_editor_test_selection", "value": "选区：%s" }
+  ]
+}

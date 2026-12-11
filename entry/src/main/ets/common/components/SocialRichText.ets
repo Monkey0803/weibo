@@ -1,11 +1,14 @@
 import { common } from '@kit.AbilityKit';
 import { ColorMetrics } from '@kit.ArkUI';
+import { pasteboard } from '@kit.BasicServicesKit';
+import { KeyCode } from '@kit.InputKit';
 import { common2D, drawing } from '@kit.ArkGraphics2D';
 import { SocialTextEntity } from '../../model/WeiboModels';
 import { socialEntityActionService } from '../../service/SocialEntityActionService';
 import { socialEntityInteractionGuard } from '../../service/SocialEntityInteractionGuard';
 import { SocialRichTextPart, socialRichTextCache } from '../../service/SocialRichTextCache';
 import { SocialEmotionCatalog, socialEmotionCatalog } from '../../service/SocialEmotionCatalog';
+import { contentActionService } from '../../service/ContentActionService';
 
 @ComponentV2
 export struct SocialRichText {
@@ -17,18 +20,40 @@ export struct SocialRichText {
   @Param maxLines: number = 100000;
   @Param brandColor: ResourceColor = $r('app.color.hm_brand');
   @Param navPathStack: NavPathStack = new NavPathStack();
+  @Param emotionsOnly: boolean = false;
+  @Param copyPlainText: boolean = false;
+  @Param fillWidth: boolean = true;
   @Local emotionCatalog: SocialEmotionCatalog = socialEmotionCatalog;
   @Local failedEmotions: string[] = [];
   @Event onPlainTap: () => void = (): void => {};
   /** 弹层可延迟导航至关闭动画结束；普通调用方仍直接执行。 */
   @Event onNavigate: (action: () => void) => void = (action: () => void): void => action();
+  private selectionStart: number = -1;
+  private selectionEnd: number = -1;
 
   private parts(_revision: number): SocialRichTextPart[] {
-    return socialRichTextCache.parts(this.text, this.entities);
+    return socialRichTextCache.parts(this.text, this.emotionsOnly ? [] : this.entities);
   }
 
   aboutToAppear(): void {
     this.emotionCatalog.ensureLoaded();
+  }
+
+  private copySelection(start: number, end: number): boolean {
+    if (start < 0 || end < 0 || start === end) { return false; }
+    const selected: string = socialRichTextCache.plainSelection(this.text, start, end, this.failedEmotions);
+    if (selected.length === 0) { return false; }
+    contentActionService.copy(selected, pasteboard.ShareOption.LOCALDEVICE);
+    return true;
+  }
+
+  private handleCopyKey(event: KeyEvent): boolean {
+    if (!this.copyPlainText || event.type !== KeyType.Down) { return false; }
+    const copyShortcut: boolean = (event.keyCode === KeyCode.KEYCODE_C || event.keyCode === KeyCode.KEYCODE_INSERT) &&
+      (event.getModifierKeyState?.(['Ctrl']) ?? false);
+    if (!copyShortcut && event.keyCode !== KeyCode.KEYCODE_COPY) { return false; }
+    this.copySelection(this.selectionStart, this.selectionEnd);
+    return true;
   }
 
   private superTopicIconFilter(): drawing.ColorFilter {
@@ -88,14 +113,29 @@ export struct SocialRichText {
     .fontWeight(FontWeight.Regular)
     .maxLines(this.maxLines)
     .textOverflow({ overflow: TextOverflow.Ellipsis })
-    .width('100%')
+    .width(this.fillWidth ? '100%' : undefined)
+    .hitTestBehavior(this.emotionsOnly && !this.copyPlainText ? HitTestMode.None : HitTestMode.Default)
+    .copyOption(this.copyPlainText ? CopyOptions.LocalDevice : CopyOptions.None)
+    .focusable(this.copyPlainText)
+    .focusOnTouch(this.copyPlainText)
+    .editMenuOptions({
+      onCreateMenu: (items: TextMenuItem[]): TextMenuItem[] => items,
+      onMenuItemClick: (item: TextMenuItem, range: TextRange): boolean =>
+        this.copyPlainText && item.id.equals(TextMenuItemId.COPY) &&
+        this.copySelection(range.start ?? this.selectionStart, range.end ?? this.selectionEnd)
+    })
+    .onTextSelectionChange((start: number, end: number): void => {
+      this.selectionStart = start;
+      this.selectionEnd = end;
+    })
+    .onKeyPreIme((event: KeyEvent): boolean => this.handleCopyKey(event))
     .onTouch((event: TouchEvent): void => {
-      if (event.type === TouchType.Up) {
+      if (!this.emotionsOnly && event.type === TouchType.Up) {
         event.stopPropagation();
       }
     })
     .onClick((): void => {
-      if (!socialEntityInteractionGuard.blocked()) {
+      if (!this.emotionsOnly && !socialEntityInteractionGuard.blocked()) {
         this.onPlainTap();
       }
     })

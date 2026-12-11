@@ -35,11 +35,12 @@ export class ComposeAssistParser {
     const items: ComposeAssistItem[] = [];
     Object.getOwnPropertyNames(directory).forEach((phrase: string): void => {
       const entry: ComposeEmotionEntry = directory[phrase];
-      if (entry === null || typeof entry !== 'object' || typeof entry.group !== 'string' || entry.group === '_') { return; }
+      if (entry === null || typeof entry !== 'object' || typeof entry.group !== 'string') { return; }
       const image: string = ComposeAssistParser.emotionImage(typeof entry.source === 'string' ? entry.source : '');
       if (/^[^\[\]<>\r\n]+$/.test(phrase) && image.length > 0) {
         const marker: string = '[' + phrase + ']';
-        items.push(new ComposeAssistItem(marker, marker, marker, image, entry.group === 'default' ? '' : entry.group));
+        items.push(new ComposeAssistItem(marker, marker, marker, image, entry.group === 'default' ? '' : entry.group,
+          entry.group !== '_'));
       }
     });
     if (items.length === 0) { throw new Error('Empty emotion directory'); }

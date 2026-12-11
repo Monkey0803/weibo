@@ -2,6 +2,7 @@ import { ThemeColorController } from '../service/ThemeColorController';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
+import { SocialRichText } from '../common/components/SocialRichText';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LengthMetrics, SegmentButtonV2Items } from '@kit.ArkUI';
 import { NotificationKind, WeiboNotification } from '../model/NotificationModels';
@@ -174,15 +175,12 @@ export struct NotificationCenterPageView {
             .constraintSize({ maxWidth: '100%' }).flexShrink(0)
         }.width('100%')
         if (notificationCenterViewModel.items[item.index].text.length > 0) {
-          Text(notificationCenterViewModel.items[item.index].text)
-            .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_primary'))
-            .width('100%')
-            .maxLines(3).textOverflow({ overflow: TextOverflow.Ellipsis })
+          SocialRichText({ text: notificationCenterViewModel.items[item.index].text, emotionsOnly: true, maxLines: 3 })
         }
         if (notificationCenterViewModel.items[item.index].targetPostText.length > 0) {
-          Text(notificationCenterViewModel.items[item.index].targetPostText)
-            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY)).fontColor($r('app.color.hm_text_secondary'))
-            .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+          SocialRichText({ text: notificationCenterViewModel.items[item.index].targetPostText, emotionsOnly: true,
+            fontSize: $r('app.float.type_secondary_size'), lineHeight: $r('app.float.type_secondary_line_height'),
+            fontColor: $r('app.color.hm_text_secondary'), maxLines: 2 })
             .padding($r('app.float.space_8')).width('100%')
             .backgroundColor($r('app.color.hm_card_glass'))
             .borderRadius($r('app.float.radius_media'))

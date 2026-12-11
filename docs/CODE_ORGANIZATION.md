@@ -97,3 +97,7 @@
 ## 用户体验补全组织增量（2026-12-03）
 
 草稿最小存储接口及数据在 `model/ComposeDraft.ets`，本机文件所有权在 `service/ComposeDraftStore.ets`，编辑流程在原 ComposeViewModel，返回事件由原共享导航委托给当前编辑器。收藏沿用原 Repository 分工，不在页面增加网络或解析链路。用户搜索与社交列表共用 `views/SocialUserRow.ets`；SearchRepository 接口因门面及多个调用方共享，放在 `service/SearchRepositoryContract.ets` 并由原 ViewModel 兼容导出。私信前台状态由 EntryAbility 写入 `service/AppVisibility.ets`，页面拥有更新定时器并在隐藏/后台停止。行为、受控响应回归与实际验收边界见 [用户体验补全验证](UX_COMPLETION_VERIFICATION.md)。
+
+## 阅读与编辑表情补全（2026-12-11）
+
+阅读和编辑共享公开目录生命周期，平台富文本编辑与图片资源所有权留在公共组件，纯文本位置映射、历史与重试策略留在服务层；验证和原生边界见[表情编辑验证](EMOTION_EDITOR_VERIFICATION.md)。

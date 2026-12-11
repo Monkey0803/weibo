@@ -1,7 +1,7 @@
 import { AppSheet } from '../common/components/AppSheet';
 import { ComposeAssistKind } from '../model/ComposeAssistModels';
 import { ComposeAssistViewModel } from '../viewmodel/ComposeAssistViewModel';
-import { ComposeEmotionCache } from '../service/ComposeEmotionCache';
+import { EmotionTextEditor, EmotionTextEditorController } from '../common/components/EmotionTextEditor';
 import { ComposeTextEdit, ComposeTextEditing } from '../service/ComposeTextEditing';
 import { ComposeAssistPanel } from './ComposeAssistPanel';
 import { ComposeAttachmentPreview } from './ComposeAttachmentPreview';
@@ -105,9 +105,8 @@ export struct ComposePageView {
   @Local picking: boolean = false;
   private pickerGeneration: number = 0;
   @Local editorViewportHeight: number = 0;
-  private editorController: TextAreaController = new TextAreaController();
-  private emotionCache: ComposeEmotionCache = new ComposeEmotionCache();
-  @Local assist: ComposeAssistViewModel = new ComposeAssistViewModel(this.emotionCache);
+  private editorController: EmotionTextEditorController = new EmotionTextEditorController();
+  @Local assist: ComposeAssistViewModel = new ComposeAssistViewModel();
   @Local previewId: string = '';
   private selectionStart: number = 0;
   private selectionEnd: number = 0;
@@ -116,7 +115,6 @@ export struct ComposePageView {
 
   aboutToAppear(): void {
     this.active = true;
-    this.emotionCache.initialize(this.hostContext());
     this.editorAccount = accountManager.activeUserId;
     this.viewModel.restoreDraft(this.editorAccount);
     this.selectionStart = this.viewModel.text.length; this.selectionEnd = this.selectionStart;
@@ -270,6 +268,7 @@ export struct ComposePageView {
     if (!this.active || this.accountStale || this.editorAccount !== accountManager.activeUserId) { return; }
     const edit: ComposeTextEdit = this.viewModel.insertText(this.selectionStart, this.selectionEnd, text);
     if (!edit.accepted) { notificationService.showError(this.getUIContext(), $r('app.string.compose_limit_reached')); return; }
+    this.editorController.applyUserEdit(edit.text, edit.caret);
     this.selectionStart = edit.caret; this.selectionEnd = edit.caret; this.restoreCaret = edit.caret;
     this.scheduleSave(); this.closeAssist();
   }
@@ -332,24 +331,18 @@ export struct ComposePageView {
               Text($r('app.string.draft_save_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
                 .fontColor($r('app.color.hm_error')).width('100%')
             }
-            TextArea({ controller: this.editorController, text: this.viewModel.text, placeholder: $r('app.string.compose_hint') })
-              .id('compose_editor')
-              .maxLength(ComposeTextEditing.MAX_LENGTH)
-              .onTextSelectionChange((start: number, end: number): void => {
+            EmotionTextEditor({ editor: this.editorController, text: this.viewModel.text,
+              placeholder: $r('app.string.compose_hint'), controlId: 'compose_editor',
+              limit: ComposeTextEditing.MAX_LENGTH, editable: this.viewModel.canEdit() && !this.accountStale,
+              contentHeight: this.editorHeight(), verticalInset: $r('app.float.space_16'),
+              onSelection: (start: number, end: number): void => {
                 if (this.assist.kind === ComposeAssistKind.NONE && this.previewId.length === 0) { this.selectionStart = start; this.selectionEnd = end; }
-              })
-              .fontSize($r('app.float.type_body_size'))
-              .lineHeight($r('app.float.type_body_line_height'))
-              .placeholderFont({ size: $r('app.float.type_secondary_size') })
-              .height(this.editorHeight())
-              .onChange((value: string): void => { this.viewModel.text = value; this.scheduleSave(); })
+              },
+              onChange: (text: string): void => { this.viewModel.text = text; this.scheduleSave(); } })
               .width('100%')
               .backgroundColor(Color.Transparent)
-              .fontColor($r('app.color.hm_text_primary'))
-              .placeholderColor($r('app.color.hm_text_secondary'))
               .borderRadius($r('app.float.radius_content_card'))
               .padding($r('app.float.space_16'))
-              .enabled(this.viewModel.canEdit())
             if (this.viewModel.attachments.length > 0) {
               Grid() {
                 ForEach(this.viewModel.attachments, (attachment: ComposeMediaAttachment) => {

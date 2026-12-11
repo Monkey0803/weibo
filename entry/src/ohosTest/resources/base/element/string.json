@@ -11,6 +11,14 @@
     {
       "name": "TestAbility_label",
       "value": "test label"
-    }
+    },
+    { "name": "emotion_editor_test_title", "value": "Emoticon editor test" },
+    { "name": "emotion_editor_test_reset", "value": "Reset" },
+    { "name": "emotion_editor_test_insert", "value": "Insert" },
+    { "name": "emotion_editor_test_undo", "value": "Undo" },
+    { "name": "emotion_editor_test_redo", "value": "Redo" },
+    { "name": "emotion_editor_test_paste", "value": "Paste copied text here" },
+    { "name": "emotion_editor_test_text", "value": "Text: %s" },
+    { "name": "emotion_editor_test_selection", "value": "Selection: %s" }
   ]
 }

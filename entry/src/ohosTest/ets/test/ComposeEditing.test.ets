@@ -72,7 +72,9 @@ export default function composeEditingTest(): void {
     });
     it('emotion_parser_preserves_categories_and_rejects_untrusted_images', 0, (): void => {
       const page: ComposeAssistPage = ComposeAssistParser.emotions('{"微笑":{"source":"//h5.sinaimg.cn/m/emoticon/icon/default/a.png","group":"常用"},"坏":{"source":"https://evil.example/a.png","group":"default"},"不可选":{"source":"//h5.sinaimg.cn/a.png","group":"_"}}');
-      expect(page.items.length).assertEqual(1); expect(page.items[0].category).assertEqual('常用');
+      expect(page.items.length).assertEqual(2); expect(page.items[0].category).assertEqual('常用');
+      expect(page.items[0].selectable).assertTrue();
+      expect(page.items[1].insertion).assertEqual('[不可选]'); expect(page.items[1].selectable).assertFalse();
       expect(ComposeAssistParser.emotionImage('http://face.t.sinajs.cn/a.png')).assertEqual('');
       expect(ComposeAssistParser.emotionImage('https://sinaimg.cn.evil.example/a.png')).assertEqual('');
     });
@@ -151,6 +153,17 @@ export default function composeEditingTest(): void {
       const records: ComposeEmotionRecord[] = ComposeEmotionCache.decode('[{"accountId":"a","updatedAt":1,"items":[null]}]');
       expect(records.length).assertEqual(1); expect(records[0].items.length).assertEqual(0);
       expect(ComposeEmotionCache.decode('{bad').length).assertEqual(0);
+    });
+    it('cache_decode_restores_legacy_visibility_and_round_trips_hidden_markers', 0, (): void => {
+      const legacy: ComposeEmotionRecord[] = ComposeEmotionCache.decode(
+        '[{"accountId":"a","updatedAt":1,"items":[{"id":"[旧]","title":"[旧]","insertion":"[旧]",' +
+        '"category":"","imageUrl":"https://h5.sinaimg.cn/old.png"}]}]');
+      expect(legacy[0].items[0].selectable).assertTrue();
+      const record: ComposeEmotionRecord = new ComposeEmotionRecord();
+      record.items = [new ComposeAssistItem('[旧]', '[旧]', '[旧]', 'https://h5.sinaimg.cn/old.png', '_', false)];
+      const cached: ComposeEmotionRecord[] = ComposeEmotionCache.decode(JSON.stringify([record]));
+      expect(cached[0].accountId).assertEqual('');
+      expect(cached[0].items[0].selectable).assertFalse();
     });
     it('throwing_cache_read_recovers_to_network', 0, async (): Promise<void> => {
       const storage: EditingEmotionStorage = new EditingEmotionStorage(); storage.failRead = true;
