@@ -27,8 +27,9 @@ export struct ResponsiveContent {
       }
     }) {
       GridCol({
-        span: { xs: 12, sm: 12, md: 10, lg: 8 },
-        offset: { xs: 0, sm: 0, md: 1, lg: 2 }
+        // 两个自定义断点依次对应 xs / sm / md，不使用默认六档断点的命名含义。
+        span: { xs: 12, sm: 10, md: 8 },
+        offset: { xs: 0, sm: 1, md: 2 }
       }) {
         this.content()
       }

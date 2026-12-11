@@ -1,0 +1,97 @@
+> hvigor UP-TO-DATE :entry:ohosTest@PreBuild...
+> hvigor WARN: keyline_icons: HAR modules cannot be installed independently. As a result, the "applyToProducts" configuration will not take effect. See more details.
+> hvigor UP-TO-DATE :keyline_icons:default@PreBuild...
+> hvigor Finished :entry:ohosTest@CreateModuleInfo... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@GenerateMetadata...
+> hvigor Finished :entry:ohosTest@PreCheckSyscap... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@GeneratePkgContextInfo...
+> hvigor Finished :entry:ohosTest@GeneratePkgSdkInfo... after 1 ms
+> hvigor Finished :entry:ohosTest@ProcessIntegratedHsp... after 1 ms
+> hvigor UP-TO-DATE :keyline_icons:default@CreateHarBuildProfile...
+> hvigor Finished :keyline_icons:default@ConfigureCmake... after 1 ms
+> hvigor UP-TO-DATE :keyline_icons:default@MergeProfile...
+> hvigor Finished :entry:ohosTest@SyscapTransform... after 8 ms
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessRouterMap...
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessShareConfig...
+> hvigor Finished :entry:ohosTest@ProcessStartupConfig... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@CreateBuildProfile...
+> hvigor Finished :keyline_icons:default@BuildNativeWithCmake... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@MergeProfile...
+> hvigor UP-TO-DATE :entry:ohosTest@GenerateLoaderJson...
+> hvigor Finished :keyline_icons:default@BuildNativeWithNinja... after 1 ms
+> hvigor Finished :entry:ohosTest@ConfigureCmake... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@MakePackInfo...
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessProfile...
+> hvigor UP-TO-DATE :keyline_icons:default@ProcessLibs...
+> hvigor Finished :entry:ohosTest@BuildNativeWithCmake... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessResource...
+> hvigor UP-TO-DATE :keyline_icons:default@DoNativeStrip...
+> hvigor UP-TO-DATE :entry:ohosTest@CompileResource...
+> hvigor Finished :entry:ohosTest@BuildNativeWithNinja... after 1 ms
+> hvigor Finished :entry:ohosTest@OhosTestBuildJS... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessLibs...
+> hvigor UP-TO-DATE :entry:ohosTest@DoNativeStrip...
+> hvigor UP-TO-DATE :entry:ohosTest@CacheNativeLibs...
+> hvigor WARN: WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/pages/Index.ets:29:42
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/pages/Index.ets:29:89
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/pages/Index.ets:31:74
+ 'Function.bind' is not supported (arkts-no-func-bind)
+
+WARN: ArkTS:WARN: For details about ArkTS syntax errors, see FAQs
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:26:24
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:35:25
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:36:59
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:37:12
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:38:12
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:48:41
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:48:61
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:49:17
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:50:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:51:17
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/MaterialController.ets:434:15
+ The 'systemMaterial' API is supported since SDK version 26.0.0. However, the current compatible SDK version is 6.1.0(23).
+ It is recommended to use apiAvailable to safeguard API compatibility.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/pages/Index.ets:29:11
+ '@BuilderParam' attribute 'sideBarPanelBuilder' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/pages/Index.ets:29:54
+ '@BuilderParam' attribute 'contentPanelBuilder' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/pages/Index.ets:31:51
+ '@BuilderParam' attribute 'content' can only be initialized by '@Builder' function or '@LocalBuilder' method in struct.
+
+> hvigor Finished :entry:ohosTest@OhosTestCompileArkTS... after 2 s 142 ms
+> hvigor Finished :entry:ohosTest@OhosTestCopyMockConfigJson... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@GeneratePkgModuleJson...
+> hvigor Finished :entry:ohosTest@ProcessCompiledResources... after 1 ms
+> hvigor Finished :entry:ohosTest@PackageHap... after 342 ms
+> hvigor Finished :entry:ohosTest@PackingCheck... after 2 ms
+> hvigor Finished :entry:ohosTest@SignHap... after 898 ms
+> hvigor Finished :entry:ohosTest@CollectDebugSymbol... after 1 ms
+> hvigor Finished :entry:assembleHap... after 1 ms
+> hvigor BUILD SUCCESSFUL in 5 s 456 ms
+
+42 tasks in total: 21 executed, 21 up-to-date

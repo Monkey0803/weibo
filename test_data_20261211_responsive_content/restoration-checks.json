@@ -1,0 +1,14 @@
+{
+  "freshBackupMatches": {
+    "entry/src/ohosTest/ets/testability/TestAbility.ets": true,
+    "entry/src/ohosTest/ets/testability/pages/Index.ets": true,
+    "scripts/ui-spec-fixtures/TestAbility.ets": true,
+    "scripts/ui-spec-fixtures/Index.ets": true
+  },
+  "temporaryCopiesRemaining": [],
+  "productionETSCount": 199,
+  "sourceDrift": [],
+  "productionRelaunched": true,
+  "fixtureTitleAbsent": true,
+  "entryAbilityForeground": true
+}

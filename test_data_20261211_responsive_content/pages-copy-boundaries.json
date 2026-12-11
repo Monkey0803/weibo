@@ -1,0 +1,74 @@
+[
+  {
+    "file": "entry/src/main/ets/views/SocialListPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureSocialListPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "controlled ERROR state"
+  },
+  {
+    "file": "entry/src/main/ets/views/RepostListPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureRepostListPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "controlled ERROR state"
+  },
+  {
+    "file": "entry/src/main/ets/views/EntitySearchPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureEntitySearchPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "controlled ERROR state"
+  },
+  {
+    "file": "entry/src/main/ets/views/HotSearchPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureHotSearchPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "controlled ERROR state"
+  },
+  {
+    "file": "entry/src/main/ets/views/FavoritesPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureFavoritesPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "controlled ERROR state"
+  },
+  {
+    "file": "entry/src/main/ets/views/ProfilePageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureProfilePageView.ets",
+    "lifecycle": "no-op",
+    "extra": "viewModel @Param"
+  },
+  {
+    "file": "entry/src/main/ets/views/DetailPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureDetailPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "viewModel @Param"
+  },
+  {
+    "file": "entry/src/main/ets/views/DirectMessageListPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureDirectMessageListPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "none"
+  },
+  {
+    "file": "entry/src/main/ets/views/DirectMessageThreadPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureDirectMessageThreadPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "controlled ERROR state"
+  },
+  {
+    "file": "entry/src/main/ets/views/ComposePageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureComposePageView.ets",
+    "lifecycle": "no-op",
+    "extra": "scheduleSave no-op"
+  },
+  {
+    "file": "entry/src/main/ets/views/LoginPageView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureLoginPageView.ets",
+    "lifecycle": "no-op",
+    "extra": "Web src about:blank"
+  },
+  {
+    "file": "entry/src/main/ets/views/ProfileTabView.ets",
+    "copy": "entry/src/ohosTest/ets/testability/pages/ResponsiveFixtureProfileTabView.ets",
+    "lifecycle": "no-op",
+    "extra": "none"
+  }
+]
