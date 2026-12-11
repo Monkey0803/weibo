@@ -42,6 +42,48 @@ function notificationPage(ids: string[], next: number = 2, more: boolean = false
 
 export default function notificationCenterViewModelTest(): void {
   describe('NotificationCenterViewModel', () => {
+    it('category_changes_do_not_discard_current_account_unread_success_or_failure', 0, async (): Promise<void> => {
+      const repository: NotificationTestRepository = new NotificationTestRepository();
+      const model: NotificationCenterViewModel = new NotificationCenterViewModel(repository);
+      repository.unread.enqueue(Result.ok<NotificationUnreadCounts>(new NotificationUnreadCounts(9)));
+      await model.refreshUnread();
+      const failure = repository.unread.defer();
+      const first: Promise<void> = model.refreshUnread();
+      repository.pages.enqueue(notificationPage([]));
+      await model.select(NotificationKind.LIKE);
+      failure.finish(Result.fail<NotificationUnreadCounts>('offline'));
+      await first;
+      expect(model.unreadAvailable).assertFalse();
+      expect(model.counts.total()).assertEqual(9);
+      const success = repository.unread.defer();
+      const second: Promise<void> = model.refreshUnread();
+      repository.pages.enqueue(notificationPage([]));
+      await model.select(NotificationKind.MENTION);
+      success.finish(Result.ok<NotificationUnreadCounts>(new NotificationUnreadCounts(4)));
+      await second;
+      expect(model.unreadAvailable).assertTrue();
+      expect(model.counts.total()).assertEqual(4);
+    });
+
+    it('distinguishes_unknown_unread_counts_from_confirmed_zero_and_ignores_late_counts', 0, async (): Promise<void> => {
+      const repository: NotificationTestRepository = new NotificationTestRepository();
+      const model: NotificationCenterViewModel = new NotificationCenterViewModel(repository);
+      expect(model.unreadAvailable).assertFalse();
+      repository.unread.enqueue(Result.ok<NotificationUnreadCounts>(new NotificationUnreadCounts()));
+      await model.refreshUnread();
+      expect(model.unreadAvailable).assertTrue();
+      const old = repository.unread.defer();
+      const stale: Promise<void> = model.refreshUnread();
+      repository.unread.enqueue(Result.fail<NotificationUnreadCounts>('offline'));
+      await model.refreshUnread();
+      old.finish(Result.ok<NotificationUnreadCounts>(new NotificationUnreadCounts(9)));
+      await stale;
+      expect(model.unreadAvailable).assertFalse();
+      expect(model.counts.total()).assertEqual(0);
+      model.clear();
+      expect(model.unreadAvailable).assertFalse();
+    });
+
     it('activate_loads_content_and_unread_and_preserves_counts_on_failure', 0, async (): Promise<void> => {
       const repository: NotificationTestRepository = new NotificationTestRepository();
       const model: NotificationCenterViewModel = new NotificationCenterViewModel(repository);
@@ -51,10 +93,12 @@ export default function notificationCenterViewModelTest(): void {
       expect(model.state).assertEqual(LoadState.READY);
       expect(model.items[0].id).assertEqual('n1');
       expect(model.counts.total()).assertEqual(6);
+      expect(model.unreadAvailable).assertTrue();
       expect(repository.unreadCalls).assertEqual(1);
       repository.unread.enqueue(Result.fail<NotificationUnreadCounts>('offline'));
       await model.refreshUnread();
       expect(model.counts.total()).assertEqual(6);
+      expect(model.unreadAvailable).assertFalse();
     });
 
     it('empty_and_auth_failure_keep_distinct_states', 0, async (): Promise<void> => {

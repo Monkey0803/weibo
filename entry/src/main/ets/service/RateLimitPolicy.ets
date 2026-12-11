@@ -13,8 +13,9 @@ export class RateLimitPolicy {
   static readonly DEFAULT_WAIT_MS: number = 60000;
   static readonly MAX_WAIT_MS: number = 24 * 60 * 60 * 1000;
 
-  static isLimited(status: number, message: string): boolean {
-    return status === 429 || /操作.{0,4}频繁|访问.{0,4}频繁|请求.{0,4}频繁|请求次数过多|频率限制|rate.?limit|too many requests/i.test(message);
+  static isLimited(status: number, message: string, errorCode: number = 0): boolean {
+    return status === 429 || [10022, 10023, 10024].includes(errorCode) ||
+      /操作.{0,4}频繁|访问.{0,4}频繁|请求.{0,4}频繁|请求次数过多|频率限制|rate.?limit|too many requests/i.test(message);
   }
 
   static retryAfterMs(value: string, now: number): number {

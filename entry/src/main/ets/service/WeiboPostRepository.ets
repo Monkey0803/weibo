@@ -24,7 +24,7 @@ export class WeiboPostRepository {
       return this.parseFollowingPostPage(response, read);
     }
     let url: string = WeiboSession.MOBILE_ORIGIN +
-      '/api/container/getIndex?containerid=102803&page=' + page.toString();
+      '/api/container/getIndex?containerid=102803&openApp=0&page=' + page.toString();
     if (cursor.length > 0) {
       url += '&since_id=' + encodeURIComponent(cursor);
     }

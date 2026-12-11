@@ -348,7 +348,7 @@ struct Index {
         Stack({ alignContent: Alignment.TopEnd }) {
           SymbolGlyph($r('sys.symbol.bell')).fontSize($r('app.float.icon_disclosure_size'))
             .fontColor([$r('sys.color.font_primary')])
-          if (notificationCenterViewModel.counts.total() > 0) {
+          if (notificationCenterViewModel.unreadAvailable && notificationCenterViewModel.counts.total() > 0) {
             AppUnreadBadge({ count: notificationCenterViewModel.counts.total(), compact: true,
               tint: $r('app.color.hm_error') })
               .offset({ x: $r('app.float.notification_badge_offset'), y: $r('app.float.notification_badge_offset_top') })

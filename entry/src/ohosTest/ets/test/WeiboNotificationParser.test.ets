@@ -8,6 +8,23 @@ import { WeiboNotificationParser } from '../../../main/ets/service/WeiboNotifica
 
 export default function weiboNotificationParserTest() {
   describe('WeiboNotificationParser', () => {
+    it('rejects_notifications_without_any_identity', 0, () => {
+      let rejected: boolean = false;
+      try { WeiboNotificationParser.parsePage('{"data":{"list":[{}]}}', NotificationKind.COMMENT, 1); }
+      catch (_error) { rejected = true; }
+      expect(rejected).assertTrue();
+    });
+
+    it('rejects_invalid_unread_counts_instead_of_showing_zero', 0, () => {
+      const invalid: string[] = ['{"data":{"cmt":"invalid"}}', '{"data":{"cmt":-1}}',
+        '{"unread_message":{"cmt":null}}', '{"data":{"cmt":0,"attitudes":"8"}}', '{"cmt":0,"attitudes":[]}'];
+      invalid.forEach((source: string): void => {
+        let rejected: boolean = false;
+        try { WeiboNotificationParser.parseUnread(source); } catch (_error) { rejected = true; }
+        expect(rejected).assertTrue();
+      });
+    });
+
     it('parses_comment_notification_and_target_post', 0, () => {
       const page: NotificationPageResult = WeiboNotificationParser.parsePage('{"ok":1,"data":{"data":[' +
         '{"idstr":"n1","text":"Nice<br>post","created_at":"now",' +

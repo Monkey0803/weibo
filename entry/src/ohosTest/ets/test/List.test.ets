@@ -1,3 +1,4 @@
+import weiboHttpResponseTest from './WeiboHttpResponse.test';
 import userExperienceTest from './UserExperience.test';
 import socialDateTextTest from './SocialDateText.test';
 import commentRepliesTest from './CommentReplies.test';
@@ -65,6 +66,7 @@ import weiboDirectMessageParserTest from './WeiboDirectMessageParser.test';
 import feedViewModelTest from './FeedViewModel.test';
 
 export default function testsuite() {
+  weiboHttpResponseTest();
   userExperienceTest();
   socialDateTextTest();
   commentRepliesTest();

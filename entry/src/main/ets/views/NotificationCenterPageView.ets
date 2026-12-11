@@ -26,12 +26,12 @@ export struct NotificationCenterPageView {
   @Computed
   get segments(): SegmentButtonV2Items {
     return new SegmentButtonV2Items([
-      { text: $r('app.string.notification_tab_comments_count',
-        this.countText(notificationCenterViewModel.counts.comments)) },
-      { text: $r('app.string.notification_tab_likes_count',
-        this.countText(notificationCenterViewModel.counts.likes)) },
-      { text: $r('app.string.notification_tab_mentions_count',
-        this.countText(notificationCenterViewModel.counts.mentions)) }
+      { text: notificationCenterViewModel.unreadAvailable ? $r('app.string.notification_tab_comments_count',
+        this.countText(notificationCenterViewModel.counts.comments)) : $r('app.string.notification_tab_comments') },
+      { text: notificationCenterViewModel.unreadAvailable ? $r('app.string.notification_tab_likes_count',
+        this.countText(notificationCenterViewModel.counts.likes)) : $r('app.string.notification_tab_likes') },
+      { text: notificationCenterViewModel.unreadAvailable ? $r('app.string.notification_tab_mentions_count',
+        this.countText(notificationCenterViewModel.counts.mentions)) : $r('app.string.notification_tab_mentions') }
     ]);
   }
 

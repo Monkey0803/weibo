@@ -24,7 +24,7 @@ export class WeiboCommentRepository {
     const hotCursor: string = cursor.startsWith(WeiboCommentRepository.HOT_COMMENT_CURSOR_PREFIX) ?
       cursor.substring(WeiboCommentRepository.HOT_COMMENT_CURSOR_PREFIX.length) : cursor;
     const hot: Result<CommentPageResult> = await this.hotComments(contentId, hotCursor);
-    if (hot.success || cursor.length > 0 || hot.failureKind === ApiFailureKind.NETWORK) {
+    if (hot.success || cursor.length > 0 || WeiboRepositoryContext.stopsReadFallback<CommentPageResult>(hot)) {
       return hot;
     }
     return this.basicComments(contentId, 1);

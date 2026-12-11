@@ -18,11 +18,14 @@ export class WeiboNotificationRepository {
     }
     const primary: Result<NotificationPageResult> = await this.notificationPageAt(
       NotificationRequestPolicy.listPath(kind, page), kind, page);
-    if (kind !== NotificationKind.MENTION) {
+    if (kind !== NotificationKind.MENTION || WeiboRepositoryContext.stopsReadFallback<NotificationPageResult>(primary)) {
       return primary;
     }
     const comments: Result<NotificationPageResult> = await this.notificationPageAt(
       NotificationRequestPolicy.commentMentionPath(page), kind, page);
+    if (WeiboRepositoryContext.stopsReadFallback<NotificationPageResult>(comments) &&
+      (comments.failureKind !== ApiFailureKind.NETWORK || !primary.success ||
+        primary.data === undefined || primary.data.items.length === 0)) { return comments; }
     if (primary.success && primary.data && comments.success && comments.data) {
       return Result.ok<NotificationPageResult>(this.mergeNotificationPages(primary.data, comments.data, page));
     }
@@ -34,7 +37,7 @@ export class WeiboNotificationRepository {
     let last: Result<NotificationPageResult> = Result.fail<NotificationPageResult>('');
     for (let index: number = 0; index < paths.length; index++) {
       last = await this.notificationPageAt(paths[index], kind, page);
-      if (last.success || last.authRequired || last.failureKind === ApiFailureKind.NETWORK) {
+      if (last.success || WeiboRepositoryContext.stopsReadFallback<NotificationPageResult>(last)) {
         return last;
       }
     }

@@ -7,6 +7,13 @@ export class WeiboJson {
     return JSON.parse(WeiboJson.preserveIds(content)) as T;
   }
 
+  /** 上传接口可能返回 JSONP 文本；仅提取对象内容，不执行回调。 */
+  static objectContent(content: string): string {
+    const start: number = content.indexOf('{');
+    const end: number = content.lastIndexOf('}');
+    return start >= 0 && end >= start ? content.substring(start, end + 1) : content;
+  }
+
   private static stringEnd(source: string, start: number): number {
     let index: number = start + 1;
     while (index < source.length) {

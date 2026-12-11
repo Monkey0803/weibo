@@ -206,6 +206,9 @@ export class WeiboNotificationParser {
       comment?.text ?? status?.text_raw ?? status?.text ?? source.page_info?.content2 ?? '');
     result.id = WeiboNotificationParser.id(source);
     if (result.id.length === 0) {
+      if (result.targetPostId.length === 0 && result.actor.id.length === 0) {
+        throw new Error('notification identity missing');
+      }
       result.id = kind.toString() + '-' + page.toString() + '-' + index.toString() + '-' +
         result.targetPostId + '-' + result.actor.id;
     }
@@ -271,7 +274,7 @@ export class WeiboNotificationParser {
           cmt: data.cmt,
           comment: data.comment,
           attitude: data.attitude,
-          attitudes: typeof data.attitudes === 'number' ? data.attitudes : undefined,
+          attitudes: WeiboNotificationParser.unreadAttitudeCount(data.attitudes),
           like: data.like,
           likes: data.likes,
           mention_status: data.mention_status,
@@ -280,7 +283,7 @@ export class WeiboNotificationParser {
           mentions: data.mentions
         };
         if (WeiboNotificationParser.hasUnreadCounts(nested)) {
-          return nested;
+          return WeiboNotificationParser.requireUnreadCounts(nested);
         }
       }
     }
@@ -288,7 +291,7 @@ export class WeiboNotificationParser {
       cmt: root.cmt,
       comment: root.comment,
       attitude: root.attitude,
-      attitudes: typeof root.attitudes === 'number' ? root.attitudes : undefined,
+      attitudes: WeiboNotificationParser.unreadAttitudeCount(root.attitudes),
       like: root.like,
       likes: root.likes,
       mention_status: root.mention_status,
@@ -302,7 +305,18 @@ export class WeiboNotificationParser {
     if (!WeiboNotificationParser.hasUnreadCounts(data)) {
       throw new Error('notification unread shape changed');
     }
+    const counts: (number | undefined)[] = [data.cmt, data.comment, data.comments, data.attitude,
+      data.attitudes, data.like, data.likes, data.mention_status, data.mention_cmt, data.mention, data.mentions];
+    if (counts.some((count: number | undefined): boolean => count !== undefined &&
+      (typeof count !== 'number' || !Number.isFinite(count) || count < 0))) {
+      throw new Error('invalid notification unread count');
+    }
     return data;
+  }
+
+  private static unreadAttitudeCount(value: number | NotificationApiItem[] | undefined): number | undefined {
+    if (value !== undefined && typeof value !== 'number') { throw new Error('invalid unread attitudes'); }
+    return typeof value === 'number' ? value : undefined;
   }
 
   private static hasUnreadCounts(data: NotificationUnreadData): boolean {

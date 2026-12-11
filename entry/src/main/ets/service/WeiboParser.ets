@@ -146,7 +146,7 @@ interface ApiData {
 }
 
 interface ApiEnvelope {
-  ok?: number;
+  ok?: number | string;
   msg?: string;
   message?: string;
   login?: boolean;
@@ -215,12 +215,21 @@ export class WeiboParser {
   static parseSession(content: string): SessionInfo {
     const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
     const rawUserId: string | number = envelope.uid ?? envelope.data?.uid ?? '';
-    const userId: string = typeof rawUserId === 'number' ? rawUserId.toString() : rawUserId;
-    return new SessionInfo(envelope.login ?? envelope.data?.login ?? false, userId);
+    const userId: string = WeiboJson.id(rawUserId);
+    const login: boolean | undefined = envelope.login ?? envelope.data?.login;
+    if (typeof login !== 'boolean' || (login && userId.length === 0)) {
+      throw new Error('session identity missing');
+    }
+    return new SessionInfo(login, login ? userId : '');
   }
   static parsePosts(content: string, currentPage: number): PageResult<WeiboPost> {
     const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
     const arrayEnvelope: ApiStatusArrayEnvelope = envelope as ApiStatusArrayEnvelope;
+    if (!Array.isArray(envelope.data?.statuses) && !Array.isArray(envelope.statuses) &&
+      !Array.isArray(envelope.data?.data) && !Array.isArray(envelope.data?.list) &&
+      !Array.isArray(envelope.data?.cards) && !Array.isArray(arrayEnvelope.data)) {
+      throw new Error('post list missing');
+    }
     const rawItems: ApiStatus[] = [];
     if (envelope.data?.statuses) {
       rawItems.push(...envelope.data.statuses);
@@ -236,6 +245,7 @@ export class WeiboParser {
     WeiboParser.collectCardPosts(envelope.data?.cards ?? [], rawItems);
     const posts: WeiboPost[] = WeiboParser.deduplicate(
       rawItems.map((item: ApiStatus) => WeiboParser.toPost(item)));
+    if (rawItems.length > 0 && posts.length === 0) { throw new Error('post identities missing'); }
     const cursor: string = envelope.data?.max_id_str ?? arrayEnvelope.max_id_str ??
       (envelope.data?.max_id?.toString() ?? arrayEnvelope.max_id?.toString() ?? '');
     const total: number = envelope.data?.pageInfo?.total ?? 0;
@@ -278,6 +288,7 @@ export class WeiboParser {
 
   static parseLongTextContent(content: string): SocialTextContent {
     const envelope: ApiLongTextEnvelope = WeiboJson.parse<ApiLongTextEnvelope>(content);
+    if (typeof envelope.data?.longTextContent !== 'string') { throw new Error('long text missing'); }
     const htmlText: string = envelope.data?.longTextContent ?? '';
     return SocialTextParser.parse('', htmlText);
   }
@@ -293,9 +304,13 @@ export class WeiboParser {
 
   static parseComments(content: string): PageResult<WeiboComment> {
     const envelope: ApiCommentEnvelope = WeiboJson.parse<ApiCommentEnvelope>(content);
+    if (!Array.isArray(envelope.data?.comments) && !Array.isArray(envelope.data?.data)) {
+      throw new Error('comment list missing');
+    }
     const comments: ApiComment[] = envelope.data?.comments ?? envelope.data?.data ?? [];
     const items: WeiboComment[] = comments.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item))
       .filter((item: WeiboComment): boolean => item.id.length > 0);
+    if (comments.length > 0 && items.length === 0) { throw new Error('comment identities missing'); }
     const cursor: string = envelope.data?.max_id_str ?? (envelope.data?.max_id?.toString() ?? '');
     return new PageResult<WeiboComment>(items, cursor, cursor.length > 0 && cursor !== '0');
   }
@@ -330,8 +345,10 @@ export class WeiboParser {
     let comments: ApiComment[] = [];
     if (Array.isArray(directEnvelope.data)) {
       comments = directEnvelope.data;
-    } else {
+    } else if (Array.isArray(nestedEnvelope.data?.data) || Array.isArray(nestedEnvelope.data?.comments)) {
       comments = nestedEnvelope.data?.data ?? nestedEnvelope.data?.comments ?? [];
+    } else {
+      throw new Error('basic comment list missing');
     }
     const items: WeiboComment[] = comments.map((item: ApiComment): WeiboComment => WeiboParser.toComment(item))
       .filter((item: WeiboComment): boolean => item.id.length > 0);
@@ -349,6 +366,7 @@ export class WeiboParser {
     WeiboParser.collectSearchUsers(envelope.data?.cards ?? [], users, 0);
     const items: WeiboUser[] = users.map((user: ApiUser): WeiboUser => WeiboParser.toUser(user))
       .filter((user: WeiboUser): boolean => user.id.length > 0);
+    if (users.length > 0 && items.length === 0) { throw new Error('search user identities missing'); }
     return new PageResult<WeiboUser>(items, '', items.length > 0);
   }
   private static collectSearchUsers(cards: ApiCardGroup[], users: ApiUser[], depth: number): void {
@@ -361,14 +379,19 @@ export class WeiboParser {
 
   static parseUsers(content: string, currentPage: number): PageResult<WeiboUser> {
     const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
+    if (!Array.isArray(envelope.users) && !Array.isArray(envelope.data?.users)) {
+      throw new Error('user list missing');
+    }
     const users: ApiUser[] = envelope.users ?? envelope.data?.users ?? [];
     const items: WeiboUser[] = users.map((item: ApiUser): WeiboUser => WeiboParser.toUser(item))
       .filter((item: WeiboUser): boolean => item.id.length > 0);
+    if (users.length > 0 && items.length === 0) { throw new Error('user identities missing'); }
     return new PageResult<WeiboUser>(items, '', users.length >= 20);
   }
 
   static parseHotTopics(content: string): WeiboHotTopic[] {
     const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
+    if (!Array.isArray(envelope.data?.realtime)) { throw new Error('hot topic list missing'); }
     const raw: ApiHotTopic[] = envelope.data?.realtime ?? [];
     const topics: WeiboHotTopic[] = [];
     raw.forEach((item: ApiHotTopic, index: number) => {
@@ -381,6 +404,7 @@ export class WeiboParser {
         topics.push(topic);
       }
     });
+    if (raw.length > 0 && topics.length === 0) { throw new Error('hot topic identities missing'); }
     return topics;
   }
 
@@ -449,7 +473,7 @@ export class WeiboParser {
 
   static isSuccessfulMutation(content: string): boolean {
     const envelope: ApiEnvelope = WeiboJson.parse<ApiEnvelope>(content);
-    return envelope.ok === 1;
+    return envelope.ok === 1 || envelope.ok === '1';
   }
 
   private static collectCardPosts(cards: ApiCardGroup[], target: ApiStatus[], depth: number = 0): void {

@@ -171,17 +171,17 @@ export class WeiboRepository implements PostInteractionRepository, SearchReposit
       const page: Result<PageResult<WeiboPost>> = await this.userPosts(operation.accountId, 1);
       summary = page.success && page.data ? Result.ok<WriteVerificationSnapshot>(new WriteVerificationSnapshot(page.data.items.map(
         (post: WeiboPost): string => post.createdAt + '\n' + post.text).join('\n\n'))) :
-        Result.fail<WriteVerificationSnapshot>(page.message);
+        this.verificationFailure<PageResult<WeiboPost>>(page);
     } else if (operation.kind === 'comment') {
       const page: Result<CommentPageResult> = await this.comments(operation.target, operation.target, '');
       summary = page.success && page.data ? Result.ok<WriteVerificationSnapshot>(new WriteVerificationSnapshot(page.data.items.map(
         (comment: WeiboComment): string => comment.user.name + ': ' + comment.text).join('\n\n'))) :
-        Result.fail<WriteVerificationSnapshot>(page.message);
+        this.verificationFailure<CommentPageResult>(page);
     } else if (operation.kind === 'message') {
       const page: Result<DirectMessagePage> = await this.directMessages(operation.target, operation.accountId);
       summary = page.success && page.data ? Result.ok<WriteVerificationSnapshot>(new WriteVerificationSnapshot(page.data.items.map(
         (message: DirectMessage): string => message.createdAt + '\n' + message.text).join('\n\n'))) :
-        Result.fail<WriteVerificationSnapshot>(page.message);
+        this.verificationFailure<DirectMessagePage>(page);
     } else if (operation.kind === 'follow') {
       const user: Result<WeiboUser> = await this.profile(operation.target);
       if (user.success && user.data) {
@@ -190,7 +190,7 @@ export class WeiboRepository implements PostInteractionRepository, SearchReposit
         snapshot.followersCount = user.data.followersCount;
         summary = Result.ok<WriteVerificationSnapshot>(snapshot);
       } else {
-        summary = Result.fail<WriteVerificationSnapshot>(user.message);
+        summary = this.verificationFailure<WeiboUser>(user);
       }
     } else {
       const post: Result<WeiboPost> = await this.postInteractionSnapshot(operation.target);
@@ -206,8 +206,7 @@ export class WeiboRepository implements PostInteractionRepository, SearchReposit
         if (operation.kind === 'repost') { snapshot.repostsCount = post.data.repostsCount; }
         summary = Result.ok<WriteVerificationSnapshot>(snapshot);
       } else {
-        summary = Result.fail<WriteVerificationSnapshot>(post.message, post.authRequired,
-          post.success ? ApiFailureKind.PARSE : post.failureKind);
+        summary = this.verificationFailure<WeiboPost>(post);
       }
     }
     if (operation.accountId !== accountManager.activeUserId || generation !== WeiboSession.generation()) {
@@ -220,6 +219,12 @@ export class WeiboRepository implements PostInteractionRepository, SearchReposit
       }
     }
     return summary;
+  }
+
+  private verificationFailure<T>(source: Result<T>): Result<WriteVerificationSnapshot> {
+    return Result.fail<WriteVerificationSnapshot>(source.message, source.authRequired,
+      source.success ? ApiFailureKind.PARSE : source.failureKind, source.statusCode,
+      source.writeKey, source.retryAfterMs);
   }
 }
 
