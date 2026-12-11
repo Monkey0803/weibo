@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, WeiboPost } from '../model/WeiboModels';
 import { FavoritesViewModel } from '../viewmodel/FavoritesViewModel';
@@ -53,16 +55,13 @@ export struct FavoritesPageView {
           .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error')).width('100%')
       }
       if (this.viewModel.authRequired) {
-        ListItem() { Button($r('app.string.action_login')).fontSize($r('app.float.type_body_size'))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
-          .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''))) }
+        ListItem() { AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
+          onTap: (): void => { this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, '')); } }) }
       }
-      ListItem() { Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-                     .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-                     .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                       top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-        .width('100%').onClick(() => this.viewModel.load(authViewModel.userId))
-                   .constraintSize({ minHeight: $r('app.float.control_min_height') }) }
+      ListItem() { Row() {
+        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+          onTap: (): void => { this.viewModel.load(authViewModel.userId); } })
+      }.width('100%').justifyContent(FlexAlign.Center) }
     }
   }
 
@@ -98,12 +97,8 @@ export struct FavoritesPageView {
           Text(this.viewModel.loadMoreErrorMessage.length > 0
             ? this.viewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => this.viewModel.loadMore())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { this.viewModel.loadMore(); } })
         }.width('100%').padding($r('app.float.space_12'))
       }
     }

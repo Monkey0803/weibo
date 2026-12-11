@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { SocialUserRow } from './SocialUserRow';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, SocialListRouteParam,
@@ -34,12 +36,10 @@ export struct SocialListPageView {
         ListItem() { Text($r('app.string.empty_social_list')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).width('100%').textAlign(TextAlign.Center) }
       } else if (this.viewModel.state === LoadState.ERROR) {
         ListItem() {
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .width('100%').onClick(() => this.viewModel.load(this.routeParam.userId, this.routeParam.kind))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          Row() {
+            AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+              onTap: (): void => { this.viewModel.load(this.routeParam.userId, this.routeParam.kind); } })
+          }.width('100%').justifyContent(FlexAlign.Center)
         }
       }
       ForEach(this.viewModel.users, (user: WeiboUser) => {
@@ -51,12 +51,21 @@ export struct SocialListPageView {
         ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
       }
       if (this.viewModel.hasMore) {
-        ListItem() { Button($r('app.string.action_load_more')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+        ListItem() {
+          if (this.viewModel.loadMoreFailed) {
+            Row() {
+              AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+                onTap: (): void => { this.viewModel.loadMore(); } })
+            }.width('100%').justifyContent(FlexAlign.Center)
+          } else {
+            Button($r('app.string.action_load_more')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
                        .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
                        .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
                          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
           .width('100%').onClick(() => this.viewModel.loadMore())
-                     .constraintSize({ minHeight: $r('app.float.control_min_height') }) }
+                     .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          }
+        }
       }
     }.width('100%').height('100%').padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
       .contentEndOffset(this.viewModel.users.length <= 1 ? this.viewportHeightVp : 0)

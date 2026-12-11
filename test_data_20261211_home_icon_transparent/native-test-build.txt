@@ -1,0 +1,285 @@
+> hvigor UP-TO-DATE :entry:ohosTest@PreBuild...
+> hvigor WARN: keyline_icons: HAR modules cannot be installed independently. As a result, the "applyToProducts" configuration will not take effect. See more details.
+> hvigor UP-TO-DATE :keyline_icons:default@PreBuild...
+> hvigor Finished :entry:ohosTest@CreateModuleInfo... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@GenerateMetadata...
+> hvigor Finished :entry:ohosTest@PreCheckSyscap... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@GeneratePkgContextInfo...
+> hvigor Finished :entry:ohosTest@GeneratePkgSdkInfo... after 1 ms
+> hvigor Finished :entry:ohosTest@ProcessIntegratedHsp... after 1 ms
+> hvigor UP-TO-DATE :keyline_icons:default@CreateHarBuildProfile...
+> hvigor Finished :keyline_icons:default@ConfigureCmake... after 1 ms
+> hvigor UP-TO-DATE :keyline_icons:default@MergeProfile...
+> hvigor Finished :entry:ohosTest@SyscapTransform... after 14 ms
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessRouterMap...
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessShareConfig...
+> hvigor Finished :entry:ohosTest@ProcessStartupConfig... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@CreateBuildProfile...
+> hvigor Finished :keyline_icons:default@BuildNativeWithCmake... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@MergeProfile...
+> hvigor UP-TO-DATE :entry:ohosTest@GenerateLoaderJson...
+> hvigor Finished :keyline_icons:default@BuildNativeWithNinja... after 1 ms
+> hvigor Finished :entry:ohosTest@ConfigureCmake... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@MakePackInfo...
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessProfile...
+> hvigor UP-TO-DATE :keyline_icons:default@ProcessLibs...
+> hvigor Finished :entry:ohosTest@BuildNativeWithCmake... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessResource...
+> hvigor UP-TO-DATE :keyline_icons:default@DoNativeStrip...
+> hvigor UP-TO-DATE :entry:ohosTest@CompileResource...
+> hvigor Finished :entry:ohosTest@BuildNativeWithNinja... after 1 ms
+> hvigor Finished :entry:ohosTest@OhosTestBuildJS... after 2 ms
+> hvigor UP-TO-DATE :entry:ohosTest@ProcessLibs...
+> hvigor UP-TO-DATE :entry:ohosTest@DoNativeStrip...
+> hvigor UP-TO-DATE :entry:ohosTest@CacheNativeLibs...
+> hvigor WARN: WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:32:17
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:33:58
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:88:17
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:89:47
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:90:25
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeDraftStore.ets:92:12
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:31:56
+ The system capacity of this api 'createMd' is not supported on all devices
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:31:56
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:32:18
+ The system capacity of this api 'update' is not supported on all devices
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:32:18
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:33:59
+ The system capacity of this api 'digest' is not supported on all devices
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:33:59
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:50:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:66:19
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:67:36
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:69:36
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:75:40
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:80:26
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:88:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:92:42
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:95:18
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:96:28
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:97:16
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:99:20
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:99:50
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:105:18
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:105:43
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ImageDiskStorage.ets:110:8
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureMediaTransport.ets:32:58
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/VideoProgressService.ets:40:54
+ The system capacity of this api 'createMd' is not supported on all devices
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/VideoProgressService.ets:40:54
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/VideoProgressService.ets:42:10
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/VideoProgressService.ets:43:28
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:22:36
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:31:35
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:51:11
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:52:17
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:57:20
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:60:16
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:105:47
+ The system capacity of this api 'createRandom' is not supported on all devices
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:105:47
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:105:62
+ The system capacity of this api 'generateRandomSync' is not supported on all devices
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:105:62
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:110:56
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:111:54
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:130:56
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/SecureAccountVault.ets:131:54
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:30:47
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:55:45
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:59:30
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:71:49
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:99:51
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:111:27
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:132:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:137:38
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:140:41
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/ComposeImageUploadService.ets:148:14
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/MaterialController.ets:434:15
+ The 'systemMaterial' API is supported since SDK version 26.0.0. However, the current compatible SDK version is 6.1.0(23).
+ It is recommended to use apiAvailable to safeguard API compatibility.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:16:66
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:17:67
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:18:69
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:30:71
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:31:70
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:32:74
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:33:70
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:34:75
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:51:71
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:52:74
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:53:65
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/common/styles/AppTypographyMetrics.ets:54:69
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/test/UiTypographyMetrics.test.ets:16:35
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/test/UiTypographyMetrics.test.ets:17:23
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/test/MaterialMap.test.ets:25:17
+ The 'systemMaterial' API is supported since SDK version 26.0.0. However, the current compatible SDK version is 6.1.0(23).
+ It is recommended to use apiAvailable to safeguard API compatibility.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/test/MaterialMap.test.ets:26:18
+ The 'systemMaterial' API is supported since SDK version 26.0.0. However, the current compatible SDK version is 6.1.0(23).
+ It is recommended to use apiAvailable to safeguard API compatibility.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/test/MaterialMap.test.ets:28:19
+ The 'systemMaterial' API is supported since SDK version 26.0.0. However, the current compatible SDK version is 6.1.0(23).
+ It is recommended to use apiAvailable to safeguard API compatibility.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/main/ets/service/MediaActionService.ets:308:22
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:15:76
+ Function may throw exceptions. Special handling is required.
+
+WARN: ArkTS:WARN File: /Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/src/ohosTest/ets/testability/TestAbility.ets:46:11
+ Function may throw exceptions. Special handling is required.
+
+
+> hvigor Finished :entry:ohosTest@OhosTestCompileArkTS... after 8 s 242 ms
+> hvigor Finished :entry:ohosTest@OhosTestCopyMockConfigJson... after 1 ms
+> hvigor UP-TO-DATE :entry:ohosTest@GeneratePkgModuleJson...
+> hvigor Finished :entry:ohosTest@ProcessCompiledResources... after 1 ms
+> hvigor Finished :entry:ohosTest@PackageHap... after 256 ms
+> hvigor Finished :entry:ohosTest@PackingCheck... after 3 ms
+> hvigor Finished :entry:ohosTest@SignHap... after 1 s 351 ms
+> hvigor Finished :entry:ohosTest@CollectDebugSymbol... after 3 ms
+> hvigor Finished :entry:assembleHap... after 1 ms
+> hvigor BUILD SUCCESSFUL in 13 s 130 ms
+
+42 tasks in total: 21 executed, 21 up-to-date

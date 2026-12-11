@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { EntitySearchRouteParam, LoadState, WeiboHotTopic } from '../model/WeiboModels';
 import { HotSearchViewModel } from '../viewmodel/HotSearchViewModel';
@@ -39,12 +41,8 @@ export struct HotSearchPageView {
           Column({ space: $r('app.float.space_12') }) {
             Text(this.viewModel.errorMessage.length > 0 ? this.viewModel.errorMessage :
               $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
-            Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-              .onClick(() => this.viewModel.load())
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+              onTap: (): void => { this.viewModel.load(); } })
           }.width('100%').padding($r('app.float.space_20'))
         }
       } else if (this.viewModel.state === LoadState.EMPTY) {

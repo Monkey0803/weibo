@@ -1,3 +1,4 @@
+import { AppIconButton } from './AppIconButton';
 import { AppIconName } from '../constants/AppIconName';
 import { AppIcon } from './AppIcon';
 import { VideoFullscreenSession } from '../../service/VideoFullscreenSession';
@@ -973,14 +974,8 @@ export struct AppVideoPlayer {
         .fontColor($r('sys.color.white'))
         .textAlign(TextAlign.Center)
       Row({ space: $r('app.float.space_8') }) {
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .fontColor($r('sys.color.white'))
-          .onClick(() => this.retryPlayback())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'), tint: $r('sys.color.white'),
+          onTap: (): void => { this.retryPlayback(); } })
         Button($r('app.string.action_open_browser')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
           .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
           .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),

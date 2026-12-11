@@ -1,0 +1,18 @@
+force stop process successfully.
+start ability successfully.
+
+Fixture title present: false
+User ID #100
+  current mission lists:{
+    Mission ID #59  mission name #[#com.example.weibo:entry:EntryAbility]  lockedState #0  mission affinity #[]
+      AbilityRecord ID #299
+        app name [com.example.weibo]
+        main name [EntryAbility]
+        bundle name [com.example.weibo]
+        ability type [PAGE]
+        state #FOREGROUND  start time [7397403]
+        app state #FOREGROUND
+        ready #1  window attached #0  launcher #0
+        callee connections:
+        isKeepAlive: false
+ }

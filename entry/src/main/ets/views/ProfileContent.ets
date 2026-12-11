@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
@@ -236,13 +238,8 @@ export struct ProfileContent {
         } else {
           Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         }
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick(() => this.viewModel.retry())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+          onTap: (): void => { this.viewModel.retry(); } })
       } else if (this.showHeader && this.viewModel.profileState === LoadState.READY) {
         this.profileHeader()
       }
@@ -256,13 +253,8 @@ export struct ProfileContent {
         Text(this.viewModel.postsErrorMessage.length > 0
           ? this.viewModel.postsErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_error'))
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick(() => this.viewModel.retry())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+          onTap: (): void => { this.viewModel.retry(); } })
       }
     }.width('100%')
   }

@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { UserRouteParam, WeiboPost } from '../model/WeiboModels';
 import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
@@ -70,12 +72,10 @@ export struct ProfilePageView {
       }
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() {
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL).width('100%')
-          .onClick(() => this.viewModel.loadMore())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        Row() {
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { this.viewModel.loadMore(); } })
+        }.width('100%').justifyContent(FlexAlign.Center)
       }
     }
   }

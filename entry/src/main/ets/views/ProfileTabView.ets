@@ -1,3 +1,4 @@
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppActionLabel } from '../common/components/AppActionLabel';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
@@ -157,18 +158,11 @@ export struct ProfileTabView {
             ? $r('app.string.login_check_failed') : $r('app.string.profile_login_intro')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_text_secondary')).textAlign(TextAlign.Center)
           if (authViewModel.state === LoadState.ERROR) {
-            Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-              .onClick(() => authViewModel.refresh())
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+              onTap: (): void => { authViewModel.refresh(); } })
           }
-          Button($r('app.string.action_login')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).onClick(() => this.login())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
+            onTap: (): void => { this.login(); } })
           if (authViewModel.accounts.length > 0) {
             Button() {
             AppActionLabel({ icon: AppIconName.ACCOUNT_MANAGE, label: $r('app.string.action_manage_accounts') })
@@ -260,12 +254,10 @@ export struct ProfileTabView {
       }
     } else if (authViewModel.loggedIn && profileTabViewModel.loadMoreFailed) {
       ListItem() {
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL).width('100%')
-          .onClick(() => profileTabViewModel.loadMore())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        Row() {
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { profileTabViewModel.loadMore(); } })
+        }.width('100%').justifyContent(FlexAlign.Center)
       }
     }
     if (authViewModel.loggedIn) {

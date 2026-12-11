@@ -1,3 +1,4 @@
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { FeedKind, LoadState, LoginRouteParam, WeiboPost } from '../model/WeiboModels';
@@ -120,19 +121,14 @@ export struct HomeFeedListView {
             .constraintSize({ minHeight: $r('app.float.control_min_height') })
             .onClick((): void => this.login(true))
         }
-        if (this.timeline.authRequired) {
-          Button($r('app.string.action_login')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).onClick(() => this.login())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
-        }
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick(() => feedViewModel.refresh(this.feedKind))
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        Row({ space: $r('app.float.space_12') }) {
+          if (this.timeline.authRequired) {
+            AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
+              controlId: 'home_error_login', onTap: (): void => this.login() })
+          }
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            controlId: 'home_error_retry', onTap: (): void => { feedViewModel.refresh(this.feedKind); } })
+        }.width('100%').justifyContent(FlexAlign.Center)
       }.width('100%')
     } else if (this.timeline.state === LoadState.EMPTY) {
       Text($r('app.string.empty_feed')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
@@ -197,19 +193,11 @@ export struct HomeFeedListView {
             .fontColor($r('app.color.hm_error'))
             .textAlign(TextAlign.Center)
           if (this.timeline.loadMoreAuthRequired) {
-            Button($r('app.string.action_login')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).onClick(() => this.login())
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
+              onTap: (): void => { this.login(); } })
           }
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-            .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => feedViewModel.loadMore(this.feedKind))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { feedViewModel.loadMore(this.feedKind); } })
         }.width('100%').padding($r('app.float.space_12'))
       }
     }

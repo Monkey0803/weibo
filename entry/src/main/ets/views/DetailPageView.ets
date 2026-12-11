@@ -1,3 +1,4 @@
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
@@ -357,14 +358,8 @@ export struct DetailPageView {
         Text(this.commentsErrorMessage()).attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_error'))
           .textAlign(TextAlign.Center)
-        Button(this.commentsRequireLogin() ? $r('app.string.action_login') : $r('app.string.action_retry'))
-          .fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick((): void => this.retryComments())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        AppIconButton({ icon: this.commentsRequireLogin() ? AppIconName.LOGIN : AppIconName.REFRESH, label: this.commentsRequireLogin() ? $r('app.string.action_login') : $r('app.string.action_retry'),
+          onTap: (): void => { this.retryComments(); } })
       }
       .width('100%')
       .padding($r('app.float.space_20'))
@@ -420,13 +415,8 @@ export struct DetailPageView {
               ? this.viewModel.loadMoreCommentsError : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
               .fontColor($r('app.color.hm_error'))
               .textAlign(TextAlign.Center)
-            Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-              .buttonStyle(ButtonStyleMode.TEXTUAL)
-              .onClick(() => this.viewModel.loadMoreComments())
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
+            AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+              onTap: (): void => { this.viewModel.loadMoreComments(); } })
           }.width('100%').padding($r('app.float.space_12'))
         }
       }

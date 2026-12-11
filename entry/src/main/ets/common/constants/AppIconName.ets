@@ -75,4 +75,5 @@ export enum AppIconName {
   REFRESH_MESSAGES,
   RETRY_IMAGE,
   NEW_MESSAGES,
+  LOGIN,
 }

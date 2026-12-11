@@ -104,13 +104,8 @@ export struct SearchTabView {
               .fontColor($r('app.color.hm_text_secondary'))
               .width('100%')
           }
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-            .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => searchViewModel.search(searchViewModel.keyword))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { searchViewModel.search(searchViewModel.keyword); } })
         }
       }.width('100%')
     }
@@ -159,12 +154,8 @@ export struct SearchTabView {
             ? searchViewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error'))
             .textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => searchViewModel.loadMore())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { searchViewModel.loadMore(); } })
         }.width('100%').padding($r('app.float.space_12'))
       }
     } else if (searchViewModel.manualMoreRequired && searchViewModel.posts.length > 0) {

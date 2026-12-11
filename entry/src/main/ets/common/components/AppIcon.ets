@@ -1,3 +1,4 @@
+import { LogInIcon } from '@yostar/keyline-icons/src/main/ets/icons/log-in';
 import { ArrowDownIcon } from '@yostar/keyline-icons/src/main/ets/icons/arrow-down';
 import { BinIcon } from '@yostar/keyline-icons/src/main/ets/icons/bin';
 import { FileTextIcon } from '@yostar/keyline-icons/src/main/ets/icons/file-text';
@@ -215,6 +216,8 @@ export struct AppIcon {
         BinIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       } else if (this.icon === AppIconName.NEW_MESSAGES) {
         ArrowDownIcon({ iconSize: this.iconVp(), iconColor: this.tint })
+      } else if (this.icon === AppIconName.LOGIN) {
+        LogInIcon({ iconSize: this.iconVp(), iconColor: this.tint })
       }
     }
     .width(this.iconSize)
