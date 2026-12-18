@@ -48,7 +48,7 @@ export class AppSettings {
   /** 防窥保护总开关。 */
   @Trace antiPeepEnabled: boolean = false;
   /** 微博卡片半透明光感开关，与系统材质开关相互独立。 */
-  @Trace cardGlowEnabled: boolean = true;
+  @Trace cardGlowEnabled: boolean = false;
   /** 卡片单色阴影强度：soft | standard | vivid。 */
   @Trace cardGlowIntensity: string = CARD_GLOW_INTENSITY_OPTIONS.defaultValue;
   /** 卡片单色阴影配色：theme | cool | warm。 */

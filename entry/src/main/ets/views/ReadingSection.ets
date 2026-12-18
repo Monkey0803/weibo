@@ -1,7 +1,8 @@
 import { confirmRemoval } from '../common/components/ConfirmRemoval';
 import { SavedReadingPosts } from './SavedReadingPosts';
-import { AppSearch } from '../common/components/AppSearch';
+import { AppIcon } from '../common/components/AppIcon';
 import { AppIconButton } from '../common/components/AppIconButton';
+import { UserContentLimits } from '../common/constants/UserContentLimits';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppTextRole, AppTextStyle } from '../common/styles/AppVisualStyles';
 import { authViewModel } from '../viewmodel/AuthViewModel';
@@ -14,6 +15,8 @@ export struct ReadingSection {
   @Local invalidGroup: boolean = false;
   @Local rule: string = '';
   @Local expanded: boolean = false;
+  @Local rulesOpen: boolean = false;
+  @Local groupsOpen: boolean = false;
 
   @Local store: ReadingStore = readingStore;
 
@@ -26,6 +29,8 @@ export struct ReadingSection {
     this.invalidGroup = false;
     this.rule = '';
     this.expanded = false;
+    this.rulesOpen = false;
+    this.groupsOpen = false;
   }
 
   private createGroup(): void {
@@ -62,11 +67,11 @@ export struct ReadingSection {
   private groups() {
     Text($r('app.string.groups_help')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
       .fontColor($r('app.color.hm_text_secondary')).width('100%')
-    AppSearch({ text: this.groupName, placeholder: $r('app.string.group_new'),
-      onChange: (value: string): void => { this.groupName = value; this.invalidGroup = false; },
-      onSubmit: (value: string): void => { this.groupName = value; this.createGroup(); } })
-    Button($r('app.string.group_create')).buttonStyle(ButtonStyleMode.TEXTUAL)
-      .enabled(this.groupName.trim().length > 0).onClick((): void => this.createGroup())
+    this.entryField(true)
+    if (this.groupName.length > 0 && !this.invalidGroup) {
+      Text($r('app.string.group_limits')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+        .fontColor($r('app.color.hm_text_secondary')).width('100%')
+    }
     if (this.invalidGroup) {
       Text($r('app.string.group_invalid')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('app.color.hm_error'))
@@ -81,39 +86,56 @@ export struct ReadingSection {
     }, (group: ReadingGroup): string => group.name + ':' + group.authors.length.toString())
   }
 
+  private submitEntry(group: boolean): void {
+    if (group) { this.createGroup(); return; }
+    if (!this.rule.trim()) { return; }
+    this.store.addRule(this.rule);
+    if (!this.store.failed) { this.rule = ''; }
+  }
+
+  @Builder
+  private entryField(group: boolean) {
+    TextInput({ text: group ? this.groupName : this.rule,
+      placeholder: group ? $r('app.string.group_new') : $r('app.string.reading_add') })
+      .fontSize($r('app.float.type_body_size')).width('100%')
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
+      .enterKeyType(EnterKeyType.Done)
+      .onChange((value: string): void => {
+        if (group) { this.groupName = value; this.invalidGroup = false; }
+        else { this.rule = value; }
+      })
+      .onSubmit((): void => this.submitEntry(group))
+    Button(group ? $r('app.string.group_create') : $r('app.string.reading_add_button'))
+      .buttonStyle(ButtonStyleMode.TEXTUAL).fontSize($r('app.float.type_body_size'))
+      .constraintSize({ minHeight: $r('app.float.control_min_height') })
+      .enabled((group ? this.groupName : this.rule).trim().length > 0)
+      .onClick((): void => this.submitEntry(group))
+  }
+
+  @Builder
+  private disclosure(group: boolean) {
+    Button() {
+      Row() {
+        Text(group ? $r('app.string.reading_groups_title') : $r('app.string.reading_rules_title'))
+          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
+          .fontColor($r('app.color.hm_text_primary')).layoutWeight(1)
+        AppIcon({ icon: (group ? this.groupsOpen : this.rulesOpen) ? AppIconName.UP : AppIconName.DOWN,
+          iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
+      }.width('100%')
+    }.buttonStyle(ButtonStyleMode.TEXTUAL).width('100%')
+    .constraintSize({ minHeight: $r('app.float.control_min_height') })
+      .onClick((): void => {
+        if (group) { this.groupsOpen = !this.groupsOpen; }
+        else { this.rulesOpen = !this.rulesOpen; }
+      })
+  }
+
   build() {
-    Column({ space: $r('app.float.space_12') }) {
-      Text($r('app.string.reading_rules_help')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-        .fontColor($r('app.color.hm_text_secondary')).width('100%')
-      AppSearch({ text: this.rule, placeholder: $r('app.string.reading_add'),
-        onChange: (value: string): void => { this.rule = value; },
-        onSubmit: (value: string): void => {
-          this.store.addRule(value);
-          if (!this.store.failed) { this.rule = ''; }
-        } })
-      ForEach(this.store.data.rules, (rule: string) => {
-        Row() {
-          Text(rule).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_text_primary')).layoutWeight(1)
-          AppIconButton({ icon: AppIconName.REMOVE_HISTORY,
-            label: $r('app.string.reading_remove', rule), onTap: (): void => this.store.removeRule(rule) })
-        }.width('100%')
-      }, (rule: string): string => rule)
-      if (authViewModel.loggedIn) {
-        this.groups()
-      }
-      if (this.store.data.focus.length > 0) {
-        Button($r('app.string.focus_clear', this.store.data.focus.length)).buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick((): void => this.confirmClear(true))
-      }
-      if (this.store.failed) {
-        Text($r('app.string.reading_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-          .fontColor($r('app.color.hm_error'))
-      }
+    Column({ space: $r('app.float.space_8') }) {
       if (this.savingEnabled) {
         Text($r('app.string.reading_help')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor($r('app.color.hm_text_secondary')).width('100%')
-        if (this.store.hasSavedPosts()) {
+        if (this.store.hasReadingData()) {
           Row() {
             Text(this.expanded ? $r('app.string.reading_hide') : $r('app.string.reading_show'))
               .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_primary'))
@@ -125,6 +147,42 @@ export struct ReadingSection {
             SavedReadingPosts({ navPathStack: this.navPathStack })
           }
         }
+      }
+      Divider().color($r('app.color.hm_divider'))
+      Text($r('app.string.reading_filters')).attributeModifier(new AppTextStyle(AppTextRole.SECTION))
+        .fontColor($r('app.color.hm_text_primary')).width('100%')
+      this.disclosure(false)
+      if (this.rulesOpen) {
+        Text($r('app.string.reading_rules_help')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+          .fontColor($r('app.color.hm_text_secondary')).width('100%')
+        this.entryField(false)
+        if (this.rule.length > 0) {
+          Text($r('app.string.reading_rule_limits', UserContentLimits.READING_RULES, UserContentLimits.READING_RULE_LENGTH))
+            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+            .fontColor(this.rule.trim().length > UserContentLimits.READING_RULE_LENGTH ||
+              this.store.data.rules.length >= UserContentLimits.READING_RULES ?
+              $r('app.color.hm_error') : $r('app.color.hm_text_secondary')).width('100%')
+        }
+        ForEach(this.store.data.rules, (rule: string) => {
+          Row() {
+            Text(rule).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+              .fontColor($r('app.color.hm_text_primary')).layoutWeight(1)
+            AppIconButton({ icon: AppIconName.REMOVE_HISTORY,
+              label: $r('app.string.reading_remove', rule), onTap: (): void => this.store.removeRule(rule) })
+          }.width('100%')
+        }, (rule: string): string => rule)
+      }
+      if (authViewModel.loggedIn) {
+        this.disclosure(true)
+        if (this.groupsOpen) { this.groups() }
+      }
+      if (this.store.data.focus.length > 0) {
+        Button($r('app.string.focus_clear', this.store.data.focus.length)).buttonStyle(ButtonStyleMode.TEXTUAL)
+          .onClick((): void => this.confirmClear(true))
+      }
+      if (this.store.failed) {
+        Text($r('app.string.reading_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+          .fontColor($r('app.color.hm_error'))
       }
     }.width('100%').padding($r('app.float.list_card_padding'))
   }

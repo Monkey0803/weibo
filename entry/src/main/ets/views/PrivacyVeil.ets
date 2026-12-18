@@ -30,6 +30,9 @@ export struct PrivacyVeil {
     .justifyContent(FlexAlign.Center)
     .backgroundColor($r('app.color.hm_veil_background'))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .hitTestBehavior(HitTestMode.Block)
+    .accessibilityGroup(true)
+    .accessibilityText($r('app.string.veil_accessible'))
     .onClick(() => {
       antiPeep.acknowledge();
     })

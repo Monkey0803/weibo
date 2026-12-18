@@ -112,6 +112,8 @@ struct Index {
     const paths = this.navPathStack.getAllPathName();
     if (paths[paths.length - 1] !== name) {
       this.navPathStack.pushPath(new NavPathInfo(name, ''));
+    } else if (name === RouterConstants.PAGE_SETTINGS_PRIVACY) {
+      scrollers.settingsPrivacy.scrollTo({ xOffset: 0, yOffset: 0, animation: true });
     }
   }
 

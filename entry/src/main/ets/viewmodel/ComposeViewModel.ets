@@ -116,6 +116,11 @@ export class ComposeViewModel {
     this.attachments = retained;
   }
 
+  appendShare(content: string): ComposeTextEdit {
+    const end = this.text.length;
+    return this.insertText(end, end, end > 0 ? '\n' + content : content);
+  }
+
   insertText(start: number, end: number, insertion: string): ComposeTextEdit {
     if (!this.canEdit()) { return new ComposeTextEdit(this.text, start, false); }
     const edit: ComposeTextEdit = ComposeTextEditing.insert(this.text, start, end, insertion);

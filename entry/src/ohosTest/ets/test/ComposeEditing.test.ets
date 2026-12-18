@@ -174,6 +174,16 @@ export default function composeEditingTest(): void {
       }
       await model.loadMore(); expect(repo.topicPages.length).assertEqual(20); expect(model.hasMore).assertFalse(); model.close();
     });
+    it('appends_shared_content_without_overwriting_a_draft_or_truncating_overflow', 0, (): void => {
+      const model = new ComposeViewModel();
+      model.text = '已有草稿';
+      const edit = model.appendShare('分享内容');
+      expect(edit.accepted).assertTrue();
+      expect(model.text).assertEqual('已有草稿\n分享内容');
+      expect(edit.caret).assertEqual(model.text.length);
+      expect(model.appendShare('x'.repeat(2000)).accepted).assertFalse();
+      expect(model.text).assertEqual(edit.text);
+    });
     it('inserts_at_saved_selection_and_restores_caret', 0, (): void => {
       const edit: ComposeTextEdit = ComposeTextEditing.insert('你好世界', 1, 3, '@用户 ');
       expect(edit.text).assertEqual('你@用户 界'); expect(edit.caret).assertEqual(5);

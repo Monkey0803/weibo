@@ -4,7 +4,7 @@ import { AppSheet } from '../common/components/AppSheet';
 import { ComposeAssistKind } from '../model/ComposeAssistModels';
 import { ComposeAssistViewModel } from '../viewmodel/ComposeAssistViewModel';
 import { EmotionTextEditor, EmotionTextEditorController } from '../common/components/EmotionTextEditor';
-import { ComposeTextEdit, ComposeTextEditing } from '../service/ComposeTextEditing';
+import { ComposeTextEditing } from '../service/ComposeTextEditing';
 import { ComposeAssistPanel } from './ComposeAssistPanel';
 import { ComposeAttachmentPreview } from './ComposeAttachmentPreview';
 import { AppIconButton } from '../common/components/AppIconButton';
@@ -283,22 +283,43 @@ export struct ComposePageView {
     this.previewId = ''; this.assist.open(kind); this.editorController.stopEditing();
   }
   private closeAssist(): void { this.assist.close(); this.previewId = ''; }
-  private insertAssist(text: string): void {
-    if (!this.active || this.accountStale || this.editorAccount !== accountManager.activeUserId) { return; }
-    const edit: ComposeTextEdit = this.viewModel.insertText(this.selectionStart, this.selectionEnd, text);
-    if (!edit.accepted) { notificationService.showError(this.getUIContext(), $r('app.string.compose_limit_reached')); return; }
+  private insertAssist(text: string, append: boolean = false): void {
+    if (!this.active || this.accountStale || this.editorAccount !== accountManager.activeUserId ||
+      !this.viewModel.canEdit()) { return; }
+    const edit = append ? this.viewModel.appendShare(text) :
+      this.viewModel.insertText(this.selectionStart, this.selectionEnd, text);
+    if (!edit.accepted) {
+      notificationService.showError(this.getUIContext(), $r('app.string.compose_limit_reached'));
+      return;
+    }
     this.editorController.applyUserEdit(edit.text, edit.caret);
-    this.selectionStart = edit.caret; this.selectionEnd = edit.caret; this.restoreCaret = edit.caret;
-    this.scheduleSave(); this.closeAssist();
+    this.selectionStart = edit.caret;
+    this.selectionEnd = edit.caret;
+    this.restoreCaret = edit.caret;
+    this.scheduleSave();
+    if (append) {
+      shareInbox.clear();
+      this.focusEditor();
+    } else {
+      this.closeAssist();
+    }
   }
+
+  private focusEditor(): void {
+    const caret = this.restoreCaret;
+    this.restoreCaret = -1;
+    if (this.active && !this.accountStale && this.editorAccount === accountManager.activeUserId && caret >= 0) {
+      this.getUIContext().getFocusController().requestFocus('compose_editor');
+      this.editorController.caretPosition(caret);
+    }
+  }
+
   private sheetDismissed(): void {
     this.closeAssist();
     this.assistGlassSurface = false;
-    if (this.active && !this.accountStale && this.restoreCaret >= 0) {
-      this.getUIContext().getFocusController().requestFocus('compose_editor');
-      this.editorController.caretPosition(this.restoreCaret); this.restoreCaret = -1;
-    }
+    this.focusEditor();
   }
+
   private attachmentIndex(id: string): number {
     return this.viewModel.attachments.findIndex((item: ComposeMediaAttachment): boolean => item.id === id);
   }
@@ -344,19 +365,7 @@ export struct ComposePageView {
         Scroll() {
           Column({ space: $r('app.float.space_12') }) {
             if (shareInbox.text.length > 0 || shareInbox.rejected) {
-              SharePrompt({ editing: true, onAccept: (): void => {
-                if (!this.viewModel.canEdit() || this.accountStale || this.editorAccount !== accountManager.activeUserId) { return; }
-                const end = this.viewModel.text.length;
-                const addition = (end > 0 ? '\n' : '') + shareInbox.text;
-                if (end + addition.length > ComposeTextEditing.MAX_LENGTH) {
-                  notificationService.showError(this.getUIContext(), $r('app.string.compose_limit_reached'));
-                  return;
-                }
-                this.selectionStart = end;
-                this.selectionEnd = end;
-                this.insertAssist(addition);
-                shareInbox.clear();
-              } })
+              SharePrompt({ editing: true, onAccept: (): void => this.insertAssist(shareInbox.text, true) })
             }
             if (this.viewModel.draftCleanupPending) {
               Text($r('app.string.draft_sent_cleanup_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))

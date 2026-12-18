@@ -135,12 +135,8 @@ export struct SettingsAppearanceView {
   @Builder
   BackgroundRow() {
     Row({ space: $r('app.float.icon_text_gap') }) {
-      this.Leading(AppIconName.BACKGROUND_ADD, $r('app.string.row_background_image'))
-
-      Text(appSettings.backgroundImagePath.length > 0 ? $r('app.string.background_configured') :
-        $r('app.string.background_not_set'))
-        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
-        .fontColor($r('app.color.hm_text_secondary'))
+      this.Leading(AppIconName.BACKGROUND_ADD, appSettings.backgroundImagePath.length > 0 ?
+        $r('app.string.background_configured') : $r('app.string.background_not_set'))
       AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
     }
     .width('100%')
@@ -199,14 +195,6 @@ export struct SettingsAppearanceView {
     .backgroundColor($r('app.color.hm_card_background'))
     .borderRadius($r('app.float.radius_content_card'))
 
-    Text(settingsViewModel.stateCaption)
-      .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-      .fontColor($r('app.color.hm_text_secondary'))
-      .margin({ top: $r('app.float.space_8'), left: $r('app.float.space_4') })
-    Text(settingsViewModel.levelCaption)
-      .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-      .fontColor($r('app.color.hm_text_secondary'))
-      .margin({ top: $r('app.float.space_4'), left: $r('app.float.space_4') })
   }
 
   build() {
@@ -292,20 +280,22 @@ export struct SettingsAppearanceView {
             .backgroundColor($r('app.color.hm_card_background'))
             .borderRadius($r('app.float.radius_content_card'))
 
-            Row() {
-              Text($r('app.string.section_advanced_material'))
-                .attributeModifier(new AppTextStyle(AppTextRole.SECTION))
-                .fontColor($r('app.color.hm_text_secondary'))
-              Blank()
-              AppIcon({ icon: AppIconName.DOWN, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
-                .rotate({ angle: this.advancedExpanded ? 180 : 0 })
-            }
-            .width('100%')
-            .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
-            .padding({ left: $r('app.float.space_4'), right: $r('app.float.space_4') })
-            .onClick(() => this.advancedExpanded = !this.advancedExpanded)
-            if (this.advancedExpanded) {
-              this.AdvancedContent()
+            if (appSettings.immersiveOn && settingsViewModel.immersiveSupported) {
+              Row() {
+                Text($r('app.string.section_advanced_material'))
+                  .attributeModifier(new AppTextStyle(AppTextRole.SECTION))
+                  .fontColor($r('app.color.hm_text_secondary'))
+                Blank()
+                AppIcon({ icon: AppIconName.DOWN, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
+                  .rotate({ angle: this.advancedExpanded ? 180 : 0 })
+              }
+              .width('100%')
+              .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
+              .padding({ left: $r('app.float.space_4'), right: $r('app.float.space_4') })
+              .onClick(() => this.advancedExpanded = !this.advancedExpanded)
+              if (this.advancedExpanded) {
+                this.AdvancedContent()
+              }
             }
             Row().height($r('app.float.space_16')).flexShrink(0)
           }

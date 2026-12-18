@@ -80,7 +80,7 @@ export struct PostMediaContent {
       WeiboMediaTile({
         imageUrl: this.post.media.imageUrls[0],
         picture: this.post.media.pictures[0],
-        imageIndex: 0,
+        imageIndex: 0, compactFailure: false,
         onOpen: (imageIndex: number) => this.onImage(imageIndex)
       })
         .height(this.adaptiveSingleImageHeight())

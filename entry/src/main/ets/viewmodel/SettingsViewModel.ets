@@ -11,7 +11,7 @@ import { appSettings } from '../model/AppSettings';
 import { settingsStore } from '../service/SettingsStore';
 import { ThemeController } from '../service/ThemeController';
 import { LocaleController } from '../service/LocaleController';
-import { MaterialController, WeiboMaterialComputeLevel, WeiboMaterialRuntimeState } from '../service/MaterialController';
+import { MaterialController } from '../service/MaterialController';
 import { tabBarScrollController } from '../service/TabBarScrollController';
 import { antiPeep } from '../service/AntiPeep';
 import { gripSensor } from '../service/GripSensor';
@@ -22,10 +22,6 @@ import { BackgroundPickOutcome } from '../common/constants/SettingsConstants';
 export class SettingsViewModel {
   /** 本机是否支持沉浸式材质（设置页可据此提示降级）。 */
   @Trace immersiveSupported: boolean = true;
-  /** 应用级（全局）沉浸光感状态说明（default / enable / disable，来自 module.json5 metadata）。 */
-  @Trace stateCaption: ResourceStr = '';
-  /** 设备材质等级说明（高 / 中 / 低算力，由设备决定、只能查不能设）。 */
-  @Trace levelCaption: ResourceStr = '';
   /** 防止连续点击重复打开系统图库。 */
   @Trace backgroundPickerActive: boolean = false;
 
@@ -46,41 +42,10 @@ export class SettingsViewModel {
     ThemeController.apply(context, appSettings.themeMode);
     LocaleController.apply(appSettings.languageMode);
     this.immersiveSupported = MaterialController.immersiveSupported();
-    this.stateCaption = SettingsViewModel.stateCaptionOf(MaterialController.materialState());
-    this.levelCaption = SettingsViewModel.levelCaptionOf(MaterialController.globalLevel());
     gripSensor.setEnabled(appSettings.gripEnabled);
     if (appSettings.antiPeepEnabled) {
       await antiPeep.setEnabled(true);
     }
-  }
-
-  /**
-   * 应用级状态文案：三态各有含义，不能简单写成"开 / 关"。
-   * DEFAULT 下只有弹窗与文本菜单默认开材质；ENABLE 下系统清单内的组件默认开启
-   * （Popup / Tips / Button 不在清单内，仍需组件级显式设置）。
-   */
-  private static stateCaptionOf(state: WeiboMaterialRuntimeState): ResourceStr {
-    if (state === WeiboMaterialRuntimeState.ENABLE) {
-      return $r('app.string.aux_material_state_enable');
-    }
-    if (state === WeiboMaterialRuntimeState.DISABLE) {
-      return $r('app.string.aux_material_state_disable');
-    }
-    return $r('app.string.aux_material_state_default');
-  }
-
-  /**
-   * 材质等级文案：uiMaterial 的 MaterialLevel 只有三档，由设备算力决定、应用无法设置，
-   * 所以这里只做展示（排查"为什么这台机器效果不一样"时先看它）。
-   */
-  private static levelCaptionOf(level: WeiboMaterialComputeLevel): ResourceStr {
-    if (level === WeiboMaterialComputeLevel.EXQUISITE) {
-      return $r('app.string.aux_material_level_high');
-    }
-    if (level === WeiboMaterialComputeLevel.GENTLE) {
-      return $r('app.string.aux_material_level_mid');
-    }
-    return $r('app.string.aux_material_level_low');
   }
 
   setTheme(context: common.Context, id: string): void {

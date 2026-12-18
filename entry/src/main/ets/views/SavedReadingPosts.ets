@@ -1,3 +1,4 @@
+import { confirmRemoval } from '../common/components/ConfirmRemoval';
 import { AppSearch } from '../common/components/AppSearch';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
@@ -14,6 +15,18 @@ export struct SavedReadingPosts {
   @Local store: ReadingStore = readingStore;
   @Local query: string = '';
   @Local selected: string = '';
+
+  private confirmRemove(item: ReadingEntry): void {
+    const revision = this.store.accountRevision;
+    confirmRemoval(this.getUIContext(), $r('app.string.reading_delete_title'), $r('app.string.reading_delete_notice'),
+      $r('app.string.reading_delete_confirm'), (): void => {
+        if (revision !== this.store.accountRevision) { return; }
+        this.store.remove(item.id);
+        if (this.store.failed) { return; }
+        this.selected = '';
+        if (!this.store.hasSavedPosts()) { this.resetSearch(); }
+      });
+  }
 
   @Monitor('store.accountRevision')
   resetSearch(): void {
@@ -49,11 +62,7 @@ export struct SavedReadingPosts {
             Text(item.author).attributeModifier(new AppTextStyle(AppTextRole.BODY))
               .fontColor($r('app.color.hm_text_primary')).layoutWeight(1)
             AppIconButton({ icon: AppIconName.REMOVE_HISTORY, label: $r('app.string.reading_delete', item.author),
-              onTap: (): void => {
-                this.store.remove(item.id);
-                this.selected = '';
-                if (!this.store.hasSavedPosts()) { this.resetSearch(); }
-              } })
+              onTap: (): void => this.confirmRemove(item) })
           }.width('100%')
           Text(item.text).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_text_primary')).width('100%')
@@ -105,9 +114,13 @@ export struct OfflineReadingPage {
         Column() {
           Row().height(safeArea.contentTopInsetVp)
           SavedReadingPosts({ navPathStack: this.navPathStack })
+          if (readingStore.failed) {
+            Text($r('app.string.reading_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              .fontColor($r('app.color.hm_error'))
+          }
         }.width('100%').padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
           bottom: safeArea.bottomInsetVp })
-      }.width('100%').height('100%')
+      }.width('100%').height('100%').align(Alignment.TopStart)
     }
   }
 }

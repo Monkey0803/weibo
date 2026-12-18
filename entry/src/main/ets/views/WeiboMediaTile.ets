@@ -12,6 +12,7 @@ export struct WeiboMediaTile {
   @Param picture: WeiboPicture | undefined = undefined;
   @Local detectedAnimated: boolean = false;
   @Local detectedLong: boolean = false;
+  @Param compactFailure: boolean = true;
   @Param imageIndex: number = 0;
   @Param remainingCount: number = 0;
   @Event onOpen: (imageIndex: number) => void = (imageIndex: number): void => {};
@@ -37,7 +38,7 @@ export struct WeiboMediaTile {
   build() {
     Stack({ alignContent: Alignment.Center }) {
       CachedNetworkImage({
-        imageUrl: this.tileUrl(), small: true, sidePx: this.sidePx, active: this.imageVisible && this.sidePx > 0,
+        imageUrl: this.tileUrl(), small: true, compactFailure: this.compactFailure, sidePx: this.sidePx, active: this.imageVisible && this.sidePx > 0,
         onImageInfo: (pixelWidth: number, pixelHeight: number, animated: boolean): void => {
           this.detectedAnimated = animated;
           this.detectedLong = pixelWidth > 0 && pixelHeight / pixelWidth >= 3;

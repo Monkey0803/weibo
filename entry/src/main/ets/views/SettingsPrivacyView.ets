@@ -55,6 +55,17 @@ export struct SettingsPrivacyView {
         Column() {
           Column() {
             Row().height(safeArea.contentTopInsetVp)
+            this.SectionTitle($r('app.string.reading_title'))
+            Column() {
+              SettingsSwitchRow({ icon: AppIconName.APPEARANCE, title: $r('app.string.reading_large'),
+                isOn: readingStore.data.large, onToggle: (value: boolean): void => readingStore.useLarge(value) })
+              ForEach([this.switchRevision], (_revision: number) => {
+                SettingsSwitchRow({ icon: AppIconName.VIEW_POST, title: $r('app.string.reading_toggle'),
+                  isOn: readingStore.data.enabled, onToggle: (value: boolean): void => this.changeReading(value) })
+              }, (revision: number): string => revision.toString())
+              ReadingSection({ navPathStack: this.navPathStack })
+            }.width('100%').backgroundColor($r('app.color.hm_card_background'))
+            .borderRadius($r('app.float.radius_content_card'))
             this.SectionTitle($r('app.string.section_interaction'))
             Column() {
               SettingsSwitchRow({ icon: AppIconName.GRIP, title: $r('app.string.row_grip'),
@@ -70,17 +81,6 @@ export struct SettingsPrivacyView {
                 .margin({ top: $r('app.float.space_8'), left: $r('app.float.space_4') })
             }
 
-            this.SectionTitle($r('app.string.reading_title'))
-            Column() {
-              SettingsSwitchRow({ icon: AppIconName.APPEARANCE, title: $r('app.string.reading_large'),
-                isOn: readingStore.data.large, onToggle: (value: boolean): void => readingStore.useLarge(value) })
-              ForEach([this.switchRevision], (_revision: number) => {
-                SettingsSwitchRow({ icon: AppIconName.VIEW_POST, title: $r('app.string.reading_toggle'),
-                  isOn: readingStore.data.enabled, onToggle: (value: boolean): void => this.changeReading(value) })
-              }, (revision: number): string => revision.toString())
-              ReadingSection({ navPathStack: this.navPathStack })
-            }.width('100%').backgroundColor($r('app.color.hm_card_background'))
-            .borderRadius($r('app.float.radius_content_card'))
             this.SectionTitle($r('app.string.section_privacy'))
             Column() {
               SettingsSwitchRow({ icon: AppIconName.EYE_OFF, title: $r('app.string.row_antipeep'),

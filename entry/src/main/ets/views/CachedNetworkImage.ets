@@ -13,6 +13,7 @@ export struct CachedNetworkImage {
   @Param fitMode: ImageFit = ImageFit.Cover;
   @Param sidePx: number = 720;
   @Param small: boolean = false;
+  @Param compactFailure: boolean = false;
   @Param active: boolean = true;
   @Param retryId: number = 0;
   @Event onImageInfo: (pixelWidth: number, pixelHeight: number, animated: boolean) => void =
@@ -49,6 +50,9 @@ export struct CachedNetworkImage {
         Text(this.failureLabel).attributeModifier(new AppTextStyle(AppTextRole.COMPACT))
           .fontColor($r('app.color.hm_text_secondary')).width('100%')
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).textAlign(TextAlign.Center)
+      } else if (this.vm.failed && this.compactFailure) {
+        AppIconButton({ icon: AppIconName.RETRY_IMAGE, label: $r('app.string.image_retry_tile'),
+          onTap: (): void => { this.load(true); } })
       } else if (this.vm.failed) {
         Column({ space: $r('app.float.space_8') }) {
           Text(this.vm.previewMap !== undefined ? $r('app.string.image_hd_failed') :
