@@ -5,6 +5,48 @@ import { PageResult, SessionInfo, SocialTextContent, SocialTextEntityKind, Weibo
 
 export default function weiboParserTest() {
   describe('WeiboParser', () => {
+    it('accepts_only_explicit_positive_mutation_acknowledgements', 0, () => {
+      expect(WeiboParser.isSuccessfulMutation('{"ok":1}')).assertTrue();
+      expect(WeiboParser.isSuccessfulMutation('{"ok":"1"}')).assertTrue();
+      expect(WeiboParser.isSuccessfulMutation('{"ok":0}')).assertFalse();
+      expect(WeiboParser.isSuccessfulMutation('{"ok":true}')).assertFalse();
+      expect(WeiboParser.isSuccessfulMutation('{}')).assertFalse();
+    });
+
+    it('requires_explicit_list_payloads_instead_of_defaulting_unknown_shapes_to_empty', 0, () => {
+      const readers: (() => void)[] = [
+        (): void => { WeiboParser.parsePosts('{"ok":1,"data":{}}', 1); },
+        (): void => { WeiboParser.parseComments('{"ok":1,"data":{}}'); },
+        (): void => { WeiboParser.parseBasicComments('{"ok":1,"data":{}}', 1); },
+        (): void => { WeiboParser.parseUsers('{"ok":1,"data":{}}', 1); },
+        (): void => { WeiboParser.parseHotTopics('{"ok":1,"data":{}}'); },
+        (): void => { WeiboParser.parseLongText('{"ok":1,"data":{}}'); }
+      ];
+      readers.forEach((read: () => void): void => {
+        let rejected: boolean = false;
+        try { read(); } catch (_error) { rejected = true; }
+        expect(rejected).assertTrue();
+      });
+      expect(WeiboParser.parsePosts('{"data":{"cards":[]}}', 1).items.length).assertEqual(0);
+      expect(WeiboParser.parseComments('{"data":{"data":[]}}').items.length).assertEqual(0);
+      expect(WeiboParser.parseBasicComments('{"data":[]}', 1).items.length).assertEqual(0);
+      expect(WeiboParser.parseUsers('{"users":[]}', 1).items.length).assertEqual(0);
+      expect(WeiboParser.parseHotTopics('{"data":{"realtime":[]}}').length).assertEqual(0);
+      expect(WeiboParser.parseLongText('{"data":{"longTextContent":""}}')).assertEqual('');
+    });
+
+    it('requires_an_explicit_session_boolean_and_an_identity_for_signed_in_sessions', 0, () => {
+      const invalid: string[] = ['{}', '{"data":{}}', '{"login":"false"}', '{"login":true}', '{"login":true,"uid":{}}', '{"login":true,"uid":[]}', '{"login":true,"uid":"   "}'];
+      invalid.forEach((source: string): void => {
+        let rejected: boolean = false;
+        try { WeiboParser.parseSession(source); } catch (_error) { rejected = true; }
+        expect(rejected).assertTrue();
+      });
+      const guest: SessionInfo = WeiboParser.parseSession('{"data":{"login":false,"uid":"stale"}}');
+      expect(guest.loggedIn).assertFalse();
+      expect(guest.userId).assertEqual('');
+    });
+
     it('parses_and_deduplicates_feed_posts', 0, () => {
       const source: string = '{"data":{"statuses":[' +
         '{"idstr":"1","text":"Hello<br>HarmonyOS","user":{"idstr":"u1","screen_name":"Alice"}},' +
@@ -194,6 +236,15 @@ export default function weiboParserTest() {
       const created: WeiboComment = WeiboParser.parseCreatedComment(
         '{"data":{"idstr":"c9","text":"Created"}}');
       expect(created.id).assertEqual('c9');
+    });
+
+    it('preserves_primary_string_ids_over_created_result_fallbacks', 0, () => {
+      const comment: WeiboComment = WeiboParser.parseCreatedComment(
+        '{"data":{"comment":{"idstr":"9007199254740993"},"comments":[{"idstr":"2"}],"data":[{"idstr":"3"}],"id":"4"}}');
+      expect(comment.id).assertEqual('9007199254740993');
+      const post: WeiboPost = WeiboParser.parseCreatedPost(
+        '{"data":{"status":{"idstr":"9007199254740995"},"statuses":[{"idstr":"2"}],"data":[{"idstr":"3"}],"id":"4"}}');
+      expect(post.id).assertEqual('9007199254740995');
     });
 
     it('parses_created_post_and_favorite_state', 0, () => {

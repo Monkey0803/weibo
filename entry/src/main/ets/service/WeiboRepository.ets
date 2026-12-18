@@ -1,3 +1,6 @@
+import { ComposeAssistPage } from '../model/ComposeAssistModels';
+import { WeiboComposeAssistRepository } from './WeiboComposeAssistRepository';
+import { SearchRepository } from './SearchRepositoryContract';
 import { PostInteractionRepository, PostInteractionStore, postInteractionStore } from './PostInteractionStore';
 import { accountManager } from './AccountManager';
 import { WeiboWriteOperation, WriteVerificationSnapshot, WriteOperationGuard, writeOperationGuard } from './WriteOperationGuard';
@@ -16,7 +19,7 @@ import { WeiboDirectMessageRepository } from './WeiboDirectMessageRepository';
 import { WeiboPublishRepository } from './WeiboPublishRepository';
 
 /** 兼容门面：保留现有构造器、方法和单例；跨业务写结果核实由此协调。 */
-export class WeiboRepository implements PostInteractionRepository {
+export class WeiboRepository implements PostInteractionRepository, SearchRepository {
   private readonly writeGuard: WriteOperationGuard;
   private readonly sessionRepository: WeiboSessionRepository;
   private readonly postRepository: WeiboPostRepository;
@@ -24,12 +27,14 @@ export class WeiboRepository implements PostInteractionRepository {
   private readonly userRepository: WeiboUserRepository;
   private readonly notificationRepository: WeiboNotificationRepository;
   private readonly directmessageRepository: WeiboDirectMessageRepository;
+  private readonly composeAssistRepository: WeiboComposeAssistRepository;
   private readonly publishRepository: WeiboPublishRepository;
 
   constructor(client: WeiboHttpClient = weiboHttpClient, guard: WriteOperationGuard = writeOperationGuard,
     interactions: PostInteractionStore = postInteractionStore) {
     const context: WeiboRepositoryContext = new WeiboRepositoryContext(client, guard, interactions);
     this.writeGuard = guard;
+    this.composeAssistRepository = new WeiboComposeAssistRepository(context);
     this.sessionRepository = new WeiboSessionRepository(context);
     this.postRepository = new WeiboPostRepository(context);
     this.commentRepository = new WeiboCommentRepository(context);
@@ -50,6 +55,18 @@ export class WeiboRepository implements PostInteractionRepository {
   async search(keyword: string, page: number,
     kind: SearchKind = SearchKind.COMPREHENSIVE): Promise<Result<PageResult<WeiboPost>>> {
     return this.postRepository.search(keyword, page, kind);
+  }
+
+  async searchUsers(keyword: string, page: number): Promise<Result<PageResult<WeiboUser>>> {
+    return this.userRepository.searchUsers(keyword, page);
+  }
+
+  async searchComposeTopics(keyword: string, page: number): Promise<Result<ComposeAssistPage>> {
+    return this.composeAssistRepository.searchComposeTopics(keyword, page);
+  }
+
+  async composeEmotions(): Promise<Result<ComposeAssistPage>> {
+    return this.composeAssistRepository.composeEmotions();
   }
 
   async postDetail(postId: string, includeFullText: boolean = true): Promise<Result<WeiboPost>> {
@@ -130,6 +147,10 @@ export class WeiboRepository implements PostInteractionRepository {
     return this.userRepository.follow(userId, following);
   }
 
+  async favorites(accountId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
+    return this.postRepository.favorites(accountId, page);
+  }
+
   async favorite(postId: string, favorited: boolean): Promise<Result<boolean>> {
     return this.postRepository.favorite(postId, favorited);
   }
@@ -162,17 +183,17 @@ export class WeiboRepository implements PostInteractionRepository {
       const page: Result<PageResult<WeiboPost>> = await this.userPosts(operation.accountId, 1);
       summary = page.success && page.data ? Result.ok<WriteVerificationSnapshot>(new WriteVerificationSnapshot(page.data.items.map(
         (post: WeiboPost): string => post.createdAt + '\n' + post.text).join('\n\n'))) :
-        Result.fail<WriteVerificationSnapshot>(page.message);
+        this.verificationFailure<PageResult<WeiboPost>>(page);
     } else if (operation.kind === 'comment') {
       const page: Result<CommentPageResult> = await this.comments(operation.target, operation.target, '');
       summary = page.success && page.data ? Result.ok<WriteVerificationSnapshot>(new WriteVerificationSnapshot(page.data.items.map(
         (comment: WeiboComment): string => comment.user.name + ': ' + comment.text).join('\n\n'))) :
-        Result.fail<WriteVerificationSnapshot>(page.message);
+        this.verificationFailure<CommentPageResult>(page);
     } else if (operation.kind === 'message') {
       const page: Result<DirectMessagePage> = await this.directMessages(operation.target, operation.accountId);
       summary = page.success && page.data ? Result.ok<WriteVerificationSnapshot>(new WriteVerificationSnapshot(page.data.items.map(
         (message: DirectMessage): string => message.createdAt + '\n' + message.text).join('\n\n'))) :
-        Result.fail<WriteVerificationSnapshot>(page.message);
+        this.verificationFailure<DirectMessagePage>(page);
     } else if (operation.kind === 'follow') {
       const user: Result<WeiboUser> = await this.profile(operation.target);
       if (user.success && user.data) {
@@ -181,7 +202,7 @@ export class WeiboRepository implements PostInteractionRepository {
         snapshot.followersCount = user.data.followersCount;
         summary = Result.ok<WriteVerificationSnapshot>(snapshot);
       } else {
-        summary = Result.fail<WriteVerificationSnapshot>(user.message);
+        summary = this.verificationFailure<WeiboUser>(user);
       }
     } else {
       const post: Result<WeiboPost> = await this.postInteractionSnapshot(operation.target);
@@ -197,8 +218,7 @@ export class WeiboRepository implements PostInteractionRepository {
         if (operation.kind === 'repost') { snapshot.repostsCount = post.data.repostsCount; }
         summary = Result.ok<WriteVerificationSnapshot>(snapshot);
       } else {
-        summary = Result.fail<WriteVerificationSnapshot>(post.message, post.authRequired,
-          post.success ? ApiFailureKind.PARSE : post.failureKind);
+        summary = this.verificationFailure<WeiboPost>(post);
       }
     }
     if (operation.accountId !== accountManager.activeUserId || generation !== WeiboSession.generation()) {
@@ -211,6 +231,12 @@ export class WeiboRepository implements PostInteractionRepository {
       }
     }
     return summary;
+  }
+
+  private verificationFailure<T>(source: Result<T>): Result<WriteVerificationSnapshot> {
+    return Result.fail<WriteVerificationSnapshot>(source.message, source.authRequired,
+      source.success ? ApiFailureKind.PARSE : source.failureKind, source.statusCode,
+      source.writeKey, source.retryAfterMs);
   }
 }
 

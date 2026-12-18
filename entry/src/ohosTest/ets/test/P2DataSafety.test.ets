@@ -11,6 +11,7 @@ import { RateLimitPolicy } from '../../../main/ets/service/RateLimitPolicy';
 import { AdaptiveLayoutMetrics } from '../../../main/ets/service/AdaptiveLayoutMetrics';
 import { WeiboRepository } from '../../../main/ets/service/WeiboRepository';
 import { WeiboHttpClient } from '../../../main/ets/service/WeiboHttpClient';
+import { WeiboSession } from '../../../main/ets/service/WeiboSession';
 import { ApiFailureKind, Result, WeiboPost } from '../../../main/ets/model/WeiboModels';
 
 interface P2JsonFixture { id: string; count: number; text: string; }
@@ -101,6 +102,38 @@ export default function p2DataSafetyTest(): void {
       expect(bytes?.byteLength).assertEqual(3);
       expect(client.cookies[0]).assertEqual('synthetic-cookie');
       expect(client.cookies[1]).assertEqual('');
+    });
+    it('public_media_redirects_cross_session_changes_without_resolving_cookies', 0, async (): Promise<void> => {
+      let cookieCalls: number = 0;
+      const transport: SecureMediaTransport = new SecureMediaTransport(new P2MediaClient(),
+        async (_url: string): Promise<string> => { cookieCalls++; return 'synthetic-cookie'; });
+      const urls: string[] = [];
+      const response: SecureMediaResponse | undefined = await transport.followPublic('https://h5.sinaimg.cn/directory',
+        async (target: string): Promise<SecureMediaResponse> => {
+          urls.push(target);
+          WeiboSession.invalidateRequests();
+          return urls.length === 1 ? new SecureMediaResponse(302, undefined, 'https://m.weibo.cn/directory') :
+            new SecureMediaResponse(200, new ArrayBuffer(3));
+        });
+      expect(response?.bytes?.byteLength).assertEqual(3);
+      expect(urls[1]).assertEqual('https://m.weibo.cn/directory');
+      expect(cookieCalls).assertEqual(0);
+    });
+    it('session_bound_media_stops_at_a_session_change_before_redirecting', 0, async (): Promise<void> => {
+      let cookieCalls: number = 0;
+      let requestCalls: number = 0;
+      const transport: SecureMediaTransport = new SecureMediaTransport(new P2MediaClient(),
+        async (_url: string): Promise<string> => { cookieCalls++; return 'synthetic-cookie'; });
+      const response: SecureMediaResponse | undefined = await transport.follow('https://m.weibo.cn/image',
+        async (_target: string, cookie: string): Promise<SecureMediaResponse> => {
+          requestCalls++;
+          expect(cookie).assertEqual('synthetic-cookie');
+          WeiboSession.invalidateRequests();
+          return new SecureMediaResponse(302, undefined, '/another-image');
+        });
+      expect(response === undefined).assertTrue();
+      expect(cookieCalls).assertEqual(1);
+      expect(requestCalls).assertEqual(1);
     });
     it('rejects_redirect_downgrades_and_loops_before_another_request', 0, async (): Promise<void> => {
       const client: P2MediaClient = new P2MediaClient();

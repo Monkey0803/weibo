@@ -1,26 +1,32 @@
 import { ListMerge } from './ListMerge';
-import { WeiboPost } from '../model/WeiboModels';
+import { WeiboComment, WeiboPost } from '../model/WeiboModels';
 import { PostDateFormatter } from './PostDateFormatter';
 
-class PostTimelineEntry {
-  readonly post: WeiboPost;
+class PostTimelineEntry<T> {
+  readonly post: T;
   readonly timestamp?: number;
   readonly originalIndex: number;
 
-  constructor(post: WeiboPost, originalIndex: number) {
+  constructor(post: T, originalIndex: number, date: string) {
     this.post = post;
-    this.timestamp = PostDateFormatter.timestamp(post.createdAt);
+    this.timestamp = PostDateFormatter.timestamp(date);
     this.originalIndex = originalIndex;
   }
 }
 
 export class PostTimelineSorter {
   static newestFirst(posts: WeiboPost[]): WeiboPost[] {
-    const entries: PostTimelineEntry[] = [];
-    posts.forEach((post: WeiboPost, index: number) => {
-      entries.push(new PostTimelineEntry(post, index));
-    });
-    entries.sort((left: PostTimelineEntry, right: PostTimelineEntry): number => {
+    return PostTimelineSorter.sorted<WeiboPost>(posts, (post: WeiboPost): string => post.createdAt);
+  }
+
+  static newestComments(items: WeiboComment[]): WeiboComment[] {
+    return PostTimelineSorter.sorted<WeiboComment>(items, (comment: WeiboComment): string => comment.createdAt);
+  }
+
+  private static sorted<T>(items: T[], date: (item: T) => string): T[] {
+    const entries = items.map((item: T, index: number): PostTimelineEntry<T> =>
+      new PostTimelineEntry<T>(item, index, date(item)));
+    entries.sort((left: PostTimelineEntry<T>, right: PostTimelineEntry<T>): number => {
       if (left.timestamp === undefined && right.timestamp === undefined) {
         return left.originalIndex - right.originalIndex;
       }
@@ -33,8 +39,8 @@ export class PostTimelineSorter {
       const timeDifference: number = right.timestamp - left.timestamp;
       return timeDifference !== 0 ? timeDifference : left.originalIndex - right.originalIndex;
     });
-    const sorted: WeiboPost[] = [];
-    entries.forEach((entry: PostTimelineEntry) => sorted.push(entry.post));
+    const sorted: T[] = [];
+    entries.forEach((entry: PostTimelineEntry<T>) => sorted.push(entry.post));
     return sorted;
   }
 

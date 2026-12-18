@@ -1,3 +1,4 @@
+import { VideoPictureSession } from '../../../main/ets/service/VideoPictureSession';
 import { describe, expect, it } from '@ohos/hypium';
 import { VideoFullscreenSession } from '../../../main/ets/service/VideoFullscreenSession';
 import { VideoFullscreenPhase, formatVideoPlaybackTime, acceptsVideoProgressChange,
@@ -55,6 +56,29 @@ async function bindTestProgress(binding: VideoProgressBinding, disk: VideoProgre
 }
 
 export default function videoPlayerLifecycleTest(): void {
+  describe('VideoPictureSession', (): void => {
+    it('single_handoff_returns_position_once_and_can_restart_after_failure', 0, (): void => {
+      const session = new VideoPictureSession();
+      let calls = 0;
+      let position = 0;
+      const done = (seconds: number, failed: boolean): void => {
+        calls++;
+        position = seconds;
+        expect(failed).assertTrue();
+      };
+      session.begin(42, done);
+      session.begin(77, done);
+      session.stop(true);
+      session.stop(true);
+      expect(calls).assertEqual(1);
+      expect(position).assertEqual(42);
+      expect(session.mounted).assertFalse();
+      session.begin(99, done);
+      session.stop(false, true, false);
+      expect(calls).assertEqual(1);
+      expect(session.mounted).assertFalse();
+    });
+  });
   describe('VideoPlaybackPolicyBoundaries', () => {
     it('formats_invalid_fractional_and_hour_boundaries_without_ui_imports', 0, (): void => {
       expect(formatVideoPlaybackTime(Number.NaN)).assertEqual('0:00');

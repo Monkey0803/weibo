@@ -1,0 +1,362 @@
+[
+  {
+    "image": "priority-320-1.75-light-zh-controls.jpeg",
+    "id": "compose_account_back",
+    "bounds": "[552,620][728,796]",
+    "origBounds": "[552,620][728,796]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-320-1.75-light-zh-controls.jpeg",
+    "id": "dm_account_back",
+    "bounds": "[552,942][728,1118]",
+    "origBounds": "[552,942][728,1118]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-320-1.75-light-zh-controls.jpeg",
+    "id": "search_hot_topics",
+    "bounds": "[552,1264][728,1440]",
+    "origBounds": "[552,1264][728,1440]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-320-1.75-light-zh-controls.jpeg",
+    "id": "video_error_open_browser",
+    "bounds": "[552,1586][728,1762]",
+    "origBounds": "[552,1586][728,1762]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "attachments-320-1.75-light-zh-white.jpeg",
+    "id": "compose_remove_image",
+    "bounds": "[1024,782][1200,958]",
+    "origBounds": "[1024,782][1200,958]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "attachments-320-1.75-light-zh-white.jpeg",
+    "id": "compose_remove_image",
+    "bounds": "[1024,1458][1200,1634]",
+    "origBounds": "[1024,1458][1200,1634]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "false"
+  },
+  {
+    "image": "profile-320-1.75-light-zh-details.jpeg",
+    "id": "profile_details_toggle",
+    "bounds": "[976,1068][1152,1244]",
+    "origBounds": "[976,1068][1152,1244]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "search-320-1.75-light-zh-hot.jpeg",
+    "id": "search_hot_topics",
+    "bounds": "[552,920][728,1096]",
+    "origBounds": "[552,920][728,1096]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "mine-320-1.75-light-zh-synthetic-lifecycle-stub.jpeg",
+    "id": "profile_logout",
+    "bounds": "[552,2237][728,2413]",
+    "origBounds": "[552,2237][728,2413]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "notifications-320-1.75-light-zh-pink.jpeg",
+    "notificationDMTintExpected": [
+      179,
+      38,
+      100
+    ],
+    "matchingPixels": 809
+  },
+  {
+    "image": "priority-320-1.75-dark-en-controls.jpeg",
+    "id": "compose_account_back",
+    "bounds": "[552,620][728,796]",
+    "origBounds": "[552,620][728,796]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-320-1.75-dark-en-controls.jpeg",
+    "id": "dm_account_back",
+    "bounds": "[552,942][728,1118]",
+    "origBounds": "[552,942][728,1118]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-320-1.75-dark-en-controls.jpeg",
+    "id": "search_hot_topics",
+    "bounds": "[552,1264][728,1440]",
+    "origBounds": "[552,1264][728,1440]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-320-1.75-dark-en-controls.jpeg",
+    "id": "video_error_open_browser",
+    "bounds": "[552,1586][728,1762]",
+    "origBounds": "[552,1586][728,1762]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "attachments-320-1.75-dark-en-white.jpeg",
+    "id": "compose_remove_image",
+    "bounds": "[1024,782][1200,958]",
+    "origBounds": "[1024,782][1200,958]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "attachments-320-1.75-dark-en-white.jpeg",
+    "id": "compose_remove_image",
+    "bounds": "[1024,1458][1200,1634]",
+    "origBounds": "[1024,1458][1200,1634]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "false"
+  },
+  {
+    "image": "profile-320-1.75-dark-en-details.jpeg",
+    "id": "profile_details_toggle",
+    "bounds": "[976,1068][1152,1244]",
+    "origBounds": "[976,1068][1152,1244]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "search-320-1.75-dark-en-hot.jpeg",
+    "id": "search_hot_topics",
+    "bounds": "[552,1088][728,1264]",
+    "origBounds": "[552,1088][728,1264]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "mine-320-1.75-dark-en-synthetic-lifecycle-stub.jpeg",
+    "id": "profile_logout",
+    "bounds": "[552,2608][728,2734]",
+    "origBounds": "[552,2608][728,2784]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "notifications-320-1.75-dark-en-pink.jpeg",
+    "notificationDMTintExpected": [
+      242,
+      138,
+      183
+    ],
+    "matchingPixels": 952
+  },
+  {
+    "image": "priority-440-1-light-zh-controls.jpeg",
+    "id": "compose_account_back",
+    "bounds": "[576,427][704,555]",
+    "origBounds": "[576,427][704,555]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-440-1-light-zh-controls.jpeg",
+    "id": "dm_account_back",
+    "bounds": "[576,631][704,759]",
+    "origBounds": "[576,631][704,759]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-440-1-light-zh-controls.jpeg",
+    "id": "search_hot_topics",
+    "bounds": "[576,835][704,963]",
+    "origBounds": "[576,835][704,963]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-440-1-light-zh-controls.jpeg",
+    "id": "video_error_open_browser",
+    "bounds": "[576,1039][704,1167]",
+    "origBounds": "[576,1039][704,1167]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "attachments-440-1-light-zh-white.jpeg",
+    "id": "compose_remove_image",
+    "bounds": "[1095,473][1223,601]",
+    "origBounds": "[1095,473][1223,601]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "attachments-440-1-light-zh-white.jpeg",
+    "id": "compose_remove_image",
+    "bounds": "[1095,863][1223,991]",
+    "origBounds": "[1095,863][1223,991]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "false"
+  },
+  {
+    "image": "profile-440-1-light-zh-details.jpeg",
+    "id": "profile_details_toggle",
+    "bounds": "[1060,715][1188,843]",
+    "origBounds": "[1060,715][1188,843]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "search-440-1-light-zh-hot.jpeg",
+    "id": "search_hot_topics",
+    "bounds": "[576,531][704,659]",
+    "origBounds": "[576,531][704,659]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "mine-440-1-light-zh-synthetic-lifecycle-stub.jpeg",
+    "id": "profile_logout",
+    "bounds": "[576,1521][704,1649]",
+    "origBounds": "[576,1521][704,1649]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "notifications-440-1-light-zh-pink.jpeg",
+    "notificationDMTintExpected": [
+      179,
+      38,
+      100
+    ],
+    "matchingPixels": 339
+  },
+  {
+    "image": "priority-440-1-dark-en-controls.jpeg",
+    "id": "compose_account_back",
+    "bounds": "[576,427][704,555]",
+    "origBounds": "[576,427][704,555]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-440-1-dark-en-controls.jpeg",
+    "id": "dm_account_back",
+    "bounds": "[576,631][704,759]",
+    "origBounds": "[576,631][704,759]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-440-1-dark-en-controls.jpeg",
+    "id": "search_hot_topics",
+    "bounds": "[576,835][704,963]",
+    "origBounds": "[576,835][704,963]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "priority-440-1-dark-en-controls.jpeg",
+    "id": "video_error_open_browser",
+    "bounds": "[576,1039][704,1167]",
+    "origBounds": "[576,1039][704,1167]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "attachments-440-1-dark-en-white.jpeg",
+    "id": "compose_remove_image",
+    "bounds": "[1095,473][1223,601]",
+    "origBounds": "[1095,473][1223,601]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "attachments-440-1-dark-en-white.jpeg",
+    "id": "compose_remove_image",
+    "bounds": "[1095,863][1223,991]",
+    "origBounds": "[1095,863][1223,991]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "false"
+  },
+  {
+    "image": "profile-440-1-dark-en-details.jpeg",
+    "id": "profile_details_toggle",
+    "bounds": "[1060,715][1188,843]",
+    "origBounds": "[1060,715][1188,843]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "search-440-1-dark-en-hot.jpeg",
+    "id": "search_hot_topics",
+    "bounds": "[576,531][704,659]",
+    "origBounds": "[576,531][704,659]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "mine-440-1-dark-en-synthetic-lifecycle-stub.jpeg",
+    "id": "profile_logout",
+    "bounds": "[576,1521][704,1649]",
+    "origBounds": "[576,1521][704,1649]",
+    "transparent": true,
+    "sizeVp": 44,
+    "enabled": "true"
+  },
+  {
+    "image": "notifications-440-1-dark-en-pink.jpeg",
+    "notificationDMTintExpected": [
+      242,
+      138,
+      183
+    ],
+    "matchingPixels": 410
+  }
+]

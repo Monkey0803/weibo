@@ -1,0 +1,192 @@
+[
+  {
+    "file": "notifications-320-1-light-zh-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 18
+  },
+  {
+    "file": "notifications-320-1-light-zh-after-target.json",
+    "bodyLines": 3
+  },
+  {
+    "file": "notifications-320-1-light-zh-after-target.json",
+    "quoteLines": 2
+  },
+  {
+    "file": "notifications-320-1.3-dark-en-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 18
+  },
+  {
+    "file": "notifications-320-1.3-dark-en-after-target.json",
+    "bodyLines": 3.004807692307692
+  },
+  {
+    "file": "notifications-320-1.3-dark-en-after-target.json",
+    "quoteLines": 2
+  },
+  {
+    "file": "notifications-320-1.75-dark-en-after-no-target.json",
+    "bodyLines": 3
+  },
+  {
+    "file": "notifications-320-1.75-dark-en-after-no-target.json",
+    "quoteLines": 2
+  },
+  {
+    "file": "notifications-320-1.75-dark-en-after-opening.json",
+    "slot": "LoadingProgress",
+    "sizeVp": 32
+  },
+  {
+    "file": "notifications-320-1.75-dark-en-after-opening.json",
+    "bodyLines": 3
+  },
+  {
+    "file": "notifications-320-1.75-dark-en-after-opening.json",
+    "quoteLines": 2
+  },
+  {
+    "file": "notifications-320-1.75-dark-en-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 18
+  },
+  {
+    "file": "notifications-320-1.75-dark-en-after-target.json",
+    "bodyLines": 3
+  },
+  {
+    "file": "notifications-320-1.75-dark-en-after-target.json",
+    "quoteLines": 2
+  },
+  {
+    "file": "notifications-320-1.75-light-zh-after-target-minimal.json",
+    "slot": "__Common__",
+    "sizeVp": 18
+  },
+  {
+    "file": "notifications-320-1.75-light-zh-after-target-minimal.json",
+    "bodyLines": 3
+  },
+  {
+    "file": "notifications-320-1.75-light-zh-after-target-minimal.json",
+    "quoteLines": 2
+  },
+  {
+    "file": "notifications-320-1.75-light-zh-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 18
+  },
+  {
+    "file": "notifications-320-1.75-light-zh-after-target.json",
+    "bodyLines": 3
+  },
+  {
+    "file": "notifications-320-1.75-light-zh-after-target.json",
+    "quoteLines": 2
+  },
+  {
+    "file": "notifications-440-1-dark-en-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 17.875
+  },
+  {
+    "file": "notifications-440-1-dark-en-after-target.json",
+    "bodyLines": 3.0078125000000004
+  },
+  {
+    "file": "notifications-440-1-dark-en-after-target.json",
+    "quoteLines": 1.9843749999999998
+  },
+  {
+    "file": "notifications-440-1-light-zh-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 17.875
+  },
+  {
+    "file": "notifications-440-1-light-zh-after-target.json",
+    "bodyLines": 3.0078125000000004
+  },
+  {
+    "file": "notifications-440-1-light-zh-after-target.json",
+    "quoteLines": 1.9843749999999998
+  },
+  {
+    "file": "notifications-440-1.3-dark-zh-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 17.875
+  },
+  {
+    "file": "notifications-440-1.3-dark-zh-after-target.json",
+    "bodyLines": 3.0078124999999996
+  },
+  {
+    "file": "notifications-440-1.3-dark-zh-after-target.json",
+    "quoteLines": 2.002403846153846
+  },
+  {
+    "file": "notifications-440-1.75-light-en-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 17.875
+  },
+  {
+    "file": "notifications-440-1.75-light-en-after-target.json",
+    "bodyLines": 2.995535714285714
+  },
+  {
+    "file": "notifications-440-1.75-light-en-after-target.json",
+    "quoteLines": 1.9982142857142853
+  },
+  {
+    "file": "notifications-599-1.3-light-zh-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 17.782812500000002
+  },
+  {
+    "file": "notifications-599-1.3-light-zh-after-target.json",
+    "bodyLines": 3.0147986778846154
+  },
+  {
+    "file": "notifications-599-1.3-light-zh-after-target.json",
+    "quoteLines": 2.012439903846154
+  },
+  {
+    "file": "notifications-600-1.3-dark-en-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 17.8125
+  },
+  {
+    "file": "notifications-600-1.3-dark-en-after-target.json",
+    "bodyLines": 3.019831730769231
+  },
+  {
+    "file": "notifications-600-1.3-dark-en-after-target.json",
+    "quoteLines": 1.9807692307692308
+  },
+  {
+    "file": "notifications-839-1.3-light-zh-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 17.69765625
+  },
+  {
+    "file": "notifications-839-1.3-light-zh-after-target.json",
+    "bodyLines": 3.0252403846153846
+  },
+  {
+    "file": "notifications-839-1.3-light-zh-after-target.json",
+    "quoteLines": 2.0064903846153848
+  },
+  {
+    "file": "notifications-840-1.3-dark-en-after-target.json",
+    "slot": "__Common__",
+    "sizeVp": 18.375
+  },
+  {
+    "file": "notifications-840-1.3-dark-en-after-target.json",
+    "bodyLines": 3.0288461538461537
+  },
+  {
+    "file": "notifications-840-1.3-dark-en-after-target.json",
+    "quoteLines": 2.0096153846153846
+  }
+]

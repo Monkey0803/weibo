@@ -1,3 +1,4 @@
+import { CursorHistory } from '../service/CursorHistory';
 import { ApiFailureKind, LoadState, PageResult, Result, WeiboComment } from '../model/WeiboModels';
 import { ListMerge } from '../service/ListMerge';
 import { WeiboSession } from '../service/WeiboSession';
@@ -24,7 +25,7 @@ export class CommentRepliesViewModel {
   private cursor: string = '';
   private sequence: number = 0;
   private generation: number = 0;
-  private readonly seenCursors: Set<string> = new Set<string>();
+  private readonly seenCursors: CursorHistory = new CursorHistory();
   private readonly repository: CommentRepliesRepository;
   private readonly sessionGeneration: () => number;
 
@@ -56,7 +57,7 @@ export class CommentRepliesViewModel {
     this.manualMoreRequired = false;
     this.errorMessage = '';
     this.authRequired = false;
-    this.seenCursors.clear();
+    this.seenCursors.reset();
   }
 
   /** 关闭动画开始即使请求失效，内容保留到 onDisappear。 */
@@ -76,7 +77,7 @@ export class CommentRepliesViewModel {
     this.paginationStalled = false;
     this.manualMoreRequired = false;
     this.errorMessage = '';
-    this.seenCursors.clear();
+    this.seenCursors.reset();
     await this.request(false);
   }
 
@@ -118,12 +119,10 @@ export class CommentRepliesViewModel {
     const merged: WeiboComment[] = ListMerge.appendUnique<WeiboComment>(this.items, page.items,
       (item: WeiboComment): string => item.id);
     // 游标循环无法推进；有效游标但没有新增内容时，交由用户手动继续，避免无限预取。
-    this.paginationStalled = page.hasMore && (page.nextCursor.length === 0 ||
-      page.nextCursor === requestedCursor || this.seenCursors.has(page.nextCursor));
+    this.paginationStalled = page.hasMore && !this.seenCursors.advance(page.nextCursor);
     this.manualMoreRequired = page.hasMore && !this.paginationStalled && merged.length === this.items.length;
     this.items = merged;
     this.cursor = page.nextCursor;
-    if (page.nextCursor.length > 0) { this.seenCursors.add(page.nextCursor); }
     this.hasMore = page.hasMore && !this.paginationStalled;
     this.state = this.items.length > 0 ? LoadState.READY : LoadState.EMPTY;
   }

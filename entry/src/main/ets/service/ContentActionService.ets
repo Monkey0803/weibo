@@ -42,13 +42,19 @@ export class ContentActionService {
     return userName.length > 0 ? userName + '\n' + url : url;
   }
 
-  async copy(text: string): Promise<boolean> {
+  async copy(text: string, shareOption?: pasteboard.ShareOption): Promise<boolean> {
     if (text.length === 0) {
       return false;
     }
     try {
       const board: pasteboard.SystemPasteboard = pasteboard.getSystemPasteboard();
-      await board.setData(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text));
+      const data: pasteboard.PasteData = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text);
+      if (shareOption !== undefined) {
+        const property: pasteboard.PasteDataProperty = data.getProperty();
+        property.shareOption = shareOption;
+        data.setProperty(property);
+      }
+      await board.setData(data);
       return true;
     } catch (err) {
       const error: BusinessError = err as BusinessError;

@@ -3,6 +3,7 @@ import { WeiboWriteOperation } from './WriteOperationGuard';
 import { ApiFailureKind, Result, WeiboPost } from '../model/WeiboModels';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { WeiboParser } from './WeiboParser';
+import { WeiboJson } from './WeiboJson';
 import { WeiboSession } from './WeiboSession';
 import { WeiboRequestPolicy, WeiboWriteRequest } from './WeiboRequestPolicy';
 import { composeImageUploadService, ComposePreparedUploadImage } from './ComposeImageUploadService';
@@ -55,7 +56,7 @@ export class WeiboPublishRepository {
         response.failureKind, response.statusCode, '', response.retryAfterMs);
     }
     try {
-      const json: string = this.pictureUploadJson(response.data);
+      const json: string = WeiboJson.objectContent(response.data);
       const root: WeiboPictureUploadEnvelope = JSON.parse(json) as WeiboPictureUploadEnvelope;
       const desktopPictureId: string = this.desktopPictureId(json);
       const pictureId: string = root.pic_id ?? root.pic?.pid ?? desktopPictureId;
@@ -64,12 +65,6 @@ export class WeiboPublishRepository {
     } catch (error) {
       return this.context.parseFailure<string>('picture.upload', response.data);
     }
-  }
-
-  private pictureUploadJson(content: string): string {
-    const objectStart: number = content.indexOf('{');
-    const objectEnd: number = content.lastIndexOf('}');
-    return objectStart >= 0 && objectEnd >= objectStart ? content.substring(objectStart, objectEnd + 1) : content;
   }
 
   private desktopPictureId(content: string): string {

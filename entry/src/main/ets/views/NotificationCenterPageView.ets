@@ -1,5 +1,10 @@
+import { ThemeColorController } from '../service/ThemeColorController';
+import { AppIconButton } from '../common/components/AppIconButton';
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
+import { SocialRichText } from '../common/components/SocialRichText';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
-import { SegmentButtonV2Items } from '@kit.ArkUI';
+import { LengthMetrics, SegmentButtonV2Items } from '@kit.ArkUI';
 import { NotificationKind, WeiboNotification } from '../model/NotificationModels';
 import { LoadState, PostRouteParam, Result, WeiboPost } from '../model/WeiboModels';
 import { RouterConstants } from '../common/constants/RouterConstants';
@@ -15,6 +20,8 @@ import { notificationService } from '../service/NotificationService';
 import { NotificationPostViewModel } from '../viewmodel/NotificationPostViewModel';
 import { ResponsiveContent } from './ResponsiveContent';
 
+const NOTIFICATION_HEADER_GAP: LengthMetrics = LengthMetrics.resource($r('app.float.space_4'));
+
 @ComponentV2
 export struct NotificationCenterPageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
@@ -26,12 +33,12 @@ export struct NotificationCenterPageView {
   @Computed
   get segments(): SegmentButtonV2Items {
     return new SegmentButtonV2Items([
-      { text: $r('app.string.notification_tab_comments_count',
-        this.countText(notificationCenterViewModel.counts.comments)) },
-      { text: $r('app.string.notification_tab_likes_count',
-        this.countText(notificationCenterViewModel.counts.likes)) },
-      { text: $r('app.string.notification_tab_mentions_count',
-        this.countText(notificationCenterViewModel.counts.mentions)) }
+      { text: notificationCenterViewModel.unreadAvailable ? $r('app.string.notification_tab_comments_count',
+        this.countText(notificationCenterViewModel.counts.comments)) : $r('app.string.notification_tab_comments') },
+      { text: notificationCenterViewModel.unreadAvailable ? $r('app.string.notification_tab_likes_count',
+        this.countText(notificationCenterViewModel.counts.likes)) : $r('app.string.notification_tab_likes') },
+      { text: notificationCenterViewModel.unreadAvailable ? $r('app.string.notification_tab_mentions_count',
+        this.countText(notificationCenterViewModel.counts.mentions)) : $r('app.string.notification_tab_mentions') }
     ]);
   }
 
@@ -99,16 +106,14 @@ export struct NotificationCenterPageView {
       .margin({ bottom: $r('app.float.space_12') })
     ListItem() {
       Row({ space: $r('app.float.space_12') }) {
-        SymbolGlyph($r('sys.symbol.ellipsis_bubble'))
-          .fontSize($r('app.float.icon_primary_size')).fontColor([$r('app.color.hm_brand')])
+        AppIcon({ icon: AppIconName.DIRECT_MESSAGES, iconSize: $r('app.float.icon_primary_size'), tint: ThemeColorController.brand() })
         Column({ space: $r('app.float.label_gap') }) {
           Text($r('app.string.direct_message_title')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.hm_text_primary'))
           Text($r('app.string.direct_message_entry_hint')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('app.color.hm_text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-        SymbolGlyph($r('sys.symbol.chevron_right'))
-          .fontSize($r('app.float.icon_disclosure_size')).fontColor([$r('app.color.hm_text_secondary')])
+        AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
       }
       .width('100%').padding($r('app.float.list_card_padding'))
       .margin({ bottom: $r('app.float.space_12') })
@@ -143,12 +148,8 @@ export struct NotificationCenterPageView {
           Text(notificationCenterViewModel.errorMessage.length > 0
             ? notificationCenterViewModel.errorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => notificationCenterViewModel.load(false))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { notificationCenterViewModel.load(false); } })
         }.width('100%').padding($r('app.float.space_20'))
       }
     }
@@ -160,24 +161,26 @@ export struct NotificationCenterPageView {
       Image(notificationCenterViewModel.items[item.index].actor.avatarUrl)
         .width($r('app.float.avatar_list_size')).height($r('app.float.avatar_list_size'))
         .borderRadius('50%').objectFit(ImageFit.Cover)
+        .flexShrink(0)
       Column({ space: $r('app.float.space_4') }) {
-        Row({ space: $r('app.float.space_4') }) {
+        Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Center,
+          space: { main: NOTIFICATION_HEADER_GAP, cross: NOTIFICATION_HEADER_GAP } }) {
           Text(notificationCenterViewModel.items[item.index].actor.name.length > 0
             ? notificationCenterViewModel.items[item.index].actor.name : $r('app.string.notification_unknown_user')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontWeight(FontWeight.Medium).fontColor($r('app.color.hm_text_primary'))
+            .constraintSize({ maxWidth: '100%' }).flexShrink(0)
             .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           Text(this.actionText(notificationCenterViewModel.items[item.index].kind))
             .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY)).fontColor($r('app.color.hm_text_secondary'))
-        }
+            .constraintSize({ maxWidth: '100%' }).flexShrink(0)
+        }.width('100%')
         if (notificationCenterViewModel.items[item.index].text.length > 0) {
-          Text(notificationCenterViewModel.items[item.index].text)
-            .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_primary'))
-            .maxLines(3).textOverflow({ overflow: TextOverflow.Ellipsis })
+          SocialRichText({ text: notificationCenterViewModel.items[item.index].text, emotionsOnly: true, maxLines: 3 })
         }
         if (notificationCenterViewModel.items[item.index].targetPostText.length > 0) {
-          Text(notificationCenterViewModel.items[item.index].targetPostText)
-            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY)).fontColor($r('app.color.hm_text_secondary'))
-            .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+          SocialRichText({ text: notificationCenterViewModel.items[item.index].targetPostText, emotionsOnly: true,
+            fontSize: $r('app.float.type_secondary_size'), lineHeight: $r('app.float.type_secondary_line_height'),
+            fontColor: $r('app.color.hm_text_secondary'), maxLines: 2 })
             .padding($r('app.float.space_8')).width('100%')
             .backgroundColor($r('app.color.hm_card_glass'))
             .borderRadius($r('app.float.radius_media'))
@@ -185,14 +188,16 @@ export struct NotificationCenterPageView {
         if (notificationCenterViewModel.items[item.index].createdAt.length > 0) {
           Text(notificationCenterViewModel.items[item.index].createdAt)
             .attributeModifier(new AppTextStyle(AppTextRole.METADATA)).fontColor($r('app.color.hm_text_secondary'))
+            .width('100%')
         }
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       if (this.opener.openingPostId === notificationCenterViewModel.items[item.index].targetPostId &&
         this.opener.openingPostId.length > 0) {
         LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
+          .flexShrink(0)
       } else if (notificationCenterViewModel.items[item.index].targetPostId.length > 0) {
-        SymbolGlyph($r('sys.symbol.chevron_right'))
-          .fontSize($r('app.float.icon_disclosure_size')).fontColor([$r('app.color.hm_text_secondary')])
+        AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
+          .flexShrink(0)
       }
     }
     .width('100%').padding($r('app.float.list_card_padding'))
@@ -220,12 +225,8 @@ export struct NotificationCenterPageView {
           Text(notificationCenterViewModel.loadMoreErrorMessage.length > 0
             ? notificationCenterViewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => notificationCenterViewModel.loadMore())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { notificationCenterViewModel.loadMore(); } })
         }.width('100%').padding($r('app.float.list_card_padding'))
       }
     }

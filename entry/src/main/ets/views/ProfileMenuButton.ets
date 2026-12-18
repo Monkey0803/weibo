@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { common } from '@kit.AbilityKit';
 import { WeiboUser } from '../model/WeiboModels';
 import { MenuItemSpec, MenuSpec } from '../common/components/MenuSpec';
@@ -43,11 +45,11 @@ export struct ProfileMenuButton {
   private profileMenuSpec(): MenuSpec {
     const hasId: boolean = this.user.id.length > 0;
     return MenuSpec.fromItems([
-      new MenuItemSpec('copy-link', $r('app.string.action_copy_link'), () => this.copyProfileLink())
+      new MenuItemSpec('copy-link', $r('app.string.action_copy_link'), () => this.copyProfileLink()).withIcon(AppIconName.COPY_LINK)
         .withEnabled(hasId),
-      new MenuItemSpec('share', $r('app.string.action_share'), () => this.shareProfile())
+      new MenuItemSpec('share', $r('app.string.action_share'), () => this.shareProfile()).withIcon(AppIconName.SHARE)
         .withEnabled(hasId),
-      new MenuItemSpec('open', $r('app.string.action_open_browser'), () => this.openProfileLink())
+      new MenuItemSpec('open', $r('app.string.action_open_browser'), () => this.openProfileLink()).withIcon(AppIconName.OPEN_BROWSER)
         .withEnabled(hasId)
     ]);
   }
@@ -59,9 +61,7 @@ export struct ProfileMenuButton {
 
   build() {
     Button() {
-      SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-        .fontSize($r('app.float.icon_disclosure_size'))
-        .fontColor([$r('app.color.hm_text_secondary')])
+      AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
     }
     .buttonStyle(ButtonStyleMode.TEXTUAL)
     .width($r('app.float.control_min_height'))

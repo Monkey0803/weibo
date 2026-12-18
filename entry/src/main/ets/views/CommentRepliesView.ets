@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppVirtualPagedList } from '../common/components/AppVirtualPagedList';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { RouterConstants } from '../common/constants/RouterConstants';
@@ -47,15 +49,8 @@ export struct CommentRepliesView {
         .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('app.color.hm_text_secondary'))
         .textAlign(TextAlign.Center)
-      Button(this.model.authRequired ? $r('app.string.action_login') : $r('app.string.action_retry'))
-        .fontSize($r('app.float.type_body_size'))
-        .labelStyle({ maxLines: 2 })
-        .type(ButtonType.Normal)
-        .buttonStyle(ButtonStyleMode.TEXTUAL)
-        .fontColor(ThemeColorController.brand())
-        .borderRadius($r('app.float.radius_control'))
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
-        .onClick((): void => this.retry())
+      AppIconButton({ icon: this.model.authRequired ? AppIconName.LOGIN : AppIconName.REFRESH, label: this.model.authRequired ? $r('app.string.action_login') : $r('app.string.action_retry'), tint: ThemeColorController.brand(),
+        onTap: (): void => { this.retry(); } })
     }.width('100%').padding($r('app.float.space_16'))
   }
 
@@ -85,10 +80,10 @@ export struct CommentRepliesView {
   }
 
   @Builder
-  private replyItem(index: number, _scrolling: boolean, _key: string) {
+  private replyItem(item: RepeatItem<string>, _scrolling: boolean) {
     Column() {
       CommentItemView({
-        comment: this.model.items[index],
+        comment: this.model.items[item.index],
         navPathStack: this.navPathStack,
         onNavigate: (action: () => void): void => this.onNavigate(action)
       })

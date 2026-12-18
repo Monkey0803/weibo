@@ -18,6 +18,14 @@ export default function postDateFormatterTest() {
       expect(PostDateFormatter.friendly('unknown date', 0).kind).assertEqual(PostDateKind.RAW);
       expect(PostDateFormatter.friendly('unknown date', 0).raw).assertEqual('unknown date');
     });
+
+    it('pads_full_date_time_fields', 0, () => {
+      const display = PostDateFormatter.full('Wed Nov 25 02:03:00 +0800 2026');
+      expect(display.kind).assertEqual(PostDateKind.FULL);
+      expect(PostDateFormatter.twoDigits(display.fourth)).assertEqual('02');
+      expect(PostDateFormatter.twoDigits(display.fifth)).assertEqual('03');
+    });
+
     it('exposes_the_same_timestamp_used_by_display_formatting', 0, () => {
       const timestamp: number | undefined =
         PostDateFormatter.timestamp('Wed Nov 25 02:03:00 +0800 2026');

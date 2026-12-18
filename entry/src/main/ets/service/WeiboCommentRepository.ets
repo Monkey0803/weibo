@@ -1,3 +1,4 @@
+import { CommentFlowCursor } from './CommentFlowCursor';
 import { accountManager } from './AccountManager';
 import { CommentReplyCursor } from './CommentReplyCursor';
 import { WeiboWriteOperation } from './WriteOperationGuard';
@@ -24,17 +25,18 @@ export class WeiboCommentRepository {
     const hotCursor: string = cursor.startsWith(WeiboCommentRepository.HOT_COMMENT_CURSOR_PREFIX) ?
       cursor.substring(WeiboCommentRepository.HOT_COMMENT_CURSOR_PREFIX.length) : cursor;
     const hot: Result<CommentPageResult> = await this.hotComments(contentId, hotCursor);
-    if (hot.success || cursor.length > 0 || hot.failureKind === ApiFailureKind.NETWORK) {
+    if (hot.success || cursor.length > 0 || WeiboRepositoryContext.stopsReadFallback<CommentPageResult>(hot)) {
       return hot;
     }
     return this.basicComments(contentId, 1);
   }
 
   private async hotComments(contentId: string, cursor: string): Promise<Result<CommentPageResult>> {
+    const pagination: CommentFlowCursor = new CommentFlowCursor(cursor);
     let url: string = WeiboSession.MOBILE_ORIGIN + '/comments/hotflow?id=' + encodeURIComponent(contentId) +
-      '&mid=' + encodeURIComponent(contentId) + '&max_id_type=0';
-    if (cursor.length > 0) {
-      url += '&max_id=' + encodeURIComponent(cursor);
+      '&mid=' + encodeURIComponent(contentId) + '&max_id_type=' + encodeURIComponent(pagination.type);
+    if (pagination.id.length > 0) {
+      url += '&max_id=' + encodeURIComponent(pagination.id);
     }
     const referer: string = WeiboRequestPolicy.statusReferer(contentId);
     const response: Result<string> = await this.context.client.get(url, referer);

@@ -1,9 +1,15 @@
+import { searchHistory } from '../../../../main/ets/service/SearchHistoryStore';
+import { OfflineReadingPage } from '../../../../main/ets/views/SavedReadingPosts';
 // 仅编译进临时测试包：用真实页面/组件与本地假数据做尺寸验收，不发送业务写请求。
+import { HomeTitleBar } from '../../../../main/ets/views/HomeTitleBar';
+import { VideoPlaybackControls } from '../../../../main/ets/common/components/VideoPlaybackControls';
 import { LoadState, FeedKind, WeiboPost, WeiboUser, WeiboMediaKind, WeiboLiveState,
   PostRouteParam, SocialListRouteParam, SocialListKind, EntitySearchRouteParam,
   RepostListRouteParam, UserRouteParam, ImagePreviewRouteParam, VideoRouteParam } from '../../../../main/ets/model/WeiboModels';
 import { DirectMessageConversation, DirectMessageRouteParam } from '../../../../main/ets/model/DirectMessageModels';
 import { WeiboNotification } from '../../../../main/ets/model/NotificationModels';
+import { ReadingSection } from '../../../../main/ets/views/ReadingSection';
+import { ReadingEntry, readingStore } from '../../../../main/ets/service/ReadingStore';
 import { AppSearch } from '../../../../main/ets/common/components/AppSearch';
 import { AppConfirmDialog } from '../../../../main/ets/common/components/AppConfirmDialog';
 import { AppNoticeBar } from '../../../../main/ets/common/components/AppNoticeBar';
@@ -21,6 +27,8 @@ import { appSettings } from '../../../../main/ets/model/AppSettings';
 import { deviceService } from '../../../../main/ets/service/DeviceService';
 import { safeArea } from '../../../../main/ets/service/SafeAreaController';
 import { ThemeColorController } from '../../../../main/ets/service/ThemeColorController';
+import { scrollers } from '../../../../main/ets/service/ScrollerRegistry';
+import { ResponsiveContent } from '../../../../main/ets/views/ResponsiveContent';
 import { HomeTabView } from '../../../../main/ets/views/HomeTabView';
 import { SearchTabView } from '../../../../main/ets/views/SearchTabView';
 import { HotSearchPageView } from '../../../../main/ets/views/HotSearchPageView';
@@ -71,13 +79,59 @@ struct Index {
   private profile: ProfileViewModel = new ProfileViewModel();
   private post: WeiboPost = fixturePost();
   private stack: NavPathStack = new NavPathStack();
-  private fixtureWidth: Length = (AppStorage.get<number>('ui-width') ?? 440) < 330 ? '320vp' : '100%';
+  private fixtureWidth: Length = AppStorage.get<number>('ui-width') === 320 ? '320vp' : '100%';
+
+  private driveTimer: number = -1;
+  @Local progress: string = '';
+
+  private prepareEndurance(): void {
+    const posts: WeiboPost[] = [];
+    for (let index = 1; index <= 120; index++) {
+      const post = fixturePost();
+      post.id = index.toString();
+      post.user.name = 'QA ' + post.id;
+      post.text = post.text.repeat(index % 3 + 1);
+      if (index % 4 === 0) {
+        const quote = fixturePost();
+        quote.id = 'q' + post.id;
+        post.repost = quote;
+      }
+      posts.push(post);
+    }
+    feedViewModel.hot.posts = posts;
+    let index = 1;
+    let direction = 1;
+    let tick = 0;
+    this.driveTimer = setInterval((): void => {
+      const list = scrollers.homeFor(FeedKind.HOT);
+      this.progress = (++tick).toString() + ':' + feedViewModel.hot.firstVisible;
+      index += direction;
+      if (index === posts.length || index === 1) { direction = -direction; }
+      list.scrollToIndex(index, true, ScrollAlign.START);
+    }, 2000);
+  }
+
+  aboutToDisappear(): void {
+    if (this.driveTimer !== -1) { clearInterval(this.driveTimer); this.driveTimer = -1; }
+  }
 
   aboutToAppear(): void {
+    if (this.screen === 'reading' || this.screen === 'offline' || this.screen === 'feed-offline') {
+      readingStore.data.enabled = true;
+      readingStore.data.history = [new ReadingEntry(this.post)];
+      const followed = fixturePost();
+      followed.id = '202';
+      followed.user.name = 'Offline Author';
+      readingStore.data.following = [new ReadingEntry(followed)];
+    }
     // UI_METRICS_SETUP
     safeArea.contentTopInsetVp = 0;
     safeArea.contentBottomInsetVp = 16;
-    authViewModel.loggedIn = false;
+    authViewModel.loggedIn = this.screen === 'groups' || this.screen === 'group-feed';
+    if (this.screen === 'groups' || this.screen === 'group-feed') {
+      readingStore.data.groups = [{ name: '设计 Design', authors: [this.post.user.id] },
+        { name: 'Travel', authors: [] }];
+    }
     this.post.user.avatarUrl = AppStorage.get<string>('ui-image') ?? '';
     this.profile.user = this.post.user;
     this.profile.user.description = '传播技术，分享生活。个人网站：https://example.com\n支持中文与 English 的完整简介。';
@@ -96,11 +150,53 @@ struct Index {
     feedViewModel.hot.state = LoadState.READY;
     feedViewModel.hot.posts = [this.post];
     feedViewModel.hot.hasMore = false;
+    if (this.screen === 'resume') {
+      const posts: WeiboPost[] = [];
+      for (let index = 1; index <= 8; index++) {
+        const post = fixturePost();
+        post.id = index.toString();
+        post.user.name = 'Reader ' + post.id;
+        posts.push(post);
+      }
+      feedViewModel.hot.visited = false;
+      feedViewModel.kind = FeedKind.FOLLOWING;
+      feedViewModel.following.visited = true;
+      feedViewModel.following.state = LoadState.READY;
+      feedViewModel.following.posts = posts;
+      feedViewModel.following.previousAnchor = '5';
+      feedViewModel.following.previousHead = '3';
+      feedViewModel.following.hasMore = false;
+    }
+    if (this.screen === 'feed-offline') {
+      feedViewModel.hot.state = LoadState.ERROR;
+      feedViewModel.hot.posts = [];
+    }
+    if (this.screen === 'group-feed') {
+      feedViewModel.hot.visited = false;
+      feedViewModel.kind = FeedKind.FOLLOWING;
+      feedViewModel.following.visited = true;
+      feedViewModel.following.state = LoadState.READY;
+      feedViewModel.following.posts = [this.post];
+      feedViewModel.following.hasMore = false;
+    }
+    if (this.screen === 'endurance') { this.prepareEndurance(); }
     searchViewModel.state = LoadState.READY;
     searchViewModel.posts = [this.post];
     searchViewModel.query = 'HarmonyOS';
     searchViewModel.keyword = 'HarmonyOS';
     searchViewModel.hasMore = false;
+    if (this.screen === 'search-history') {
+      searchHistory.items = ['HarmonyOS', 'Focus', '长搜索词示例与English'];
+      searchViewModel.state = LoadState.IDLE;
+      searchViewModel.query = '';
+      searchViewModel.keyword = '';
+      searchViewModel.posts = [];
+    }
+    if (this.screen === 'card') {
+      this.post.user.name = 'River';
+      this.post.source = 'Web';
+      this.post.text = 'One\nTwo\nThree\nFour\nFive\nSix';
+    }
     notificationCenterViewModel.state = LoadState.READY;
     const notification: WeiboNotification = new WeiboNotification();
     notification.id = 'fixture-notice';
@@ -157,16 +253,31 @@ struct Index {
 
   @Builder
   private content() {
-    if (this.screen === 'feed') {
+    if (this.screen === 'feed' || this.screen === 'resume' || this.screen === 'feed-offline' || this.screen === 'endurance' || this.screen === 'group-feed') {
       HomeTabView({ navPathStack: this.stack })
-    } else if (this.screen === 'search') {
+    } else if (this.screen === 'controls') {
+      Column({ space: 16 }) {
+        HomeTitleBar({ navPathStack: this.stack })
+        Column() {
+          VideoPlaybackControls({ controlsEnabled: true, playbackTimeSeconds: 15, videoDurationSeconds: 90 })
+          VideoPlaybackControls({ fullscreenMode: true, playbackActive: true, controlsEnabled: true,
+            playbackTimeSeconds: 3720, videoDurationSeconds: 7200 })
+        }.backgroundColor(Color.Black)
+      }.width('100%')
+    } else if (this.screen === 'card') {
+      Scroll() {
+        WeiboPostCard({ post: this.post, navPathStack: this.stack })
+      }
+    } else if (this.screen === 'search' || this.screen === 'search-history') {
       SearchTabView({ navPathStack: this.stack })
     } else if (this.screen === 'hot') {
       HotSearchPageView({ navPathStack: this.stack })
     } else if (this.screen === 'entity') {
       EntitySearchPageView({ navPathStack: this.stack, routeParam: new EntitySearchRouteParam('HarmonyOS', '#HarmonyOS#') })
     } else if (this.screen === 'profile') {
-      Scroll() { ProfileContent({ viewModel: this.profile, navPathStack: this.stack }) }.padding(16)
+      ResponsiveContent() {
+        Scroll() { ProfileContent({ viewModel: this.profile, navPathStack: this.stack }) }.padding(16)
+      }
     } else if (this.screen === 'profile-page') {
       ProfilePageView({ navPathStack: this.stack, routeParam: new UserRouteParam('0', '资料页') })
     } else if (this.screen === 'mine') {
@@ -193,6 +304,12 @@ struct Index {
       SettingsTabView({ navPathStack: this.stack })
     } else if (this.screen === 'appearance') {
       SettingsAppearanceView()
+    } else if (this.screen === 'reading' || this.screen === 'groups') {
+      Scroll() {
+        ReadingSection({ navPathStack: this.stack })
+      }
+    } else if (this.screen === 'offline') {
+      OfflineReadingPage({ navPathStack: this.stack })
     } else if (this.screen === 'privacy') {
       SettingsPrivacyView()
     } else if (this.screen === 'image') {
@@ -222,7 +339,7 @@ struct Index {
         Image('file://' + appSettings.backgroundImagePath).width('100%').height('100%').objectFit(ImageFit.Cover)
       }
       Column() {
-        Text('UI SPEC · ' + this.screen + ' ' + (AppStorage.get<string>('ui-config') ?? '')).fontSize(18).maxLines(1).height(44).id('ui-fixture-title')
+        Text(this.screen === 'endurance' ? 'QA ' + this.progress : 'UI SPEC · ' + this.screen + ' ' + (AppStorage.get<string>('ui-config') ?? '')).fontSize(18).maxLines(1).height(44).id('ui-fixture-title')
           .fontColor($r('app.color.hm_text_primary'))
         Column() { this.content() }.width('100%').layoutWeight(1)
       }.width(this.fixtureWidth).height('100%')

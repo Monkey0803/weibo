@@ -1,39 +1,32 @@
+import { AdaptiveLayoutMetrics } from '../service/AdaptiveLayoutMetrics';
+import { PostMediaContent } from './PostMediaContent';
+import { readingStore } from '../service/ReadingStore';
+import { PostBodyText } from './PostBodyText';
+import { EmotionTextEditor } from '../common/components/EmotionTextEditor';
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
-import {
-  ApiFailureKind,
-  ImagePreviewRouteParam,
-  PostRouteParam,
-  RepostListRouteParam,
-  Result,
-  UserRouteParam,
-  WeiboMediaKind,
-  WeiboPost
-} from '../model/WeiboModels';
+import { ImagePreviewRouteParam, PostRouteParam, RepostListRouteParam, Result, UserRouteParam, WeiboMediaKind, WeiboPost } from '../model/WeiboModels';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { CardGlowIntensity, CardGlowPalette } from '../common/constants/SettingsConstants';
 import { appSettings } from '../model/AppSettings';
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel';
+import { FailurePresentation } from '../service/FailurePresentation';
 import { notificationService } from '../service/NotificationService';
 import { MaterialController } from '../service/MaterialController';
 import { ThemeColorController } from '../service/ThemeColorController';
 import { PostDateFormatter } from '../service/PostDateFormatter';
-import { WeiboMediaGrid } from './WeiboMediaGrid';
-import { WeiboMediaTile } from './WeiboMediaTile';
-import { WeiboLiveCard } from './WeiboLiveCard';
 import { common } from '@kit.AbilityKit';
 import { MenuItemSpec, MenuSpec } from '../common/components/MenuSpec';
 import { AppMenu } from '../common/components/AppMenu';
-import { AppVideoPlayer } from '../common/components/AppVideoPlayer';
 import { contentActionService } from '../service/ContentActionService';
 import { SocialRichText } from '../common/components/SocialRichText';
 import { socialEntityInteractionGuard } from '../service/SocialEntityInteractionGuard';
-import { AdaptiveLayoutMetrics } from '../service/AdaptiveLayoutMetrics';
-import { deviceService } from '../service/DeviceService';
 import { SocialCountFormatter } from '../service/SocialCountFormatter';
 
 @ComponentV2
@@ -44,29 +37,16 @@ export struct WeiboPostCard {
   @Param showMetrics: boolean = true;
   @Param scrolling: boolean = false;
   @Event onCommentRequested: () => void = (): void => {};
+  @Local metricSlots: number = 0;
+
+  @Computed
+  get narrowActions(): boolean {
+    return AdaptiveLayoutMetrics.stackPostMetrics(this.metricSlots, appTypographyMetrics.fontScale);
+  }
+
   @Local repostEditorVisible: boolean = false;
   @Local repostText: string = '';
   private suppressNextCardClick: boolean = false;
-
-  @Local mediaWidthVp: number = 0;
-
-  private adaptiveSingleImageHeight(): Length {
-    const resource: Resource = $r('app.float.media_single_height');
-    try {
-      const context: common.Context = this.getUIContext().getHostContext() as common.Context;
-      const cap: number = AdaptiveLayoutMetrics.singleImageHeight(this.getUIContext().px2vp(context.resourceManager.getNumber(resource.id)),
-        deviceService.windowHeightVp);
-      const picture = this.post.media.pictures[0];
-      if (picture !== undefined && picture.pixelWidth > 0 && picture.pixelHeight > 0 && this.mediaWidthVp > 0) {
-        const minimum: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.media_grid_row_height').id));
-        return Math.max(Math.min(minimum, cap), Math.min(cap, this.mediaWidthVp * picture.pixelHeight / picture.pixelWidth));
-      }
-      return cap;
-    } catch (_err) {
-      return resource;
-    }
-  }
-
   aboutToAppear(): void {
     postInteractionViewModel.remember(this.post);
   }
@@ -149,22 +129,55 @@ export struct WeiboPostCard {
     }
   }
 
+  private hideOnHome(rule: string, revision: number): void {
+    if (revision !== readingStore.accountRevision) { return; }
+    const ui = this.getUIContext();
+    readingStore.addRule(rule);
+    if (readingStore.failed) { notificationService.showError(ui, $r('app.string.reading_failed')); }
+    else { notificationService.showSuccess(ui, $r('app.string.hidden_home')); }
+  }
+
   private postMenuSpec(): MenuSpec {
+    const revision = readingStore.accountRevision;
+    const author = this.post.user.id;
+    const source = this.post.source.trim();
     const items: MenuItemSpec[] = [];
     if (!this.expanded) {
-      items.push(new MenuItemSpec('detail', $r('app.string.action_view_detail'), () => this.openPost()));
+      items.push(new MenuItemSpec('detail', $r('app.string.action_view_detail'), () => this.openPost()).withIcon(AppIconName.VIEW_POST));
     }
-    items.push(new MenuItemSpec('author', $r('app.string.action_view_author'), () => this.openUser()));
-    items.push(new MenuItemSpec('copy-text', $r('app.string.action_copy_text'), () => this.copyPostText()));
-    items.push(new MenuItemSpec('copy-link', $r('app.string.action_copy_link'), () => this.copyPostLink())
+    items.push(new MenuItemSpec('author', $r('app.string.action_view_author'), () => this.openUser()).withIcon(AppIconName.VIEW_AUTHOR));
+    items.push(new MenuItemSpec('copy-text', $r('app.string.action_copy_text'), () => this.copyPostText()).withIcon(AppIconName.COPY_TEXT));
+    items.push(new MenuItemSpec('copy-link', $r('app.string.action_copy_link'), () => this.copyPostLink()).withIcon(AppIconName.COPY_LINK)
       .withEnabled(contentActionService.postUrl(this.post).length > 0));
-    items.push(new MenuItemSpec('share', $r('app.string.action_share'), () => this.sharePost()));
+    items.push(new MenuItemSpec('share', $r('app.string.action_share'), () => this.sharePost()).withIcon(AppIconName.SHARE));
+    if (author && !readingStore.data.rules.includes('@' + author.toLowerCase())) {
+      items.push(new MenuItemSpec('hide-author', $r('app.string.hide_author_home'),
+        (): void => this.hideOnHome('@' + author, revision)));
+    }
+    if (source && !readingStore.data.rules.includes('#' + source.toLowerCase())) {
+      items.push(new MenuItemSpec('hide-source', $r('app.string.hide_source_home'),
+        (): void => this.hideOnHome('#' + source, revision)));
+    }
     if (authViewModel.loggedIn) {
+      if (author) {
+        const toggle = (name: string): void => {
+          if (revision !== readingStore.accountRevision || !authViewModel.loggedIn) { return; }
+          readingStore.toggleFocus(author, name);
+          if (readingStore.failed) { notificationService.showError(this.getUIContext(), $r('app.string.focus_failed')); }
+        };
+        items.push(new MenuItemSpec('focus', readingStore.data.focus.includes(author) ?
+          $r('app.string.focus_remove') : $r('app.string.focus_add'), (): void => toggle('')).withIcon(AppIconName.PERSON));
+        for (const group of readingStore.data.groups) {
+          items.push(new MenuItemSpec('group-' + group.name, group.authors.includes(author) ?
+            $r('app.string.group_remove', group.name) : $r('app.string.group_add', group.name),
+            (): void => toggle(group.name)).withIcon(AppIconName.PERSON));
+        }
+      }
       items.push(new MenuItemSpec('favorite', postInteractionViewModel.favorited(this.post) ?
-        $r('app.string.action_unfavorite') : $r('app.string.action_favorite'), () => this.toggleFavorite()));
+        $r('app.string.action_unfavorite') : $r('app.string.action_favorite'), () => this.toggleFavorite()).withIcon(AppIconName.FAVORITE));
     }
     if (authViewModel.userId.length > 0 && authViewModel.userId === this.post.user.id) {
-      items.push(new MenuItemSpec('delete', $r('app.string.action_delete_post'), () => this.confirmDelete()));
+      items.push(new MenuItemSpec('delete', $r('app.string.action_delete_post'), () => this.confirmDelete()).withIcon(AppIconName.DELETE));
     }
     return MenuSpec.fromItems(items);
   }
@@ -234,15 +247,9 @@ export struct WeiboPostCard {
       return;
     }
     if (!result.success) {
-      if (result.authRequired) {
-        notificationService.showError(this.getUIContext(), $r('app.string.error_login_expired'));
-      } else if (result.failureKind === ApiFailureKind.NETWORK) {
-        notificationService.showError(this.getUIContext(), $r('app.string.mutation_result_unknown'));
-      } else if (result.message.length > 0) {
-        notificationService.showError(this.getUIContext(), result.message);
-      } else {
-        notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
-      }
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -264,7 +271,9 @@ export struct WeiboPostCard {
       this.repostEditorVisible = false;
       notificationService.showSuccess(this.getUIContext(), $r('app.string.repost_sent'));
     } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -283,7 +292,9 @@ export struct WeiboPostCard {
       notificationService.showSuccess(this.getUIContext(), postInteractionViewModel.favorited(this.post) ?
         $r('app.string.favorite_success') : $r('app.string.unfavorite_success'));
     } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -307,7 +318,9 @@ export struct WeiboPostCard {
     if (result.success) {
       notificationService.showSuccess(this.getUIContext(), $r('app.string.delete_post_success'));
     } else {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -329,37 +342,57 @@ export struct WeiboPostCard {
         .height($r('app.float.avatar_list_size'))
         .borderRadius('50%')
         .objectFit(ImageFit.Cover)
+        .flexShrink(0)
       Column({ space: $r('app.float.space_4') }) {
         Text(this.post.user.name)
           .attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.hm_text_primary'))
-          .maxLines(1)
+          .maxLines(this.expanded ? undefined : 2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Row({ space: $r('app.float.space_8') }) {
+        if (appTypographyMetrics.fontScale > 1 || this.expanded) {
           Text(this.createdAtText())
             .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
             .fontColor($r('app.color.hm_text_secondary'))
-            .maxLines(1)
+            .width('100%')
           if (this.post.source.length > 0) {
             Text(this.post.source)
               .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
               .fontColor($r('app.color.hm_text_secondary'))
+              .maxLines(this.expanded ? undefined : 2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .width('100%')
+          }
+        } else {
+          Row({ space: $r('app.float.space_8') }) {
+            Text(this.createdAtText())
+              .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
+              .fontColor($r('app.color.hm_text_secondary'))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .flexShrink(0)
+            if (this.post.source.length > 0) {
+              Text(this.post.source)
+                .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
+                .fontColor($r('app.color.hm_text_secondary'))
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .layoutWeight(1)
+            }
           }
+          .width('100%')
         }
       }
       .layoutWeight(1)
+      .constraintSize({ minWidth: 0 })
       .alignItems(HorizontalAlign.Start)
       Button() {
-        SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('app.color.hm_text_secondary')])
+        AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .width($r('app.float.control_min_height'))
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
+      .flexShrink(0)
       .accessibilityText($r('app.string.action_more'))
       .bindMenu(this.PostMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
       .onTouch((event: TouchEvent) => {
@@ -375,88 +408,6 @@ export struct WeiboPostCard {
       }
     })
     .onClick(() => this.openUser())
-  }
-
-  @Builder
-  videoContent() {
-    AppVideoPlayer({
-      videoUrl: this.post.media.videoUrl,
-      videoId: this.post.media.videoId,
-      videoPostId: this.post.media.videoPostId || this.post.id,
-      posterUrl: this.post.media.videoPosterUrl,
-      playerHeight: $r('app.float.media_single_height'),
-      playerRadius: $r('app.float.radius_media'),
-      coordinateInlinePlayback: true,
-      pauseWhenHidden: true
-    })
-  }
-
-  @Builder
-  imageContent() {
-    if (this.post.media.imageUrls.length === 1) {
-      WeiboMediaTile({
-        imageUrl: this.post.media.imageUrls[0],
-        picture: this.post.media.pictures[0],
-        imageIndex: 0,
-        onOpen: (imageIndex: number) => this.openImage(imageIndex)
-      })
-        .height(this.adaptiveSingleImageHeight())
-        .onAreaChange((_old: Area, area: Area): void => { this.mediaWidthVp = Number(area.width); })
-    } else if (this.post.media.imageUrls.length === 2) {
-      Row({ space: $r('app.float.media_grid_gap') }) {
-        WeiboMediaTile({
-          imageUrl: this.post.media.imageUrls[0],
-        picture: this.post.media.pictures[0],
-          imageIndex: 0,
-          onOpen: (imageIndex: number) => this.openImage(imageIndex)
-        }).layoutWeight(1)
-        WeiboMediaTile({
-          imageUrl: this.post.media.imageUrls[1],
-        picture: this.post.media.pictures[1],
-          imageIndex: 1,
-          onOpen: (imageIndex: number) => this.openImage(imageIndex)
-        }).layoutWeight(1)
-      }
-      .width('100%')
-      .height($r('app.float.media_double_height'))
-    } else if (this.post.media.imageUrls.length <= 3) {
-      WeiboMediaGrid({
-        imageUrls: this.post.media.imageUrls,
-        pictures: this.post.media.pictures,
-        gridHeight: $r('app.float.media_grid_row_height'),
-        onOpen: (imageIndex: number) => this.openImage(imageIndex)
-      })
-    } else if (this.post.media.imageUrls.length <= 6) {
-      WeiboMediaGrid({
-        imageUrls: this.post.media.imageUrls,
-        pictures: this.post.media.pictures,
-        gridHeight: $r('app.float.media_grid_two_rows_height'),
-        onOpen: (imageIndex: number) => this.openImage(imageIndex)
-      })
-    } else {
-      WeiboMediaGrid({
-        imageUrls: this.post.media.imageUrls,
-        pictures: this.post.media.pictures,
-        gridHeight: $r('app.float.media_grid_three_rows_height'),
-        onOpen: (imageIndex: number) => this.openImage(imageIndex)
-      })
-    }
-  }
-
-  @Builder
-  mediaContent() {
-    if (this.post.media.kind === WeiboMediaKind.LIVE) {
-      WeiboLiveCard({
-        posterUrl: this.post.media.videoPosterUrl,
-        title: this.post.media.pageTitle,
-        state: this.post.media.liveState,
-        onOpen: () => this.openLive()
-      })
-    } else if (this.post.media.videoUrl.length > 0) {
-      this.videoContent()
-    } else if (this.post.media.imageUrls.length > 0) {
-      this.imageContent()
-    }
   }
 
   @Builder
@@ -506,32 +457,37 @@ export struct WeiboPostCard {
     }
   }
 
+  private metricLabel(symbol: AppIconName, count: number): ResourceStr {
+    const value = SocialCountFormatter.format(count, appSettings.languageMode);
+    if (symbol === AppIconName.REPOST) { return $r('app.string.post_reposts_compact', value); }
+    if (symbol === AppIconName.COMMENT) { return $r('app.string.post_comments_compact', value); }
+    return $r('app.string.post_likes_compact', value);
+  }
+
   @Builder
-  metricItem(symbol: Resource, label: ResourceStr, active: boolean) {
-    Row({ space: $r('app.float.space_4') }) {
-      if (active) {
-        SymbolGlyph(symbol)
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([ThemeColorController.brand()])
-          .flexShrink(0)
-        Text(label)
+  metricItem(symbol: AppIconName, count: number, active: boolean) {
+    if (this.narrowActions) {
+      Column({ space: $r('app.float.space_4') }) {
+        AppIcon({ icon: symbol, iconSize: $r('app.float.icon_disclosure_size'),
+          tint: active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
+        Text(SocialCountFormatter.format(count, appSettings.languageMode))
           .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-          .fontColor(ThemeColorController.brand())
+          .fontColor(active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary'))
+          .fontFeature('tnum')
+          .maxLines(1)
+          .maxFontScale(1.5)
+      }.constraintSize({ minWidth: 0 })
+    } else {
+      Row({ space: $r('app.float.space_4') }) {
+        AppIcon({ icon: symbol, iconSize: $r('app.float.icon_disclosure_size'),
+          tint: active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') }).flexShrink(0)
+        Text(this.metricLabel(symbol, count))
+          .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
+          .fontColor(active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-      } else {
-        SymbolGlyph(symbol)
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('app.color.hm_text_secondary')])
-          .flexShrink(0)
-        Text(label)
-          .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-          .fontColor($r('app.color.hm_text_secondary'))
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-      }
+      }.constraintSize({ minWidth: 0 })
     }
-    .constraintSize({ minWidth: 0 })
   }
 
   @Builder
@@ -539,11 +495,8 @@ export struct WeiboPostCard {
     if (this.repostEditorVisible) {
       Column({ space: $r('app.float.space_8') }) {
         Stack({ alignContent: Alignment.TopEnd }) {
-          TextArea({ text: this.repostText, placeholder: $r('app.string.repost_hint') })
-            .onChange((value: string) => this.repostText = value)
-            .maxLines(4, { overflowMode: MaxLinesMode.SCROLL })
-            .fontSize($r('app.float.type_body_size')).lineHeight($r('app.float.type_body_line_height'))
-            .placeholderFont({ size: $r('app.float.type_secondary_size') })
+          EmotionTextEditor({ text: this.repostText, placeholder: $r('app.string.repost_hint'),
+            onChange: (text: string): void => { this.repostText = text; } })
             .padding({ left: $r('app.float.space_12'), right: $r('app.float.control_min_height'),
               top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
             .constraintSize({ minHeight: appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_8')) })
@@ -552,9 +505,7 @@ export struct WeiboPostCard {
             .borderRadius($r('app.float.radius_media'))
           if (this.repostText.length > 0) {
             Button() {
-              SymbolGlyph($r('sys.symbol.xmark_circle_fill'))
-                .fontSize($r('app.float.icon_disclosure_size'))
-                .fontColor([$r('app.color.hm_text_secondary')])
+              AppIcon({ icon: AppIconName.CLOSE_CIRCLE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
             }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
@@ -568,9 +519,7 @@ export struct WeiboPostCard {
         Row({ space: $r('app.float.space_8') }) {
           Blank()
           Button() {
-            SymbolGlyph($r('sys.symbol.xmark'))
-              .fontSize($r('app.float.icon_disclosure_size'))
-              .fontColor([$r('app.color.hm_text_secondary')])
+            AppIcon({ icon: AppIconName.CLOSE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
           }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
@@ -582,10 +531,8 @@ export struct WeiboPostCard {
               this.repostText = '';
             })
           Button() {
-            SymbolGlyph($r('sys.symbol.paperplane_fill'))
-              .fontSize($r('app.float.icon_disclosure_size'))
-              .fontColor([this.canSendEditedRepost()
-                ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')])
+            AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_disclosure_size'), tint: this.canSendEditedRepost()
+                ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
           }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
@@ -613,11 +560,10 @@ export struct WeiboPostCard {
   metrics() {
     Row() {
       Button() {
-        this.metricItem($r('sys.symbol.repeat'),
-          $r('app.string.post_reposts_compact', SocialCountFormatter.format(
-            postInteractionViewModel.repostsCount(this.post), appSettings.languageMode)), false)
+        this.metricItem(AppIconName.REPOST, postInteractionViewModel.repostsCount(this.post), false)
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
+      .padding(0)
       .layoutWeight(1)
       .constraintSize({ minWidth: 0 })
       .enabled(!postInteractionViewModel.pending(this.post.id))
@@ -631,11 +577,10 @@ export struct WeiboPostCard {
       })
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        this.metricItem($r('sys.symbol.ellipsis_bubble'),
-          $r('app.string.post_comments_compact', SocialCountFormatter.format(
-            postInteractionViewModel.commentsCount(this.post), appSettings.languageMode)), false)
+        this.metricItem(AppIconName.COMMENT, postInteractionViewModel.commentsCount(this.post), false)
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
+      .padding(0)
       .layoutWeight(1)
       .constraintSize({ minWidth: 0 })
       .accessibilityText($r('app.string.post_comments', postInteractionViewModel.commentsCount(this.post)))
@@ -647,17 +592,11 @@ export struct WeiboPostCard {
       .onClick(() => this.openPost(true))
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        if (postInteractionViewModel.liked(this.post)) {
-          this.metricItem($r('sys.symbol.heart_fill'),
-            $r('app.string.post_likes_compact', SocialCountFormatter.format(
-              postInteractionViewModel.likesCount(this.post), appSettings.languageMode)), true)
-        } else {
-          this.metricItem($r('sys.symbol.heart'),
-            $r('app.string.post_likes_compact', SocialCountFormatter.format(
-              postInteractionViewModel.likesCount(this.post), appSettings.languageMode)), false)
-        }
+        this.metricItem(AppIconName.HEART, postInteractionViewModel.likesCount(this.post),
+          postInteractionViewModel.liked(this.post))
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
+      .padding(0)
       .layoutWeight(1)
       .constraintSize({ minWidth: 0 })
       .enabled(!postInteractionViewModel.pending(this.post.id))
@@ -674,33 +613,20 @@ export struct WeiboPostCard {
     }
     .width('100%')
     .justifyContent(FlexAlign.SpaceBetween)
+    .onAreaChange((before: Area, after: Area): void => {
+      if (before.width === after.width) { return; }
+      const ui = this.getUIContext();
+      const context = ui.getHostContext();
+      if (!context) { return; }
+      const target = ui.px2vp(context.resourceManager.getNumber($r('app.float.control_min_height').id));
+      if (target > 0) { this.metricSlots = Number(after.width) / target; }
+    })
   }
 
   @Builder
   bodyText() {
-    if (this.expanded) {
-      SocialRichText({
-        text: this.post.text,
-        entities: this.post.textEntities,
-        brandColor: ThemeColorController.brand(),
-        navPathStack: this.navPathStack,
-        onPlainTap: () => this.openPost()
-      })
-    } else {
-      SocialRichText({
-        text: this.post.text,
-        entities: this.post.textEntities,
-        maxLines: 4,
-        brandColor: ThemeColorController.brand(),
-        navPathStack: this.navPathStack,
-        onPlainTap: () => this.openPost()
-      })
-      if (this.post.isLongText || this.post.text.length > 120) {
-        Text($r('app.string.post_read_more'))
-          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-          .fontColor(ThemeColorController.brand())
-      }
-    }
+    PostBodyText({ post: this.post, expanded: this.expanded, navPathStack: this.navPathStack,
+      onOpen: (): void => this.openPost() })
   }
 
   build() {
@@ -709,7 +635,12 @@ export struct WeiboPostCard {
       Column({ space: $r('app.float.space_12') }) {
         this.userHeader()
         this.bodyText()
-        this.mediaContent()
+        if (this.post.media.kind === WeiboMediaKind.LIVE || this.post.media.videoUrl.length > 0 ||
+          this.post.media.imageUrls.length > 0) {
+          PostMediaContent({ post: this.post, expanded: this.expanded,
+            onImage: (index: number): void => this.openImage(index),
+            onLive: (): void => { this.openLive(); } })
+        }
         this.repostContent()
         this.repostEditor()
         if (this.expanded && this.post.fullTextUnavailable) {
@@ -730,10 +661,10 @@ export struct WeiboPostCard {
     .width('100%')
     .backgroundColor(appSettings.cardGlowEnabled
       ? $r('app.color.hm_card_glass') : $r('app.color.hm_card_background'))
-    .backdropBlur(appSettings.cardGlowEnabled ? BlurStyle.COMPONENT_ULTRA_THIN : 0)
+    .backdropBlur(appSettings.cardGlowEnabled && !this.scrolling ? BlurStyle.COMPONENT_ULTRA_THIN : 0)
     .shadow({
-      radius: appSettings.cardGlowEnabled ? this.glowRadius() : 0,
-      color: appSettings.cardGlowEnabled ? this.glowColor() : Color.Transparent,
+      radius: appSettings.cardGlowEnabled && !this.scrolling ? this.glowRadius() : 0,
+      color: appSettings.cardGlowEnabled && !this.scrolling ? this.glowColor() : Color.Transparent,
       offsetX: 0,
       offsetY: $r('app.float.card_glow_shadow_offset')
     })

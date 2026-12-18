@@ -1,6 +1,14 @@
+import { ImageCacheLimits } from '../common/constants/ImageCacheLimits';
 import { WeiboPicture } from '../model/WeiboModels';
 
 export class ImageQualityPolicy {
+  static tileSide(widthPx: number, heightPx: number): number {
+    const longest = Math.max(widthPx, heightPx);
+    if (!Number.isFinite(longest) || longest <= 0) { return ImageCacheLimits.TILE_LIMIT_PX; }
+    const step = ImageCacheLimits.TILE_STEP_PX;
+    return Math.min(ImageCacheLimits.TILE_LIMIT_PX, Math.ceil(longest / step) * step);
+  }
+
   static normalize(value: string): string {
     return value === 'quality' || value === 'economy' ? value : 'balanced';
   }

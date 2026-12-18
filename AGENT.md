@@ -11,6 +11,8 @@
 | 任务 | 入口与用途 |
 |------|-----------|
 | 外壳与路由 | `entry/src/main/ets/pages/Index.ets`：导航栈、`pageMap`、窄屏页签、宽屏侧栏及沉浸布局；`common/constants/`：页签、路由、偏好 key 等逻辑常量 |
+| 草稿与收藏 | `model/ComposeDraft.ets`、`service/ComposeDraftStore.ets`、`viewmodel/ComposeViewModel.ets`：账号草稿及返回保护；`viewmodel/FavoritesViewModel.ets`、`views/FavoritesPageView.ets`：收藏读取、分页与共享互动状态 |
+| 搜索与失败反馈 | `service/SearchHistoryStore.ets`、`SearchRepositoryContract.ets`、`SearchPostMatcher.ets`；`views/SocialUserRow.ets` 共用用户行；`service/FailurePresentation.ets` 统一写操作失败展示，结果不明仍由原核实流程处理 |
 | 页面与状态 | `entry/src/main/ets/views/`：展示页面；`viewmodel/`：首页、详情、搜索、账号及设置相关状态与流程；`model/`：业务模型与设置选项 |
 | 帖子互动同步 | `service/PostInteractionStore.ets`：共享可观察状态、读取版本和校准合并；`viewmodel/PostInteractionViewModel.ets`：点赞/转发写流程；`DetailViewModel`：评论写回。`WeiboRepository.postDetail(id, false)` 校准不展开长文；`postInteractionSnapshot(id)` 用于核实服务端原值。验证见 `docs/POST_INTERACTION_VERIFICATION.md`、`docs/LIKE_REAL_API_DIAGNOSIS.md` |
 | 网络与解析 | `service/WeiboHttpClient.ets`、`WeiboRepository.ets`、`WeiboRequestPolicy.ets` 及其他请求策略、`Weibo*Parser.ets`：统一请求、仓库接口与解析 |
@@ -25,7 +27,13 @@
 
 ## 结构与规则索引
 
-- 评论回复：`CommentItemView` 统一阅读行，`CommentRepliesViewModel` 管理弹层独立分页，`AppSheet` 是根 Stack 内的原生半模态宿主；协议与验证见 [评论回复记录](docs/COMMENT_REPLIES_VERIFICATION.md)。
+- 表情编辑：`common/components/EmotionTextEditor` 管理原生编辑与图片租约，`service/EmotionEditorDocument` 统一纯文本 UTF-16 与图文位置映射，`EmotionEditorStyledText` 管理图片元数据和增量更新；发送/草稿仍用原标记。验证与未验边界见 [表情编辑验证](docs/EMOTION_EDITOR_VERIFICATION.md)。
+
+- 阅读表情：`SocialEmotionCatalog` 复用公开表情目录与安全 URL 策略，`SocialRichTextCache` 拆分普通文本，`SocialRichText` 统一正文/转发/评论内联显示；目录与图片失败保留标记。见 [阅读表情验证](docs/RICH_TEXT_EMOTION_VERIFICATION.md)。
+
+- 发布编辑辅助：`ComposeAssistViewModel` 管理用户/话题搜索与动态表情目录，`ComposeTextEditing` 管理选区插入，附件预览沿用 `ImageViewport`；数据来源、缓存及验证边界见 [编辑页验证](docs/COMPOSE_EDITING_VERIFICATION.md)。
+
+- 评论回复：`CommentItemView` 统一阅读行，`CommentRepliesViewModel` 管理弹层独立分页，`AppSheet` 是根 Stack 内的原生半模态宿主；协议与验证见 [评论回复记录](docs/COMMENT_REPLIES_VERIFICATION.md)。 主评论与楼中楼的 ID/type 游标复用 `CommentFlowCursor`；评论及未登录热门的续页参数、失败提示和实测边界见 [分页验证](docs/PAGINATION_FAILURE_VERIFICATION.md)。
 
 - 代码放置、职责拆分、依赖注入示例及存量治理顺序：见 [代码组织指南](docs/CODE_ORGANIZATION.md)；强制约束见 [AGENTS.md 的代码组织与依赖边界](AGENTS.md#代码组织与依赖边界)。
 - 私信、通知、社交列表的最小 Repository 接口与构造器注入见对应 ViewModel；行为测试为四个同名 `*.test.ets`，共用 `TestResultQueue.ets` 控制响应，验证记录见 [列表治理验证](docs/LIST_GOVERNANCE_VERIFICATION.md)。
@@ -67,9 +75,13 @@
   不要在滚动视口外加底部占位。
 - **改标题栏/内容关系**：检查 `pages/Index.ets` 的内容穿透、安全区及滚动联动，标题栏/状态栏的滑动显隐由 `TITLE_BAR_DYNAMIC_HIDE`（+ `TITLE_BAR_HIDE_OFFSET_VP` / `TITLE_BAR_HIDE_RATIO`）等配置控制；具体组装位置以当前外壳实现为准。
 
-## 图标：应用图标集 + HM Symbol
+## 图标：Keyline + 业务标识 + HM Symbol
 
-图标源文件、构建产物与页面入口遵循 `AGENTS.md`“资源、国际化与图标”。以下为仅接受 Symbol 的 HDS 侧栏、系统 Menu、SnackBar 等平台接口的使用参考。
+功能图标入口为 `common/components/AppIcon.ets`，名称见 `common/constants/AppIconName.ets`；`views/AppIcon.ets` 仅兼容转导出。Keyline 共享外部 HAR（`../HAR/keyline-icons`）的固定版本、许可、搜索及再生成方法见 [共享模块说明](../HAR/keyline-icons/README.md)。组件尺寸继续使用 `float.json` 的 vp 资源，颜色使用资源或现有主题色入口。
+
+功能图标按业务用途选择 `AppIconName`（如 `THEME_COLOR`、`CACHE_CAPACITY`），相同图形在 `AppIcon` 内复用渲染分支。纯图标操作使用 `AppIconButton` 并提供字符串资源读屏标签；`GlassIconButton` 保留悬浮玻璃入口并复用该实现。原生图文按钮使用 `AppActionLabel`，由外层 Button 继续维护事件、禁用状态和完整读屏标签；公共图标本身不重复获得读屏焦点。菜单通过现有 `MenuItemSpec.withIcon()` 配置图标，选项及倍速列表继续使用文字和选中反馈。
+
+图标源文件、构建产物与页面入口遵循 `AGENTS.md`“资源、国际化与图标”。本机 SDK 的 Search、HDS 侧栏和 SnackBar 均支持图片来源，本项目已使用对应的 Keyline `*IconSource`；不要将当前曾使用 Symbol 的写法误认为接口只支持 Symbol。以下为确需 Symbol 的接口及系统图形使用参考。
 
 - 平台接口中的独立图标 `SymbolGlyph($r('sys.symbol.*'))`；文本内混排用 `SymbolSpan`，但它**必须放在 `Text` 里**
   （放别处不显示），且不支持通用属性和事件。
@@ -110,4 +122,29 @@ hvigorw --mode module -p module=entry@default -p product=default assembleHap
 - **材质等级只能查不能设**（`uiMaterial`）：`EXQUISITE` / `GENTLE` / `SMOOTH` 三档由设备算力决定，没有 `ADAPTIVE`、也没有 setter；
   `hdsMaterial` 可以设四档，但必须用 `ADAPTIVE`（低算力设备上强设高等级会卡顿发热），本工程 `params()` 已在 `SMOOTH` 设备上强制收敛。
 - **通透玻璃**的性能与视觉边界：`systemMaterial` 只装饰当前组件（不继承），功耗上只保留少量小面积玻璃、不要在系统材质上再叠加一层；玻璃后面不要长期放视频/动图等持续变化的内容。设备算力等级不同、系统"光感强度"不同，效果本来就不同，不要试图强行统一。
-- **模拟器**验不了沉浸视效、智感握姿、防窥保护，只会走降级分支（801）；这些要真机验。
+- **模拟器**可检查布局、能力守卫和自身材质渲染，支持程度以当前实例的运行探测为准；不能将模拟器结果作为真机光感、智感握姿或防窥保护的证明，设备体验仍须真机验收。
+
+## 编辑辅助面板分页与材质
+
+话题和用户选择共用 `ComposeAssistPanel`，续页由 `AppVirtualPagedList` 预取回调进入 `ComposeAssistViewModel.loadMore()`；失败保留内容并显式重试。`AppSheet` 的通透材质是可选项，由 `MaterialController` 统一构造，子搜索与选择行只继承样式。验证与设备边界见[选择面板验证](docs/COMPOSE_ASSIST_PANEL_VERIFICATION.md)。
+
+- 解析与传输入口见 [代码组织指南](docs/CODE_ORGANIZATION.md)。业务调用继续使用 WeiboParser 和 MediaActionService，评论、微博内容和传输实现分别在 WeiboCommentParser、WeiboPostParser 和 MediaTransfer。
+- 收藏读取：`WeiboParser.parseFavorites` 将明确删除标记转为不可操作占位，保留列表顺序与分页；异常条目不写共享互动状态。根因及真实只读验收见[收藏加载验证](docs/FAVORITES_LOADING_VERIFICATION.md)。
+
+### 阅读优化与原生回归（2026-12-16）
+
+- 阅读行为和边界见 [代码组织指南](docs/CODE_ORGANIZATION.md#阅读与媒体边界2026-12-16) 和 [优化验收记录](docs/OPTIMIZATION_QA.md)。
+- Node 24 运行 `node scripts/check-integrity.mjs` 及 `node --test scripts/tests/*.test.mjs`。原生构建入口为 `scripts/check-native.sh`，传入已核对、已解锁的专用模拟器 ID 后会覆盖安装主包和测试包并检查完整报告。原生截图夹具在构建时会临时替换测试入口，不可同时构建或运行原生测试。
+
+- 原生窗口、折叠切换及固定数据持续滚动复跑见[持续浏览与多设备验收](docs/ENDURANCE_LAYOUT_QA.md#复跑)。仅测试入口接收 endurance 场景。
+
+### 外壳与业务子组件
+
+- 标题按钮和关注/热门入口在 `views/HomeTitleBar.ets`，标题配置和共享导航栈在 `pages/Index.ets`。
+- 播放控制条见 `common/components/VideoPlaybackControls.ets`，微博媒体布局见 `views/PostMediaContent.ets`，详情输入栏见 `views/DetailCommentComposer.ets`。状态归属见[组织指南](docs/CODE_ORGANIZATION.md#外壳和播放控件拆分2026-12-16)。
+- 仅检查以上场景时，沿用原生截图脚本并传入 `--screens controls,feed,detail,media,video --matrix`。
+
+### 本机关注分组与离线阅读
+
+- 账号数据、成员上限和缓存失效见 `service/ReadingStore.ets` 与 `common/constants/UserContentLimits.ets`。作者菜单在 `views/WeiboPostCard.ets`，分组过滤在 `views/HomeFeedListView.ets`，分组管理在 `views/ReadingSection.ets`。
+- 首页读取失败时从共享导航栈进入 `PAGE_OFFLINE`。独立阅读页与设置内嵌列表都用 `views/SavedReadingPosts.ets`。原生夹具新增 `--screens groups,group-feed,offline,feed-offline,reading --matrix`，分组场景只验受控展示，不能代替登录验收。

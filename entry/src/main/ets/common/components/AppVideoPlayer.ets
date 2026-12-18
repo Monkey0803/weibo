@@ -1,10 +1,14 @@
+import { VideoPlaybackControls } from './VideoPlaybackControls';
+import { VideoPictureSession } from '../../service/VideoPictureSession';
+import { AppIconButton } from './AppIconButton';
+import { AppIconName } from '../constants/AppIconName';
+import { AppIcon } from './AppIcon';
 import { VideoFullscreenSession } from '../../service/VideoFullscreenSession';
 import { VideoProgressBinding, VideoProgressBindOutcome } from '../../service/VideoProgressBinding';
-import { acceptsFullscreenSession, formatVideoPlaybackTime, acceptsVideoProgressChange,
+import { acceptsFullscreenSession, acceptsVideoProgressChange,
   videoProgressCommittedPosition, VideoFullscreenPhase } from '../../service/VideoPlaybackPolicy';
 import { MediaUrlPolicy } from '../../service/MediaUrlPolicy';
 import { VideoProgressConstants } from '../constants/VideoProgressConstants';
-import { KeyCode } from '@kit.InputKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { videoProgress, VideoProgressService, VideoProgressIdentity, VideoProgressRecord, videoProgressKeyLabel } from '../../service/VideoProgressService';
 import { VideoProgressPreferencesStorage } from '../../service/VideoProgressPreferencesStorage';
@@ -16,6 +20,7 @@ import { appSettings } from '../../model/AppSettings';
 import { VIDEO_PLAYBACK_RATE_OPTIONS } from '../../model/SettingsOptions';
 import { contentActionService } from '../../service/ContentActionService';
 import { fullscreenSystemBars } from '../../service/FullscreenSystemBarController';
+import { videoKeepScreenOn } from '../../service/VideoKeepScreenOn';
 import { inlineVideoCoordinator } from '../../service/InlineVideoCoordinator';
 import { deviceService } from '../../service/DeviceService';
 import {
@@ -37,7 +42,7 @@ export { acceptsFullscreenSession, canActivateFullscreen, shouldResumeInlineAfte
   VideoFullscreenPhase } from '../../service/VideoPlaybackPolicy';
 
 const VIDEO_CONTROLS_HIDE_DELAY_MS: number = 3000;
-const VIDEO_SEEK_STEP_SECONDS: number = 0.1;
+
 
 @ComponentV2
 export struct AppVideoPlayer {
@@ -65,6 +70,7 @@ export struct AppVideoPlayer {
   private inlineController: VideoController = new VideoController();
   private fullscreenController: VideoController = new VideoController();
   private mediaActions: MediaActionController = new MediaActionController();
+  @Local picture: VideoPictureSession = new VideoPictureSession();
   private controlsTimer: number = -1;
   @Local private landscapeForced: boolean = false;
   @Local private orientationBusy: boolean = false;
@@ -78,8 +84,11 @@ export struct AppVideoPlayer {
   private navigationLayoutOwner: number = 0;
   @Local private progressService: VideoProgressService = videoProgress;
   private inlinePrepared: boolean = false;
+  private inlineHidden: boolean = false;
   private inlineNativePosition: number = 0;
   private fullscreenNativePosition: number = 0;
+  private screenOwner: number = 0;
+  private screenTransferTimer: number = -1;
   private startingPlayback: boolean = false;
   private progressInputAt: number = 0;
   private retryPosition: number = -1;
@@ -87,6 +96,7 @@ export struct AppVideoPlayer {
 
   @Monitor('videoUrl')
   private mediaIdentityChanged(): void {
+    this.picture.stop(false, true, false);
     hilog.info(0, 'VideoProgress', 'source changed key=%{public}s owner=%{public}d pos=%{public}d',
       videoProgressKeyLabel(this.progressBinding.key), this.progressBinding.owner, this.playbackTimeSeconds);
     this.retryPosition = -1;
@@ -94,7 +104,7 @@ export struct AppVideoPlayer {
     this.fullscreenFailed = false;
     this.releaseProgress();
     this.progressBinding.key = '';
-    this.playbackActive = false;
+    this.endPlayback();
     this.inlinePrepared = false;
     this.inlineNativePosition = 0;
     this.fullscreenNativePosition = 0;
@@ -113,21 +123,23 @@ export struct AppVideoPlayer {
   private sharedProgressChanged(): void {
     if (this.disposed) { return; }
     if (this.progressBinding.account !== this.progressService.accountId()) {
+      this.picture.stop(false, true, false);
       this.retryPosition = -1;
       this.progressBinding.generation += 1;
       this.progressBinding.owner = 0;
       this.progressBinding.key = '';
       this.safePause(this.inlineController);
       this.safePause(this.fullscreenController);
-      this.playbackActive = false;
+      this.endPlayback();
       this.playbackTimeSeconds = 0;
       this.loadProgress();
     } else if (this.progressBinding.key.length > 0 && !this.progressService.owns(this.progressBinding.owner) && !this.progressSeeking) {
+      this.picture.stop(false, true, false);
       const saved: VideoProgressRecord = this.progressService.read(this.progressBinding.key);
       this.playbackTimeSeconds = saved.position;
       if (this.playbackActive) {
         this.safePause(this.activeController());
-        this.playbackActive = false;
+        this.endPlayback();
       }
     }
   }
@@ -140,7 +152,7 @@ export struct AppVideoPlayer {
       (outcome: VideoProgressBindOutcome): void => {
         if (outcome === VideoProgressBindOutcome.RELEASED_OWNER) {
           this.safePause(this.activeController());
-          this.playbackActive = false;
+          this.endPlayback();
         }
         this.restoreSharedPosition();
       });
@@ -164,7 +176,7 @@ export struct AppVideoPlayer {
       (): void => {
         if (!this.disposed) {
           this.safePause(this.activeController());
-          this.playbackActive = false;
+          this.endPlayback();
           this.startingPlayback = false;
           this.showControls();
         }
@@ -196,6 +208,7 @@ export struct AppVideoPlayer {
 
   aboutToAppear(): void {
     this.disposed = false;
+    this.inlineHidden = false;
     this.progressBinding.key = '';
     this.inlinePrepared = false;
     this.inlineNativePosition = 0;
@@ -208,9 +221,11 @@ export struct AppVideoPlayer {
   }
 
   aboutToDisappear(): void {
+    this.picture.stop();
     this.retryPosition = -1;
     this.releaseProgress();
     this.disposed = true;
+    this.endPlayback();
     this.fullscreenState.dispose();
     this.clearControlsTimer();
     this.clearPlaybackTransferTimer();
@@ -247,11 +262,7 @@ export struct AppVideoPlayer {
   }
 
   private playbackControlsEnabled(): boolean {
-    return this.fullscreenState.controlsEnabled();
-  }
-
-  private sliderMaximum(): number {
-    return Math.max(VIDEO_SEEK_STEP_SECONDS, this.videoDurationSeconds);
+    return !this.picture.mounted && this.fullscreenState.controlsEnabled();
   }
 
   private clearControlsTimer(): void {
@@ -268,10 +279,38 @@ export struct AppVideoPlayer {
     }
   }
 
+  private clearScreenTransfer(): void {
+    if (this.screenTransferTimer < 0) { return; }
+    clearTimeout(this.screenTransferTimer);
+    this.screenTransferTimer = -1;
+  }
+
+  // 全屏切换期间保留常亮。新播放器未能启动时不能无限持有。
+  private beginScreenTransfer(): void {
+    this.clearScreenTransfer();
+    if (!this.screenOwner) { return; }
+    this.screenTransferTimer = setTimeout((): void => {
+      this.screenTransferTimer = -1;
+      this.releaseScreen();
+    }, VideoProgressConstants.SCREEN_TRANSFER_MS);
+  }
+
+  private releaseScreen(): void {
+    this.clearScreenTransfer();
+    videoKeepScreenOn.release(this.screenOwner);
+    this.screenOwner = 0;
+  }
+
+  private endPlayback(): void {
+    this.playbackActive = false;
+    this.releaseScreen();
+  }
+
   private safeStart(controller: VideoController): void {
     try {
       controller.start();
     } catch (_error) {
+      this.endPlayback();
     }
   }
 
@@ -394,6 +433,13 @@ export struct AppVideoPlayer {
       this.safePause(this.activeController());
       return;
     }
+    if (this.picture.mounted || this.activePlayerFailed() || (!fullscreenMode && this.inlineHidden)) {
+      this.safePause(this.activeController());
+      this.endPlayback();
+      return;
+    }
+    this.clearScreenTransfer();
+    this.screenOwner = videoKeepScreenOn.acquire();
     this.playbackActive = true;
     this.scheduleControlsHide();
   }
@@ -402,7 +448,7 @@ export struct AppVideoPlayer {
     if (!this.acceptsPlaybackEvent(fullscreenMode, session)) {
       return;
     }
-    this.playbackActive = false;
+    this.endPlayback();
     this.saveProgress(true);
     this.showControls();
   }
@@ -413,7 +459,7 @@ export struct AppVideoPlayer {
     if (!this.acceptsPlaybackEvent(fullscreenMode, session)) {
       return;
     }
-    this.playbackActive = false;
+    this.endPlayback();
     this.playbackTimeSeconds = this.videoDurationSeconds;
     this.progressBinding.restoreTarget = -1;
     this.clearRestoreTimer();
@@ -452,7 +498,8 @@ export struct AppVideoPlayer {
       this.retryPosition = -1;
       if (fullscreenMode) { this.fullscreenFailed = true; }
       else { this.inlineFailed = true; }
-      this.playbackActive = false;
+      this.fullscreenState.shouldResume = false;
+      this.endPlayback();
       this.clearPlaybackTransferTimer();
       this.clearRestoreTimer();
       this.holdControls();
@@ -645,13 +692,16 @@ export struct AppVideoPlayer {
   }
 
   private openFullscreen(): void {
+    if (this.picture.mounted) { return; }
     if (this.videoUrl.length === 0 || this.fullscreenState.phase !== VideoFullscreenPhase.INLINE || this.disposed) {
       return;
     }
     this.saveProgress(true);
+    this.retryPosition = -1;
     this.navigationLayoutOwner = deviceService.acquireNavigationLayout();
     this.fullscreenFailed = false;
     this.fullscreenState.enter(this.playbackTimeSeconds, this.playbackActive);
+    this.beginScreenTransfer();
     this.landscapeForced = false;
     this.orientationBusy = false;
     this.safePause(this.inlineController);
@@ -699,6 +749,7 @@ export struct AppVideoPlayer {
     this.clearPlaybackTransferTimer();
     this.saveProgress(true);
     this.fullscreenState.captureExit(this.playbackTimeSeconds, this.playbackActive);
+    this.beginScreenTransfer();
     this.safePause(this.fullscreenController);
     this.fullscreenVisible = false;
   }
@@ -806,7 +857,7 @@ export struct AppVideoPlayer {
     this.claimPlaybackOwnership();
     this.retryPosition = this.playbackTimeSeconds;
     this.retryOwner = this.progressBinding.owner;
-    this.playbackActive = false;
+    this.endPlayback();
     this.clearPlaybackTransferTimer();
     this.clearRestoreTimer();
     this.progressBinding.restoreTarget = this.retryPosition;
@@ -825,16 +876,35 @@ export struct AppVideoPlayer {
     try { this.activeController().reset(); } catch (_error) { this.onPlaybackError(fullscreenMode, session); }
   }
 
+  private startPicture(): void {
+    if (!this.playbackActive || this.disposed || this.fullscreenVisible || !this.playbackControlsEnabled() ||
+      this.fullscreenState.phase !== VideoFullscreenPhase.INLINE || !VideoPictureSession.supported()) { return; }
+    this.saveProgress(true);
+    this.safePause(this.inlineController);
+    this.endPlayback();
+    this.picture.begin(this.playbackTimeSeconds, (seconds: number, failed: boolean): void => {
+      if (this.disposed) { return; }
+      this.inlineNativePosition = seconds;
+      this.playbackTimeSeconds = seconds;
+      this.safeSeek(this.inlineController, seconds);
+      this.saveProgress(true);
+      this.showControls();
+      if (failed) { notificationService.showError(this.getUIContext(), $r('app.string.picture_failed')); }
+    });
+  }
+
   private videoMenuSpec(): MenuSpec {
     const available: boolean = this.videoUrl.length > 0 && !this.mediaActions.busy();
     return MenuSpec.fromItems([
-      new MenuItemSpec('save-video', $r('app.string.action_save_video'), () => this.saveVideo())
+      new MenuItemSpec('picture', $r('app.string.picture_start'), () => this.startPicture()).withIcon(AppIconName.MINIMIZE)
+        .withEnabled(available && !this.fullscreenVisible && this.playbackActive && VideoPictureSession.supported()),
+      new MenuItemSpec('save-video', $r('app.string.action_save_video'), () => this.saveVideo()).withIcon(AppIconName.DOWNLOAD)
         .withEnabled(available),
-      new MenuItemSpec('share-video', $r('app.string.action_share_video'), () => this.shareVideo())
+      new MenuItemSpec('share-video', $r('app.string.action_share_video'), () => this.shareVideo()).withIcon(AppIconName.SHARE)
         .withEnabled(available),
-      new MenuItemSpec('copy-video-link', $r('app.string.action_copy_link'), () => this.copyVideoLink())
+      new MenuItemSpec('copy-video-link', $r('app.string.action_copy_link'), () => this.copyVideoLink()).withIcon(AppIconName.COPY_LINK)
         .withEnabled(available),
-      new MenuItemSpec('open-video-link', $r('app.string.action_open_browser'), () => this.openVideoLink())
+      new MenuItemSpec('open-video-link', $r('app.string.action_open_browser'), () => this.openVideoLink()).withIcon(AppIconName.OPEN_BROWSER)
         .withEnabled(available)
     ]);
   }
@@ -874,9 +944,7 @@ export struct AppVideoPlayer {
       .bindMenu(this.VideoSpeedMenu(), MaterialController.menuOptions(appSettings.immersiveOn))
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.white')])
+        AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('sys.color.white') })
       }
       .width($r('app.float.icon_button_size'))
       .height($r('app.float.icon_button_size'))
@@ -896,134 +964,35 @@ export struct AppVideoPlayer {
   }
 
   @Builder
-  PlaybackControls(fullscreenMode: boolean) {
-    Row({ space: $r('app.float.space_4') }) {
-      Button() {
-        if (this.playbackActive) {
-          SymbolGlyph($r('sys.symbol.pause_fill'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
-        } else {
-          SymbolGlyph($r('sys.symbol.play_fill'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
-        }
-      }
-      .width($r('app.float.icon_button_size'))
-      .height($r('app.float.icon_button_size'))
-      .padding(0)
-      .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .backgroundColor(Color.Transparent)
-      .enabled(this.playbackControlsEnabled())
-      .accessibilityText(this.playbackActive
-        ? $r('app.string.action_pause_video') : $r('app.string.action_play_video'))
-      .onClick(() => this.togglePlayback())
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
-      Text(formatVideoPlaybackTime(this.playbackTimeSeconds))
-        .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-        .fontColor($r('sys.color.white'))
-        .fontFeature('tnum')
-      Slider({
-        value: this.playbackTimeSeconds,
-        min: 0,
-        max: this.sliderMaximum(),
-        step: VIDEO_SEEK_STEP_SECONDS,
-        style: SliderStyle.InSet
-      })
-        .enabled(this.playbackControlsEnabled())
-        .selectedColor($r('sys.color.white'))
-        .trackColor($r('app.color.hm_preview_control'))
-        .blockColor($r('sys.color.white'))
-        .trackThickness($r('app.float.video_progress_track_height'))
-        .blockSize({
-          width: $r('app.float.video_progress_thumb_size'),
-          height: $r('app.float.video_progress_thumb_size')
-        })
-        .layoutWeight(1)
-        .onTouch((event: TouchEvent) => {
-          if (event.type === TouchType.Down) { this.progressInputAt = Date.now(); }
-          else if (event.type === TouchType.Cancel) {
-            this.playbackTimeSeconds = videoProgressCommittedPosition(this.playbackTimeSeconds,
-              fullscreenMode ? this.fullscreenNativePosition : this.inlineNativePosition, this.progressSeeking);
-            this.progressInputAt = 0;
-            this.progressSeeking = false;
-          }
-        })
-        .onKeyEvent((event: KeyEvent): boolean => {
-          if (event.type === KeyType.Down && (event.keyCode === KeyCode.KEYCODE_DPAD_LEFT ||
-            event.keyCode === KeyCode.KEYCODE_DPAD_RIGHT || event.keyCode === KeyCode.KEYCODE_MOVE_HOME ||
-            event.keyCode === KeyCode.KEYCODE_MOVE_END)) { this.progressInputAt = Date.now(); }
-          return false;
-        })
-        .onChange((nextTime: number, mode: SliderChangeMode) => this.changeProgress(nextTime, mode))
-      Text(formatVideoPlaybackTime(this.videoDurationSeconds))
-        .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
-        .fontColor($r('sys.color.white'))
-        .fontFeature('tnum')
-      if (fullscreenMode) {
-        Button() {
-          SymbolGlyph($r('sys.symbol.arrow_clockwise'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
-        }
-        .width($r('app.float.icon_button_size'))
-        .height($r('app.float.icon_button_size'))
-        .padding(0)
-        .buttonStyle(ButtonStyleMode.TEXTUAL)
-        .backgroundColor(Color.Transparent)
-        .enabled(this.playbackControlsEnabled() && !this.orientationBusy)
-        .accessibilityText(this.landscapeForced
-          ? $r('app.string.action_force_portrait') : $r('app.string.action_force_landscape'))
-        .onClick(() => {
-          this.holdControls();
-          this.toggleFullscreenOrientation();
-        })
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
-      }
-      Button() {
-        if (fullscreenMode) {
-          SymbolGlyph($r('sys.symbol.arrow_down_right_and_arrow_up_left'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
-        } else {
-          SymbolGlyph($r('sys.symbol.arrow_up_left_and_arrow_down_right'))
-            .fontSize($r('app.float.icon_primary_size'))
-            .fontColor([$r('sys.color.white')])
-        }
-      }
-      .width($r('app.float.icon_button_size'))
-      .height($r('app.float.icon_button_size'))
-      .padding(0)
-      .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .backgroundColor(Color.Transparent)
-      .accessibilityText(fullscreenMode
-        ? $r('app.string.action_exit_fullscreen') : $r('app.string.action_enter_fullscreen'))
-      .onClick(() => {
-        if (fullscreenMode) {
-          this.closeFullscreen();
-        } else {
-          this.openFullscreen();
-        }
-      })
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
-    }
-    .width('100%')
-    .padding({
-      left: $r('app.float.space_8'),
-      right: $r('app.float.space_8')
-    })
-    .linearGradient({
-      angle: 0,
-      colors: [[$r('app.color.hm_preview_control'), 0.0], [Color.Transparent, 1.0]]
-    })
-  }
-
-  @Builder
   ControlsOverlay(fullscreenMode: boolean) {
     Column() {
       this.TopControls()
       Blank()
-      this.PlaybackControls(fullscreenMode)
+      VideoPlaybackControls({
+        fullscreenMode: fullscreenMode,
+        playbackActive: this.playbackActive,
+        controlsEnabled: this.playbackControlsEnabled(),
+        playbackTimeSeconds: this.playbackTimeSeconds,
+        videoDurationSeconds: this.videoDurationSeconds,
+        orientationBusy: this.orientationBusy,
+        landscapeForced: this.landscapeForced,
+        onPlayToggle: (): void => { this.togglePlayback(); },
+        onSeekInput: (): void => { this.progressInputAt = Date.now(); },
+        onSeekCancel: (): void => {
+          this.playbackTimeSeconds = videoProgressCommittedPosition(this.playbackTimeSeconds,
+            fullscreenMode ? this.fullscreenNativePosition : this.inlineNativePosition, this.progressSeeking);
+          this.progressInputAt = 0;
+          this.progressSeeking = false;
+        },
+        onSeek: (time: number, mode: SliderChangeMode): void => this.changeProgress(time, mode),
+        onRotate: (): void => {
+          this.holdControls();
+          this.toggleFullscreenOrientation();
+        },
+        onFullscreenToggle: (): void => {
+          if (fullscreenMode) { this.closeFullscreen(); } else { this.openFullscreen(); }
+        }
+      })
     }
     .width('100%')
     .height('100%')
@@ -1043,30 +1012,16 @@ export struct AppVideoPlayer {
   @Builder
   PlaybackError() {
     Column({ space: $r('app.float.space_8') }) {
-      SymbolGlyph($r('sys.symbol.exclamationmark_triangle'))
-        .fontSize($r('app.float.icon_primary_size'))
-        .fontColor([$r('sys.color.white')])
+      AppIcon({ icon: AppIconName.WARNING, iconSize: $r('app.float.icon_primary_size'), tint: $r('sys.color.white') })
       Text($r('app.string.video_error'))
         .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('sys.color.white'))
         .textAlign(TextAlign.Center)
       Row({ space: $r('app.float.space_8') }) {
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .fontColor($r('sys.color.white'))
-          .onClick(() => this.retryPlayback())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
-        Button($r('app.string.action_open_browser')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .fontColor($r('sys.color.white'))
-          .onClick(() => this.openVideoLink())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'), tint: $r('sys.color.white'),
+          onTap: (): void => { this.retryPlayback(); } })
+        AppIconButton({ icon: AppIconName.OPEN_BROWSER, label: $r('app.string.action_open_browser'), tint: $r('sys.color.white'), controlId: 'video_error_open_browser',
+          onTap: (): void => { this.openVideoLink(); } })
       }
     }
     .padding($r('app.float.space_12'))
@@ -1154,7 +1109,13 @@ export struct AppVideoPlayer {
         .onUpdate((info: PlaybackInfo) => this.onPlaybackUpdate(info, false))
         .onSeeked((info: PlaybackInfo) => this.onProgressSeeked(info, false))
         .onError(() => this.onPlaybackError(false))
-      if (this.controlsVisible) {
+      if (this.picture.mounted) {
+        XComponent({ id: 'weilan-picture', type: XComponentType.SURFACE, controller: this.picture.surface })
+          .width('100%').height('100%')
+          .onLoad((): void => { this.picture.attach(this.hostContext(), this.videoUrl); })
+        Button($r('app.string.picture_exit')).onClick((): void => this.picture.stop())
+      }
+      if (this.controlsVisible && !this.picture.mounted) {
         this.ControlsOverlay(false)
       }
       if (this.inlineFailed) {
@@ -1187,12 +1148,14 @@ export struct AppVideoPlayer {
     })
     .onVisibleAreaChange([0.0, 0.25], (isVisible: boolean, currentRatio: number) => {
       if (!this.disposed && this.fullscreenState.phase === VideoFullscreenPhase.INLINE) {
+        this.inlineHidden = this.pauseWhenHidden && (!isVisible || currentRatio < 0.25);
         if (isVisible && currentRatio >= 0.25 && !this.playbackActive) {
           this.restoreSharedPosition();
-        } else if (this.pauseWhenHidden && (!isVisible || currentRatio < 0.25)) {
+        } else if (this.inlineHidden) {
           this.retryPosition = -1;
           this.saveProgress(true);
           this.safePause(this.inlineController);
+          this.endPlayback();
         }
       }
     })

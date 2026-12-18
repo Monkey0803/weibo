@@ -1,5 +1,9 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { InfoIconSource } from '@yostar/keyline-icons/src/main/ets/icons/info';
+import { CircleAlertIconSource } from '@yostar/keyline-icons/src/main/ets/icons/circle-alert';
+import { CircleCheckIconSource } from '@yostar/keyline-icons/src/main/ets/icons/circle-check';
 /** 即时操作反馈：按语义选择图标，支持 HDS 普通背板与系统沉浸材质背板。 */
-import { ColorMetrics, UIContext } from '@kit.ArkUI';
+import { ColorMetrics, ImageModifier, UIContext } from '@kit.ArkUI';
 import { HdsSnackBar, SnackBarIconOptions, SnackBarOperationOptions, SnackBarOperationType,
   SnackBarStyleOptions } from '@kit.UIDesignKit';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -29,14 +33,15 @@ export class NoticeRequest {
   }
 }
 
-export function noticeIcon(kind: NoticeKind): Resource {
-  if (kind === NoticeKind.SUCCESS) {
-    return $r('sys.symbol.checkmark_circle');
-  }
-  if (kind === NoticeKind.ERROR) {
-    return $r('sys.symbol.exclamationmark_circle');
-  }
-  return $r('sys.symbol.info_circle');
+export function noticeIconName(kind: NoticeKind): AppIconName {
+  if (kind === NoticeKind.SUCCESS) { return AppIconName.SUCCESS; }
+  return kind === NoticeKind.ERROR ? AppIconName.ERROR : AppIconName.INFO;
+}
+
+export function noticeIcon(kind: NoticeKind): ResourceStr {
+  const icon: AppIconName = noticeIconName(kind);
+  if (icon === AppIconName.SUCCESS) { return CircleCheckIconSource; }
+  return icon === AppIconName.ERROR ? CircleAlertIconSource : InfoIconSource;
 }
 
 export class NotificationService {
@@ -78,7 +83,9 @@ export class NotificationService {
     try {
       const snackBar: HdsSnackBar = this.ensure(uiContext);
       snackBar.dismiss();
-      const icon: SnackBarIconOptions = { icon: noticeIcon(request.kind) };
+      const iconModifier: ImageModifier = new ImageModifier();
+      iconModifier.fillColor($r('app.color.hm_text_primary'));
+      const icon: SnackBarIconOptions = { icon: noticeIcon(request.kind), iconModifier: iconModifier };
       let actionTaken: boolean = false;
       const operation: SnackBarOperationOptions = request.actionText === undefined || request.onAction === undefined
         ? { operationType: SnackBarOperationType.CLOSE_BUTTON_ONLY }

@@ -1,10 +1,21 @@
+import { OfflineReadingPage } from '../views/SavedReadingPosts';
+import { HomeTitleBar } from '../views/HomeTitleBar';
+import { ShortcutRequest, shortcutRequest } from '../service/ShortcutRequest';
+import { shareInbox } from '../service/ShareInbox';
+import { SharePrompt } from '../views/SharePrompt';
+import { SlidersHorizontalIconSource } from '@yostar/keyline-icons/src/main/ets/icons/sliders-horizontal';
+import { UserIconSource } from '@yostar/keyline-icons/src/main/ets/icons/user';
+import { SearchIconSource } from '@yostar/keyline-icons/src/main/ets/icons/search';
+import { HouseIconSource } from '@yostar/keyline-icons/src/main/ets/icons/house';
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
+import { ComposeExitController } from '../model/ComposeDraft';
 import { NoticePresentation, NoticeCallbacks } from '../service/shell/NoticePresentation';
 import { SocialCountFormatter } from '../service/SocialCountFormatter';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
-import { AppUnreadBadge } from '../common/components/AppUnreadBadge';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { common } from '@kit.AbilityKit';
-import { SegmentButtonV2Items, SymbolGlyphModifier, promptAction } from '@kit.ArkUI';
+import { SegmentButtonV2Items, promptAction } from '@kit.ArkUI';
 import {
   HdsTabs,
   HdsTabsController,
@@ -18,10 +29,7 @@ import {
   HdsNavigationTitleBarOptions
 } from '@kit.UIDesignKit';
 import { appSettings } from '../model/AppSettings';
-import { EntitySearchRouteParam, FeedKind, ImagePreviewRouteParam, LoadState, PostRouteParam,
-  RepostListRouteParam, SearchKind,
-  SocialListKind, SocialListRouteParam, UserRouteParam,
-  VideoRouteParam } from '../model/WeiboModels';
+import { EntitySearchRouteParam, ImagePreviewRouteParam, LoadState, LoginRouteParam, PostRouteParam, RepostListRouteParam, SearchKind, SocialListKind, SocialListRouteParam, UserRouteParam, VideoRouteParam } from '../model/WeiboModels';
 import { settingsViewModel } from '../viewmodel/SettingsViewModel';
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { antiPeep } from '../service/AntiPeep';
@@ -49,7 +57,6 @@ import { VideoPageView } from '../views/VideoPageView';
 import { ImagePreviewTitle, ImagePreviewView } from '../views/ImagePreviewView';
 import { MediaActionController } from '../service/MediaActionService';
 import { PrivacyVeil } from '../views/PrivacyVeil';
-import { AppIcon } from '../views/AppIcon';
 import { AppSegmentButton } from '../common/components/AppSegmentButton';
 import { AppSearch } from '../common/components/AppSearch';
 import { feedViewModel } from '../viewmodel/FeedViewModel';
@@ -63,17 +70,16 @@ import { backgroundImageService } from '../service/BackgroundImageService';
 import { AppNoticeBar } from '../common/components/AppNoticeBar';
 import { HotSearchPageView } from '../views/HotSearchPageView';
 import { SocialListPageView } from '../views/SocialListPageView';
+import { FavoritesPageView } from '../views/FavoritesPageView';
 import { RepostListPageView } from '../views/RepostListPageView';
 import { ComposePageView } from '../views/ComposePageView';
 import { EntitySearchPageView } from '../views/EntitySearchPageView';
 import { NotificationCenterPageView } from '../views/NotificationCenterPageView';
-import { notificationCenterViewModel } from '../viewmodel/NotificationCenterViewModel';
 import { DirectMessageRouteParam } from '../model/DirectMessageModels';
 import { DirectMessageListPageView } from '../views/DirectMessageListPageView';
 import { DirectMessageThreadPageView } from '../views/DirectMessageThreadPageView';
 import { SocialRichText } from '../common/components/SocialRichText';
-import { applyWeiboDialogSystemMaterial,
-  WeiboButtonSystemMaterialModifier } from '../common/modifiers/SystemMaterialModifiers';
+import { applyWeiboDialogSystemMaterial } from '../common/modifiers/SystemMaterialModifiers';
 
 @Entry
 @ComponentV2
@@ -85,17 +91,29 @@ struct Index {
   @Local activeNotice: NoticeRequest = new NoticeRequest('', NoticeKind.INFO, 3000);
   private noticePresentation: NoticePresentation = this.createNoticePresentation();
   private previewMediaActions: MediaActionController = new MediaActionController();
+  private composeExit: ComposeExitController = new ComposeExitController();
   private tabsController: HdsTabsController = new HdsTabsController();
-  private feedSegments: SegmentButtonV2Items = new SegmentButtonV2Items([
-    { text: $r('app.string.feed_following') },
-    { text: $r('app.string.feed_hot') }
-  ]);
   private searchSegments: SegmentButtonV2Items = new SegmentButtonV2Items([
     { text: $r('app.string.search_kind_all') },
     { text: $r('app.string.search_kind_realtime') },
     { text: $r('app.string.search_kind_hot') },
-    { text: $r('app.string.search_kind_video') }
+    { text: $r('app.string.search_kind_video') },
+    { text: $r('app.string.search_kind_users') }
   ]);
+
+  @Local loginVisible: boolean = false;
+  @Local shortcuts: ShortcutRequest = shortcutRequest;
+
+  @Monitor('shortcuts.destination')
+  private openShortcut(): void {
+    const name = this.shortcuts.destination;
+    if (!name) { return; }
+    this.shortcuts.destination = '';
+    const paths = this.navPathStack.getAllPathName();
+    if (paths[paths.length - 1] !== name) {
+      this.navPathStack.pushPath(new NavPathInfo(name, ''));
+    }
+  }
 
   aboutToAppear(): void {
     const context: common.Context | undefined = this.getUIContext().getHostContext();
@@ -105,6 +123,8 @@ struct Index {
       this.presentNotice(request);
     }, (): void => { this.dismissNotice(); });
   }
+
+  onPageHide(): void { feedViewModel.savePositions(); }
 
   aboutToDisappear(): void {
     tabBarScrollController.detach();
@@ -196,6 +216,7 @@ struct Index {
   }
 
   private searchSegmentIndex(): number {
+    if (searchViewModel.kind === SearchKind.USERS) { return 4; }
     if (searchViewModel.kind === SearchKind.REALTIME) {
       return 1;
     }
@@ -209,7 +230,8 @@ struct Index {
   }
 
   private selectSearchSegment(index: number): void {
-    if (index === 1) {
+    if (index === 4) { searchViewModel.selectKind(SearchKind.USERS);
+    } else if (index === 1) {
       searchViewModel.selectKind(SearchKind.REALTIME);
     } else if (index === 2) {
       searchViewModel.selectKind(SearchKind.HOT);
@@ -248,6 +270,13 @@ struct Index {
     return [scrollers.homeFor(feedViewModel.kind)];
   }
 
+  private returnHomeToTop(index: number): void {
+    if (index === TabIndex.HOME && this.currentTab === TabIndex.HOME) {
+      feedViewModel.rememberScrollOffset(feedViewModel.kind, 0);
+      scrollers.homeFor(feedViewModel.kind).scrollToIndex(0, true, ScrollAlign.START);
+    }
+  }
+
   private selectTab(index: number): void {
     if (this.currentTab === index) {
       return;
@@ -258,19 +287,19 @@ struct Index {
 
   private railItems(): HdsSideMenuMainItem[] {
     const items: HdsSideMenuMainItem[] = [];
-    items.push(this.railItem('home', $r('app.string.tab_home'), $r('sys.symbol.house'), TabIndex.HOME));
-    items.push(this.railItem('search', $r('app.string.tab_search'), $r('sys.symbol.magnifyingglass'), TabIndex.SEARCH));
-    items.push(this.railItem('profile', $r('app.string.tab_profile'), $r('sys.symbol.person_crop_circle_fill'), TabIndex.PROFILE));
-    items.push(this.railItem('settings', $r('app.string.tab_settings'), $r('sys.symbol.gearshape'), TabIndex.SETTINGS));
+    items.push(this.railItem('home', $r('app.string.tab_home'), HouseIconSource, TabIndex.HOME));
+    items.push(this.railItem('search', $r('app.string.tab_search'), SearchIconSource, TabIndex.SEARCH));
+    items.push(this.railItem('profile', $r('app.string.tab_profile'), UserIconSource, TabIndex.PROFILE));
+    items.push(this.railItem('settings', $r('app.string.tab_settings'), SlidersHorizontalIconSource, TabIndex.SETTINGS));
     return items;
   }
 
-  private railItem(id: string, label: ResourceStr, symbol: Resource, index: number): HdsSideMenuMainItem {
+  private railItem(id: string, label: ResourceStr, icon: ResourceStr, index: number): HdsSideMenuMainItem {
     return new HdsSideMenuMainItem({
       itemId: id,
       label: label,
-      symbol: new SymbolGlyphModifier(symbol),
-      action: () => this.selectTab(index)
+      icon: icon,
+      action: (): void => { this.returnHomeToTop(index); this.selectTab(index); }
     });
   }
 
@@ -288,103 +317,7 @@ struct Index {
 
   @Builder
   homeTitle() {
-    Row({ space: $r('app.float.space_8') }) {
-      Column() {
-        AppSegmentButton({
-          items: this.feedSegments,
-          selectedIndex: feedViewModel.kind,
-          config: {
-            immersive: appSettings.immersiveOn,
-            inMaterialScope: true
-          },
-          onSelectedIndexChange: (index: number) => {
-            feedViewModel.select(index === 0 ? FeedKind.FOLLOWING : FeedKind.HOT);
-          }
-        })
-      }
-      .layoutWeight(1)
-      .constraintSize({ minWidth: 0 })
-      Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.flame')).fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.font_primary')])
-      }
-      .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
-      .flexShrink(0)
-      .padding(0)
-      .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
-      .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
-      .attributeModifier(new WeiboButtonSystemMaterialModifier(appSettings.immersiveOn, true))
-      .accessibilityText($r('app.string.hot_search_title'))
-      .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')))
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
-      Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.square_and_pencil')).fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.font_primary')])
-      }
-      .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
-      .flexShrink(0)
-      .padding(0)
-      .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
-      .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
-      .attributeModifier(new WeiboButtonSystemMaterialModifier(appSettings.immersiveOn, true))
-      .accessibilityText($r('app.string.compose_title'))
-      .onClick(() => {
-        if (authViewModel.loggedIn) {
-          this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_COMPOSE, ''));
-        } else {
-          this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
-        }
-      })
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
-      Button({ type: ButtonType.Circle }) {
-        Stack({ alignContent: Alignment.TopEnd }) {
-          SymbolGlyph($r('sys.symbol.bell')).fontSize($r('app.float.icon_disclosure_size'))
-            .fontColor([$r('sys.color.font_primary')])
-          if (notificationCenterViewModel.counts.total() > 0) {
-            AppUnreadBadge({ count: notificationCenterViewModel.counts.total(), compact: true,
-              tint: $r('app.color.hm_error') })
-              .offset({ x: $r('app.float.notification_badge_offset'), y: $r('app.float.notification_badge_offset_top') })
-          }
-        }
-      }
-      .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
-      .flexShrink(0)
-      .padding(0)
-      .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
-      .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
-      .attributeModifier(new WeiboButtonSystemMaterialModifier(appSettings.immersiveOn, true))
-      .accessibilityText($r('app.string.notification_title'))
-      .onClick(() => {
-        if (authViewModel.loggedIn) {
-          this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_NOTIFICATIONS, ''));
-        } else {
-          this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
-        }
-      })
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
-      Button({ type: ButtonType.Circle }) {
-        AppIcon({
-          source: $r('app.media.icon_refresh'),
-          iconSize: $r('app.float.icon_disclosure_size'),
-          tint: $r('sys.color.font_primary')
-        })
-      }
-      .buttonStyle(ButtonStyleMode.TEXTUAL)
-      .width($r('app.float.icon_button_size')).height($r('app.float.icon_button_size'))
-      .flexShrink(0)
-      .padding(0)
-      .backgroundColor(appSettings.immersiveOn ? $r('app.color.hm_action_glass_fill') : Color.Transparent)
-      .backdropBlur(appSettings.immersiveOn ? BlurStyle.COMPONENT_THICK : BlurStyle.NONE)
-      .attributeModifier(new WeiboButtonSystemMaterialModifier(appSettings.immersiveOn, true))
-      .accessibilityText($r('app.string.action_refresh'))
-      .onClick(() => feedViewModel.refresh())
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
-    }
-    .width('100%')
-    .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_8') })
+    HomeTitleBar({ navPathStack: this.navPathStack })
   }
 
   @Builder
@@ -395,7 +328,7 @@ struct Index {
         placeholder: $r('app.string.search_hint'),
         useImmersiveMaterial: true,
         onChange: (value: string) => {
-          searchViewModel.query = value;
+          searchViewModel.updateQuery(value);
         },
         onSubmit: (value: string) => {
           searchViewModel.search(value);
@@ -541,20 +474,21 @@ struct Index {
   tabShell() {
     HdsTabs({ controller: this.tabsController, index: this.currentTab }) {
       TabContent() { this.homeContent() }
-        .tabBar(this.barBuilder($r('app.media.icon_house'), $r('app.string.tab_home'), this.currentTab === TabIndex.HOME))
+        .tabBar(this.barBuilder(AppIconName.HOME, $r('app.string.tab_home'), this.currentTab === TabIndex.HOME))
       TabContent() { this.searchContent() }
-        .tabBar(this.barBuilder($r('app.media.icon_magnifier'), $r('app.string.tab_search'), this.currentTab === TabIndex.SEARCH))
+        .tabBar(this.barBuilder(AppIconName.SEARCH, $r('app.string.tab_search'), this.currentTab === TabIndex.SEARCH))
       TabContent() { this.profileContent() }
-        .tabBar(this.barBuilder($r('app.media.icon_person'), $r('app.string.tab_profile'),
+        .tabBar(this.barBuilder(AppIconName.PERSON, $r('app.string.tab_profile'),
           this.currentTab === TabIndex.PROFILE))
       TabContent() { this.settingsContent() }
-        .tabBar(this.barBuilder($r('app.media.icon_sliders'), $r('app.string.tab_settings'), this.currentTab === TabIndex.SETTINGS))
+        .tabBar(this.barBuilder(AppIconName.SETTINGS, $r('app.string.tab_settings'), this.currentTab === TabIndex.SETTINGS))
     }
     .barPosition(BarPosition.End)
     .scrollable(false)
     .animationDuration(0)
     .barOverlap(true)
     .barFloatingStyle(this.floatingStyle())
+    .onTabBarClick((index: number): void => this.returnHomeToTop(index))
     .onChange((index: number) => {
       this.selectTab(index);
     })
@@ -603,10 +537,10 @@ struct Index {
   }
 
   @Builder
-  barBuilder(icon: Resource, label: ResourceStr, active: boolean) {
+  barBuilder(icon: AppIconName, label: ResourceStr, active: boolean) {
     Column({ space: $r('app.float.label_gap') }) {
       AppIcon({
-        source: icon,
+        icon: icon,
         iconSize: $r('app.float.icon_navigation_size'),
         tint: active ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')
       })
@@ -637,12 +571,16 @@ struct Index {
       HdsNavDestination() {
         Stack() {
           this.BackgroundLayer()
-          LoginPageView({ navPathStack: this.navPathStack })
+          LoginPageView({ navPathStack: this.navPathStack,
+            guestMode: pageInfos instanceof LoginRouteParam && pageInfos.guestMode })
         }
         .width('100%').height('100%')
         .backgroundColor($r('app.color.start_window_background'))
       }
-      .titleBar(indexTitleOptions($r('app.string.login_title')))
+      .onShown((): void => { this.loginVisible = true; })
+      .onHidden((): void => { this.loginVisible = false; })
+      .titleBar(indexTitleOptions(pageInfos instanceof LoginRouteParam && pageInfos.guestMode ?
+        $r('app.string.guest_browsing_title') : $r('app.string.login_title')))
       .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_ACCOUNTS) {
       HdsNavDestination() {
@@ -746,16 +684,25 @@ struct Index {
       .dynamicHideTitleBar(indexDynamicHideParams(appSettings.titleBarAutoHide))
       .bindToScrollable([scrollers.entitySearch])
       .backgroundColor($r('app.color.start_window_background'))
+    } else if (name === RouterConstants.PAGE_FAVORITES) {
+      HdsNavDestination() {
+        Stack() { this.BackgroundLayer(); FavoritesPageView({ navPathStack: this.navPathStack }) }
+          .width('100%').height('100%').backgroundColor($r('app.color.start_window_background'))
+      }
+      .titleBar(indexTitleOptions($r('app.string.favorites_title')))
+      .bindToScrollable([scrollers.favorites])
+      .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_COMPOSE) {
       HdsNavDestination() {
         Stack() {
           this.BackgroundLayer()
-          ComposePageView({ navPathStack: this.navPathStack })
+          ComposePageView({ navPathStack: this.navPathStack, exitController: this.composeExit })
         }
         .width('100%').height('100%')
         .backgroundColor($r('app.color.start_window_background'))
       }
         .titleBar(indexTitleOptions($r('app.string.compose_title')))
+      .onBackPressed((): boolean => this.composeExit.onBack())
       .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_NOTIFICATIONS) {
       HdsNavDestination() {
@@ -787,7 +734,7 @@ struct Index {
       HdsNavDestination() {
         Stack() {
           this.BackgroundLayer()
-          DirectMessageThreadPageView({ routeParam: pageInfos })
+          DirectMessageThreadPageView({ routeParam: pageInfos, navPathStack: this.navPathStack })
         }
         .width('100%').height('100%')
         .backgroundColor($r('app.color.start_window_background'))
@@ -808,11 +755,20 @@ struct Index {
       .dynamicHideTitleBar(indexDynamicHideParams(appSettings.titleBarAutoHide))
       .bindToScrollable([scrollers.settingsAppearance])
       .backgroundColor($r('app.color.start_window_background'))
+    } else if (name === RouterConstants.PAGE_OFFLINE) {
+      HdsNavDestination() {
+        Stack() {
+          this.BackgroundLayer()
+          OfflineReadingPage({ navPathStack: this.navPathStack })
+        }.width('100%').height('100%')
+      }
+      .titleBar(indexTitleOptions($r('app.string.reading_show')))
+      .backgroundColor($r('app.color.start_window_background'))
     } else if (name === RouterConstants.PAGE_SETTINGS_PRIVACY) {
       HdsNavDestination() {
         Stack() {
           this.BackgroundLayer()
-          SettingsPrivacyView()
+          SettingsPrivacyView({ navPathStack: this.navPathStack })
         }
         .width('100%').height('100%')
         .backgroundColor($r('app.color.start_window_background'))
@@ -865,9 +821,22 @@ struct Index {
       .dynamicHideTitleBar(indexDynamicHideParams(this.titleBarAutoHide(), this.currentTab !== TabIndex.SEARCH))
       .mode(NavigationMode.Stack)
       .navDestination(this.pageMap)
+      .onAppear((): void => this.openShortcut())
       .bindToScrollable(this.boundScrollers())
       .width('100%').height('100%')
       .backgroundColor(this.pageBackground())
+      if (!this.loginVisible && !shareInbox.editorOpen && (shareInbox.text.length > 0 || shareInbox.rejected)) {
+        Column() {
+          SharePrompt({ label: authViewModel.loggedIn ? $r('app.string.compose_title') : $r('app.string.action_login'),
+            onAccept: (): void => {
+              if (authViewModel.loggedIn) {
+                this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_COMPOSE, ''));
+              } else {
+                this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+              }
+            } })
+        }.padding($r('app.float.page_gutter')).width('100%')
+      }
       if (antiPeep.peeking) {
         PrivacyVeil()
       }

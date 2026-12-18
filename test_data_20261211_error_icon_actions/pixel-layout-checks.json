@@ -1,0 +1,1026 @@
+[
+  {
+    "image": "audit-320-1.75-dark-en-group0.jpeg",
+    "id": "audit-0",
+    "bounds": "[552,450][728,626]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 283
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group0.jpeg",
+    "id": "audit-1",
+    "bounds": "[552,748][728,924]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 984
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group0.jpeg",
+    "id": "audit-2",
+    "bounds": "[552,1046][728,1222]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 977
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group0.jpeg",
+    "id": "audit-3",
+    "bounds": "[552,1344][728,1520]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 998
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group1.jpeg",
+    "id": "audit-4",
+    "bounds": "[552,450][728,626]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 794
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group1.jpeg",
+    "id": "audit-5",
+    "bounds": "[552,748][728,924]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 984
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group1.jpeg",
+    "id": "audit-6",
+    "bounds": "[552,1046][728,1222]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 828
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group1.jpeg",
+    "id": "audit-6-retry",
+    "bounds": "[552,1344][728,1520]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 998
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group2.jpeg",
+    "id": "audit-7",
+    "bounds": "[552,450][728,626]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 996
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group2.jpeg",
+    "id": "audit-8",
+    "bounds": "[552,838][728,1014]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 977
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group2.jpeg",
+    "id": "audit-9",
+    "bounds": "[552,1226][728,1402]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 972
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group2.jpeg",
+    "id": "audit-10",
+    "bounds": "[552,1614][728,1790]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 1005
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group3.jpeg",
+    "id": "audit-11",
+    "bounds": "[552,540][728,716]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 984
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group3.jpeg",
+    "id": "audit-12",
+    "bounds": "[552,838][728,1014]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 828
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group3.jpeg",
+    "id": "audit-13",
+    "bounds": "[552,1136][728,1312]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 998
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group3.jpeg",
+    "id": "audit-14",
+    "bounds": "[552,1524][728,1700]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 969
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group4.jpeg",
+    "id": "audit-15",
+    "bounds": "[552,540][728,716]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 984
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group4.jpeg",
+    "id": "audit-16",
+    "bounds": "[552,838][728,1014]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 977
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group4.jpeg",
+    "id": "audit-17",
+    "bounds": "[552,1136][728,1312]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 998
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group4.jpeg",
+    "id": "audit-18",
+    "bounds": "[552,1524][728,1700]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 969
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group5.jpeg",
+    "id": "audit-18-disabled",
+    "bounds": "[552,540][728,716]",
+    "background": "#00000000",
+    "enabled": "false",
+    "nearExpectedTintPixels": 0
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group5.jpeg",
+    "id": "audit-19",
+    "bounds": "[552,928][728,1104]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 998
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group5.jpeg",
+    "id": "audit-20",
+    "bounds": "[552,1226][728,1402]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 972
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group5.jpeg",
+    "id": "audit-21",
+    "bounds": "[552,1524][728,1700]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 809
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group6.jpeg",
+    "id": "audit-22",
+    "bounds": "[552,450][728,626]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 996
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group6.jpeg",
+    "id": "audit-23",
+    "bounds": "[552,748][728,924]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 984
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group6.jpeg",
+    "id": "audit-24",
+    "bounds": "[552,1136][728,1312]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 834
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group6.jpeg",
+    "id": "audit-24-retry",
+    "bounds": "[552,1434][728,1610]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 972
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group7.jpeg",
+    "id": "audit-25",
+    "bounds": "[552,540][728,716]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 984
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group7.jpeg",
+    "id": "audit-26",
+    "bounds": "[552,928][728,1104]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 998
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group7.jpeg",
+    "id": "audit-27",
+    "bounds": "[552,1226][728,1402]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 972
+  },
+  {
+    "image": "audit-320-1.75-dark-en-group7.jpeg",
+    "id": "audit-28",
+    "bounds": "[552,1524][728,1700]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 969
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group0.jpeg",
+    "id": "audit-0",
+    "bounds": "[552,450][728,626]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 1264
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group0.jpeg",
+    "id": "audit-1",
+    "bounds": "[552,748][728,924]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 894
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group0.jpeg",
+    "id": "audit-2",
+    "bounds": "[552,1046][728,1222]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 891
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group0.jpeg",
+    "id": "audit-3",
+    "bounds": "[552,1344][728,1520]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 884
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group1.jpeg",
+    "id": "audit-4",
+    "bounds": "[552,450][728,626]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 708
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group1.jpeg",
+    "id": "audit-5",
+    "bounds": "[552,748][728,924]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 894
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group1.jpeg",
+    "id": "audit-6",
+    "bounds": "[552,1046][728,1222]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 699
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group1.jpeg",
+    "id": "audit-6-retry",
+    "bounds": "[552,1344][728,1520]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 884
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group2.jpeg",
+    "id": "audit-7",
+    "bounds": "[552,450][728,626]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 891
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group2.jpeg",
+    "id": "audit-8",
+    "bounds": "[552,838][728,1014]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 891
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group2.jpeg",
+    "id": "audit-9",
+    "bounds": "[552,1226][728,1402]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 898
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group2.jpeg",
+    "id": "audit-10",
+    "bounds": "[552,1614][728,1790]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 902
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group3.jpeg",
+    "id": "audit-11",
+    "bounds": "[552,540][728,716]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 894
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group3.jpeg",
+    "id": "audit-12",
+    "bounds": "[552,838][728,1014]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 699
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group3.jpeg",
+    "id": "audit-13",
+    "bounds": "[552,1136][728,1312]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 884
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group3.jpeg",
+    "id": "audit-14",
+    "bounds": "[552,1524][728,1700]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 887
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group4.jpeg",
+    "id": "audit-15",
+    "bounds": "[552,540][728,716]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 894
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group4.jpeg",
+    "id": "audit-16",
+    "bounds": "[552,838][728,1014]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 891
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group4.jpeg",
+    "id": "audit-17",
+    "bounds": "[552,1136][728,1312]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 884
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group4.jpeg",
+    "id": "audit-18",
+    "bounds": "[552,1524][728,1700]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 887
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group5.jpeg",
+    "id": "audit-18-disabled",
+    "bounds": "[552,540][728,716]",
+    "background": "#00000000",
+    "enabled": "false",
+    "nearExpectedTintPixels": 0
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group5.jpeg",
+    "id": "audit-19",
+    "bounds": "[552,928][728,1104]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 884
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group5.jpeg",
+    "id": "audit-20",
+    "bounds": "[552,1226][728,1402]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 898
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group5.jpeg",
+    "id": "audit-21",
+    "bounds": "[552,1524][728,1700]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 755
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group6.jpeg",
+    "id": "audit-22",
+    "bounds": "[552,450][728,626]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 891
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group6.jpeg",
+    "id": "audit-23",
+    "bounds": "[552,748][728,924]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 894
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group6.jpeg",
+    "id": "audit-24",
+    "bounds": "[552,1136][728,1312]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 742
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group6.jpeg",
+    "id": "audit-24-retry",
+    "bounds": "[552,1434][728,1610]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 898
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group7.jpeg",
+    "id": "audit-25",
+    "bounds": "[552,540][728,716]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 894
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group7.jpeg",
+    "id": "audit-26",
+    "bounds": "[552,928][728,1104]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 884
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group7.jpeg",
+    "id": "audit-27",
+    "bounds": "[552,1226][728,1402]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 898
+  },
+  {
+    "image": "audit-320-1.75-light-zh-group7.jpeg",
+    "id": "audit-28",
+    "bounds": "[552,1524][728,1700]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 887
+  },
+  {
+    "image": "audit-440-1-dark-en-group0.jpeg",
+    "id": "audit-0",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 155
+  },
+  {
+    "image": "audit-440-1-dark-en-group0.jpeg",
+    "id": "audit-1",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 449
+  },
+  {
+    "image": "audit-440-1-dark-en-group0.jpeg",
+    "id": "audit-2",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 486
+  },
+  {
+    "image": "audit-440-1-dark-en-group0.jpeg",
+    "id": "audit-3",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 490
+  },
+  {
+    "image": "audit-440-1-dark-en-group1.jpeg",
+    "id": "audit-4",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 387
+  },
+  {
+    "image": "audit-440-1-dark-en-group1.jpeg",
+    "id": "audit-5",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 449
+  },
+  {
+    "image": "audit-440-1-dark-en-group1.jpeg",
+    "id": "audit-6",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 400
+  },
+  {
+    "image": "audit-440-1-dark-en-group1.jpeg",
+    "id": "audit-6-retry",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 490
+  },
+  {
+    "image": "audit-440-1-dark-en-group2.jpeg",
+    "id": "audit-7",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 463
+  },
+  {
+    "image": "audit-440-1-dark-en-group2.jpeg",
+    "id": "audit-8",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 449
+  },
+  {
+    "image": "audit-440-1-dark-en-group2.jpeg",
+    "id": "audit-9",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 486
+  },
+  {
+    "image": "audit-440-1-dark-en-group2.jpeg",
+    "id": "audit-10",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 490
+  },
+  {
+    "image": "audit-440-1-dark-en-group3.jpeg",
+    "id": "audit-11",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 463
+  },
+  {
+    "image": "audit-440-1-dark-en-group3.jpeg",
+    "id": "audit-12",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 401
+  },
+  {
+    "image": "audit-440-1-dark-en-group3.jpeg",
+    "id": "audit-13",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 486
+  },
+  {
+    "image": "audit-440-1-dark-en-group3.jpeg",
+    "id": "audit-14",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 490
+  },
+  {
+    "image": "audit-440-1-dark-en-group4.jpeg",
+    "id": "audit-15",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 463
+  },
+  {
+    "image": "audit-440-1-dark-en-group4.jpeg",
+    "id": "audit-16",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 449
+  },
+  {
+    "image": "audit-440-1-dark-en-group4.jpeg",
+    "id": "audit-17",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 486
+  },
+  {
+    "image": "audit-440-1-dark-en-group4.jpeg",
+    "id": "audit-18",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 490
+  },
+  {
+    "image": "audit-440-1-dark-en-group5.jpeg",
+    "id": "audit-18-disabled",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "false",
+    "nearExpectedTintPixels": 0
+  },
+  {
+    "image": "audit-440-1-dark-en-group5.jpeg",
+    "id": "audit-19",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 449
+  },
+  {
+    "image": "audit-440-1-dark-en-group5.jpeg",
+    "id": "audit-20",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 486
+  },
+  {
+    "image": "audit-440-1-dark-en-group5.jpeg",
+    "id": "audit-21",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 406
+  },
+  {
+    "image": "audit-440-1-dark-en-group6.jpeg",
+    "id": "audit-22",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 463
+  },
+  {
+    "image": "audit-440-1-dark-en-group6.jpeg",
+    "id": "audit-23",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 449
+  },
+  {
+    "image": "audit-440-1-dark-en-group6.jpeg",
+    "id": "audit-24",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 400
+  },
+  {
+    "image": "audit-440-1-dark-en-group6.jpeg",
+    "id": "audit-24-retry",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 490
+  },
+  {
+    "image": "audit-440-1-dark-en-group7.jpeg",
+    "id": "audit-25",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 463
+  },
+  {
+    "image": "audit-440-1-dark-en-group7.jpeg",
+    "id": "audit-26",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 449
+  },
+  {
+    "image": "audit-440-1-dark-en-group7.jpeg",
+    "id": "audit-27",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 486
+  },
+  {
+    "image": "audit-440-1-dark-en-group7.jpeg",
+    "id": "audit-28",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 490
+  },
+  {
+    "image": "audit-440-1-light-zh-group0.jpeg",
+    "id": "audit-0",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 664
+  },
+  {
+    "image": "audit-440-1-light-zh-group0.jpeg",
+    "id": "audit-1",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 418
+  },
+  {
+    "image": "audit-440-1-light-zh-group0.jpeg",
+    "id": "audit-2",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 424
+  },
+  {
+    "image": "audit-440-1-light-zh-group0.jpeg",
+    "id": "audit-3",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 417
+  },
+  {
+    "image": "audit-440-1-light-zh-group1.jpeg",
+    "id": "audit-4",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 330
+  },
+  {
+    "image": "audit-440-1-light-zh-group1.jpeg",
+    "id": "audit-5",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 418
+  },
+  {
+    "image": "audit-440-1-light-zh-group1.jpeg",
+    "id": "audit-6",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 326
+  },
+  {
+    "image": "audit-440-1-light-zh-group1.jpeg",
+    "id": "audit-6-retry",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 417
+  },
+  {
+    "image": "audit-440-1-light-zh-group2.jpeg",
+    "id": "audit-7",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 413
+  },
+  {
+    "image": "audit-440-1-light-zh-group2.jpeg",
+    "id": "audit-8",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 418
+  },
+  {
+    "image": "audit-440-1-light-zh-group2.jpeg",
+    "id": "audit-9",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 424
+  },
+  {
+    "image": "audit-440-1-light-zh-group2.jpeg",
+    "id": "audit-10",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 417
+  },
+  {
+    "image": "audit-440-1-light-zh-group3.jpeg",
+    "id": "audit-11",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 413
+  },
+  {
+    "image": "audit-440-1-light-zh-group3.jpeg",
+    "id": "audit-12",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 338
+  },
+  {
+    "image": "audit-440-1-light-zh-group3.jpeg",
+    "id": "audit-13",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 424
+  },
+  {
+    "image": "audit-440-1-light-zh-group3.jpeg",
+    "id": "audit-14",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 417
+  },
+  {
+    "image": "audit-440-1-light-zh-group4.jpeg",
+    "id": "audit-15",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 413
+  },
+  {
+    "image": "audit-440-1-light-zh-group4.jpeg",
+    "id": "audit-16",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 418
+  },
+  {
+    "image": "audit-440-1-light-zh-group4.jpeg",
+    "id": "audit-17",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 424
+  },
+  {
+    "image": "audit-440-1-light-zh-group4.jpeg",
+    "id": "audit-18",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 417
+  },
+  {
+    "image": "audit-440-1-light-zh-group5.jpeg",
+    "id": "audit-18-disabled",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "false",
+    "nearExpectedTintPixels": 0
+  },
+  {
+    "image": "audit-440-1-light-zh-group5.jpeg",
+    "id": "audit-19",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 418
+  },
+  {
+    "image": "audit-440-1-light-zh-group5.jpeg",
+    "id": "audit-20",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 424
+  },
+  {
+    "image": "audit-440-1-light-zh-group5.jpeg",
+    "id": "audit-21",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 338
+  },
+  {
+    "image": "audit-440-1-light-zh-group6.jpeg",
+    "id": "audit-22",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 413
+  },
+  {
+    "image": "audit-440-1-light-zh-group6.jpeg",
+    "id": "audit-23",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 418
+  },
+  {
+    "image": "audit-440-1-light-zh-group6.jpeg",
+    "id": "audit-24",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 326
+  },
+  {
+    "image": "audit-440-1-light-zh-group6.jpeg",
+    "id": "audit-24-retry",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 417
+  },
+  {
+    "image": "audit-440-1-light-zh-group7.jpeg",
+    "id": "audit-25",
+    "bounds": "[576,336][704,464]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 413
+  },
+  {
+    "image": "audit-440-1-light-zh-group7.jpeg",
+    "id": "audit-26",
+    "bounds": "[576,525][704,653]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 418
+  },
+  {
+    "image": "audit-440-1-light-zh-group7.jpeg",
+    "id": "audit-27",
+    "bounds": "[576,715][704,843]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 424
+  },
+  {
+    "image": "audit-440-1-light-zh-group7.jpeg",
+    "id": "audit-28",
+    "bounds": "[576,904][704,1032]",
+    "background": "#00000000",
+    "enabled": "true",
+    "nearExpectedTintPixels": 417
+  }
+]

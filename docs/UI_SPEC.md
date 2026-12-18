@@ -62,6 +62,8 @@ Text(summary).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
 - 文字、按钮、设置行使用内容自适应与最小高度。不得用固定高度压住放大后的文字。
 - 普通文字跟随系统字号，不统一锁定字体缩放。只有未读角标固定缩放比例，并通过无障碍描述提供完整数量。
 - `SocialRichText` 的字号和行高必须成对传入，默认 BODY；引用内容与简介使用 SECONDARY，时间来源用 METADATA。链接和实体索引不因样式迁移改变。
+- `SocialRichText` 的微博表情与超话标识是内联字形，使用与正文相同的 fp 字号作为 `ImageSpan` 宽高，随系统字号缩放并居中对齐；此平台内联边界登记在 `ui-size-exceptions.json`，独立图标仍使用 vp。
+- `EmotionTextEditor` 统一发布、评论、转发及私信编辑；图片表情使用正文 fp 字号作为 `ImageAttachment` 宽高，沿用内联字形边界。输入高度复用 `AppTypographyMetrics`，按实际排版行数增长并保留原场景的可见行数预算；预编辑期间不重建内容。
 - 原生标题栏和分段控件保留平台结构及自适应行为，不自行复刻系统布局。
 
 ## 4. 圆角与表面
@@ -95,6 +97,12 @@ Text(summary).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
 | 角标 | 标准 20vp 高，紧凑导航 16vp 高；1–9 正圆，10–99/99+ 胶囊；零值隐藏 |
 
 输入框最小高度应覆盖 `行高 × 字号缩放 × 可见行数 + 上下内边距`，复用 `AppTypographyMetrics.inputMinHeight`；48vp 只是下限，不能扣除内边距后压住文字。发布页为编辑区预留三行预算，附件与编辑区共享滚动视口，底部操作栏允许换行；打开键盘时使用 RESIZE 避让，离开恢复原模式。
+
+发布页正文左右边距由外层滚动容器统一负责，均为12vp；编辑器不再叠加水平内边距。附件删除按钮保留44×44vp命中区，28vp圆形背景在命中区内靠右上对齐，距缩略图上、右边缘各4vp；其他图标按钮默认居中。
+
+纯图标按钮使用 `AppIconButton`，点击区域复用 `icon_button_size`（44vp），名称必须使用完整操作说明资源；带动态对象的删除操作需在读屏名称中包含对象信息。图文按钮由 `AppActionLabel` 提供图形和最多两行文字，外层原生 Button 提供完整读屏名称及自适应高度，不重复暴露装饰性子节点。
+
+附件缩略图的删除按钮通过 `AppIconButton.surfaceSize` 使用 `compose_remove_surface_size`（28vp）圆形背板，减少对媒体的遮挡；原生按钮点击区域仍为44vp。该媒体背板尺寸登记在 `ui-size-exceptions.json`，其他图标按钮保持默认背景与玻璃样式。
 
 `AppUnreadBadge` 是私信与导航未读数的共同实现。大数字仍显示 `99+`，无障碍描述保留实际数量。头像尺寸不能借用按钮高度，文字行高不能借用间距。
 
@@ -136,6 +144,8 @@ node scripts/check-ui-spec.mjs
 - 字号大于系统默认时，个人简介移到资料内容区，允许完整换行和滚动；标准字号保留标题区简介。不会删除简介或链接。
 - 确认弹窗的说明区可滚动，预留标题及两行操作按钮的空间；窗口尚未报告高度时不设置无效高度约束。
 - `AppSheet` 半模态宿主放在页面根 Stack，复用原生 `bindSheet` 的大、中、紧凑挡位；紧凑挡位使用 `sheet_compact_height`（320vp），只表达平台吸附高度，内容使用独立滚动列表。
+- 话题与提及用户选择面板可通过 `AppSheet.glassSurface` 选择统一通透配方。仅在材质实际构造成功且开关开启时移除内容底色；`AppSearch` 与 `SocialUserRow` 通过 `inheritMaterial` 继承透明底和系统前景色，不重复创建材质。其余弹层默认沿用原配方，关闭动画结束后才清理面板配方状态。
+- 表情选择面板使用原生 Grid 虚拟化网格，按实际内容宽度、56vp 最小媒体槽位与8vp间距计算列数；图片等比居中显示在44vp槽位中。两项表情专用媒体尺寸在 `ui-size-exceptions.json` 登记，无图片的文字表情随字号自然增高，切换分类回到网格顶部。
 - HDS 标题栏、底部导航和系统菜单背板沿用平台结构。原生 Button 使用系统排版行高，应用设置 16fp 字号、最小高度及两行上限；不使用 Text 的行高属性改造原生按钮。
 
 ## 9. 后续开发如何自动遵循

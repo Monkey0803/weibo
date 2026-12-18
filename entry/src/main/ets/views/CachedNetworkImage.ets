@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { ImageDisplayViewModel } from '../viewmodel/ImageDisplayViewModel';
 import { AppTextRole, AppTextStyle } from '../common/styles/AppVisualStyles';
 
@@ -6,6 +8,8 @@ import { AppTextRole, AppTextStyle } from '../common/styles/AppVisualStyles';
 export struct CachedNetworkImage {
   @Param imageUrl: string = '';
   @Param previewUrl: string = '';
+  // 小尺寸媒体槽位可提供文字后备，避免完整失败操作区溢出。
+  @Param failureLabel: ResourceStr = '';
   @Param fitMode: ImageFit = ImageFit.Cover;
   @Param sidePx: number = 720;
   @Param small: boolean = false;
@@ -41,15 +45,18 @@ export struct CachedNetworkImage {
           .align(this.vm.previewMap === undefined ? Alignment.Center : Alignment.TopEnd)
           .margin(this.vm.previewMap === undefined ? 0 : $r('app.float.space_12'))
       }
-      if (this.vm.failed) {
+      if (this.vm.failed && this.failureLabel !== '') {
+        Text(this.failureLabel).attributeModifier(new AppTextStyle(AppTextRole.COMPACT))
+          .fontColor($r('app.color.hm_text_secondary')).width('100%')
+          .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).textAlign(TextAlign.Center)
+      } else if (this.vm.failed) {
         Column({ space: $r('app.float.space_8') }) {
           Text(this.vm.previewMap !== undefined ? $r('app.string.image_hd_failed') :
             this.vm.offline ? $r('app.string.image_offline') : $r('app.string.media_load_failed'))
             .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('app.color.hm_text_primary')).textAlign(TextAlign.Center)
-          Button($r('app.string.image_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .onClick((): void => { this.load(true); })
+          AppIconButton({ icon: AppIconName.RETRY_IMAGE, label: $r('app.string.image_retry_accessibility'),
+            onTap: (): void => { this.load(true); } })
         }
         .padding($r('app.float.space_12')).backgroundColor($r('app.color.hm_card_background'))
         .borderRadius($r('app.float.radius_control'))

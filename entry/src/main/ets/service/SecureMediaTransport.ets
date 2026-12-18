@@ -47,20 +47,30 @@ export class SecureMediaTransport {
     this.client = client; this.cookieFor = cookieFor;
   }
 
-  async follow(url: string, action: (url: string, cookie: string) => Promise<SecureMediaResponse>,
+  follow(url: string, action: (url: string, cookie: string) => Promise<SecureMediaResponse>,
     cancellation?: MediaRequestCancellation): Promise<SecureMediaResponse | undefined> {
-    const generation: number = WeiboSession.generation();
+    return this.followRedirects(url, action, WeiboSession.generation(), cancellation);
+  }
+
+  followPublic(url: string, action: (url: string) => Promise<SecureMediaResponse>,
+    cancellation?: MediaRequestCancellation): Promise<SecureMediaResponse | undefined> {
+    return this.followRedirects(url, (target: string, _cookie: string): Promise<SecureMediaResponse> => action(target),
+      undefined, cancellation);
+  }
+
+  private async followRedirects(url: string, action: (url: string, cookie: string) => Promise<SecureMediaResponse>,
+    generation?: number, cancellation?: MediaRequestCancellation): Promise<SecureMediaResponse | undefined> {
     let current: string = MediaUrlPolicy.https(url);
     const visited: Set<string> = new Set<string>();
     try {
       for (let hop: number = 0; hop <= 5 && current.length > 0; hop++) {
         if (cancellation?.cancelled || visited.has(current)) { return undefined; }
         visited.add(current);
-        const credentialUrl: string = MediaUrlPolicy.credentialUrl(current);
+        const credentialUrl: string = generation === undefined ? '' : MediaUrlPolicy.credentialUrl(current);
         const cookie: string = credentialUrl.length > 0 ? await this.cookieFor(credentialUrl) : '';
-        if (cancellation?.cancelled || generation !== WeiboSession.generation()) { return undefined; }
+        if (cancellation?.cancelled || (generation !== undefined && generation !== WeiboSession.generation())) { return undefined; }
         const response: SecureMediaResponse = await action(current, cookie);
-        if (cancellation?.cancelled || generation !== WeiboSession.generation()) { return undefined; }
+        if (cancellation?.cancelled || (generation !== undefined && generation !== WeiboSession.generation())) { return undefined; }
         if (response.status >= 200 && response.status < 300) {
           return new SecureMediaResponse(response.status, response.bytes, current);
         }

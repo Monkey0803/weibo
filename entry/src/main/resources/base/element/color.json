@@ -1,5 +1,7 @@
 {
   "color": [
+    { "name": "hm_compose_surface", "value": "#FFF3F5F7" },
+    { "name": "hm_social_card_pressed", "value": "#F2E4ECEF" },
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
@@ -71,6 +73,13 @@
     { "name": "hm_danger", "value": "#FFC42B1C" },
     { "name": "hm_live_active", "value": "#FFE53935" },
     { "name": "hm_live_ended", "value": "#CC424750" },
-    { "name": "hm_live_unknown", "value": "#FF8E24AA" }
+    { "name": "hm_live_unknown", "value": "#FF8E24AA" },
+    { "name": "hm_hot_search_first", "value": "#FFC42B1C" },
+    { "name": "hm_hot_search_second", "value": "#FFB84F00" },
+    { "name": "hm_hot_search_third", "value": "#FF8A6500" },
+    { "name": "hm_hot_search_new", "value": "#FF1769AA" },
+    { "name": "hm_hot_search_hot_soft", "value": "#14C42B1C" },
+    { "name": "hm_hot_search_warm_soft", "value": "#14B84F00" },
+    { "name": "hm_hot_search_new_soft", "value": "#141769AA" }
   ]
 }

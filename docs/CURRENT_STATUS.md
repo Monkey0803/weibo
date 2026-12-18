@@ -16,7 +16,7 @@
 | 能力 | 当前实现入口 | 验证入口与剩余边界 |
 | --- | --- | --- |
 | 官方网页登录、会话探测、账号切换/退出 | [LoginPageView](../entry/src/main/ets/views/LoginPageView.ets)、[AuthViewModel](../entry/src/main/ets/viewmodel/AuthViewModel.ets)、[AccountManager](../entry/src/main/ets/service/AccountManager.ets) | [P1 记录](P1_FIX_VERIFICATION.md)：会话代次、串行转换及失败保护有回归；不表示所有网页登录方式、账号权限与风控均已真机通过。 |
-| 关注/热门时间线、热搜、分类搜索 | [WeiboRepository](../entry/src/main/ets/service/WeiboRepository.ets)、[WeiboRequestPolicy](../entry/src/main/ets/service/WeiboRequestPolicy.ets)、[FeedViewModel](../entry/src/main/ets/viewmodel/FeedViewModel.ets) | [2026-11-30 接口记录](P0_P2_IMPLEMENTATION.md)包含部分真实读取验收；历史成功不保证当前网络/账号环境仍可用。 |
+| 关注/热门时间线、热搜、分类搜索 | [WeiboRepository](../entry/src/main/ets/service/WeiboRepository.ets)、[WeiboRequestPolicy](../entry/src/main/ets/service/WeiboRequestPolicy.ets)、[FeedViewModel](../entry/src/main/ets/viewmodel/FeedViewModel.ets) | [2026-11-30 接口记录](P0_P2_IMPLEMENTATION.md)包含部分真实读取验收；历史成功不保证当前网络/账号环境仍可用。 [游客热门记录](GUEST_HOT_FEED_VERIFICATION.md)修正拒绝响应空列表误报，新增官方网页会话初始化入口；现有未登录会话的原生公开读取及仍被拒绝的范围见[全接口审计](API_FAILURE_AUDIT.md)；全新无Cookie环境已验证：首次直读HTTP432，经官方游客网页初始化后未登录原生热门成功读取15条；正式包复核及边界见[游客热门记录](GUEST_HOT_FEED_VERIFICATION.md)。 |
 | 微博详情、评论分页及楼中楼、用户资料与微博、关注/粉丝列表 | [WeiboParser](../entry/src/main/ets/service/WeiboParser.ets)、[DetailViewModel](../entry/src/main/ets/viewmodel/DetailViewModel.ets)、[ProfileViewModel](../entry/src/main/ets/viewmodel/ProfileViewModel.ets) | [P2 记录](P2_FIX_VERIFICATION.md)覆盖字符串 ID、深度、缺失字段、分页及异步写回；真实接口字段变化仍需单独联调。 |
 | 评论、点赞、关注、收藏、转发、删除 | [WeiboRepository](../entry/src/main/ets/service/WeiboRepository.ets)、[PostInteractionViewModel](../entry/src/main/ets/viewmodel/PostInteractionViewModel.ets) | [互动同步记录](POST_INTERACTION_VERIFICATION.md)覆盖共享计数、成功后校准和请求方向回归；[真实接口排查](LIKE_REAL_API_DIAGNOSIS.md)已确认服务端拒绝及客户端旧回读覆盖；客户端修复已加入，当前账号的服务端限流仍未解除，完整真实闭环未通过。[P1](P1_FIX_VERIFICATION.md)/[P2](P2_FIX_VERIFICATION.md)覆盖并发、会话及结果待核实；2026-11-30 的部分关注/收藏写操作记录是历史证据，不能扩展为所有真实写操作都已验收。 |
 | 纯文字、纯图片及最多九图发布 | [ComposeViewModel](../entry/src/main/ets/viewmodel/ComposeViewModel.ets)、[ComposePageView](../entry/src/main/ets/views/ComposePageView.ets) | [发布布局记录](COMPOSE_LAYOUT_VERIFICATION.md)覆盖原生九图/大字体/键盘/滚动，使用合成数据；真实相册、真机及真实发布/删除闭环未由该记录证明。视频发布没有实现路径，不列为当前能力。 |
@@ -66,3 +66,34 @@ PLR-AL00/API26 已用真实微博视频完成同时可见的双向播放互斥�
 ### 视频网络异常与重试（2026-12-03）
 
 全屏进入阶段的加载错误接收、独立失败状态及重试准备顺序已修正；本轮真机弱网、实际断网和重试结果，以及默认原生回归与尚未覆盖范围，统一见[网络异常验收](VIDEO_NETWORK_ACCEPTANCE.md)。
+
+### 用户体验补全（2026-12-03，工作区）
+
+新增按账号持久化的文字/图片草稿与离开确认、“我的收藏”读取分页、“我的”私信直达及会话前台有界刷新、写操作分类失败提示、按账号搜索历史/热搜入口/用户搜索。实现、构建、原生回归与合成视觉结果分别见[用户体验补全验证](UX_COMPLETION_VERIFICATION.md)；这些工作区能力不表示真实收藏、用户搜索、私信或发布接口已经验收。
+
+## 2026-12-16 时间线与附件回归
+
+- 账号 ID 变化时，FeedViewModel 使两条时间线的旧请求和游标失效。热门流以新对象保留公共展示字段和转发内容，清除账号互动及双向关注标记。当前热门页重新读取首页，非当前页下次选择时读取。保留原滚动偏移，但重新排序后不保证原帖位置。
+- 热门分页遇到无新增 ID、非空游标原地停滞或结束游标停止。无游标的页码分页仍可继续。沿用 ListMerge 和原关注流排序。
+- 发布选图按选择顺序异步打开、复制和关闭文件，单项失败清理目标文件。未测量真机帧率或复制耗时。
+- Node 24 下执行 `node scripts/check-integrity.mjs`，校验 base/zh_CN 字符串键与常用占位符、ArkTS 字面量字符串资源引用及相对静态导入环。在 UI Spec 工作流中同步执行。
+- 当前工作区主包、测试包构建通过。Codex_Compose_QA 模拟器首次测试窗口未显示，唤醒并上滑后重跑完整 Hypium，623/623 通过。UI 检查及自测通过，完整性检查覆盖 206 个模块、437 个字符串。宿主机无 Cookie 热门首页请求 HTTP 432，未验证登录态和官方客户端对照。
+
+## 2026-12-16 后续回归
+
+本轮最终模拟器 Hypium 635/635，游客经官方网页返回后可加载原生热门、评论和楼中楼。新增阅读管理、本地分类与搜索、媒体生命周期和原生回归入口。具体能力范围与未验项目见[优化验收](OPTIMIZATION_QA.md)。
+
+## 2026-12-16 离线阅读和本地自动化复验
+
+主包和测试包清理后构建成功，专用手机模拟器 Hypium 645/645，Node 15/15，73 个测试文件注册检查通过。新增阅读位置持久化、正文补全、本地搜索与删除。受控测试覆盖分享迟到响应、画中画会话停止与重启、快捷入口白名单。模拟器实际检查阅读管理和热搜的冷、热启动路由。详细边界见[优化验收](OPTIMIZATION_QA.md)。
+
+## 2026-12-16 持续浏览与响应式复验
+
+新增开关语义组件和测试入口，优化微博互动状态缓存命中与淘汰。改动后平板模拟器 Hypium 647/647，Node 19/19。首次固定数据运行超过半小时；游客触摸浏览、后续复测有阻塞或模拟器重置，不能宣称稳定性达标。详见[持续浏览、多设备和无障碍记录](ENDURANCE_LAYOUT_QA.md)。
+
+## 2026-12-16 本机分组和离线阅读
+
+- 在设置的阅读管理里创建分组，使用微博卡片的更多菜单加入或移出作者，再从关注流顶部选择分组。分组只影响本机显示，不会关注、取消关注或修改微博服务端分组。每个账号最多 5 个自定义组，每组 50 人。特别关注保持独立。
+- 卡片菜单支持屏蔽作者或来源。阅读管理可查看和删除规则。收藏搜索也匹配已加载转发的作者和正文，仍支持按图片或视频过滤。
+- 可选的阅读保存同时覆盖关注与热门。首页读取失败时，有本机记录才展示入口。离线页与设置共用搜索、展开、移除和在线详情跳转。内容只包含已加载文字及一层转发，不提供媒体下载或完整离线评论。
+- 有关受控测试、真实接口边界及内存复验分别见[优化验收](OPTIMIZATION_QA.md)、[持续浏览复验](ENDURANCE_LAYOUT_QA.md)。

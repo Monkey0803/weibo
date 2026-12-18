@@ -1,4 +1,4 @@
-import { WeiboPost } from '../model/WeiboModels';
+import { SocialTextEntity, SocialTextEntityKind, WeiboPost } from '../model/WeiboModels';
 
 export class TopicPostMatcher {
   static matches(post: WeiboPost, topicName: string): boolean {
@@ -6,8 +6,14 @@ export class TopicPostMatcher {
     if (name.length === 0) {
       return true;
     }
-    const tag: string = '#' + name + '#';
-    return post.text.includes(tag) || (post.repost !== undefined && post.repost.text.includes(tag));
+    return TopicPostMatcher.matchesOwnText(post, name) ||
+      (post.repost !== undefined && TopicPostMatcher.matchesOwnText(post.repost, name));
+  }
+
+  private static matchesOwnText(post: WeiboPost, name: string): boolean {
+    return post.text.includes('#' + name + '#') || post.text.includes('#' + name + '[超话]#') ||
+      post.textEntities.some((entity: SocialTextEntity): boolean =>
+        entity.kind === SocialTextEntityKind.TOPIC && entity.query === name);
   }
 
   static filter(posts: WeiboPost[], topicName: string): WeiboPost[] {

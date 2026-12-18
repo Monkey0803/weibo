@@ -28,3 +28,7 @@ build/
 
 # Machine-local signing injected by hvigorfile.ts; never commit
 /build-profile.local.json
+
+# Local QA outputs (keep historical tracked reports intact)
+/ui-evidence/
+/qa-local/

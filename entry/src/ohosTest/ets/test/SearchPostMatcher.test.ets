@@ -18,7 +18,7 @@ export default function searchPostMatcherTest() {
       expect(SearchPostMatcher.matches(direct, 'NBA   Finals')).assertTrue();
     });
 
-    it('does_not_match_author_fields_or_unrelated_posts', 0, () => {
+    it('matches_author_names_but_excludes_unrelated_posts', 0, () => {
       const authorOnly: WeiboPost = new WeiboPost();
       authorOnly.user.name = 'NBA daily';
       authorOnly.user.description = 'Basketball news';
@@ -26,9 +26,9 @@ export default function searchPostMatcherTest() {
       const unrelated: WeiboPost = new WeiboPost();
       unrelated.text = '今天的汽车试驾体验';
 
-      expect(SearchPostMatcher.matches(authorOnly, 'NBA')).assertFalse();
+      expect(SearchPostMatcher.matches(authorOnly, 'NBA')).assertTrue();
       expect(SearchPostMatcher.matches(unrelated, 'NBA')).assertFalse();
-      expect(SearchPostMatcher.filter([authorOnly, unrelated], 'NBA').length).assertEqual(0);
+      expect(SearchPostMatcher.filter([authorOnly, unrelated], 'NBA').length).assertEqual(1);
     });
 
     it('keeps_posts_when_the_keyword_is_empty', 0, () => {

@@ -79,7 +79,7 @@
 
 1. 用户可见文案使用字符串资源，同步 `base` 与 `zh_CN` 现有语言目录；颜色使用深浅色资源，普通 UI 不硬编码十六进制颜色。尺寸遵循下方 UI 规范，纯逻辑常量归入 `common/constants`，不借用 UI 资源表达业务参数。
 2. 材质统一由 `MaterialController` 构造，默认不设 `materialColor`；平台材质确需半透明字面量时，仅在该封装内按已核实的接口约束处理并说明用途，不将此特殊用法推广到普通 UI。材质配方、生效区域和降级参考 `AGENT.md`。
-3. 应用图标以 `design/icons/source/` SVG 为源，通过 `icons.yaml` 和现有构建流程同步资源，页面复用 `AppIcon`；不直接编辑 `design/icons/` 顶层产物。仅接受 Symbol 的平台入口沿用 HM Symbol，名称以本机 SDK 官方资源字典为准。
+3. 应用功能图标使用共享外部模块 `../HAR/keyline-icons`（入口依赖为 `file:../../HAR/keyline-icons`），由 `common/components/AppIcon` 按单图标路径导入，并通过 `common/constants/AppIconName` 提供语义标识；自绘图标调用方复用 `AppIcon`，原生控件的图片槽位可按单图标路径使用对应 `*IconSource` 及平台着色入口；不导入全量目录入口或修改生成组件。品牌及超话等业务标识继续以 `design/icons/source/` SVG 为源，通过 `icons.yaml` 和现有构建流程同步资源，不直接编辑 `design/icons/` 顶层产物。仅接受 Symbol 的平台入口沿用 HM Symbol，名称以本机 SDK 官方资源字典为准。
 
 ## UI 开发必须遵循视觉规范
 

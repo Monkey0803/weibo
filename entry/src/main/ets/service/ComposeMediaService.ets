@@ -21,7 +21,7 @@ export class ComposeMediaService {
       let failedCount: number = 0;
       for (let index: number = 0; index < result.photoUris.length; index += 1) {
         const attachment: ComposeMediaAttachment | undefined =
-          this.copyToCache(context, result.photoUris[index]);
+          await this.copyToCache(context, result.photoUris[index]);
         if (attachment) {
           attachments.push(attachment);
         } else {
@@ -47,30 +47,30 @@ export class ComposeMediaService {
     attachments.forEach((attachment: ComposeMediaAttachment) => this.remove(attachment));
   }
 
-  private copyToCache(context: common.Context, uri: string): ComposeMediaAttachment | undefined {
+  private async copyToCache(context: common.Context, uri: string): Promise<ComposeMediaAttachment | undefined> {
     const extension: string = this.extensionForUri(uri);
     const id: string = Date.now().toString() + '-' + this.nextFileId.toString();
     this.nextFileId += 1;
     const fileName: string = 'compose_' + id + '.' + extension;
     const target: string = context.cacheDir + '/' + fileName;
     try {
-      const source: fileIo.File = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      const source: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
       try {
-        const destination: fileIo.File = fileIo.openSync(target,
+        const destination: fileIo.File = await fileIo.open(target,
           fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
         try {
-          fileIo.copyFileSync(source.fd, destination.fd);
+          await fileIo.copyFile(source.fd, destination.fd);
         } finally {
-          fileIo.closeSync(destination);
+          await fileIo.close(destination);
         }
       } finally {
-        fileIo.closeSync(source);
+        await fileIo.close(source);
       }
       return new ComposeMediaAttachment(id, target, fileUri.getUriFromPath(target), fileName,
         this.contentTypeForExtension(extension));
     } catch (error) {
       try {
-        fileIo.unlinkSync(target);
+        await fileIo.unlink(target);
       } catch (cleanupError) {
       }
       return undefined;

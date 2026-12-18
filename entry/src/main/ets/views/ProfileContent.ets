@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
@@ -7,6 +9,7 @@ import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
 import { ProfileMenuButton } from './ProfileMenuButton';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { authViewModel } from '../viewmodel/AuthViewModel';
+import { FailurePresentation } from '../service/FailurePresentation';
 import { notificationService } from '../service/NotificationService';
 import { ThemeColorController } from '../service/ThemeColorController';
 import { appSettings } from '../model/AppSettings';
@@ -34,7 +37,9 @@ export struct ProfileContent {
       return;
     }
     if (!result.success) {
-      notificationService.showError(this.getUIContext(), $r('app.string.mutation_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -105,18 +110,6 @@ export struct ProfileContent {
 
   @Builder
   profileDetails() {
-    if (this.viewModel.user.verifiedReason.trim().length > 0) {
-      Text(this.viewModel.user.verifiedReason)
-        .width('100%')
-        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-        .fontColor(ThemeColorController.brand())
-        .maxLines(2)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .padding({ left: $r('app.float.space_12'), right: $r('app.float.space_12'),
-          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-        .backgroundColor(ThemeColorController.soft())
-        .borderRadius($r('app.float.radius_media'))
-    }
     if (this.viewModel.user.ipLocation.trim().length > 0 || this.hasProfileDetails()) {
       Row({ space: $r('app.float.space_8') }) {
         if (this.viewModel.user.ipLocation.trim().length > 0) {
@@ -130,19 +123,9 @@ export struct ProfileContent {
           Blank()
         }
         if (this.hasProfileDetails()) {
-          Button(this.detailsExpanded ? $r('app.string.profile_details_collapse') :
-            $r('app.string.profile_details_expand')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-            .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .fontSize($r('app.float.type_secondary_size'))
-            .fontColor(ThemeColorController.brand())
-            .constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .flexShrink(1)
-            .onClick((): void => {
-              this.detailsExpanded = !this.detailsExpanded;
-            })
+          AppIconButton({ icon: this.detailsExpanded ? AppIconName.UP : AppIconName.DOWN, label: this.detailsExpanded ? $r('app.string.profile_details_collapse') :
+            $r('app.string.profile_details_expand'), controlId: 'profile_details_toggle',
+            onTap: (): void => { this.detailsExpanded = !this.detailsExpanded; } })
         }
       }
       .width('100%')
@@ -171,46 +154,52 @@ export struct ProfileContent {
 
   @Builder
   profileActions() {
-    Row({ space: $r('app.float.space_8') }) {
-      if (authViewModel.loggedIn && this.viewModel.user.id !== authViewModel.userId) {
-        Button(this.viewModel.user.following ? $r('app.string.profile_followed') :
-          $r('app.string.action_follow')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .layoutWeight(1)
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
-          .fontColor(this.viewModel.user.following ? ThemeColorController.brand() : $r('sys.color.white'))
-          .backgroundColor(this.viewModel.user.following ? ThemeColorController.soft() :
-            ThemeColorController.brand())
-          .accessibilityText(this.viewModel.user.following ? $r('app.string.action_unfollow') :
-            $r('app.string.action_follow'))
-          .enabled(!this.viewModel.followPending)
-          .onClick((): void => { this.toggleFollow(); })
-      } else {
-        Blank()
-      }
-      ProfileMenuButton({ user: this.viewModel.user })
+    if (authViewModel.loggedIn && this.viewModel.user.id !== authViewModel.userId) {
+      Button(this.viewModel.user.following ? $r('app.string.profile_followed') :
+        $r('app.string.action_follow')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+        .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+        .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        .fontColor(this.viewModel.user.following ? ThemeColorController.brand() : $r('sys.color.white'))
+        .backgroundColor(this.viewModel.user.following ? ThemeColorController.soft() :
+          ThemeColorController.brand())
+        .accessibilityText(this.viewModel.user.following ? $r('app.string.action_unfollow') :
+          $r('app.string.action_follow'))
+        .enabled(!this.viewModel.followPending)
+        .onClick((): void => { this.toggleFollow(); })
+        .width('100%')
     }
-    .width('100%')
-    .alignItems(VerticalAlign.Center)
   }
 
   @Builder
   profileHeader() {
     Column({ space: $r('app.float.space_12') }) {
-      if (this.viewModel.user.description.trim().length > 0) {
-        SocialRichText({
-          text: this.viewModel.user.description,
-          entities: this.viewModel.user.descriptionEntities,
-          fontSize: $r('app.float.type_secondary_size'),
-          lineHeight: $r('app.float.type_secondary_line_height'),
-          fontColor: $r('app.color.hm_text_secondary'),
-          maxLines: 2,
-          brandColor: ThemeColorController.brand(),
-          navPathStack: this.navPathStack
-        })
+      Row({ space: $r('app.float.icon_text_gap') }) {
+        Column({ space: $r('app.float.label_gap') }) {
+          if (this.viewModel.user.verifiedReason.trim().length > 0) {
+            Text(this.viewModel.user.verifiedReason)
+              .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              .fontColor(ThemeColorController.brand())
+          }
+          if (this.viewModel.user.description.trim().length > 0) {
+            SocialRichText({
+              text: this.viewModel.user.description,
+              entities: this.viewModel.user.descriptionEntities,
+              fontSize: $r('app.float.type_secondary_size'),
+              lineHeight: $r('app.float.type_secondary_line_height'),
+              fontColor: $r('app.color.hm_text_secondary'),
+              brandColor: ThemeColorController.brand(),
+              navPathStack: this.navPathStack
+            })
+          }
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        ProfileMenuButton({ user: this.viewModel.user })
       }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
       this.profileStats()
       this.profileDetails()
       this.profileActions()
@@ -233,13 +222,8 @@ export struct ProfileContent {
         } else {
           Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         }
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick(() => this.viewModel.retry())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+          onTap: (): void => { this.viewModel.retry(); } })
       } else if (this.showHeader && this.viewModel.profileState === LoadState.READY) {
         this.profileHeader()
       }
@@ -253,13 +237,8 @@ export struct ProfileContent {
         Text(this.viewModel.postsErrorMessage.length > 0
           ? this.viewModel.postsErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_error'))
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick(() => this.viewModel.retry())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+          onTap: (): void => { this.viewModel.retry(); } })
       }
     }.width('100%')
   }

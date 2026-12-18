@@ -20,22 +20,22 @@ export class WeiboPostRepository {
     const read: PostInteractionRead = this.context.interactions.beginRead();
     if (kind === FeedKind.FOLLOWING) {
       const url: string = WeiboSession.MOBILE_ORIGIN + WeiboRequestPolicy.followingFeedPath(cursor);
-      const response: Result<string> = await this.context.client.get(url, WeiboRequestPolicy.followingFeedReferer());
+      const response: Result<string> = await this.context.client.sharedList(url, WeiboRequestPolicy.followingFeedReferer());
       return this.parseFollowingPostPage(response, read);
     }
     let url: string = WeiboSession.MOBILE_ORIGIN +
-      '/api/container/getIndex?containerid=102803&page=' + page.toString();
+      '/api/container/getIndex?containerid=102803&openApp=0&page=' + page.toString();
     if (cursor.length > 0) {
       url += '&since_id=' + encodeURIComponent(cursor);
     }
-    return this.parsePostPage(await this.context.client.get(url), page, 'feed.hot', read);
+    return this.parsePostPage(await this.context.client.sharedList(url), page, 'feed.hot', read);
   }
 
   async search(keyword: string, page: number,
     kind: SearchKind = SearchKind.COMPREHENSIVE): Promise<Result<PageResult<WeiboPost>>> {
     const read: PostInteractionRead = this.context.interactions.beginRead();
     const url: string = WeiboSession.MOBILE_ORIGIN + WeiboRequestPolicy.searchPath(keyword, page, kind);
-    return this.parsePostPage(await this.context.client.get(url), page, 'search.posts', read);
+    return this.parsePostPage(await this.context.client.sharedList(url), page, 'search.posts', read);
   }
 
   async postDetail(postId: string, includeFullText: boolean = true): Promise<Result<WeiboPost>> {
@@ -87,7 +87,7 @@ export class WeiboPostRepository {
   }
 
   async hotTopics(): Promise<Result<WeiboHotTopic[]>> {
-    const response: Result<string> = await this.context.client.get(
+    const response: Result<string> = await this.context.client.sharedList(
       WeiboSession.DESKTOP_ORIGIN + '/ajax/side/hotSearch');
     if (!response.success || !response.data) {
       return Result.fail<WeiboHotTopic[]>(response.message, response.authRequired,
@@ -120,6 +120,25 @@ export class WeiboPostRepository {
 
   private async likeCurrent(postId: string, liked: boolean): Promise<Result<boolean>> {
     return this.context.mutate(WeiboRequestPolicy.like(postId, liked));
+  }
+
+  async favorites(accountId: string, page: number): Promise<Result<PageResult<WeiboPost>>> {
+    if (accountId.length === 0 || accountId !== accountManager.activeUserId) {
+      return Result.fail<PageResult<WeiboPost>>('', true, ApiFailureKind.AUTH_EXPIRED);
+    }
+    const read: PostInteractionRead = this.context.interactions.beginRead();
+    const response: Result<string> = await this.context.client.get(WeiboSession.DESKTOP_ORIGIN +
+      '/ajax/favorites/all_fav?uid=' + encodeURIComponent(accountId) + '&page=' + page.toString(),
+      WeiboSession.DESKTOP_ORIGIN + '/fav');
+    if (!response.success || !response.data) {
+      return Result.fail<PageResult<WeiboPost>>(response.message, response.authRequired,
+        response.failureKind, response.statusCode, '', response.retryAfterMs);
+    }
+    try {
+      const parsed: PageResult<WeiboPost> = WeiboParser.parseFavorites(response.data, page);
+      this.context.interactions.acceptAll(parsed.items.filter((post: WeiboPost): boolean => !post.unavailable), read);
+      return Result.ok<PageResult<WeiboPost>>(parsed);
+    } catch (_) { return this.context.parseFailure<PageResult<WeiboPost>>('favorites.list', response.data); }
   }
 
   async favorite(postId: string, favorited: boolean): Promise<Result<boolean>> {

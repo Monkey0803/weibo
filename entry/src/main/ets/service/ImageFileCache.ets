@@ -48,7 +48,17 @@ class ImageFileTask {
 }
 
 /** 可替换文件/下载边界。只保存完整压缩文件，不把敏感 URL 写入索引。 */
+@ObservedV2
+export class ImageAccessStats {
+  @Trace hits: number = 0;
+  @Trace downloads: number = 0;
+  @Trace shared: number = 0;
+
+  reset(): void { this.hits = 0; this.downloads = 0; this.shared = 0; }
+}
+
 export class ImageFileCache {
+  readonly stats: ImageAccessStats = new ImageAccessStats();
   private readonly storage: ImageCacheStorage;
   private readonly download: (url: string, token: MediaRequestCancellation) => Promise<ArrayBuffer | undefined>;
   private readonly validate: (data: ArrayBuffer) => Promise<boolean>;
@@ -74,7 +84,7 @@ export class ImageFileCache {
 
   setScope(scope: string): void {
     if (scope === this.scope) { return; }
-    this.scope = scope; this.invalidate();
+    this.scope = scope; this.stats.reset(); this.invalidate();
   }
 
   registerVariants(urls: string[], identity: string = ''): void {
@@ -180,6 +190,8 @@ export class ImageFileCache {
         try {
           const data: ArrayBuffer | undefined = await this.storage.read(higherKey);
           if (data === undefined || !await this.validate(data) || epoch !== this.epoch || token.cancelled) { return undefined; }
+          record.used = Date.now();
+          this.stats.hits++;
           this.storage.touch(higherKey).catch((): void => {});
           return this.hold(higherKey, data);
         } catch (error) { return undefined; }
@@ -199,6 +211,7 @@ export class ImageFileCache {
       own.promise.finally((): void => { if (this.pending.get(key) === own) { this.pending.delete(key); } });
     }
     const shared: ImageFileTask = task;
+    if (shared.consumers > 0) { this.stats.shared++; }
     shared.consumers++;
     if (priority === 0) { this.queue.promote(shared.token); }
     let left: boolean = false;
@@ -224,6 +237,7 @@ export class ImageFileCache {
           if (epoch !== this.epoch || token.cancelled) { return undefined; }
           if (record === undefined) { this.records.set(key, new ImageCacheRecord(key, disk.byteLength, Date.now())); }
           else { record.used = Date.now(); }
+          this.stats.hits++;
           this.storage.touch(key).catch((): void => {});
           return disk;
         }
@@ -235,6 +249,7 @@ export class ImageFileCache {
     if (epoch !== this.epoch || token.cancelled) { return undefined; }
     if (!force && Date.now() - (this.failed.get(key) ?? 0) < ImageCacheLimits.FAILURE_MS) { return undefined; }
     let data: ArrayBuffer | undefined = undefined;
+    this.stats.downloads++;
     try { data = await this.download(url, token); } catch (error) { data = undefined; }
     if (epoch !== this.epoch || token.cancelled) { return undefined; }
     if (data === undefined || data.byteLength === 0 || data.byteLength > ImageCacheLimits.MAX_FILE_BYTES ||

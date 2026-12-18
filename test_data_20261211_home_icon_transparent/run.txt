@@ -1,0 +1,62 @@
+CAPTURED feed-320-1.75-light-zh-home-auth
+buttons feed-320-1.75-light-zh-home-auth [
+  {
+    id: 'home_error_login',
+    bounds: '[440,760][616,936]',
+    enabled: 'true'
+  },
+  {
+    id: 'home_error_retry',
+    bounds: '[664,760][840,936]',
+    enabled: 'true'
+  }
+]
+CAPTURED feed-320-1.75-dark-en-home-auth
+buttons feed-320-1.75-dark-en-home-auth [
+  {
+    id: 'home_error_login',
+    bounds: '[440,760][616,936]',
+    enabled: 'true'
+  },
+  {
+    id: 'home_error_retry',
+    bounds: '[664,760][840,936]',
+    enabled: 'true'
+  }
+]
+CAPTURED feed-440-1-light-zh-home-auth
+buttons feed-440-1-light-zh-home-auth [
+  {
+    id: 'home_error_login',
+    bounds: '[495,415][623,543]',
+    enabled: 'true'
+  },
+  {
+    id: 'home_error_retry',
+    bounds: '[657,415][785,543]',
+    enabled: 'true'
+  }
+]
+CAPTURED feed-440-1-dark-en-home-auth
+buttons feed-440-1-dark-en-home-auth [
+  {
+    id: 'home_error_login',
+    bounds: '[495,415][623,543]',
+    enabled: 'true'
+  },
+  {
+    id: 'home_error_retry',
+    bounds: '[657,415][785,543]',
+    enabled: 'true'
+  }
+]
+CAPTURED feed-440-1-light-zh-non-auth
+buttons feed-440-1-light-zh-non-auth [
+  {
+    id: 'home_error_retry',
+    bounds: '[576,415][704,543]',
+    enabled: 'true'
+  }
+]
+CAPTURED components-440-1-light-zh-events
+event-results [{"id":"probe-primary","counts":"P=0;A=1;R=0;G=0;D=0;L=0"},{"id":"probe-plain","counts":"P=0;A=1;R=1;G=0;D=0;L=0"},{"id":"probe-glass","counts":"P=0;A=1;R=1;G=1;D=0;L=0"},{"id":"probe-disabled","counts":"P=0;A=1;R=1;G=1;D=0;L=0"},{"id":"probe-loading","counts":"P=0;A=1;R=1;G=1;D=0;L=0"}]

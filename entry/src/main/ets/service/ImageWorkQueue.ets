@@ -32,7 +32,13 @@ export class ImageWorkQueue {
         if (!started) { task.cancel(); }
       });
       if (token.cancelled) { task.cancel(); return; }
-      if (this.waiting.length >= ImageCacheLimits.QUEUED) { this.waiting.pop()?.cancel(); }
+      // The queue budget limits speculative work, never user-visible demand. A dense
+      // virtualized grid can legitimately have more than QUEUED visible images.
+      if (this.waiting.length >= ImageCacheLimits.QUEUED) {
+        const speculative: number = this.waiting.findIndex((item: ImageWork): boolean => item.priority > 0);
+        if (priority > 0) { task.cancel(); return; }
+        if (speculative >= 0) { this.waiting.splice(speculative, 1)[0].cancel(); }
+      }
       this.waiting.push(task);
       this.waiting.sort((a: ImageWork, b: ImageWork): number => a.priority - b.priority);
       this.drain();

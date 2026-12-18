@@ -37,6 +37,8 @@ export default function imageFileCacheTest(): void {
       const second = new ImageFileCache(storage, download, validate);
       second.setScope('a');
       const cached = await second.acquire('url');
+      expect(second.stats.hits).assertEqual(1);
+      expect(second.stats.downloads).assertEqual(0);
       expect(cached?.bytes.byteLength).assertEqual(8);
       expect(calls).assertEqual(1);
       cached?.release();
@@ -49,6 +51,8 @@ export default function imageFileCacheTest(): void {
       cache.setScope('a');
       const results = await Promise.all([cache.acquire('u'), cache.acquire('u')]);
       expect(calls).assertEqual(1);
+      expect(cache.stats.downloads).assertEqual(1);
+      expect(cache.stats.shared).assertEqual(1);
       const cleared = await cache.clear();
       expect(cleared.pendingBytes).assertEqual(4);
       expect(storage.files.size).assertEqual(1);

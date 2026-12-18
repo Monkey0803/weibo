@@ -97,12 +97,24 @@ async function followupTick(): Promise<void> {
 
 export default function followupP2SafetyTest(): void {
   describe('FollowupP2Safety', (): void => {
+    it('typing_a_new_query_invalidates_the_pending_page', 0, async (): Promise<void> => {
+      const repo = new FollowupSearchRepository();
+      const model = new SearchViewModel(repo);
+      const old = model.search('sample');
+      model.updateQuery('next');
+      repo.pages[0].finish(followupPage('old'));
+      await old;
+      expect(model.posts.length).assertEqual(0);
+      expect(model.query).assertEqual('next');
+      expect(model.state).assertEqual(LoadState.IDLE);
+    });
     it('search_account_change_discards_pending_results_and_can_start_a_new_search', 0, async (): Promise<void> => {
       const repository: FollowupSearchRepository = new FollowupSearchRepository();
       const model: SearchViewModel = new SearchViewModel(repository);
       model.setAccount('A'); model.query = 'sample';
       const old: Promise<void> = model.search('sample');
       model.setAccount('B');
+      expect(model.query).assertEqual('');
       const fresh: Promise<void> = model.search('sample');
       repository.pages[0].finish(followupPage('A'));
       await old;

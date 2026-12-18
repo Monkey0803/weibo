@@ -8,6 +8,16 @@ export class AdaptiveLayoutMetrics {
   private static readonly GRID_MULTI_ROW_MAX_HEIGHT_RATIO: number = 0.6;
   private static readonly DIALOG_MAX_HEIGHT_RATIO: number = 0.8;
 
+  /** 两个等宽分段都要容纳较长标签，四个按钮不能压缩点击范围。 */
+  static needsHomeMenu(available: number, target: number, label: number, padding: number): boolean {
+    return available < 4 * target + 2 * Math.max(target, label + 2 * padding);
+  }
+
+  /** 三个操作均分宽度。紧凑模式将图标放到计数上方，避免与数字争抢同一行。 */
+  static stackPostMetrics(slots: number, scale: number): boolean {
+    return scale > 1 || (slots > 0 && slots < 9);
+  }
+
   static singleImageHeight(baseHeightVp: number, windowHeightVp: number): number {
     return AdaptiveLayoutMetrics.capHeight(baseHeightVp, windowHeightVp,
       AdaptiveLayoutMetrics.SINGLE_IMAGE_MAX_HEIGHT_RATIO);

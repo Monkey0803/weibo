@@ -5,6 +5,8 @@
  * （module.json5 的 routerMap + resources/base/profile/route_map.json）。
  */
 export class RouterConstants {
+  static readonly PAGE_OFFLINE: string = 'offlineReading';
+  static readonly PAGE_FAVORITES: string = 'favorites';
   static readonly PAGE_DETAIL: string = 'detail';
   static readonly PAGE_LOGIN: string = 'login';
   static readonly PAGE_ACCOUNTS: string = 'accounts';

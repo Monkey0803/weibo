@@ -1,0 +1,82 @@
+[
+  {
+    "screen": "ruler",
+    "width": 599,
+    "span": 12,
+    "offset": 0,
+    "row": "[0,230][1280,2734]",
+    "col": "[0,230][1280,2734]",
+    "expectedLeft": 0,
+    "expectedWidth": 1280
+  },
+  {
+    "screen": "ruler",
+    "width": 600,
+    "span": 10,
+    "offset": 1,
+    "row": "[0,230][1280,2734]",
+    "col": "[110,230][1171,2734]",
+    "expectedLeft": 109.51111111111112,
+    "expectedWidth": 1060.9777777777779
+  },
+  {
+    "screen": "ruler",
+    "width": 839,
+    "span": 10,
+    "offset": 1,
+    "row": "[0,203][1280,2734]",
+    "col": "[109,203][1172,2734]",
+    "expectedLeft": 108.70083432657925,
+    "expectedWidth": 1062.5983313468414
+  },
+  {
+    "screen": "ruler",
+    "width": 840,
+    "span": 8,
+    "offset": 2,
+    "row": "[0,203][1280,2734]",
+    "col": "[217,203][1063,2734]",
+    "expectedLeft": 217.3968253968254,
+    "expectedWidth": 845.2063492063492
+  },
+  {
+    "screen": "ruler-sidebar",
+    "width": 840,
+    "span": 8,
+    "offset": 2,
+    "row": "[367,203][1280,2734]",
+    "col": "[523,203][1124,2734]",
+    "expectedLeft": 523.2301587301588,
+    "expectedWidth": 600.5396825396825
+  },
+  {
+    "screen": "ruler-sidebar",
+    "width": 1000,
+    "span": 8,
+    "offset": 2,
+    "row": "[308,192][1280,2734]",
+    "col": "[473,192][1114,2734]",
+    "expectedLeft": 473.4133333333333,
+    "expectedWidth": 641.1733333333333
+  },
+  {
+    "screen": "ruler-sheet",
+    "width": 600,
+    "span": 10,
+    "offset": 1,
+    "row": "[0,187][1280,2832]",
+    "col": "[110,187][1171,2832]",
+    "expectedLeft": 109.51111111111112,
+    "expectedWidth": 1060.9777777777779
+  },
+  {
+    "screen": "ruler-sheet",
+    "width": 840,
+    "span": 8,
+    "offset": 2,
+    "row": "[0,172][1280,2831]",
+    "col": "[217,172][1063,2831]",
+    "expectedLeft": 217.3968253968254,
+    "expectedWidth": 845.2063492063492
+  }
+]

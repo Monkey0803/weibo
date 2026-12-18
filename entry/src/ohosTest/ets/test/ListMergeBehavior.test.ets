@@ -186,6 +186,21 @@ export default function listMergeBehaviorTest(): void {
       expect(model.manualMoreRequired).assertFalse();
     });
 
+    it('duplicate_comment_page_needs_manual_continue_and_cursor_cycles_stop', 0, async (): Promise<void> => {
+      const repo = new MergeDetailRepository();
+      const model = new DetailViewModel(repo);
+      repo.pages.enqueue(mergeComments([mergeComment('first')], 'a', true));
+      repo.pages.enqueue(mergeComments([mergeComment('first')], 'b', true));
+      repo.pages.enqueue(mergeComments([mergeComment('second')], 'a', true));
+      await model.load(mergePost('post'));
+      await model.loadMoreComments();
+      expect(model.manualComments).assertTrue();
+      await model.loadMoreComments();
+      expect(model.comments.length).assertEqual(2);
+      expect(model.commentsHasMore).assertFalse();
+      expect(model.stalledComments).assertTrue();
+    });
+
     it('comment_pages_keep_existing_objects_and_advance_server_cursor', 0, async (): Promise<void> => {
       const repository: MergeDetailRepository = new MergeDetailRepository();
       const model: DetailViewModel = new DetailViewModel(repository);

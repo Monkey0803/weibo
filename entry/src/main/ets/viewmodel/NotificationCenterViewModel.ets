@@ -18,6 +18,7 @@ export class NotificationCenterViewModel {
   @Trace kind: NotificationKind = NotificationKind.COMMENT;
   @Trace items: WeiboNotification[] = [];
   @Trace counts: NotificationUnreadCounts = new NotificationUnreadCounts();
+  @Trace unreadAvailable: boolean = false;
   @Trace state: LoadState = LoadState.IDLE;
   @Trace refreshing: boolean = false;
   @Trace loadingMore: boolean = false;
@@ -30,6 +31,7 @@ export class NotificationCenterViewModel {
   private nextCursor: string = '';
   private requestSequence: number = 0;
   private accountId: string = '';
+  private unreadSequence: number = 0;
 
   private readonly repository: NotificationCenterRepository;
 
@@ -57,14 +59,17 @@ export class NotificationCenterViewModel {
   }
 
   async refreshUnread(): Promise<void> {
-    const sequence: number = this.requestSequence;
+    const unreadSequence: number = ++this.unreadSequence;
     const requestedAccountId: string = this.accountId;
     const result: Result<NotificationUnreadCounts> = await this.repository.notificationUnreadCounts();
-    if (sequence !== this.requestSequence || requestedAccountId !== this.accountId) {
+    if (requestedAccountId !== this.accountId || unreadSequence !== this.unreadSequence) {
       return;
     }
     if (result.success && result.data) {
       this.counts = result.data;
+      this.unreadAvailable = true;
+    } else {
+      this.unreadAvailable = false;
     }
   }
 
@@ -127,6 +132,8 @@ export class NotificationCenterViewModel {
   }
 
   clear(accountId: string = ''): void {
+    this.unreadSequence++;
+    this.unreadAvailable = false;
     this.requestSequence++;
     this.accountId = accountId;
     this.kind = NotificationKind.COMMENT;

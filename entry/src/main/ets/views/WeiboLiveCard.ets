@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { WeiboLiveState } from '../model/WeiboModels';
 
@@ -6,6 +8,7 @@ export struct WeiboLiveCard {
   @Param posterUrl: string = '';
   @Param title: string = '';
   @Param state: WeiboLiveState = WeiboLiveState.UNKNOWN;
+  @Param cardHeight: Length = $r('app.float.media_single_height');
   @Event onOpen: () => void = (): void => {};
   @Local posterFailed: boolean = false;
 
@@ -94,9 +97,7 @@ export struct WeiboLiveCard {
       .borderRadius($r('app.float.radius_media'))
 
       Row({ space: $r('app.float.space_8') }) {
-        SymbolGlyph($r('sys.symbol.play_fill'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.white')])
+        AppIcon({ icon: AppIconName.PLAY, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('sys.color.white') })
         Text($r('app.string.action_watch_on_weibo'))
           .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontWeight(FontWeight.Medium)
@@ -112,7 +113,7 @@ export struct WeiboLiveCard {
       .borderRadius($r('app.float.radius_media'))
     }
     .width('100%')
-    .height($r('app.float.media_single_height'))
+    .height(this.cardHeight)
     .clip(true)
     .borderRadius($r('app.float.radius_media'))
     .accessibilityText(this.accessibilityLabel())

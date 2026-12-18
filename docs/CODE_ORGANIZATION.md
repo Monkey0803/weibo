@@ -20,7 +20,7 @@
 | `common/styles/`、`common/modifiers/` | 文字和视觉角色、组件属性修饰 | `AppVisualStyles.ets`、`SystemMaterialModifiers.ets` |
 | `common/constants/` | 用途明确的逻辑常量 | `RouterConstants.ets`、`VideoProgressConstants.ets` |
 
-当前尚有 `ResponsiveContent`、`AppIcon` 等公共展示能力位于 `views/`。使用时先复用这些入口；目录表不要求立即搬迁所有历史组件。
+`ResponsiveContent` 仍位于 `views/`；图标公共实现已移至 `common/components/AppIcon`，原 `views/AppIcon` 保留兼容转导出。功能图标语义标识位于 `common/constants/AppIconName`，不依赖展示组件。Keyline 实现由共享外部模块 `../HAR/keyline-icons` 提供，微澜不维护模块副本。目录表不要求立即搬迁其他历史组件。 `AppIconButton` 统一纯图标操作的点击、禁用及无障碍行为，`GlassIconButton` 为其兼容样式入口；`AppActionLabel` 仅提供原生图文按钮展示，不接管业务事件。
 
 依赖方向及展示层读取已有共享服务状态的边界以 [架构规则](../AGENTS.md#架构状态与导航)为准。上表不是“相邻层必须逐层转发”的要求，也不要求为纯展示事件增加空壳 ViewModel。
 
@@ -93,3 +93,38 @@
 ## 评论回复的独立生命周期（2026-12-03）
 
 完整回复由 `CommentRepliesViewModel` 持有并通过最小 Repository 接口注入；关闭后释放列表及请求上下文。`DetailViewModel` 只维护主评论与预览，避免两份回复分页实现。`CommentItemView` 统一主评论、原评论和回复的展示，`AppSheet` 仅承担原生弹层宿主。实现与验收见 [评论回复记录](COMMENT_REPLIES_VERIFICATION.md)。
+
+## 用户体验补全组织增量（2026-12-03）
+
+草稿最小存储接口及数据在 `model/ComposeDraft.ets`，本机文件所有权在 `service/ComposeDraftStore.ets`，编辑流程在原 ComposeViewModel，返回事件由原共享导航委托给当前编辑器。收藏沿用原 Repository 分工，不在页面增加网络或解析链路。用户搜索与社交列表共用 `views/SocialUserRow.ets`；SearchRepository 接口因门面及多个调用方共享，放在 `service/SearchRepositoryContract.ets` 并由原 ViewModel 兼容导出。私信前台状态由 EntryAbility 写入 `service/AppVisibility.ets`，页面拥有更新定时器并在隐藏/后台停止。行为、受控响应回归与实际验收边界见 [用户体验补全验证](UX_COMPLETION_VERIFICATION.md)。
+
+## 阅读与编辑表情补全（2026-12-11）
+
+阅读和编辑共享公开目录生命周期，平台富文本编辑与图片资源所有权留在公共组件，纯文本位置映射、历史与重试策略留在服务层；验证和原生边界见[表情编辑验证](EMOTION_EDITOR_VERIFICATION.md)。
+
+## 阅读与媒体边界（2026-12-16）
+
+- 离线正文、屏蔽和本机特别关注共用 `ReadingStore`。账号切换沿用 `AuthAccountCoordinator → FeedViewModel`，只在持久层使用账号键。阅读记录默认关闭。启用后保存最近 20 条记录、两条时间线各 10 条离线正文，以及微博位置、作者名、微博字符串 ID、限长正文和一层转发文字，不保留原始响应、图片或互动状态。详情读取通过注入的 ReadingStore 补全已有记录，账号代次和请求上下文共同限制写回。
+- `PostFilter` 和 `PostCategoryBar` 复用于个人主页和收藏。评论最新排序与时间线复用 `PostTimelineSorter`，分页沿用服务端游标。主评论、楼中楼和时间线复用 `CursorHistory`，各自决定空页、页码和手动继续的语义。
+- `WeiboParser` 保持解析入口并组装时间线。`WeiboUserParser` 负责用户字段，`WeiboPostParser` 负责微博正文、转发与媒体，`WeiboCommentParser` 负责评论和回复，三类评论列表共享条目转换，分别处理各自的游标或页码。`PostBodyText`、`CommentOrderHeader` 分别负责正文和排序控件。`MediaCacheRegistry` 负责临时空间配额和清理，`VideoPictureSession` 只在用户从播放中的内嵌视频主动进入画中画时接管播放。
+- `MediaActionService` 保留相册保存、系统分享与原有导出。每次传输由 `MediaTransfer` 持有请求、取消信号和临时文件，纯类型与大小限制由 `MediaActionPolicy` 提供。
+- `ShareInbox` 通过可注入的 `SharedRecordReader` 读取系统分享，只暂存一条外部文本或链接，经用户确认追加到编辑器。桌面卡片在 `widget` 中，`ShortcutRequest` 仅接受热搜和阅读管理两个入口，导航仍由 Index 持有。
+
+- 设置开关统一使用 SettingsSwitchRow。PostInteractionStore 的强缓存保持 LRU，弱索引只持有淘汰项。测试入口驱动固定数据列表，采样工具独立于业务代码，见[持续浏览与多设备记录](ENDURANCE_LAYOUT_QA.md)。
+
+## 外壳和播放控件拆分（2026-12-16）
+
+| 宿主 | 子组件 | 边界 |
+| --- | --- | --- |
+| Index | views/HomeTitleBar | 标题栏组装关注与热门切换、热搜、发布、通知和刷新。Index 继续创建共享导航栈，负责页签重选回顶、标题样式和目的页映射。 |
+| AppVideoPlayer | common/components/VideoPlaybackControls | 控件只呈现状态和分发输入，触摸取消、键盘、拖动和方向切换交回宿主。宿主持有播放器、进度恢复、全屏会话及定时器。 |
+| WeiboPostCard | views/PostMediaContent | 有媒体时才挂载子组件，局部宽度变化只参与媒体布局。卡片保留预览、直播跳转和写入流程。 |
+| DetailPageView | views/DetailCommentComposer | 输入栏持有焦点请求并上报高度，页面持有草稿、发送状态、HDS 背板及回复列表生命周期。 |
+
+原生截图的 controls 场景同时挂载标题栏和两种播放控件。检查器使用同一窗口中的刷新或更多按钮宽度作为进度条最小可操作宽度的回归参照，不依赖模拟密度值。
+
+## 本机分组与离线正文（2026-12-16）
+
+ReadingStore 复用账号级存储，分组和阅读记录独立开关。刷新请求由 FeedViewModel 同时检查时间线请求序号和离线缓存代次。账号变更、开关变化、移除或清空会使旧请求的离线写回失效，清除缓存不会取消用户正在等待的在线刷新。历史、关注及热门共用正文裁剪、转发文本、搜索与移除策略。缓存只保留有限文本，不持久化媒体地址与互动状态。
+
+HomeFeedListView 只对关注流应用当前本地成员集，再应用屏蔽规则。未选择分组时成员集为空引用，选中空分组时成员集为空数组，保留两种不同的结果。分组切换不改变服务端游标。WeiboPostCard 的分组和屏蔽菜单捕获账号代次，跨账号的旧菜单回调失效。SavedReadingPosts 复用设置和首页离线入口的浏览逻辑，在线查看仍沿用共享详情导航。

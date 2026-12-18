@@ -28,3 +28,9 @@ jobs:
         run: node scripts/check-ui-spec.mjs --self-test
       - name: Check app UI resources and source
         run: node scripts/check-ui-spec.mjs
+      - name: Check string resources and ArkTS dependencies
+        run: node scripts/check-integrity.mjs
+      - name: Check Hypium suite registration
+        run: node scripts/check-test-registration.mjs
+      - name: Run repository tooling tests
+        run: node --test scripts/tests/*.test.mjs

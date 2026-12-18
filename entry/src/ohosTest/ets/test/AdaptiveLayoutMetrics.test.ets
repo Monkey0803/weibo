@@ -4,6 +4,20 @@ import { AdaptiveLayoutMetrics } from '../../../main/ets/service/AdaptiveLayoutM
 
 export default function adaptiveLayoutMetricsTest() {
   describe('AdaptiveLayoutMetrics', () => {
+    it('reserves_equal_label_slots_and_full_action_targets', 0, () => {
+      expect(AdaptiveLayoutMetrics.needsHomeMenu(312, 44, 78, 8)).assertTrue();
+      expect(AdaptiveLayoutMetrics.needsHomeMenu(312, 44, 36, 8)).assertFalse();
+      expect(AdaptiveLayoutMetrics.needsHomeMenu(364, 44, 78, 8)).assertFalse();
+      expect(AdaptiveLayoutMetrics.needsHomeMenu(363, 44, 78, 8)).assertTrue();
+    });
+
+    it('stacks_post_metrics_for_constrained_width_or_large_text', 0, () => {
+      expect(AdaptiveLayoutMetrics.stackPostMetrics(395 / 44, 1)).assertTrue();
+      expect(AdaptiveLayoutMetrics.stackPostMetrics(396 / 44, 1)).assertFalse();
+      expect(AdaptiveLayoutMetrics.stackPostMetrics(640 / 44, 1.75)).assertTrue();
+      expect(AdaptiveLayoutMetrics.stackPostMetrics(0 / 44, 1)).assertFalse();
+    });
+
     it('caps_single_media_and_video_by_window_height', 0, () => {
       expect(AdaptiveLayoutMetrics.singleImageHeight(240, 320)).assertEqual(160);
       expect(AdaptiveLayoutMetrics.videoHeight(240, 320, false)).assertEqual(128);

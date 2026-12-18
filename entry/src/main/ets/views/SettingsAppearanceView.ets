@@ -1,3 +1,6 @@
+import { SettingsSwitchRow } from './SettingsSwitchRow';
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /* 显示与光感：常用效果及可展开的高级材质设置。 */
 import { promptAction } from '@kit.ArkUI';
@@ -11,7 +14,6 @@ import { ResponsiveContent } from './ResponsiveContent';
 import { safeArea } from '../service/SafeAreaController';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { scrollers } from '../service/ScrollerRegistry';
-import { AppIcon } from './AppIcon';
 import { AppConfirmDialog } from '../common/components/AppConfirmDialog';
 import { BackgroundPickOutcome } from '../common/constants/SettingsConstants';
 import { ThemeColorController } from '../service/ThemeColorController';
@@ -114,12 +116,12 @@ export struct SettingsAppearanceView {
   }
 
   @Builder
-  Leading(icon: Resource, title: ResourceStr, isOn: boolean = true) {
+  Leading(icon: AppIconName, title: ResourceStr) {
     Row({ space: $r('app.float.space_12') }) {
       AppIcon({
-        source: icon,
+        icon: icon,
         iconSize: $r('app.float.icon_primary_size'),
-        tint: isOn ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')
+        tint: ThemeColorController.brand()
       })
       Text(title)
         .attributeModifier(new AppTextStyle(AppTextRole.BODY))
@@ -131,32 +133,15 @@ export struct SettingsAppearanceView {
   }
 
   @Builder
-  SwitchRow(icon: Resource, title: ResourceStr, isOn: boolean, toggle: (value: boolean) => void) {
-    Row({ space: $r('app.float.icon_text_gap') }) {
-      this.Leading(icon, title, isOn)
-
-      Toggle({ type: ToggleType.Switch, isOn: isOn })
-        .selectedColor(ThemeColorController.brand())
-        .onChange((value: boolean) => toggle(value))
-    }
-    .width('100%')
-    .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
-    .padding({ left: $r('app.float.list_card_padding'), right: $r('app.float.list_card_padding'),
-      top: $r('app.float.space_12'), bottom: $r('app.float.space_12') })
-  }
-
-  @Builder
   BackgroundRow() {
     Row({ space: $r('app.float.icon_text_gap') }) {
-      this.Leading($r('app.media.icon_image'), $r('app.string.row_background_image'))
+      this.Leading(AppIconName.BACKGROUND_ADD, $r('app.string.row_background_image'))
 
       Text(appSettings.backgroundImagePath.length > 0 ? $r('app.string.background_configured') :
         $r('app.string.background_not_set'))
         .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('app.color.hm_text_secondary'))
-      SymbolGlyph($r('sys.symbol.chevron_right'))
-        .fontSize($r('app.float.icon_disclosure_size'))
-        .fontColor([$r('app.color.hm_text_secondary')])
+      AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
     }
     .width('100%')
     .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
@@ -170,7 +155,7 @@ export struct SettingsAppearanceView {
   @Builder
   ClearBackgroundRow() {
     Row({ space: $r('app.float.icon_text_gap') }) {
-      this.Leading($r('app.media.icon_image'), $r('app.string.row_remove_background'), false)
+      this.Leading(AppIconName.BACKGROUND_REMOVE, $r('app.string.row_remove_background'))
 
     }
     .width('100%')
@@ -184,7 +169,7 @@ export struct SettingsAppearanceView {
   AdvancedContent() {
     Column() {
       SettingsOptionRow({
-        icon: $r('app.media.icon_rings'),
+        icon: AppIconName.MATERIAL_TYPE,
         title: $r('app.string.row_material_type'),
         choice: MATERIAL_TYPE_OPTIONS,
         currentId: appSettings.materialType,
@@ -192,7 +177,7 @@ export struct SettingsAppearanceView {
       })
       Divider().color($r('app.color.hm_divider'))
       SettingsOptionRow({
-        icon: $r('app.media.icon_sliders'),
+        icon: AppIconName.MATERIAL_LEVEL,
         title: $r('app.string.row_material_level'),
         choice: MATERIAL_LEVEL_OPTIONS,
         currentId: appSettings.materialLevel,
@@ -200,11 +185,9 @@ export struct SettingsAppearanceView {
       })
       Divider().color($r('app.color.hm_divider'))
       Row() {
-        this.Leading($r('app.media.icon_sun'), $r('app.string.row_dialog_preview'))
+        this.Leading(AppIconName.DIALOG_PREVIEW, $r('app.string.row_dialog_preview'))
 
-        SymbolGlyph($r('sys.symbol.chevron_right'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('app.color.hm_text_secondary')])
+        AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
       }
       .width('100%')
       .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
@@ -235,7 +218,7 @@ export struct SettingsAppearanceView {
             this.SectionTitle($r('app.string.section_personalization'))
             Column() {
               SettingsOptionRow({
-                icon: $r('app.media.icon_rings'),
+                icon: AppIconName.THEME_COLOR,
                 title: $r('app.string.row_theme_color'),
                 choice: THEME_COLOR_OPTIONS,
                 currentId: appSettings.themeColor,
@@ -254,11 +237,11 @@ export struct SettingsAppearanceView {
 
             this.SectionTitle($r('app.string.section_interface'))
             Column() {
-              this.SwitchRow($r('app.media.icon_sliders'), $r('app.string.row_title_bar_auto_hide'),
-                appSettings.titleBarAutoHide, (value: boolean) => settingsViewModel.setTitleBarAutoHide(value))
+              SettingsSwitchRow({ icon: AppIconName.TITLE_BAR_AUTO_HIDE, title: $r('app.string.row_title_bar_auto_hide'),
+                isOn: appSettings.titleBarAutoHide, onToggle: (value: boolean): void => settingsViewModel.setTitleBarAutoHide(value) })
               Divider().color($r('app.color.hm_divider'))
-              this.SwitchRow($r('app.media.icon_sliders'), $r('app.string.row_tab_bar_auto_hide'),
-                appSettings.tabBarAutoHide, (value: boolean) => settingsViewModel.setTabBarAutoHide(value))
+              SettingsSwitchRow({ icon: AppIconName.TAB_BAR_AUTO_HIDE, title: $r('app.string.row_tab_bar_auto_hide'),
+                isOn: appSettings.tabBarAutoHide, onToggle: (value: boolean): void => settingsViewModel.setTabBarAutoHide(value) })
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
@@ -266,11 +249,11 @@ export struct SettingsAppearanceView {
 
             this.SectionTitle($r('app.string.section_light_effects'))
             Column() {
-              this.SwitchRow($r('app.media.icon_sun'), $r('app.string.row_immersive'),
-                appSettings.immersiveOn, (value: boolean) => settingsViewModel.setImmersiveOn(value))
+              SettingsSwitchRow({ icon: AppIconName.IMMERSIVE_EFFECT, title: $r('app.string.row_immersive'),
+                isOn: appSettings.immersiveOn, onToggle: (value: boolean): void => settingsViewModel.setImmersiveOn(value) })
               Divider().color($r('app.color.hm_divider'))
-              this.SwitchRow($r('app.media.icon_bolt'), $r('app.string.row_light_effect'),
-                appSettings.lightEffectEnabled, (value: boolean) => settingsViewModel.setLightEffectEnabled(value))
+              SettingsSwitchRow({ icon: AppIconName.BOLT, title: $r('app.string.row_light_effect'),
+                isOn: appSettings.lightEffectEnabled, onToggle: (value: boolean): void => settingsViewModel.setLightEffectEnabled(value) })
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
@@ -284,12 +267,12 @@ export struct SettingsAppearanceView {
 
             this.SectionTitle($r('app.string.section_card_effects'))
             Column() {
-              this.SwitchRow($r('app.media.icon_sun'), $r('app.string.row_card_glow'),
-                appSettings.cardGlowEnabled, (value: boolean) => settingsViewModel.setCardGlowEnabled(value))
+              SettingsSwitchRow({ icon: AppIconName.CARD_GLOW, title: $r('app.string.row_card_glow'),
+                isOn: appSettings.cardGlowEnabled, onToggle: (value: boolean): void => settingsViewModel.setCardGlowEnabled(value) })
               if (appSettings.cardGlowEnabled) {
                 Divider().color($r('app.color.hm_divider'))
                 SettingsOptionRow({
-                  icon: $r('app.media.icon_sliders'),
+                  icon: AppIconName.CARD_GLOW_INTENSITY,
                   title: $r('app.string.row_card_glow_intensity'),
                   choice: CARD_GLOW_INTENSITY_OPTIONS,
                   currentId: appSettings.cardGlowIntensity,
@@ -297,7 +280,7 @@ export struct SettingsAppearanceView {
                 })
                 Divider().color($r('app.color.hm_divider'))
                 SettingsOptionRow({
-                  icon: $r('app.media.icon_rings'),
+                  icon: AppIconName.CARD_GLOW_PALETTE,
                   title: $r('app.string.row_card_glow_palette'),
                   choice: CARD_GLOW_PALETTE_OPTIONS,
                   currentId: appSettings.cardGlowPalette,
@@ -314,9 +297,7 @@ export struct SettingsAppearanceView {
                 .attributeModifier(new AppTextStyle(AppTextRole.SECTION))
                 .fontColor($r('app.color.hm_text_secondary'))
               Blank()
-              SymbolGlyph($r('sys.symbol.chevron_down'))
-                .fontSize($r('app.float.icon_disclosure_size'))
-                .fontColor([$r('app.color.hm_text_secondary')])
+              AppIcon({ icon: AppIconName.DOWN, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
                 .rotate({ angle: this.advancedExpanded ? 180 : 0 })
             }
             .width('100%')
@@ -326,14 +307,16 @@ export struct SettingsAppearanceView {
             if (this.advancedExpanded) {
               this.AdvancedContent()
             }
-            Blank().height($r('app.float.space_16'))
-            Blank().height(safeArea.bottomInsetVp)
+            Row().height($r('app.float.space_16')).flexShrink(0)
           }
           .width('100%')
-          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
+          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
+            bottom: safeArea.bottomInsetVp })
+          .flexShrink(0)
           .alignItems(HorizontalAlign.Start)
           .onAreaChange((_oldArea: Area, newArea: Area) => this.contentHeightVp = Number(newArea.height))
-          Blank().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))
+          Row().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))
+            .flexShrink(0)
         }
         .width('100%')
       }
@@ -341,6 +324,7 @@ export struct SettingsAppearanceView {
       .height('100%')
       .onAreaChange((_oldArea: Area, newArea: Area) => this.viewportHeightVp = Number(newArea.height))
       .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
       .clip(false)
       .backgroundColor($r('app.color.hm_page_transparent'))
     }

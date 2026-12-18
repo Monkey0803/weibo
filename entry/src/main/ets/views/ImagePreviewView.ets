@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { animatedImageService, AnimatedPreviewSession } from '../service/AnimatedImageService';
 import { ImagePreviewItem } from './ImagePreviewItem';
 import { ImageQualityPolicy } from '../service/ImageQualityPolicy';
@@ -55,6 +57,16 @@ export struct ImagePreviewTitle {
       this.currentUrl(), MediaActionKind.IMAGE));
   }
 
+  private async saveAll(): Promise<void> {
+    const result = await mediaActionService.saveItems(this.hostContext(), this.mediaActions,
+      this.routeParam.imageUrls, MediaActionKind.IMAGE);
+    if (!result.success && result.saved > 0) {
+      notificationService.showInfo(this.getUIContext(), $r('app.string.image_partial', result.saved));
+    } else {
+      this.notifyResult(result);
+    }
+  }
+
   private async shareImage(): Promise<void> {
     this.notifyResult(await mediaActionService.share(this.hostContext(), this.mediaActions,
       this.currentUrl(), MediaActionKind.IMAGE), true);
@@ -78,13 +90,15 @@ export struct ImagePreviewTitle {
   private imageMenuSpec(): MenuSpec {
     const available: boolean = this.currentUrl().length > 0 && !this.mediaActions.busy();
     return MenuSpec.fromItems([
-      new MenuItemSpec('save-image', $r('app.string.action_save_image'), () => this.saveImage())
+      new MenuItemSpec('save-image', $r('app.string.action_save_image'), () => this.saveImage()).withIcon(AppIconName.DOWNLOAD)
         .withEnabled(available),
-      new MenuItemSpec('share-image', $r('app.string.action_share_image'), () => this.shareImage())
+      new MenuItemSpec('save-all', $r('app.string.image_save_all'), () => this.saveAll()).withIcon(AppIconName.DOWNLOAD)
+        .withEnabled(available && this.routeParam.imageUrls.length > 1),
+      new MenuItemSpec('share-image', $r('app.string.action_share_image'), () => this.shareImage()).withIcon(AppIconName.SHARE)
         .withEnabled(available),
-      new MenuItemSpec('copy-image-link', $r('app.string.action_copy_link'), () => this.copyImageLink())
+      new MenuItemSpec('copy-image-link', $r('app.string.action_copy_link'), () => this.copyImageLink()).withIcon(AppIconName.COPY_LINK)
         .withEnabled(available),
-      new MenuItemSpec('open-image-link', $r('app.string.action_open_browser'), () => this.openImageLink())
+      new MenuItemSpec('open-image-link', $r('app.string.action_open_browser'), () => this.openImageLink()).withIcon(AppIconName.OPEN_BROWSER)
         .withEnabled(available)
     ]);
   }
@@ -105,9 +119,7 @@ export struct ImagePreviewTitle {
           color: $r('app.color.hm_scrim'), offsetX: 0, offsetY: $r('app.float.stroke_width') })
       Blank()
       Button() {
-        SymbolGlyph($r('sys.symbol.ellipsis_circle'))
-          .fontSize($r('app.float.icon_disclosure_size'))
-          .fontColor([$r('sys.color.white')])
+        AppIcon({ icon: AppIconName.MORE, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('sys.color.white') })
       }
       .width($r('app.float.icon_button_size'))
       .height($r('app.float.icon_button_size'))
@@ -294,9 +306,7 @@ export struct ImagePreviewView {
   BottomControls() {
     Row({ space: $r('app.float.space_16') }) {
       Button() {
-        SymbolGlyph($r('sys.symbol.xmark'))
-          .fontSize($r('app.float.icon_primary_size'))
-          .fontColor([ThemeColorController.brand()])
+        AppIcon({ icon: AppIconName.CLOSE, iconSize: $r('app.float.icon_primary_size'), tint: ThemeColorController.brand() })
       }
       .width($r('app.float.icon_button_size'))
       .height($r('app.float.icon_button_size'))
@@ -308,10 +318,8 @@ export struct ImagePreviewView {
       .id('image-preview-close')
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        SymbolGlyph($r('sys.symbol.square_and_arrow_down'))
-          .fontSize($r('app.float.icon_primary_size'))
-          .fontColor([this.currentUrl().length === 0 || this.mediaActions.busy()
-            ? $r('app.color.hm_text_secondary') : ThemeColorController.brand()])
+        AppIcon({ icon: AppIconName.DOWNLOAD, iconSize: $r('app.float.icon_primary_size'), tint: this.currentUrl().length === 0 || this.mediaActions.busy()
+            ? $r('app.color.hm_text_secondary') : ThemeColorController.brand() })
       }
       .width($r('app.float.icon_button_size'))
       .height($r('app.float.icon_button_size'))

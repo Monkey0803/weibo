@@ -1,3 +1,7 @@
+import { PostCategory, PostFilter } from '../service/PostFilter';
+import { PostCategoryBar } from './PostCategoryBar';
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { UserRouteParam, WeiboPost } from '../model/WeiboModels';
 import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
@@ -17,6 +21,7 @@ export struct ProfilePageView {
   aboutToDisappear(): void { this.viewModel.invalidate(); }
 
   private viewModel: ProfileViewModel = new ProfileViewModel();
+  @Local category: PostCategory = PostCategory.ALL;
   @Local viewportHeightVp: number = 0;
 
   aboutToAppear(): void {
@@ -29,6 +34,12 @@ export struct ProfilePageView {
     }
   }
 
+  @Computed
+  get visiblePosts(): WeiboPost[] {
+    return this.category === PostCategory.ALL ? this.viewModel.posts :
+      this.viewModel.posts.filter((post: WeiboPost): boolean => PostFilter.matches(post, this.category));
+  }
+
   @Builder
   private listLeadingContent() {
     ListItem() {
@@ -38,14 +49,20 @@ export struct ProfilePageView {
           viewModel: this.viewModel,
           navPathStack: this.navPathStack
         })
+        if (this.viewModel.posts.length > 0) {
+          PostCategoryBar({ selected: this.category, empty: this.visiblePosts.length === 0,
+          more: this.viewModel.hasMore && !this.viewModel.loadingMore && !this.viewModel.loadMoreFailed,
+          onSelect: (category: PostCategory): void => { this.category = category; },
+          onMore: (): void => { this.viewModel.loadMore(); } })
+        }
       }.width('100%')
     }
     .margin({ bottom: $r('app.float.space_12') })
   }
 
   @Builder
-  private postItem(index: number, scrolling: boolean, key: string) {
-    this.renderPost(ListItemKeys.postAtKey(this.viewModel.posts, index, key), scrolling)
+  private postItem(item: RepeatItem<string>, scrolling: boolean) {
+    this.renderPost(ListItemKeys.postAtKey(this.visiblePosts, item.index, item.item), scrolling)
   }
 
   @Builder
@@ -70,12 +87,10 @@ export struct ProfilePageView {
       }
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() {
-        Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL).width('100%')
-          .onClick(() => this.viewModel.loadMore())
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        Row() {
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { this.viewModel.loadMore(); } })
+        }.width('100%').justifyContent(FlexAlign.Center)
       }
     }
   }
@@ -83,13 +98,14 @@ export struct ProfilePageView {
   build() {
     ResponsiveContent() {
       AppVirtualPagedList({
-        itemKeys: ListItemKeys.posts(this.viewModel.posts),
+        itemKeys: ListItemKeys.posts(this.visiblePosts),
         scroller: scrollers.profilePage,
         cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
+        reuseItems: false,
         prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
         hasMore: this.viewModel.hasMore,
         loadingMore: this.viewModel.loadingMore,
-        loadMoreBlocked: this.viewModel.loadMoreFailed,
+        loadMoreBlocked: this.visiblePosts.length === 0 || this.viewModel.loadMoreFailed,
         contentEndOffset: safeArea.contentBottomInsetVp,
         leadingContent: this.listLeadingContent.bind(this),
         itemContent: this.postItem.bind(this),

@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AuthViewModel, authViewModel } from '../viewmodel/AuthViewModel';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { EntitySearchRouteParam, LoadState, WeiboPost } from '../model/WeiboModels';
@@ -62,20 +64,16 @@ export struct EntitySearchPageView {
           Text(this.viewModel.errorMessage.length > 0 ?
             this.viewModel.errorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => this.viewModel.search(this.routeParam.query))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { this.viewModel.search(this.routeParam.query); } })
         }.width('100%')
       }
     }
   }
 
   @Builder
-  private postItem(index: number, scrolling: boolean, key: string) {
-    this.renderPost(ListItemKeys.postAtKey(this.viewModel.posts, index, key), scrolling)
+  private postItem(item: RepeatItem<string>, scrolling: boolean) {
+    this.renderPost(ListItemKeys.postAtKey(this.viewModel.posts, item.index, item.item), scrolling)
   }
 
   @Builder
@@ -98,12 +96,10 @@ export struct EntitySearchPageView {
           .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_16'))
       }
     } else if (this.viewModel.loadMoreFailed) {
-      ListItem() { Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-                     .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-                     .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                       top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-        .width('100%').onClick(() => this.viewModel.loadMore())
-                   .constraintSize({ minHeight: $r('app.float.control_min_height') }) }
+      ListItem() { Row() {
+        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+          onTap: (): void => { this.viewModel.loadMore(); } })
+      }.width('100%').justifyContent(FlexAlign.Center) }
     } else if (this.viewModel.manualMoreRequired && this.viewModel.posts.length > 0) {
       ListItem() { Button($r('app.string.search_continue_topic')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
                      .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
@@ -120,6 +116,7 @@ export struct EntitySearchPageView {
         itemKeys: ListItemKeys.posts(this.viewModel.posts),
         scroller: scrollers.entitySearch,
         cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
+        reuseItems: false,
         prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
         hasMore: this.viewModel.hasMore && !this.viewModel.manualMoreRequired,
         loadingMore: this.viewModel.loadingMore,

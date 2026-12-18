@@ -14,6 +14,12 @@ const REPOSITORY_TAG: string = 'WeiboRepo';
 
 /** 每个门面唯一的依赖容器；业务仓库共享传输、互动状态与写操作保护，不创建新单例。 */
 export class WeiboRepositoryContext {
+  static stopsReadFallback<T>(result: Result<T>): boolean {
+    return !result.success && (result.authRequired ||
+      [ApiFailureKind.AUTH_EXPIRED, ApiFailureKind.NO_COOKIE, ApiFailureKind.RATE_LIMITED,
+        ApiFailureKind.NETWORK].includes(result.failureKind) || [401, 403, 429, 432].includes(result.statusCode));
+  }
+
   readonly client: WeiboHttpClient;
   readonly interactions: PostInteractionStore;
   readonly writeGuard: WriteOperationGuard;

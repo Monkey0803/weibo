@@ -1,3 +1,7 @@
+import { SettingsSwitchRow } from './SettingsSwitchRow';
+import { readingStore } from '../service/ReadingStore';
+import { ReadingSection } from './ReadingSection';
+import { AppIconName } from '../common/constants/AppIconName';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /* 交互与隐私：设备能力相关的开关与就近提示。 */
 import { common } from '@kit.AbilityKit';
@@ -9,11 +13,10 @@ import { safeArea } from '../service/SafeAreaController';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { scrollers } from '../service/ScrollerRegistry';
 import { ResponsiveContent } from './ResponsiveContent';
-import { AppIcon } from './AppIcon';
-import { ThemeColorController } from '../service/ThemeColorController';
 
 @ComponentV2
 export struct SettingsPrivacyView {
+  @Param navPathStack: NavPathStack = new NavPathStack();
   @Local viewportHeightVp: number = 0;
   @Local contentHeightVp: number = 0;
   private hostContext(): common.UIAbilityContext {
@@ -29,32 +32,6 @@ export struct SettingsPrivacyView {
       .margin({ top: $r('app.float.section_gap'), bottom: $r('app.float.space_8'), left: $r('app.float.space_4') })
   }
 
-  @Builder
-  SwitchRow(icon: Resource, title: ResourceStr, isOn: boolean, toggle: (value: boolean) => void) {
-    Row({ space: $r('app.float.icon_text_gap') }) {
-      Row({ space: $r('app.float.space_12') }) {
-        AppIcon({
-          source: icon,
-          iconSize: $r('app.float.icon_primary_size'),
-          tint: isOn ? ThemeColorController.brand() : $r('app.color.hm_text_secondary')
-        })
-        Text(title)
-          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
-          .fontColor($r('app.color.hm_text_primary'))
-          .layoutWeight(1)
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-      }.layoutWeight(1)
-      Toggle({ type: ToggleType.Switch, isOn: isOn })
-        .selectedColor(ThemeColorController.brand())
-        .onChange((value: boolean) => toggle(value))
-    }
-    .width('100%')
-    .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
-    .padding({ left: $r('app.float.list_card_padding'), right: $r('app.float.list_card_padding'),
-      top: $r('app.float.space_12'), bottom: $r('app.float.space_12') })
-  }
-
   build() {
     ResponsiveContent() {
       Scroll(scrollers.settingsPrivacy) {
@@ -63,8 +40,8 @@ export struct SettingsPrivacyView {
             Row().height(safeArea.contentTopInsetVp)
             this.SectionTitle($r('app.string.section_interaction'))
             Column() {
-              this.SwitchRow($r('app.media.icon_grip'), $r('app.string.row_grip'), appSettings.gripEnabled,
-                (value: boolean) => settingsViewModel.setGripEnabled(value))
+              SettingsSwitchRow({ icon: AppIconName.GRIP, title: $r('app.string.row_grip'),
+                isOn: appSettings.gripEnabled, onToggle: (value: boolean): void => settingsViewModel.setGripEnabled(value) })
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
@@ -76,11 +53,19 @@ export struct SettingsPrivacyView {
                 .margin({ top: $r('app.float.space_8'), left: $r('app.float.space_4') })
             }
 
+            this.SectionTitle($r('app.string.reading_title'))
+            Column() {
+              SettingsSwitchRow({ icon: AppIconName.APPEARANCE, title: $r('app.string.reading_large'),
+                isOn: readingStore.data.large, onToggle: (value: boolean): void => readingStore.useLarge(value) })
+              SettingsSwitchRow({ icon: AppIconName.VIEW_POST, title: $r('app.string.reading_toggle'),
+                isOn: readingStore.data.enabled, onToggle: (value: boolean): void => readingStore.enable(value) })
+              ReadingSection({ navPathStack: this.navPathStack })
+            }.width('100%').backgroundColor($r('app.color.hm_card_background'))
+            .borderRadius($r('app.float.radius_content_card'))
             this.SectionTitle($r('app.string.section_privacy'))
             Column() {
-              this.SwitchRow($r('app.media.icon_eye_closed'), $r('app.string.row_antipeep'),
-                appSettings.antiPeepEnabled,
-                (value: boolean) => settingsViewModel.setAntiPeepEnabled(value, this.hostContext()))
+              SettingsSwitchRow({ icon: AppIconName.EYE_OFF, title: $r('app.string.row_antipeep'),
+                isOn: appSettings.antiPeepEnabled, onToggle: (value: boolean): void => settingsViewModel.setAntiPeepEnabled(value, this.hostContext()) })
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
@@ -91,14 +76,16 @@ export struct SettingsPrivacyView {
                 .fontColor($r('app.color.hm_text_secondary'))
                 .margin({ top: $r('app.float.space_8'), left: $r('app.float.space_4') })
             }
-            Blank().height($r('app.float.space_16'))
-            Blank().height(safeArea.bottomInsetVp)
+            Row().height($r('app.float.space_16')).flexShrink(0)
           }
           .width('100%')
-          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
+          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
+            bottom: safeArea.bottomInsetVp })
+          .flexShrink(0)
           .alignItems(HorizontalAlign.Start)
           .onAreaChange((_oldArea: Area, newArea: Area) => this.contentHeightVp = Number(newArea.height))
-          Blank().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))
+          Row().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))
+            .flexShrink(0)
         }
         .width('100%')
       }
@@ -106,6 +93,7 @@ export struct SettingsPrivacyView {
       .height('100%')
       .onAreaChange((_oldArea: Area, newArea: Area) => this.viewportHeightVp = Number(newArea.height))
       .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
       .clip(false)
       .backgroundColor($r('app.color.hm_page_transparent'))
     }

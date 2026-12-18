@@ -1,5 +1,7 @@
 {
   "resources": {
+    "compose_emotion_cell_min": "表情媒体网格专用最小槽位56vp，用于按实际视口计算列数；文字表情允许自然增高，不作为普通列表行高。",
+    "compose_emotion_image_size": "表情媒体缩略图44vp等比槽位，与点击区域独立；不作为功能图标尺寸。",
     "sheet_compact_height": "原生半模态的320vp紧凑吸附挡位；内容仍独立滚动，不作为普通卡片或行高。",
     "direct_message_meta_min_height": "私信右侧时间/角标对齐槽位；仅最小高度，允许字体放大时自然增高。",
     "tab_item_height": "系统壳层、弹层宽度、分段控件或响应式槽位；保留原生结构。",
@@ -44,6 +46,7 @@
     "hot_search_divider_width": "内容对齐槽位或专用布局；仅由对应组件使用。",
     "hot_search_divider_inset": "内容对齐槽位或专用布局；仅由对应组件使用。",
     "compose_remove_hit_size": "附件移除图标的44vp点击区域，与缩略图大小独立。",
+    "compose_remove_surface_size": "附件媒体上的28vp圆形背板，减少遮挡缩略图；仅控制可见背景，点击区域仍为44vp。",
     "compose_attachment_height": "发布页附件缩略图96vp预览高度；保持图片预览用途。",
     "notification_badge_offset": "附件预览/移除按钮阴影或紧凑角标光学偏移。",
     "input_max_height": "输入控件去除单行固定上限的布局上限；配合minHeight让文字自然增高。",
@@ -53,6 +56,8 @@
     "media_text_shadow_radius": "媒体比例、播放工具条或输入上限；不作为普通卡片/行高复用。"
   },
   "nativeBoundaries": {
+    "EmotionEditorStyledText.ImageAttachment": "编辑表情是正文内联字形，ImageAttachment宽高使用type_body_size的fp资源，随文字字号缩放；不是独立图标或输入布局尺寸。",
+    "SocialRichText.ImageSpan": "微博表情与超话标识属于正文内联字形，宽高复用传入的文字字号fp资源，随BODY/SECONDARY/METADATA及系统字号同步缩放；不用于独立图标按钮或布局槽位。",
     "CommonConstants.TITLE_BAR_HEIGHT_VP": "HDS 原生标题栏 56vp，安全区滚动计算与系统组件保持一致。",
     "BreakpointConstants.WINDOW_BREAKPOINTS": "保留 600/840vp 窗口断点，属于响应式行为边界。",
     "AdaptiveLayoutMetrics": "运行时窗口、键盘、媒体比例计算允许保留计算公式。",

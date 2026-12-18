@@ -1,0 +1,600 @@
+[
+  {
+    "id": "320-1-light-zh-target",
+    "variant": "target",
+    "width": 320,
+    "card": "[64,904][1216,1880]",
+    "column": "[352,952][1048,1832]",
+    "textBounds": [
+      {
+        "text": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "bounds": "[352,952][1048,1048]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[352,1064][688,1144]"
+      },
+      {
+        "text": "这是一段合成通知正文，用于验证原有三行摘要省略策略，允许省略但不允许内容挤出卡片。这是一段合成通知正",
+        "bounds": "[352,1160][1048,1448]"
+      },
+      {
+        "text": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省",
+        "bounds": "[352,1464][1048,1688]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[352,1704][1048,1832]"
+      }
+    ],
+    "avatar": "[112,1296][304,1488]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-320-1-light-zh-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[352,1704][1048,1832]",
+    "dateOrigBounds": "[352,1704][1048,1832]"
+  },
+  {
+    "id": "320-1.3-dark-en-target",
+    "variant": "target",
+    "width": 320,
+    "card": "[64,1061][1216,2263]",
+    "column": "[352,1109][1048,2215]",
+    "textBounds": [
+      {
+        "text": "A very long synthetic notification actor name incl",
+        "bounds": "[352,1109][1048,1234]"
+      },
+      {
+        "text": "liked your post",
+        "bounds": "[352,1250][844,1354]"
+      },
+      {
+        "text": "Synthetic notification body: first line, second li",
+        "bounds": "[352,1370][1048,1745]"
+      },
+      {
+        "text": "Synthetic quoted post; this intentionally long pre",
+        "bounds": "[352,1761][1048,2033]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[352,2049][1048,2215]"
+      }
+    ],
+    "avatar": "[112,1566][304,1758]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-320-1.3-dark-en-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[352,2049][1048,2215]",
+    "dateOrigBounds": "[352,2049][1048,2215]"
+  },
+  {
+    "id": "320-1.75-light-zh-target",
+    "variant": "target",
+    "width": 320,
+    "card": "[64,1176][1216,2828]",
+    "column": "[352,1224][1048,2780]",
+    "textBounds": [
+      {
+        "text": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "bounds": "[352,1224][1048,1392]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[352,1408][941,1548]"
+      },
+      {
+        "text": "这是一段合成通知正文，用于验证原有三行摘要省略策略，允许省略但不允许内容挤出卡片。这是一段合成通知正",
+        "bounds": "[352,1564][1048,2068]"
+      },
+      {
+        "text": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省",
+        "bounds": "[352,2084][1048,2428]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[352,2444][1048,2780]"
+      }
+    ],
+    "avatar": "[112,1906][304,2098]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-320-1.75-light-zh-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[352,2318][1048,2654]",
+    "dateOrigBounds": "[352,2318][1048,2654]"
+  },
+  {
+    "id": "320-1.75-dark-en-target",
+    "variant": "target",
+    "width": 320,
+    "card": "[64,1456][1216,3108]",
+    "column": "[352,1504][1048,3060]",
+    "textBounds": [
+      {
+        "text": "A very long synthetic notification actor name incl",
+        "bounds": "[352,1504][1048,1672]"
+      },
+      {
+        "text": "liked your post",
+        "bounds": "[352,1688][1014,1828]"
+      },
+      {
+        "text": "Synthetic notification body: first line, second li",
+        "bounds": "[352,1844][1048,2348]"
+      },
+      {
+        "text": "Synthetic quoted post; this intentionally long pre",
+        "bounds": "[352,2364][1048,2708]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[352,2724][1048,3060]"
+      }
+    ],
+    "avatar": "[112,2186][304,2378]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-320-1.75-dark-en-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[352,2318][1048,2654]",
+    "dateOrigBounds": "[352,2318][1048,2654]"
+  },
+  {
+    "id": "440-1-light-zh-target",
+    "variant": "target",
+    "width": 440,
+    "card": "[46,690][1234,1352]",
+    "column": "[255,724][1113,1318]",
+    "textBounds": [
+      {
+        "text": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "bounds": "[255,724][1113,794]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[255,806][500,864]"
+      },
+      {
+        "text": "这是一段合成通知正文，用于验证原有三行摘要省略策略，允许省略但不允许内容挤出卡片。这是一段合成通知正",
+        "bounds": "[255,875][1113,1085]"
+      },
+      {
+        "text": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省",
+        "bounds": "[255,1097][1113,1259]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[255,1271][1113,1318]"
+      }
+    ],
+    "avatar": "[80,951][220,1091]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-440-1-light-zh-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[255,1271][1113,1318]",
+    "dateOrigBounds": "[255,1271][1113,1318]"
+  },
+  {
+    "id": "440-1-dark-en-target",
+    "variant": "target",
+    "width": 440,
+    "card": "[46,690][1234,1352]",
+    "column": "[255,724][1113,1318]",
+    "textBounds": [
+      {
+        "text": "A very long synthetic notification actor name incl",
+        "bounds": "[255,724][1113,794]"
+      },
+      {
+        "text": "liked your post",
+        "bounds": "[255,806][530,864]"
+      },
+      {
+        "text": "Synthetic notification body: first line, second li",
+        "bounds": "[255,875][1113,1085]"
+      },
+      {
+        "text": "Synthetic quoted post; this intentionally long pre",
+        "bounds": "[255,1097][1113,1259]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[255,1271][1113,1318]"
+      }
+    ],
+    "avatar": "[80,951][220,1091]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-440-1-dark-en-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[255,1271][1113,1318]",
+    "dateOrigBounds": "[255,1271][1113,1318]"
+  },
+  {
+    "id": "440-1.3-dark-zh-target",
+    "variant": "target",
+    "width": 440,
+    "card": "[46,729][1234,1543]",
+    "column": "[255,763][1113,1509]",
+    "textBounds": [
+      {
+        "text": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "bounds": "[255,763][1113,854]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[255,866][573,942]"
+      },
+      {
+        "text": "这是一段合成通知正文，用于验证原有三行摘要省略策略，允许省略但不允许内容挤出卡片。这是一段合成通知正",
+        "bounds": "[255,953][1113,1226]"
+      },
+      {
+        "text": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省",
+        "bounds": "[255,1238][1113,1436]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[255,1448][1113,1509]"
+      }
+    ],
+    "avatar": "[80,1066][220,1206]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-440-1.3-dark-zh-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[255,1448][1113,1509]",
+    "dateOrigBounds": "[255,1448][1113,1509]"
+  },
+  {
+    "id": "440-1.75-light-en-target",
+    "variant": "target",
+    "width": 440,
+    "card": "[46,888][1234,2005]",
+    "column": "[255,922][1113,1971]",
+    "textBounds": [
+      {
+        "text": "A very long synthetic notification actor name incl",
+        "bounds": "[255,922][1113,1044]"
+      },
+      {
+        "text": "liked your post",
+        "bounds": "[255,1056][736,1158]"
+      },
+      {
+        "text": "Synthetic notification body: first line, second li",
+        "bounds": "[255,1169][1113,1535]"
+      },
+      {
+        "text": "Synthetic quoted post; this intentionally long pre",
+        "bounds": "[255,1547][1113,1797]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[255,1809][1113,1971]"
+      }
+    ],
+    "avatar": "[80,1376][220,1516]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-440-1.75-light-en-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[255,1809][1113,1971]",
+    "dateOrigBounds": "[255,1809][1113,1971]"
+  },
+  {
+    "id": "599-1.3-light-zh-target",
+    "variant": "target",
+    "width": 599,
+    "card": "[34,572][1246,1170]",
+    "column": "[187,597][1157,1145]",
+    "textBounds": [
+      {
+        "text": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "bounds": "[187,597][1157,664]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[187,673][421,729]"
+      },
+      {
+        "text": "这是一段合成通知正文，用于验证原有三行摘要省略策略，允许省略但不允许内容挤出卡片。这是一段合成通知正",
+        "bounds": "[187,737][1157,938]"
+      },
+      {
+        "text": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省",
+        "bounds": "[187,947][1157,1093]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[187,1101][1157,1145]"
+      }
+    ],
+    "avatar": "[59,820][162,923]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-599-1.3-light-zh-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[187,1101][1157,1145]",
+    "dateOrigBounds": "[187,1101][1157,1145]"
+  },
+  {
+    "id": "600-1.3-dark-en-target",
+    "variant": "target",
+    "width": 600,
+    "card": "[34,571][1246,1166]",
+    "column": "[187,596][1157,1141]",
+    "textBounds": [
+      {
+        "text": "A very long synthetic notification actor name incl",
+        "bounds": "[187,596][1157,663]"
+      },
+      {
+        "text": "liked your post",
+        "bounds": "[187,672][449,727]"
+      },
+      {
+        "text": "Synthetic notification body: first line, second li",
+        "bounds": "[187,735][1157,936]"
+      },
+      {
+        "text": "Synthetic quoted post; this intentionally long pre",
+        "bounds": "[187,945][1157,1089]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[187,1097][1157,1141]"
+      }
+    ],
+    "avatar": "[59,817][161,920]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-600-1.3-dark-en-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[187,1097][1157,1141]",
+    "dateOrigBounds": "[187,1097][1157,1141]"
+  },
+  {
+    "id": "839-1.3-light-zh-target",
+    "variant": "target",
+    "width": 839,
+    "card": "[24,448][1256,876]",
+    "column": "[134,466][1193,858]",
+    "textBounds": [
+      {
+        "text": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "bounds": "[134,466][1155,514]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[134,520][301,560]"
+      },
+      {
+        "text": "这是一段合成通知正文，用于验证原有三行摘要省略策略，允许省略但不允许内容挤出卡片。这是一段合成通知正",
+        "bounds": "[134,566][1193,710]"
+      },
+      {
+        "text": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省",
+        "bounds": "[134,716][1193,820]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[134,826][1193,858]"
+      }
+    ],
+    "avatar": "[42,626][115,699]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-839-1.3-light-zh-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[134,826][1193,858]",
+    "dateOrigBounds": "[134,826][1193,858]"
+  },
+  {
+    "id": "840-1.3-dark-en-target",
+    "variant": "target",
+    "width": 840,
+    "card": "[133,448][1148,876]",
+    "column": "[242,466][1084,858]",
+    "textBounds": [
+      {
+        "text": "A very long synthetic notification actor name incl",
+        "bounds": "[242,466][1083,514]"
+      },
+      {
+        "text": "liked your post",
+        "bounds": "[242,520][429,560]"
+      },
+      {
+        "text": "Synthetic notification body: first line, second li",
+        "bounds": "[242,566][1083,710]"
+      },
+      {
+        "text": "Synthetic quoted post; this intentionally long pre",
+        "bounds": "[242,716][1083,820]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[242,826][1083,858]"
+      }
+    ],
+    "avatar": "[151,626][224,699]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "after-840-1.3-dark-en-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[242,826][1083,858]",
+    "dateOrigBounds": "[242,826][1083,858]"
+  },
+  {
+    "id": "320-1.75-dark-en-no-target",
+    "variant": "no-target",
+    "width": 320,
+    "card": "[64,1456][1216,2996]",
+    "column": "[352,1504][1168,2948]",
+    "textBounds": [
+      {
+        "text": "A very long synthetic notification actor name incl",
+        "bounds": "[352,1504][1168,1672]"
+      },
+      {
+        "text": "liked your post",
+        "bounds": "[352,1688][1014,1828]"
+      },
+      {
+        "text": "Synthetic notification body: first line, second li",
+        "bounds": "[352,1844][1168,2348]"
+      },
+      {
+        "text": "Synthetic quoted post; this intentionally long pre",
+        "bounds": "[352,2364][1168,2708]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[352,2724][1168,2948]"
+      }
+    ],
+    "avatar": "[112,2130][304,2322]",
+    "affordance": "none"
+  },
+  {
+    "id": "after-320-1.75-dark-en-no-target",
+    "dateFullyVisible": true,
+    "dateBounds": "[352,2430][1168,2654]",
+    "dateOrigBounds": "[352,2430][1168,2654]"
+  },
+  {
+    "id": "320-1.75-dark-en-opening",
+    "variant": "opening",
+    "width": 320,
+    "card": "[64,1456][1216,3248]",
+    "column": "[352,1504][992,3200]",
+    "textBounds": [
+      {
+        "text": "A very long synthetic notification actor name incl",
+        "bounds": "[352,1504][992,1672]"
+      },
+      {
+        "text": "liked your post",
+        "bounds": "[352,1688][815,1968]"
+      },
+      {
+        "text": "Synthetic notification body: first line, second li",
+        "bounds": "[352,1984][992,2488]"
+      },
+      {
+        "text": "Synthetic quoted post; this intentionally long pre",
+        "bounds": "[352,2504][992,2848]"
+      }
+    ],
+    "avatar": "[112,2256][304,2448]",
+    "affordance": "loading"
+  },
+  {
+    "id": "320-1.75-light-zh-missing",
+    "variant": "missing",
+    "width": 320,
+    "card": "[64,1176][1216,1596]",
+    "column": "[352,1224][1168,1548]",
+    "textBounds": [
+      {
+        "text": "微博用户",
+        "bounds": "[352,1224][800,1392]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[352,1408][941,1548]"
+      }
+    ],
+    "avatar": "[112,1290][304,1482]",
+    "affordance": "none"
+  },
+  {
+    "id": "controlled-opening",
+    "variant": "opening",
+    "width": 440,
+    "card": "[46,847][1234,1509]",
+    "column": "[255,881][1072,1475]",
+    "textBounds": [
+      {
+        "text": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "bounds": "[255,881][1072,951]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[255,963][500,1021]"
+      },
+      {
+        "text": "这是一段合成通知正文，用于验证原有三行摘要省略策略，允许省略但不允许内容挤出卡片。这是一段合成通知正",
+        "bounds": "[255,1032][1072,1242]"
+      },
+      {
+        "text": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省",
+        "bounds": "[255,1254][1072,1416]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[255,1428][1072,1475]"
+      }
+    ],
+    "avatar": "[80,1108][220,1248]",
+    "affordance": "loading"
+  },
+  {
+    "id": "controlled-completed",
+    "variant": "target",
+    "width": 440,
+    "card": "[46,847][1234,1509]",
+    "column": "[255,881][1113,1475]",
+    "textBounds": [
+      {
+        "text": "这是用于通知大字验收的超长合成用户名混合 English words 123456789",
+        "bounds": "[255,881][1113,951]"
+      },
+      {
+        "text": "赞了你的微博",
+        "bounds": "[255,963][500,1021]"
+      },
+      {
+        "text": "这是一段合成通知正文，用于验证原有三行摘要省略策略，允许省略但不允许内容挤出卡片。这是一段合成通知正",
+        "bounds": "[255,1032][1113,1242]"
+      },
+      {
+        "text": "这是一段合成原微博引用，用于验证原有两行摘要省略策略。这是一段合成原微博引用，用于验证原有两行摘要省",
+        "bounds": "[255,1254][1113,1416]"
+      },
+      {
+        "text": "2026-12-11T09:10:11.123456789+08:00",
+        "bounds": "[255,1428][1113,1475]"
+      }
+    ],
+    "avatar": "[80,1108][220,1248]",
+    "affordance": "arrow"
+  },
+  {
+    "id": "target-click",
+    "counts": "C=1;O=;N=1;D=1",
+    "duplicateSuppressed": true
+  },
+  {
+    "id": "no-target-click",
+    "counts": "C=0;O=;N=0;D=0"
+  }
+]

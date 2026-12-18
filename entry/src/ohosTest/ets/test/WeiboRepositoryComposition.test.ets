@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { ApiFailureKind, CommentLoadMode, FeedKind, Result, SearchKind, SessionSnapshot, WeiboComment } from '../../../main/ets/model/WeiboModels';
+import { ApiFailureKind, CommentLoadMode, FeedKind, PageResult, WeiboPost, Result, SearchKind, SessionSnapshot, WeiboComment } from '../../../main/ets/model/WeiboModels';
 import { NotificationKind } from '../../../main/ets/model/NotificationModels';
 import { accountManager } from '../../../main/ets/service/AccountManager';
 import { WeiboHttpClient } from '../../../main/ets/service/WeiboHttpClient';
@@ -78,6 +78,196 @@ function repositoryPublisher(f: RepositoryFixture, upload: RepositoryUploadPrepa
 
 export default function weiboRepositoryCompositionTest(): void {
   describe('WeiboRepositoryComposition', (): void => {
+    it('coalesces_inflight_list_reads_only_for_the_same_context', 0, async (): Promise<void> => {
+      const f = new RepositoryFixture();
+      const pending = f.client.reads.defer();
+      f.client.reads.enqueue(Result.ok<string>('second'));
+      f.client.reads.enqueue(Result.ok<string>('fresh'));
+      const first = f.client.sharedList('list', 'a');
+      const shared = f.client.sharedList('list', 'a');
+      expect((await f.client.sharedList('list', 'b')).data).assertEqual('second');
+      expect(f.client.calls.length).assertEqual(2);
+      pending.finish(Result.fail<string>('offline', false, ApiFailureKind.NETWORK));
+      expect((await first).failureKind).assertEqual(ApiFailureKind.NETWORK);
+      expect((await shared).failureKind).assertEqual(ApiFailureKind.NETWORK);
+      expect((await f.client.sharedList('list', 'a')).data).assertEqual('fresh');
+    });
+    it('favorites_keeps_unavailable_rows_out_of_shared_interaction_state', 0, async (): Promise<void> => {
+      const previous: string = accountManager.activeUserId;
+      accountManager.activeUserId = 'favorites-fixture';
+      try {
+        const f: RepositoryFixture = new RepositoryFixture();
+        f.client.reads.enqueue(Result.ok<string>('{"data":[{"id":"1","user":{"id":"12"}},{"id":"2","deleted":"1","pics":{}}]}'));
+        const page: Result<PageResult<WeiboPost>> = await f.repository.favorites('favorites-fixture', 1);
+        expect(page.success).assertTrue(); expect(page.data?.items.length).assertEqual(2);
+        expect(page.data?.items[0].interactionState !== undefined).assertTrue();
+        expect(page.data?.items[1].unavailable).assertTrue();
+        expect(page.data?.items[1].interactionState === undefined).assertTrue();
+      } finally { accountManager.activeUserId = previous; }
+    });
+    it('verification_reads_keep_auth_and_cooldown_metadata_and_do_not_close_unknown_writes', 0, async (): Promise<void> => {
+      const kinds: ApiFailureKind[] = [ApiFailureKind.AUTH_EXPIRED, ApiFailureKind.RATE_LIMITED];
+      for (let index: number = 0; index < kinds.length; index++) {
+        const kind: ApiFailureKind = kinds[index];
+        const auth: boolean = kind === ApiFailureKind.AUTH_EXPIRED;
+        const f: RepositoryFixture = new RepositoryFixture();
+        for (let i: number = 0; i < 8; i++) { f.client.writes.enqueue(Result.fail<string>('', false, ApiFailureKind.NETWORK)); }
+        const pending = [await f.repository.publish('audit'), await f.repository.repost('p', 'p', 'audit'),
+          await f.repository.createCommentDetail('p', 'audit'), await f.repository.sendDirectMessage('peer', 'self', 'audit'),
+          await f.repository.follow('u', false), await f.repository.like('p', false),
+          await f.repository.favorite('p', false), await f.repository.deletePost('p', 'p')];
+        for (let i: number = 0; i < pending.length; i++) {
+          expect(pending[i].failureKind).assertEqual(ApiFailureKind.RESULT_UNKNOWN);
+          f.client.reads.enqueue(Result.fail<string>('audit verification', auth, kind, auth ? 401 : 429, '', auth ? 0 : 1234));
+          const result = await f.repository.verifyWrite(pending[i].writeKey);
+          expect(result.success).assertFalse();
+          expect(result.failureKind).assertEqual(kind);
+          expect(result.authRequired).assertEqual(auth);
+          expect(result.statusCode).assertEqual(auth ? 401 : 429);
+          expect(result.retryAfterMs).assertEqual(auth ? 0 : 1234);
+          expect(f.guard.operation(pending[i].writeKey) !== undefined).assertTrue();
+        }
+      }
+    });
+
+    it('both_upload_formats_preserve_rejection_metadata', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      const preparation: RepositoryUploadPreparation = new RepositoryUploadPreparation();
+      const publisher: WeiboPublishRepository = repositoryPublisher(f, preparation);
+      const formats: string[] = ['image/png', 'image/gif'];
+      for (let index: number = 0; index < formats.length; index++) {
+        preparation.contentType = formats[index];
+        f.client.writes.enqueue(Result.fail<string>('cooldown', false, ApiFailureKind.RATE_LIMITED, 429, '', 1234));
+        const result = await publisher.uploadPicture('/synthetic', 'synthetic.png', formats[index]);
+        expect(result.success).assertFalse();
+        expect(result.failureKind).assertEqual(ApiFailureKind.RATE_LIMITED);
+        expect(result.retryAfterMs).assertEqual(1234);
+      }
+    });
+
+    it('mention_network_degradation_keeps_known_items_but_does_not_claim_an_unknown_empty_result', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"list":[{"id":"known"}]}}'));
+      f.client.reads.enqueue(Result.fail<string>('', false, ApiFailureKind.NETWORK));
+      const partial = await f.repository.notifications(NotificationKind.MENTION, 1);
+      expect(partial.success).assertTrue();
+      expect(partial.data?.items[0].id).assertEqual('known');
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"list":[]}}'));
+      f.client.reads.enqueue(Result.fail<string>('', false, ApiFailureKind.NETWORK));
+      const unknown = await f.repository.notifications(NotificationKind.MENTION, 1);
+      expect(unknown.success).assertFalse();
+      expect(unknown.failureKind).assertEqual(ApiFailureKind.NETWORK);
+    });
+
+    it('restricted_read_statuses_stop_comment_and_notification_candidates', 0, async (): Promise<void> => {
+      const statuses: number[] = [403, 432];
+      for (let index: number = 0; index < statuses.length; index++) {
+        const f: RepositoryFixture = new RepositoryFixture();
+        for (let i: number = 0; i < 3; i++) {
+          f.client.reads.enqueue(Result.fail<string>('restricted', false, ApiFailureKind.HTTP_STATUS, statuses[index]));
+        }
+        await f.repository.comments('p', '', '');
+        await f.repository.notifications(NotificationKind.LIKE, 1);
+        await f.repository.notifications(NotificationKind.MENTION, 1);
+        expect(f.client.calls.length).assertEqual(3);
+      }
+    });
+
+    it('all_read_entrypoints_preserve_authentication_and_rate_limit_failures', 0, async (): Promise<void> => {
+      const previous: string = accountManager.activeUserId;
+      accountManager.activeUserId = 'audit-account';
+      try {
+        const kinds: ApiFailureKind[] = [ApiFailureKind.AUTH_EXPIRED, ApiFailureKind.RATE_LIMITED];
+        for (let index: number = 0; index < kinds.length; index++) {
+          const kind: ApiFailureKind = kinds[index];
+          const auth: boolean = kind === ApiFailureKind.AUTH_EXPIRED;
+          const f: RepositoryFixture = new RepositoryFixture();
+          for (let i: number = 0; i < 40; i++) {
+            f.client.reads.enqueue(Result.fail<string>('audit failure', auth, kind, auth ? 401 : 429, '', auth ? 0 : 1234));
+          }
+          const results = [await f.sessionRepository.session(), await f.repository.feed(FeedKind.HOT, 1, ''),
+            await f.repository.feed(FeedKind.FOLLOWING, 1, ''), await f.repository.search('audit', 1),
+            await f.repository.searchUsers('audit', 1), await f.repository.postDetail('p', false),
+            await f.repository.postInteractionSnapshot('p'), await f.repository.userPosts('u', 1),
+            await f.repository.profile('u'), await f.repository.socialUsers('u', false, 1),
+            await f.repository.socialUsers('u', true, 1), await f.repository.reposts('p', 1),
+            await f.repository.favorites('audit-account', 1), await f.repository.hotTopics(),
+            await f.repository.comments('p', '', ''), await f.repository.comments('p', '', 'basic:1'),
+            await f.repository.commentReplies('p', 'c', ''),
+            await f.repository.notifications(NotificationKind.COMMENT, 1),
+            await f.repository.notifications(NotificationKind.MENTION, 1),
+            await f.repository.notifications(NotificationKind.LIKE, 1),
+            await f.repository.notificationUnreadCounts(), await f.repository.directMessageConversations(),
+            await f.repository.directMessages('peer', 'self')];
+          results.forEach((result): void => {
+            expect(result.success).assertFalse();
+            expect(result.failureKind).assertEqual(kind);
+            expect(result.authRequired).assertEqual(auth);
+            expect(result.statusCode).assertEqual(auth ? 401 : 429);
+            expect(result.retryAfterMs).assertEqual(auth ? 0 : 1234);
+          });
+          expect(f.client.calls.length).assertEqual(results.length);
+        }
+      } finally { accountManager.activeUserId = previous; }
+    });
+
+    it('all_list_entrypoints_reject_missing_success_payloads', 0, async (): Promise<void> => {
+      const previous: string = accountManager.activeUserId;
+      accountManager.activeUserId = 'audit-account';
+      try {
+        const f: RepositoryFixture = new RepositoryFixture();
+        for (let i: number = 0; i < 40; i++) { f.client.reads.enqueue(Result.ok<string>('{"ok":1,"data":{}}')); }
+        const results = [await f.sessionRepository.session(), await f.repository.feed(FeedKind.HOT, 1, ''),
+          await f.repository.feed(FeedKind.FOLLOWING, 1, ''), await f.repository.search('audit', 1),
+          await f.repository.searchUsers('audit', 1), await f.repository.postDetail('p', false),
+          await f.repository.profile('u'), await f.repository.userPosts('u', 1),
+          await f.repository.socialUsers('u', false, 1), await f.repository.reposts('p', 1),
+          await f.repository.favorites('audit-account', 1), await f.repository.hotTopics(),
+          await f.repository.comments('p', '', 'hot:1'), await f.repository.comments('p', '', 'basic:1'),
+          await f.repository.commentReplies('p', 'c', ''),
+          await f.repository.notifications(NotificationKind.COMMENT, 1),
+          await f.repository.notifications(NotificationKind.MENTION, 1),
+          await f.repository.notifications(NotificationKind.LIKE, 1),
+          await f.repository.notificationUnreadCounts(), await f.repository.directMessageConversations(),
+          await f.repository.directMessages('peer', 'self')];
+        results.forEach((result): void => {
+          expect(result.success).assertFalse();
+          expect(result.failureKind).assertEqual(ApiFailureKind.PARSE);
+        });
+      } finally { accountManager.activeUserId = previous; }
+    });
+
+    it('all_business_writes_preserve_explicit_rejection_without_network_side_effects', 0, async (): Promise<void> => {
+      const kinds: ApiFailureKind[] = [ApiFailureKind.AUTH_EXPIRED, ApiFailureKind.RATE_LIMITED, ApiFailureKind.API_REJECTED];
+      for (let index: number = 0; index < kinds.length; index++) {
+        const f: RepositoryFixture = new RepositoryFixture();
+        const kind: ApiFailureKind = kinds[index];
+        const auth: boolean = kind === ApiFailureKind.AUTH_EXPIRED;
+        for (let i: number = 0; i < 12; i++) { f.client.writes.enqueue(Result.fail<string>('audit failure', auth, kind)); }
+        const results = [await f.repository.like('p', false), await f.repository.follow('u', false),
+          await f.repository.favorite('p', false), await f.repository.deletePost('p', 'p'),
+          await f.repository.repost('p', 'p', 'audit'), await f.repository.publish('audit'),
+          await f.repository.createCommentDetail('p', 'audit'), await f.repository.createComment('p', 'audit'),
+          await f.repository.sendDirectMessage('peer', 'self', 'audit')];
+        results.forEach((result): void => {
+          expect(result.success).assertFalse();
+          expect(result.failureKind).assertEqual(kind);
+          expect(result.authRequired).assertEqual(auth);
+        });
+        expect(f.client.calls.length).assertEqual(results.length);
+      }
+    });
+
+    it('mention_secondary_auth_failure_is_not_hidden_by_a_successful_primary_page', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"list":[]}}'));
+      f.client.reads.enqueue(Result.fail<string>('login', true, ApiFailureKind.AUTH_EXPIRED));
+      const result = await f.repository.notifications(NotificationKind.MENTION, 1);
+      expect(result.success).assertFalse();
+      expect(result.authRequired).assertTrue();
+      expect(f.client.calls.length).assertEqual(2);
+    });
+
     it('session_keeps_config_route_and_string_identity', 0, async (): Promise<void> => {
       const f: RepositoryFixture = new RepositoryFixture();
       f.client.reads.enqueue(Result.ok<string>('{"data":{"login":true,"uid":"90071992547409931234"}}'));
@@ -93,7 +283,7 @@ export default function weiboRepositoryCompositionTest(): void {
       await f.repository.feed(FeedKind.FOLLOWING, 9, 'next/1');
       await f.repository.search('a & b', 4, SearchKind.COMPREHENSIVE);
       await f.repository.userPosts('u/1', 2); await f.repository.reposts('p/1', 5); await f.repository.hotTopics();
-      expect(f.client.calls[0].url).assertEqual('https://m.weibo.cn/api/container/getIndex?containerid=102803&page=3&since_id=a%2Fb');
+      expect(f.client.calls[0].url).assertEqual('https://m.weibo.cn/api/container/getIndex?containerid=102803&openApp=0&page=3&since_id=a%2Fb');
       expect(f.client.calls[1].url.includes('next%2F1')).assertTrue();
       expect(f.client.calls[1].referer.length > 0).assertTrue();
       expect(f.client.calls[2].url.includes('a%20%26%20b')).assertTrue();
@@ -136,6 +326,32 @@ export default function weiboRepositoryCompositionTest(): void {
       expect(replies.data?.nextCursor).assertEqual('7');
       expect(f.client.calls[1].url).assertEqual('https://m.weibo.cn/comments/hotFlowChild?cid=c%2F1&max_id_type=0&max_id=r%2F1');
       expect(f.client.calls[1].referer.endsWith('?cid=c%2F1')).assertTrue();
+    });
+    it('hot_comment_cursor_round_trips_type_and_large_id', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"data":[{"idstr":"c1"}],"max_id":90071992547409935555,"max_id_type":1}}'));
+      const first = await f.repository.comments('p', '', '');
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"data":[],"max_id":0,"max_id_type":1}}'));
+      const last = await f.repository.comments('p', '', first.data?.nextCursor ?? '');
+      expect(f.client.calls[1].url).assertEqual('https://m.weibo.cn/comments/hotflow?id=p&mid=p&max_id_type=1&max_id=90071992547409935555');
+      expect(last.data?.hasMore).assertFalse();
+      expect(f.client.calls.length).assertEqual(2);
+    });
+    it('hot_feed_uses_cardlist_since_id_on_next_request', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"cards":[{"mblog":{"idstr":"p"}}],"cardlistInfo":{"since_id":"next/large","total":30}}}'));
+      const first = await f.repository.feed(FeedKind.HOT, 1, '');
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"cards":[{"mblog":{"idstr":"last"}}],"cardlistInfo":{"since_id":"0"}}}'));
+      const last = await f.repository.feed(FeedKind.HOT, 2, first.data?.nextCursor ?? '');
+      expect(f.client.calls[1].url).assertEqual('https://m.weibo.cn/api/container/getIndex?containerid=102803&openApp=0&page=2&since_id=next%2Flarge');
+      expect(last.data?.hasMore).assertFalse();
+    });
+    it('numeric_zero_hot_cursor_ends_even_with_last_page_posts', 0, async (): Promise<void> => {
+      const f: RepositoryFixture = new RepositoryFixture();
+      f.client.reads.enqueue(Result.ok<string>('{"data":{"cards":[{"mblog":{"idstr":"last"}}],"cardlistInfo":{"since_id":0,"total":999}}}'));
+      const last = await f.repository.feed(FeedKind.HOT, 2, '1');
+      expect(last.data?.items.length).assertEqual(1);
+      expect(last.data?.hasMore).assertFalse();
     });
     it('reply_cursor_keeps_server_type_and_direct_envelope', 0, async (): Promise<void> => {
       const f: RepositoryFixture = new RepositoryFixture();

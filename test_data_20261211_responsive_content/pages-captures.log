@@ -1,0 +1,104 @@
+[Info]App install path:/tmp/weibo-responsive-content-device/pages-fixture-signed.hap msg:install bundle successfully.
+AppMod finish
+
+CAPTURED feed-600-1-light-zh-page-matrix
+PAGE 1 feed 600 span10 overflows0
+CAPTURED search-600-1-light-zh-page-matrix
+PAGE 2 search 600 span10 overflows0
+CAPTURED hot-600-1-light-zh-page-matrix
+PAGE 3 hot 600 span10 overflows0
+CAPTURED entity-600-1-light-zh-page-matrix
+PAGE 4 entity 600 span10 overflows0
+CAPTURED profile-page-600-1-light-zh-page-matrix
+PAGE 5 profile-page 600 span10 overflows0
+CAPTURED mine-600-1-light-zh-page-matrix
+PAGE 6 mine 600 span10 overflows0
+CAPTURED detail-600-1-light-zh-page-matrix
+PAGE 7 detail 600 span10 overflows0
+CAPTURED reposts-600-1-light-zh-page-matrix
+PAGE 8 reposts 600 span10 overflows0
+CAPTURED social-600-1-light-zh-page-matrix
+PAGE 9 social 600 span10 overflows0
+CAPTURED dm-600-1-light-zh-page-matrix
+PAGE 10 dm 600 span10 overflows0
+CAPTURED thread-600-1-light-zh-page-matrix
+PAGE 11 thread 600 span10 overflows0
+CAPTURED notifications-600-1-light-zh-page-matrix
+PAGE 12 notifications 600 span10 overflows0
+CAPTURED compose-600-1-light-zh-page-matrix
+PAGE 13 compose 600 span10 overflows0
+CAPTURED accounts-600-1-light-zh-page-matrix
+PAGE 14 accounts 600 span10 overflows0
+CAPTURED login-600-1-light-zh-page-matrix
+PAGE 15 login 600 span10 overflows0
+CAPTURED settings-600-1-light-zh-page-matrix
+PAGE 16 settings 600 span10 overflows0
+CAPTURED appearance-600-1-light-zh-page-matrix
+PAGE 17 appearance 600 span10 overflows0
+CAPTURED privacy-600-1-light-zh-page-matrix
+PAGE 18 privacy 600 span10 overflows0
+CAPTURED video-600-1-light-zh-page-matrix
+PAGE 19 video 600 span10 overflows0
+CAPTURED favorites-600-1-light-zh-page-matrix
+PAGE 20 favorites 600 span10 overflows0
+CAPTURED replies-600-1-light-zh-page-matrix
+PAGE 21 replies 600 span10 overflows0
+CAPTURED feed-840-1-dark-en-page-matrix
+PAGE 22 feed 840 span8 overflows0
+CAPTURED search-840-1-dark-en-page-matrix
+PAGE 23 search 840 span8 overflows0
+CAPTURED hot-840-1-dark-en-page-matrix
+PAGE 24 hot 840 span8 overflows0
+CAPTURED entity-840-1-dark-en-page-matrix
+PAGE 25 entity 840 span8 overflows0
+CAPTURED profile-page-840-1-dark-en-page-matrix
+PAGE 26 profile-page 840 span8 overflows0
+CAPTURED mine-840-1-dark-en-page-matrix
+PAGE 27 mine 840 span8 overflows0
+CAPTURED detail-840-1-dark-en-page-matrix
+PAGE 28 detail 840 span8 overflows0
+CAPTURED reposts-840-1-dark-en-page-matrix
+PAGE 29 reposts 840 span8 overflows0
+CAPTURED social-840-1-dark-en-page-matrix
+PAGE 30 social 840 span8 overflows0
+CAPTURED dm-840-1-dark-en-page-matrix
+PAGE 31 dm 840 span8 overflows0
+CAPTURED thread-840-1-dark-en-page-matrix
+PAGE 32 thread 840 span8 overflows0
+CAPTURED notifications-840-1-dark-en-page-matrix
+PAGE 33 notifications 840 span8 overflows0
+CAPTURED compose-840-1-dark-en-page-matrix
+PAGE 34 compose 840 span8 overflows0
+CAPTURED accounts-840-1-dark-en-page-matrix
+PAGE 35 accounts 840 span8 overflows0
+CAPTURED login-840-1-dark-en-page-matrix
+PAGE 36 login 840 span8 overflows0
+CAPTURED settings-840-1-dark-en-page-matrix
+PAGE 37 settings 840 span8 overflows0
+CAPTURED appearance-840-1-dark-en-page-matrix
+PAGE 38 appearance 840 span8 overflows0
+CAPTURED privacy-840-1-dark-en-page-matrix
+PAGE 39 privacy 840 span8 overflows0
+CAPTURED video-840-1-dark-en-page-matrix
+PAGE 40 video 840 span8 overflows0
+CAPTURED favorites-840-1-dark-en-page-matrix
+PAGE 41 favorites 840 span8 overflows0
+CAPTURED replies-840-1-dark-en-page-matrix
+PAGE 42 replies 840 span8 overflows0
+CAPTURED compose-320-1.75-dark-en-representative
+PAGE 43 compose 320 span12 overflows0
+CAPTURED notifications-320-1.75-light-zh-representative
+PAGE 44 notifications 320 span12 overflows0
+CAPTURED settings-320-1.75-dark-en-representative
+PAGE 45 settings 320 span12 overflows0
+CAPTURED mine-440-1.3-light-zh-representative
+PAGE 46 mine 440 span12 overflows0
+CAPTURED sidebar-home-840-1.3-dark-en-representative
+PAGE 47 sidebar-home 840 span8 overflows0
+CAPTURED sidebar-home-1000-1.75-light-zh-representative
+PAGE 48 sidebar-home 1000 span8 overflows0
+CAPTURED replies-sheet-600-1.3-light-zh-representative
+PAGE 49 replies-sheet 600 span10 overflows0
+CAPTURED replies-sheet-840-1.75-dark-en-representative
+PAGE 50 replies-sheet 840 span8 overflows0
+ALL PAGE GEOMETRY COMPLETED 50

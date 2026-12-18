@@ -24,5 +24,11 @@ export default function socialCountFormatterTest() {
       expect(SocialCountFormatter.format(4791595, AppLanguage.EN)).assertEqual('4.8M');
       expect(SocialCountFormatter.format(100000000, AppLanguage.EN)).assertEqual('100M');
     });
+
+    it('formats_hot_search_heat_without_trailing_zeroes', 0, () => {
+      expect(SocialCountFormatter.format(988828, AppLanguage.ZH)).assertEqual('98.9万');
+      expect(SocialCountFormatter.format(10000, AppLanguage.ZH)).assertEqual('1万');
+      expect(SocialCountFormatter.format(9999, AppLanguage.ZH)).assertEqual('9999');
+    });
   });
 }

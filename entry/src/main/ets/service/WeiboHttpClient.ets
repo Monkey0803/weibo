@@ -6,16 +6,18 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { ApiFailureKind, Result } from '../model/WeiboModels';
 import { WeiboRequestPolicy } from './WeiboRequestPolicy';
 import { WeiboSession } from './WeiboSession';
+import { WeiboJson } from './WeiboJson';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'WeiboHttp';
 
 interface ApiErrorBody {
-  ok?: number;
+  ok?: number | string;
   msg?: string;
   message?: string;
   error?: string;
-  error_code?: number;
+  error_code?: number | string;
+  url?: string;
 }
 
 class ApiFailureInfo {
@@ -39,6 +41,7 @@ class SessionCredentials {
 }
 
 export class WeiboHttpClient {
+  private readonly pendingReads: Map<string, Promise<Result<string>>> = new Map();
   private requestSequence: number = 0;
   private rateLimit: RateLimitPolicy = new RateLimitPolicy();
   private rateLimitOrigin: string = '';
@@ -56,6 +59,22 @@ export class WeiboHttpClient {
       429, '', wait) : undefined;
   }
 
+  // Only list reads opt in. Detail verification, session probes and writes always run independently.
+  async sharedList(url: string, referer: string = ''): Promise<Result<string>> {
+    const generation = WeiboSession.generation();
+    const key = JSON.stringify([generation.toString(), referer, url]);
+    const pending = this.pendingReads.get(key);
+    const request = pending ?? this.get(url, referer);
+    if (!pending) { this.pendingReads.set(key, request); }
+    try {
+      const response = await request;
+      return generation === WeiboSession.generation() ? response :
+        Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
+    } finally {
+      if (this.pendingReads.get(key) === request) { this.pendingReads.delete(key); }
+    }
+  }
+
   async get(url: string, refererOverride: string = ''): Promise<Result<string>> {
     const limited: Result<string> | undefined = this.limited(url);
     if (limited !== undefined) { return limited; }
@@ -68,7 +87,9 @@ export class WeiboHttpClient {
     if (!WeiboSession.writesAllowed()) {
       return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
     }
-    return this.request(url, http.RequestMethod.POST, body, refererOverride);
+    this.pendingReads.clear();
+    try { return await this.request(url, http.RequestMethod.POST, body, refererOverride); }
+    finally { this.pendingReads.clear(); }
   }
 
   async postMobilePicture(bytes: ArrayBuffer, fileName: string, contentType: string): Promise<Result<string>> {
@@ -216,11 +237,13 @@ export class WeiboHttpClient {
     }
   }
 
-  private responseResult(requestId: number, response: http.HttpResponse, endpoint: string): Result<string> {
-    const content: string = response.result as string;
+  protected responseResult(requestId: number, response: http.HttpResponse, endpoint: string): Result<string> {
+    const raw: string = response.result as string;
+    const content: string = endpoint.endsWith('/api/statuses/uploadPic') || endpoint.endsWith('/interface/pic_upload.php') ?
+      WeiboJson.objectContent(raw) : raw;
     const api: ApiFailureInfo = this.apiFailure(content);
-    if (RateLimitPolicy.isLimited(response.responseCode, api.message)) {
-      const wait: number = this.rateLimit.observe(response.responseCode, api.message,
+    if (api.kind === ApiFailureKind.RATE_LIMITED || RateLimitPolicy.isLimited(response.responseCode, api.message)) {
+      const wait: number = this.rateLimit.observe(api.kind === ApiFailureKind.RATE_LIMITED ? 429 : response.responseCode, api.message,
         MediaUrlPolicy.header(response.header, 'retry-after'), Date.now());
       this.rateLimitOrigin = endpoint;
       hilog.warn(DOMAIN, TAG, 'rate limit: source=server id=%{public}d endpoint=%{public}s status=%{public}d waitMs=%{public}d',
@@ -231,7 +254,7 @@ export class WeiboHttpClient {
     return this.contentResult(requestId, response.responseCode, content);
   }
 
-  private contentResult(requestId: number, statusCode: number, content: string): Result<string> {
+  protected contentResult(requestId: number, statusCode: number, content: string): Result<string> {
     hilog.info(DOMAIN, TAG, 'request end: id=%{public}d status=%{public}d bytes=%{public}d',
       requestId, statusCode, content.length);
     if (statusCode === 401) {
@@ -432,19 +455,43 @@ export class WeiboHttpClient {
   private apiFailure(content: string): ApiFailureInfo {
     try {
       const body: ApiErrorBody = JSON.parse(content) as ApiErrorBody;
-      if (body.ok !== 0 && body.error_code === undefined && body.error === undefined) {
+      const ok: number | undefined = this.numericCode(body.ok);
+      const errorCode: number | undefined = this.numericCode(body.error_code);
+      if ((body.ok !== undefined && ok === undefined) ||
+        (body.error_code !== undefined && errorCode === undefined)) {
+        return new ApiFailureInfo(ApiFailureKind.PARSE);
+      }
+      // 移动端也以负数 ok 拒绝请求，不能将其作为成功响应交给列表 Parser。
+      const rejected: boolean = ok !== undefined && ok <= 0;
+      if (!rejected && body.error_code === undefined && body.error === undefined) {
         return new ApiFailureInfo();
       }
-      const message: string = this.safeMessage(body.msg ?? body.message ?? body.error ?? '');
+      const rawMessage: string = body.msg ?? body.message ?? body.error ?? '';
+      const message: string = typeof rawMessage === 'string' ? this.safeMessage(rawMessage) : '';
       const lowered: string = message.toLowerCase();
-      if (message.includes('登录') || lowered.includes('login') || lowered.includes('token')) {
+      if (RateLimitPolicy.isLimited(0, message, errorCode ?? 0)) {
+        return new ApiFailureInfo(ApiFailureKind.RATE_LIMITED, message);
+      }
+      const officialSignIn: boolean = ok === -100 &&
+        /^https:\/\/(?:passport\.weibo\.cn\/signin\/|passport\.weibo\.com\/sso\/signin(?:[/?#]|$))/i.test(body.url ?? '');
+      if (officialSignIn || errorCode === 21301 || errorCode === 21327 ||
+        message.includes('登录') || lowered.includes('login') || lowered.includes('token')) {
         return new ApiFailureInfo(ApiFailureKind.AUTH_EXPIRED, message);
       }
-      hilog.warn(DOMAIN, TAG, 'api rejected request: code=%{public}d', body.error_code ?? 0);
+      hilog.warn(DOMAIN, TAG, 'api rejected request: code=%{public}d', errorCode ?? ok ?? 0);
       return new ApiFailureInfo(ApiFailureKind.API_REJECTED, message);
     } catch (error) {
       return new ApiFailureInfo();
     }
+  }
+
+  private numericCode(value: number | string | undefined): number | undefined {
+    if (typeof value === 'number') { return Number.isFinite(value) ? value : undefined; }
+    if (typeof value === 'string' && /^-?\d+$/.test(value)) {
+      const parsed: number = Number(value);
+      return Number.isFinite(parsed) ? parsed : undefined;
+    }
+    return undefined;
   }
 
   private safeMessage(message: string): string {

@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { SettingsImageCacheSection } from './SettingsImageCacheSection';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /* 设置首页：常用选项与二级设置入口。 */
@@ -8,7 +10,7 @@ import { settingsViewModel } from '../viewmodel/SettingsViewModel';
 import { ResponsiveContent } from './ResponsiveContent';
 import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
-import { AppIcon } from './AppIcon';
+import { deviceService } from '../service/DeviceService';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { ThemeColorController } from '../service/ThemeColorController';
@@ -34,9 +36,9 @@ export struct SettingsTabView {
   }
 
   @Builder
-  Leading(icon: Resource, title: ResourceStr) {
+  Leading(icon: AppIconName, title: ResourceStr) {
     Row({ space: $r('app.float.space_12') }) {
-      AppIcon({ source: icon, iconSize: $r('app.float.icon_primary_size'), tint: ThemeColorController.brand() })
+      AppIcon({ icon: icon, iconSize: $r('app.float.icon_primary_size'), tint: ThemeColorController.brand() })
       Text(title)
         .attributeModifier(new AppTextStyle(AppTextRole.BODY))
         .fontColor($r('app.color.hm_text_primary'))
@@ -47,13 +49,11 @@ export struct SettingsTabView {
   }
 
   @Builder
-  LinkRow(icon: Resource, title: ResourceStr, route: string) {
+  LinkRow(icon: AppIconName, title: ResourceStr, route: string) {
     Row({ space: $r('app.float.icon_text_gap') }) {
       this.Leading(icon, title)
 
-      SymbolGlyph($r('sys.symbol.chevron_right'))
-        .fontSize($r('app.float.icon_disclosure_size'))
-        .fontColor([$r('app.color.hm_text_secondary')])
+      AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
     }
     .width('100%')
     .constraintSize({ minHeight: $r('app.float.row_single_min_height') })
@@ -71,7 +71,7 @@ export struct SettingsTabView {
             this.SectionTitle($r('app.string.section_common_settings'))
             Column() {
               SettingsOptionRow({
-                icon: $r('app.media.icon_moon'),
+                icon: AppIconName.MOON,
                 title: $r('app.string.row_theme'),
                 choice: THEME_OPTIONS,
                 currentId: appSettings.themeMode,
@@ -79,7 +79,7 @@ export struct SettingsTabView {
               })
               Divider().color($r('app.color.hm_divider'))
               SettingsOptionRow({
-                icon: $r('app.media.icon_globe'),
+                icon: AppIconName.GLOBE,
                 title: $r('app.string.row_language'),
                 choice: LANGUAGE_OPTIONS,
                 currentId: appSettings.languageMode,
@@ -87,7 +87,7 @@ export struct SettingsTabView {
               })
               Divider().color($r('app.color.hm_divider'))
               SettingsOptionRow({
-                icon: $r('app.media.icon_play'),
+                icon: AppIconName.VIDEO_SPEED,
                 title: $r('app.string.row_video_playback_rate'),
                 choice: VIDEO_PLAYBACK_RATE_OPTIONS,
                 currentId: appSettings.videoPlaybackRate,
@@ -103,22 +103,24 @@ export struct SettingsTabView {
 
             this.SectionTitle($r('app.string.section_more_settings'))
             Column() {
-              this.LinkRow($r('app.media.icon_sun'), $r('app.string.settings_appearance_title'),
+              this.LinkRow(AppIconName.APPEARANCE, $r('app.string.settings_appearance_title'),
                 RouterConstants.PAGE_SETTINGS_APPEARANCE)
               Divider().color($r('app.color.hm_divider'))
-              this.LinkRow($r('app.media.icon_eye_closed'), $r('app.string.settings_privacy_title'),
+              this.LinkRow(AppIconName.EYE_OFF, $r('app.string.settings_privacy_title'),
                 RouterConstants.PAGE_SETTINGS_PRIVACY)
             }
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
             .borderRadius($r('app.float.radius_content_card'))
-            Blank().height(safeArea.contentBottomInsetVp)
           }
           .width('100%')
-          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
+          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
+            bottom: deviceService.navigationWide ? safeArea.bottomInsetVp : safeArea.contentBottomInsetVp })
+          .flexShrink(0)
           .alignItems(HorizontalAlign.Start)
           .onAreaChange((_oldArea: Area, newArea: Area) => this.contentHeightVp = Number(newArea.height))
-          Blank().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))
+          Row().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))
+            .flexShrink(0)
         }
         .width('100%')
       }
@@ -127,6 +129,7 @@ export struct SettingsTabView {
       .onAreaChange((_oldArea: Area, newArea: Area) => this.viewportHeightVp = Number(newArea.height))
       .align(Alignment.TopStart)
       .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
       .clip(false)
       .backgroundColor($r('app.color.hm_page_transparent'))
     }

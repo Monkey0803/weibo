@@ -1,0 +1,26 @@
+[
+  {
+    "file": "entry/src/main/ets/views/ComposePageView.ets",
+    "id": "compose_account_back",
+    "source": "AppIconButton({ icon: AppIconName.BACK, label: $r('app.string.action_back'), controlId: 'compose_account_back',\n            onTap: (): void => { this.navPathStack.pop(); } })",
+    "index": 0
+  },
+  {
+    "file": "entry/src/main/ets/views/DirectMessageThreadPageView.ets",
+    "id": "dm_account_back",
+    "source": "AppIconButton({ icon: AppIconName.BACK, label: $r('app.string.action_back'), controlId: 'dm_account_back',\n            onTap: (): void => { this.navPathStack.pop(); } })",
+    "index": 1
+  },
+  {
+    "file": "entry/src/main/ets/views/SearchTabView.ets",
+    "id": "search_hot_topics",
+    "source": "AppIconButton({ icon: AppIconName.HOT, label: $r('app.string.hot_search_title'), controlId: 'search_hot_topics',\n            onTap: (): void => { this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')); } })",
+    "index": 2
+  },
+  {
+    "file": "entry/src/main/ets/common/components/AppVideoPlayer.ets",
+    "id": "video_error_open_browser",
+    "source": "AppIconButton({ icon: AppIconName.OPEN_BROWSER, label: $r('app.string.action_open_browser'), tint: $r('sys.color.white'), controlId: 'video_error_open_browser',\n          onTap: (): void => { this.openVideoLink(); } })",
+    "index": 3
+  }
+]

@@ -1,0 +1,22 @@
+[Info]App install path:/Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/build/default/outputs/default/entry-default-signed.hap msg:install bundle successfully.
+AppMod finish
+
+[Info]App install path:/Users/huxiaohui/Documents/YostarWork/Github/HM/weibo/entry/build/default/outputs/ohosTest/entry-ohosTest-signed.hap msg:install bundle successfully.
+AppMod finish
+
+CAPTURED ruler-599-1-light-zh-geometry
+GEOMETRY PASS ruler 599 span12 [0,230][1280,2734]
+CAPTURED ruler-600-1-light-zh-geometry
+GEOMETRY PASS ruler 600 span10 [110,230][1171,2734]
+CAPTURED ruler-839-1-light-zh-geometry
+GEOMETRY PASS ruler 839 span10 [109,203][1172,2734]
+CAPTURED ruler-840-1-light-zh-geometry
+GEOMETRY PASS ruler 840 span8 [217,203][1063,2734]
+CAPTURED ruler-sidebar-840-1-light-zh-geometry
+GEOMETRY PASS ruler-sidebar 840 span8 [523,203][1124,2734]
+CAPTURED ruler-sidebar-1000-1-light-zh-geometry
+GEOMETRY PASS ruler-sidebar 1000 span8 [473,192][1114,2734]
+CAPTURED ruler-sheet-600-1-light-zh-geometry
+GEOMETRY PASS ruler-sheet 600 span10 [110,187][1171,2832]
+CAPTURED ruler-sheet-840-1-light-zh-geometry
+GEOMETRY PASS ruler-sheet 840 span8 [217,172][1063,2831]

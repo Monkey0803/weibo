@@ -1,3 +1,5 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIcon } from '../common/components/AppIcon';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /*
  * PrivacyVeil.ets — 防窥遮罩（纯展示）。
@@ -6,14 +8,13 @@ import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
  */
 
 import { antiPeep } from '../service/AntiPeep';
-import { AppIcon } from './AppIcon';
 
 @ComponentV2
 export struct PrivacyVeil {
   build() {
     Column({ space: $r('app.float.space_16') }) {
       AppIcon({
-        source: $r('app.media.icon_eye_closed'),
+        icon: AppIconName.EYE_OFF,
         iconSize: $r('app.float.icon_hero_size'),
         tint: $r('app.color.hm_text_primary')
       })

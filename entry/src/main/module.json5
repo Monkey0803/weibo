@@ -47,6 +47,18 @@
         }
       }
     ],
+    "extensionAbilities": [
+      {
+        "name": "ReadingFormAbility",
+        "srcEntry": "./ets/widget/ReadingFormAbility.ets",
+        "type": "form",
+        "label": "$string:widget_title",
+        "description": "$string:widget_description",
+        "metadata": [
+          { "name": "ohos.extension.form", "resource": "$profile:reading_form" }
+        ]
+      }
+    ],
     "abilities": [
       {
         "name": "EntryAbility",
@@ -56,6 +68,13 @@
         "label": "$string:EntryAbility_label",
         "startWindowIcon": "$media:start_icon",
         "startWindowBackground": "$color:start_window_background",
+        "supportWindowMode": [
+          "fullscreen",
+          "split",
+          "floating"
+        ],
+        "minWindowWidth": 320,
+        "minWindowHeight": 320,
         "exported": true,
         "skills": [
           {
@@ -64,6 +83,13 @@
             ],
             "actions": [
               "ohos.want.action.home"
+            ]
+          },
+          {
+            "actions": ["ohos.want.action.sendData"],
+            "uris": [
+              { "scheme": "file", "utd": "general.text", "maxFileSupported": 1 },
+              { "scheme": "file", "utd": "general.hyperlink", "maxFileSupported": 1 }
             ]
           }
         ]

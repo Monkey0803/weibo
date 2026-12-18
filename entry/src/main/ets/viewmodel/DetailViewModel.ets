@@ -1,3 +1,5 @@
+import { ReadingStore } from '../service/ReadingStore';
+import { CursorHistory } from '../service/CursorHistory';
 import { ListMerge } from '../service/ListMerge';
 import { PostInteractionReader, PostInteractionStore, PostInteractionRead, postInteractionStore } from '../service/PostInteractionStore';
 import { WeiboSession } from '../service/WeiboSession';
@@ -125,6 +127,7 @@ export class DetailViewModel {
   @Trace comments: WeiboComment[] = [];
   @Trace state: LoadState = LoadState.IDLE;
   @Trace commentsState: LoadState = LoadState.IDLE;
+  @Trace commentsFailure: Result<CommentPageResult> | undefined = undefined;
   @Trace mutating: boolean = false;
   @Trace errorMessage: string = '';
   @Trace commentsHasMore: boolean = false;
@@ -132,15 +135,23 @@ export class DetailViewModel {
   @Trace loadingMoreComments: boolean = false;
   @Trace loadMoreCommentsError: string = '';
   @Trace loadMoreCommentsFailed: boolean = false;
+  @Trace loadMoreCommentsFailure: Result<CommentPageResult> | undefined = undefined;
   lastCommentResult: Result<WeiboComment> = Result.fail<WeiboComment>('');
   private cursor: string = '';
+  private readonly cursors = new CursorHistory();
+  @Trace manualComments: boolean = false;
+  @Trace stalledComments: boolean = false;
   private sequence: number = 0;
   private commentSequence: number = 0;
   private readonly repository: DetailRepository;
 
   private readonly interactions: PostInteractionStore;
 
-  constructor(repository: DetailRepository = weiboRepository, interactions: PostInteractionStore = postInteractionStore) {
+  private readonly reading?: ReadingStore;
+
+  constructor(repository: DetailRepository = weiboRepository, interactions: PostInteractionStore = postInteractionStore,
+    reading?: ReadingStore) {
+    this.reading = reading;
     this.repository = repository;
     this.interactions = interactions;
   }
@@ -152,6 +163,8 @@ export class DetailViewModel {
     this.commentSequence++;
     this.mutating = false;
     this.loadingMoreComments = false;
+    this.commentsFailure = undefined;
+    this.loadMoreCommentsFailure = undefined;
   }
 
   private current(sequence: number, postId: string, generation: number): boolean {
@@ -165,6 +178,7 @@ export class DetailViewModel {
     this.comments = [];
     this.cursor = '';
     this.commentsHasMore = false;
+    const revision = this.reading?.accountRevision;
     this.interactions.stateFor(initial);
     this.post = initial;
     const read: PostInteractionRead = this.interactions.beginRead();
@@ -174,6 +188,7 @@ export class DetailViewModel {
     if (detail.success && detail.data) {
       this.interactions.accept(detail.data, read);
       this.post = mergePostDetail(detail.data, initial);
+      if (revision !== undefined) { this.reading?.enrich(this.post, revision); }
       this.state = LoadState.READY;
     } else {
       this.post = prepareDetailFallback(initial);
@@ -190,6 +205,12 @@ export class DetailViewModel {
     const generation: number = WeiboSession.generation();
     this.loadingMoreComments = false;
     this.commentsState = LoadState.LOADING;
+    this.cursors.reset();
+    this.commentsHasMore = false;
+    this.manualComments = false;
+    this.stalledComments = false;
+    this.commentsFailure = undefined;
+    this.loadMoreCommentsFailure = undefined;
     this.loadMoreCommentsError = '';
     this.loadMoreCommentsFailed = false;
     const result: Result<CommentPageResult> =
@@ -198,7 +219,9 @@ export class DetailViewModel {
     if (result.success && result.data) {
       this.comments = result.data.items;
       this.cursor = result.data.nextCursor;
-      this.commentsHasMore = result.data.hasMore;
+      this.stalledComments = result.data.hasMore && !this.cursors.advance(this.cursor);
+      this.commentsHasMore = result.data.hasMore && !this.stalledComments;
+      this.manualComments = this.commentsHasMore && this.comments.length === 0;
       this.commentLoadMode = result.data.mode;
       this.commentsState = this.comments.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else if (isCommentPageExhausted(result)) {
@@ -207,35 +230,43 @@ export class DetailViewModel {
       this.commentsState = commentsStateAfterExhaustion(this.comments.length);
     } else {
       this.errorMessage = result.message;
+      this.commentsFailure = result;
       this.commentsState = LoadState.ERROR;
     }
   }
 
   async loadMoreComments(): Promise<void> {
     if (this.loadingMoreComments || !this.commentsHasMore || this.cursor.length === 0 ||
-      this.commentsState !== LoadState.READY) {
+      (this.commentsState !== LoadState.READY && this.commentsState !== LoadState.EMPTY)) {
       return;
     }
     const sequence: number = this.sequence;
     const comments: number = this.commentSequence;
     const postId: string = this.post.id;
     const generation: number = WeiboSession.generation();
+    this.manualComments = false;
     this.loadingMoreComments = true;
     this.loadMoreCommentsError = '';
+    this.loadMoreCommentsFailure = undefined;
     this.loadMoreCommentsFailed = false;
     const result: Result<CommentPageResult> =
       await this.repository.comments(postId, this.post.mid, this.cursor);
     if (!this.current(sequence, postId, generation) || comments !== this.commentSequence) { return; }
     if (result.success && result.data) {
+      const previous = this.comments.length;
       this.comments = this.mergeComments(this.comments, result.data.items);
       this.cursor = result.data.nextCursor;
-      this.commentsHasMore = result.data.hasMore;
+      this.stalledComments = result.data.hasMore && !this.cursors.advance(this.cursor);
+      this.commentsHasMore = result.data.hasMore && !this.stalledComments;
+      this.manualComments = this.commentsHasMore && previous === this.comments.length;
+      this.commentsState = commentsStateAfterExhaustion(this.comments.length);
       this.commentLoadMode = result.data.mode;
     } else if (isCommentPageExhausted(result)) {
       this.cursor = '';
       this.commentsHasMore = false;
     } else {
       this.loadMoreCommentsFailed = true;
+      this.loadMoreCommentsFailure = result;
       this.loadMoreCommentsError = result.message;
     }
     this.loadingMoreComments = false;

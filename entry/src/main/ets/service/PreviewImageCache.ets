@@ -8,7 +8,8 @@ class PreviewEntry {
   readonly decoded: DecodedImageLease;
   holds: number = 0;
   expired: boolean = false;
-  constructor(decoded: DecodedImageLease) { this.decoded = decoded; }
+  readonly side: number;
+  constructor(decoded: DecodedImageLease, side: number) { this.decoded = decoded; this.side = side; }
 }
 
 export class PreviewImageLease {
@@ -64,15 +65,23 @@ export class PreviewImageCache {
 
   async acquire(url: string, side: number, token: MediaRequestCancellation, force: boolean = false): Promise<PreviewImageLease | undefined> {
     this.checkGeneration();
-    const cached: PreviewImageLease | undefined = this.peek(url);
-    if (cached !== undefined) { return cached; }
+    const cached = this.entries.get(url);
+    if (cached !== undefined && cached.side >= side) { return this.lease(url, cached); }
     const revision: number = this.revision;
     const decoded: DecodedImageLease | undefined = await decodeImage(url, side, token, force, undefined, true);
     if (decoded === undefined) { return undefined; }
     if (token.cancelled || revision !== this.revision) { await decoded.release(); return undefined; }
     const existing: PreviewEntry | undefined = this.entries.get(url);
-    if (existing !== undefined) { await decoded.release(); return this.lease(url, existing); }
-    const entry = new PreviewEntry(decoded);
+    if (existing && existing.side >= side) {
+      const lease = this.lease(url, existing);
+      decoded.release().catch((): void => {});
+      return lease;
+    }
+    if (existing) {
+      existing.expired = true;
+      if (existing.holds === 0) { existing.decoded.release().catch((): void => {}); }
+    }
+    const entry = new PreviewEntry(decoded, side);
     return this.lease(url, entry);
   }
 

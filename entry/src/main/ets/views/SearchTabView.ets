@@ -1,5 +1,11 @@
+import { AppIconButton } from '../common/components/AppIconButton';
+import { AppIconName } from '../common/constants/AppIconName';
+import { searchHistory } from '../service/SearchHistoryStore';
+import { RouterConstants } from '../common/constants/RouterConstants';
+import { SearchKind } from '../model/WeiboModels';
+import { SocialUserRow } from './SocialUserRow';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
-import { LoadState, WeiboPost } from '../model/WeiboModels';
+import { LoadState, WeiboPost, WeiboUser } from '../model/WeiboModels';
 import { searchViewModel } from '../viewmodel/SearchViewModel';
 import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
@@ -20,6 +26,21 @@ export struct SearchTabView {
   @Local controlsHeightVp: number = 0;
   @Local singlePostHeightVp: number = 0;
 
+  @Computed
+  get suggestions(): string[] { return searchHistory.suggestions(searchViewModel.query); }
+
+  private confirmClearHistory(): void {
+    const version = searchHistory.version;
+    this.getUIContext().showAlertDialog({
+      title: $r('app.string.search_history_clear_accessibility'),
+      message: $r('app.string.search_history_clear_message'),
+      primaryButton: { value: $r('app.string.action_cancel'), action: (): void => {} },
+      secondaryButton: { value: $r('app.string.search_history_clear'), action: (): void => {
+        searchHistory.clear(version);
+      } }
+    });
+  }
+
   private updateBackToTopVisibility(): void {
     const shouldShow: boolean =
       scrollers.search.currentOffset().yOffset >= CommonConstants.BACK_TO_TOP_SHOW_OFFSET_VP;
@@ -39,6 +60,35 @@ export struct SearchTabView {
         Row().height(safeArea.contentTopInsetVp)
         Row().height($r('app.float.search_title_segment_height'))
           .margin({ bottom: $r('app.float.space_16') })
+        if (searchViewModel.state === LoadState.IDLE) {
+          Text($r('app.string.search_start_hint')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+            .fontColor($r('app.color.hm_text_secondary')).width('100%')
+          AppIconButton({ icon: AppIconName.HOT, label: $r('app.string.hot_search_title'), controlId: 'search_hot_topics',
+            onTap: (): void => { this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')); } })
+          if (this.suggestions.length > 0) {
+            Row() {
+              Text($r('app.string.search_history_title')).attributeModifier(new AppTextStyle(AppTextRole.SECTION)).layoutWeight(1)
+              if (searchViewModel.query.trim().length === 0) {
+                AppIconButton({ icon: AppIconName.CLEAR_HISTORY, label: $r('app.string.search_history_clear_accessibility'),
+                controlId: 'search_history_clear', onTap: (): void => this.confirmClearHistory() })
+              }
+            }.width('100%')
+            ForEach(this.suggestions, (keyword: string) => {
+              Row() {
+                Button(keyword).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+                  .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
+                  .layoutWeight(1).onClick((): void => { searchViewModel.query = keyword; searchViewModel.search(keyword); })
+                AppIconButton({ icon: AppIconName.REMOVE_HISTORY,
+                  label: $r('app.string.search_history_remove_accessibility', keyword),
+                  onTap: (): void => searchHistory.remove(keyword) })
+              }.width('100%')
+            }, (keyword: string): string => keyword)
+          }
+          if (searchHistory.saveFailed) {
+            Text($r('app.string.search_history_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              .fontColor($r('app.color.hm_error'))
+          }
+        }
         if (searchViewModel.state === LoadState.LOADING) {
           Row({ space: $r('app.float.space_8') }) {
             LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
@@ -70,13 +120,8 @@ export struct SearchTabView {
               .fontColor($r('app.color.hm_text_secondary'))
               .width('100%')
           }
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-            .buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => searchViewModel.search(searchViewModel.keyword))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { searchViewModel.search(searchViewModel.keyword); } })
         }
       }.width('100%')
     }
@@ -84,8 +129,17 @@ export struct SearchTabView {
   }
 
   @Builder
-  private postItem(index: number, scrolling: boolean, key: string) {
-    this.renderPost(ListItemKeys.postAtKey(searchViewModel.posts, index, key), scrolling)
+  private postItem(item: RepeatItem<string>, scrolling: boolean) {
+    if (searchViewModel.kind === SearchKind.USERS) {
+      this.renderUser(ListItemKeys.userAtKey(searchViewModel.users, item.index, item.item))
+    } else {
+      this.renderPost(ListItemKeys.postAtKey(searchViewModel.posts, item.index, item.item), scrolling)
+    }
+  }
+
+  @Builder
+  private renderUser(user: WeiboUser | undefined) {
+    if (user !== undefined) { SocialUserRow({ user: user, navPathStack: this.navPathStack }) }
   }
 
   @Builder
@@ -116,12 +170,8 @@ export struct SearchTabView {
             ? searchViewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error'))
             .textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => searchViewModel.loadMore())
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { searchViewModel.loadMore(); } })
         }.width('100%').padding($r('app.float.space_12'))
       }
     } else if (searchViewModel.manualMoreRequired && searchViewModel.posts.length > 0) {
@@ -142,9 +192,10 @@ export struct SearchTabView {
     ResponsiveContent() {
       Stack({ alignContent: gripSensor.bottomAlign }) {
         AppVirtualPagedList({
-          itemKeys: ListItemKeys.posts(searchViewModel.posts),
+          itemKeys: searchViewModel.kind === SearchKind.USERS ? ListItemKeys.users(searchViewModel.users) : ListItemKeys.posts(searchViewModel.posts),
           scroller: scrollers.search,
           cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
+          reuseItems: false,
           prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
           hasMore: searchViewModel.hasMore && !searchViewModel.manualMoreRequired,
           loadingMore: searchViewModel.loadingMore,
@@ -164,7 +215,7 @@ export struct SearchTabView {
 
         if (this.showBackToTop) {
           GlassIconButton({
-            icon: $r('sys.symbol.chevron_up'),
+            icon: AppIconName.UP,
             label: $r('app.string.action_back_to_top'),
             controlId: 'search_back_to_top',
             onTap: () => this.scrollToTop()

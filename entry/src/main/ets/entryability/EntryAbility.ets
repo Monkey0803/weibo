@@ -1,3 +1,11 @@
+import { shortcutRequest } from '../service/ShortcutRequest';
+import { shareInbox } from '../service/ShareInbox';
+import { readingStorage, readingStore } from '../service/ReadingStore';
+import { searchHistoryPreferences } from '../service/SearchHistoryStore';
+import { VideoScreenTarget, videoKeepScreenOn } from '../service/VideoKeepScreenOn';
+import { appVisibility } from '../service/AppVisibility';
+import { composeDraftStore } from '../service/ComposeDraftStore';
+import { composeEmotionCache } from '../service/ComposeEmotionCache';
 import { imageDiskStorage } from '../service/ImageResources';
 import { weiboHttpClient } from '../service/WeiboHttpClient';
 import { videoProgress } from '../service/VideoProgressService';
@@ -13,6 +21,16 @@ import { deviceService } from '../service/DeviceService';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'HdsEntry';
+
+class MainVideoScreen implements VideoScreenTarget {
+  private readonly target: window.Window;
+
+  constructor(target: window.Window) { this.target = target; }
+
+  read(): boolean { return this.target.getWindowProperties().isKeepScreenOn; }
+
+  write(keep: boolean): Promise<void> { return this.target.setWindowKeepScreenOn(keep); }
+}
 
 export default class EntryAbility extends UIAbility {
   private mainWindow: window.Window | undefined = undefined;
@@ -33,7 +51,14 @@ export default class EntryAbility extends UIAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    shareInbox.receive(want);
+    shortcutRequest.receive(want);
     imageDiskStorage.initialize(this.context.cacheDir);
+    composeDraftStore.initialize(this.context);
+    composeEmotionCache.initialize(this.context);
+    searchHistoryPreferences.initialize(this.context);
+    readingStorage.initialize(this.context);
+    readingStore.setAccount('');
     const resources = this.context.resourceManager;
     weiboHttpClient.setRateLimitMessageProvider((): string => resources.getStringByNameSync('error_rate_limited'));
     videoProgress.initialize(new VideoProgressPreferencesStorage(this.context));
@@ -46,6 +71,11 @@ export default class EntryAbility extends UIAbility {
     }
   }
 
+  onNewWant(want: Want, _launchParam: AbilityConstant.LaunchParam): void {
+    shareInbox.receive(want);
+    shortcutRequest.receive(want);
+  }
+
   onWindowStageCreate(windowStage: window.WindowStage): void {
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
@@ -54,6 +84,7 @@ export default class EntryAbility extends UIAbility {
       }
       const mainWindow: window.Window = windowStage.getMainWindowSync();
       this.mainWindow = mainWindow;
+      videoKeepScreenOn.attach(new MainVideoScreen(mainWindow));
       // 全局沉浸：内容延伸至系统栏区域。
       mainWindow.setWindowLayoutFullScreen(true).catch((e: BusinessError) => {
         hilog.error(DOMAIN, TAG, 'setWindowLayoutFullScreen failed: %{public}d', e.code);
@@ -79,18 +110,28 @@ export default class EntryAbility extends UIAbility {
   onWindowStageDestroy(): void {
     deviceService.detach();
     safeArea.detach();
+    videoKeepScreenOn.detach();
     this.mainWindow = undefined;
   }
 
+  onForeground(): void {
+    appVisibility.foreground = true;
+    videoKeepScreenOn.sync();
+  }
+
   onBackground(): void {
+    appVisibility.foreground = false;
+    videoKeepScreenOn.sync();
     videoProgress.flush();
   }
 
   onDestroy(): void {
+    shareInbox.clear();
     videoProgress.flush();
     fullscreenSystemBars.reset();
     deviceService.detach();
     safeArea.detach();
+    videoKeepScreenOn.detach();
     this.mainWindow = undefined;
     hilog.info(DOMAIN, TAG, 'onDestroy');
   }

@@ -10,6 +10,7 @@ export interface AppSegmentButtonConfig {
   immersive?: boolean;
   inMaterialScope?: boolean;
   width?: Length;
+  maxFontScale?: number;
 }
 
 @ComponentV2
@@ -64,6 +65,7 @@ export struct AppSegmentButton {
           this.onSelectedIndexChange(index);
         },
         itemFontColor: this.itemFontColor(this.materialMode()),
+        itemMaxFontScale: this.config.maxFontScale,
         itemSelectedFontColor: this.itemSelectedFontColor(this.materialMode()),
         itemSelectedBackgroundColor: this.itemSelectedBackgroundColor(this.materialMode()),
         itemBorderRadius: this.itemRadius(),

@@ -79,6 +79,7 @@ export class WeiboDirectMessageParser {
         items.push(conversation);
       }
     });
+    if (contacts.length > 0 && items.length === 0) { throw new Error('direct message contacts identities missing'); }
     const cursor: string = WeiboDirectMessageParser.cursor(root);
     return new DirectMessageConversationPage(items, cursor, cursor.length > 0);
   }
@@ -100,6 +101,7 @@ export class WeiboDirectMessageParser {
         items.push(item);
       }
     });
+    if (sources.length > 0 && items.length === 0) { throw new Error('direct message identities missing'); }
     items.reverse();
     const explicitCursor: string = WeiboDirectMessageParser.cursor(root);
     const oldestId: string = items.length > 0 ? items[0].id : '';

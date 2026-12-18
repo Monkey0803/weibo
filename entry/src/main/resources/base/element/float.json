@@ -1,6 +1,14 @@
 {
   "float": [
     {
+      "name": "compose_emotion_cell_min",
+      "value": "56vp"
+    },
+    {
+      "name": "compose_emotion_image_size",
+      "value": "44vp"
+    },
+    {
       "name": "sheet_compact_height",
       "value": "320vp"
     },
@@ -415,6 +423,10 @@
     {
       "name": "compose_remove_hit_size",
       "value": "44vp"
+    },
+    {
+      "name": "compose_remove_surface_size",
+      "value": "28vp"
     },
     {
       "name": "compose_attachment_height",

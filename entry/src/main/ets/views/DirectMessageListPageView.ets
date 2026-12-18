@@ -1,5 +1,8 @@
+import { AppIconName } from '../common/constants/AppIconName';
+import { AppIconButton } from '../common/components/AppIconButton';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
 import { AppUnreadBadge } from '../common/components/AppUnreadBadge';
+import { SocialRichText } from '../common/components/SocialRichText';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { DirectMessageConversation, DirectMessageRouteParam } from '../model/DirectMessageModels';
 import { LoadState } from '../model/WeiboModels';
@@ -26,7 +29,7 @@ export struct DirectMessageListPageView {
     const title: ResourceStr = item.user.name.length > 0 ? item.user.name :
       $r('app.string.notification_unknown_user');
     this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DIRECT_MESSAGE_THREAD,
-      new DirectMessageRouteParam(item.user.id, title, item.user.avatarUrl)));
+      new DirectMessageRouteParam(item.user.id, title, item.user.avatarUrl, item.unreadCount)));
   }
 
   private dateText(value: string): ResourceStr {
@@ -70,12 +73,8 @@ export struct DirectMessageListPageView {
           Text(directMessageListViewModel.errorMessage.length > 0 ? directMessageListViewModel.errorMessage :
             $r('app.string.direct_message_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
             .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => directMessageListViewModel.activate(authViewModel.userId))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+            onTap: (): void => { directMessageListViewModel.activate(authViewModel.userId); } })
         }.width('100%').padding($r('app.float.space_20'))
       }
     }
@@ -99,12 +98,18 @@ export struct DirectMessageListPageView {
             .fontColor($r('app.color.hm_text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(item.lastMessage.text.length > 0 ? item.lastMessage.text : $r('app.string.direct_message_no_preview'))
-            .width('100%')
-            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-            .fontColor($r('app.color.hm_text_secondary'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (item.lastMessage.text.length > 0) {
+            SocialRichText({ text: item.lastMessage.text, emotionsOnly: true, maxLines: 1,
+              fontSize: $r('app.float.type_secondary_size'), lineHeight: $r('app.float.type_secondary_line_height'),
+              fontColor: $r('app.color.hm_text_secondary') })
+          } else {
+            Text($r('app.string.direct_message_no_preview'))
+              .width('100%')
+              .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              .fontColor($r('app.color.hm_text_secondary'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
@@ -156,12 +161,10 @@ export struct DirectMessageListPageView {
             }
           } else if (directMessageListViewModel.loadMoreFailed) {
             ListItem() {
-              Button($r('app.string.action_retry')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-                .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-                .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                  top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-                .width('100%').onClick(() => directMessageListViewModel.loadMore())
-              .constraintSize({ minHeight: $r('app.float.control_min_height') })
+              Row() {
+                AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+                  onTap: (): void => { directMessageListViewModel.loadMore(); } })
+              }.width('100%').justifyContent(FlexAlign.Center)
             }
           }
           ListItem() { Row().height(safeArea.contentBottomInsetVp) }
