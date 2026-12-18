@@ -1,0 +1,7 @@
+{
+  "deviceLocalTime": {
+    "BACK_REQUESTED": "11:21:34.748220313",
+    "BACK_RETURNED": "11:21:35.095232188"
+  },
+  "source": "Device-side native UI script; times emitted immediately before and after Back command"
+}

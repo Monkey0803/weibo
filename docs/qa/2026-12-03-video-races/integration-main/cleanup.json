@@ -1,0 +1,7 @@
+{
+  "customProfileRemoved": true,
+  "networkSimulatorDisabled": "get active scenario failed, make sure netcopilot is enabled\n",
+  "loggerStopped": true,
+  "finalVideoPausedSeconds": 16,
+  "physicalNetworkUnchanged": true
+}

@@ -1,0 +1,38 @@
+{
+  "source": "final-retry-user-offline-failed.json",
+  "sourceSha256": "0d9aa067689890de5f45d498be4f2a2cfa9cdb2522ab5b2a47b10108c5c611d4",
+  "selection": "Largest visible Video parent subtree, only UI state and text; URLs and system windows omitted. If no Video, only Settings page markers.",
+  "nodes": [
+    {
+      "type": "Video",
+      "bounds": "[0,0][1316,2832]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,0"
+    },
+    {
+      "type": "Text",
+      "bounds": "[469,1351][845,1411]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,1",
+      "text": "当前视频无法播放。"
+    },
+    {
+      "type": "Button",
+      "bounds": "[336,1435][527,1566]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,2,0",
+      "text": "重试"
+    },
+    {
+      "type": "Button",
+      "bounds": "[551,1435][979,1566]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,2,1",
+      "text": "在浏览器中打开"
+    }
+  ]
+}

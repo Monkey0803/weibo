@@ -1,0 +1,9 @@
+{
+  "scenarioName": "Codex_VideoRaces_20261203",
+  "uplinkBandwidth": 512,
+  "downlinkBandwidth": 512,
+  "uplinkLatency": 800,
+  "downlinkLatency": 800,
+  "uplinkDropRate": 0,
+  "downlinkDropRate": 0
+}

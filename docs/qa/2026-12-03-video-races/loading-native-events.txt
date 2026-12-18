@@ -1,0 +1,17 @@
+12-03 11:21:34.709 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:21:34.735  1618 54025 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDE240 change state to inited_state
+12-03 11:21:34.736  1618 54037 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDE240 change state to preparing_state
+12-03 11:21:35.067 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:21:36.299  1618 54039 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDE240 change state to prepared_state
+12-03 11:21:36.299  1618 54037 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDE240 change state to stopped_state
+12-03 11:21:36.299  1618 54037 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDE240 change state to idle_state
+12-03 11:21:36.650 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:21:53.589 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:21:53.611  1618 54249 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDBA40 change state to inited_state
+12-03 11:21:53.612  1618 54254 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDBA40 change state to preparing_state
+12-03 11:21:53.831  1618 54255 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDBA40 change state to prepared_state
+12-03 11:21:54.232 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:21:54.234 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:21:58.833 52541 52541 I A00000/com.example.weibo/VideoProgress: update owner=1 key=o:b78d8648378e pos=7 dur=22 done=false
+12-03 11:21:59.106  1618 54254 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDBA40 change state to stopped_state
+12-03 11:21:59.107  1618 54254 I C02B2B/media_service/PlayerServer: #2355 instance: 0xBDBA40 change state to idle_state

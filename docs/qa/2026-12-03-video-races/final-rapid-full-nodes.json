@@ -1,0 +1,86 @@
+{
+  "source": "final-rapid-full.json",
+  "sourceSha256": "1c49bbf2900f8109b79a2048af32ab4152d8795e1ff0b8c62c861d772b83111c",
+  "selection": "Largest visible Video parent subtree, only UI state and text; URLs and system windows omitted. If no Video, only Settings page markers.",
+  "nodes": [
+    {
+      "type": "Video",
+      "bounds": "[0,0][1316,2760]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,0"
+    },
+    {
+      "type": "Button",
+      "bounds": "[1101,0][1150,131]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,0,1",
+      "text": ""
+    },
+    {
+      "type": "Text",
+      "bounds": "[1101,35][1150,95]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,0,1,0",
+      "text": "1×"
+    },
+    {
+      "type": "Button",
+      "bounds": "[1162,0][1293,131]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,0,2",
+      "text": ""
+    },
+    {
+      "type": "Button",
+      "bounds": "[23,2701][154,2832]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,2,0",
+      "text": ""
+    },
+    {
+      "type": "Text",
+      "bounds": "[166,2742][237,2790]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,2,1",
+      "text": "0:08"
+    },
+    {
+      "type": "Slider",
+      "bounds": "[249,2707][925,2760]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,2,2",
+      "text": "8.000000"
+    },
+    {
+      "type": "Text",
+      "bounds": "[936,2742][1007,2790]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,2,3",
+      "text": "0:22"
+    },
+    {
+      "type": "Button",
+      "bounds": "[1019,2701][1150,2832]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,2,4",
+      "text": ""
+    },
+    {
+      "type": "Button",
+      "bounds": "[1162,2701][1293,2832]",
+      "visible": "true",
+      "enabled": "true",
+      "hierarchy": "ROOT9647,1,0,1,2,5",
+      "text": ""
+    }
+  ]
+}

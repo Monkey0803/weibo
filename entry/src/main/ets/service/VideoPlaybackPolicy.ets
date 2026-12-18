@@ -16,8 +16,8 @@ export function canActivateFullscreen(phase: VideoFullscreenPhase, coverAppeared
 /** 屏蔽上一轮全屏会话在快速退出或组件销毁后送达的异步回调。 */
 export function acceptsFullscreenSession(activeSession: number, callbackSession: number,
   phase: VideoFullscreenPhase): boolean {
-  return activeSession === callbackSession && phase !== VideoFullscreenPhase.INLINE &&
-    phase !== VideoFullscreenPhase.DISPOSED;
+  return activeSession === callbackSession && (phase === VideoFullscreenPhase.ENTERING ||
+    phase === VideoFullscreenPhase.ACTIVE);
 }
 
 /** 退出全屏时以用户在全屏中的最新播放意图为准；仅未完成迁移时沿用进入前状态。 */

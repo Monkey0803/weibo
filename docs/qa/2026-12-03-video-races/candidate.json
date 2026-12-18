@@ -1,0 +1,9 @@
+{
+  "base": "4595e76",
+  "mainHapSha256": "9c8a8c750476d8782fa7694b2111b85633b625e48c88c4da3be8851e9c081d36",
+  "testHapSha256": "bf3e46891541daf3e9af700068f161a6010a582c9bb0f0f4a3302312c158b414",
+  "sourceSha256": {
+    "entry/src/main/ets/service/VideoPlaybackPolicy.ets": "9654623573bfdb1e776cb53160bdc16d4f4b4b61d61128107c17900ea719d41e",
+    "entry/src/ohosTest/ets/test/VideoPlayerLifecycle.test.ets": "4a0ad835b6089b3dccdc1b7444b6f6a1bfb060a890b03ffab4b1428753a1ed7e"
+  }
+}

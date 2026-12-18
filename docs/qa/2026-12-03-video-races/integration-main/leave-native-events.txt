@@ -1,0 +1,9 @@
+12-03 11:45:19.160  1618 22960 I C02B2B/media_service/PlayerServer: #2355 instance: 0x96E040 change state to inited_state
+12-03 11:45:19.162  1618 22971 I C02B2B/media_service/PlayerServer: #2355 instance: 0x96E040 change state to preparing_state
+12-03 11:45:20.381  1618 23005 I C02B2B/media_service/PlayerServer: #2355 instance: 0xE67C40 change state to inited_state
+12-03 11:45:20.382  1618 23007 I C02B2B/media_service/PlayerServer: #2355 instance: 0xE67C40 change state to preparing_state
+12-03 11:45:20.740  1618 22971 E C02B2B/media_service/PlayerServer: #565 Cancel prepare
+12-03 11:45:20.740  1618 22972 I C02B2B/media_service/PlayerServer: #2355 instance: 0x96E040 change state to prepared_state
+12-03 11:45:20.740  1618 22971 I C02B2B/media_service/PlayerServer: #2355 instance: 0x96E040 change state to stopped_state
+12-03 11:45:20.740  1618 22971 I C02B2B/media_service/PlayerServer: #2355 instance: 0x96E040 change state to idle_state
+12-03 11:45:30.845  1618 23008 I C02B2B/media_service/PlayerServer: #2355 instance: 0xE67C40 change state to prepared_state

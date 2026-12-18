@@ -1,0 +1,7 @@
+{
+  "customProfilesRemoved": true,
+  "netcopilotDisabled": "get active scenario failed, make sure netcopilot is enabled\n",
+  "deviceLoggerStopped": true,
+  "physicalNetwork": "User restored WLAN and mobile data after obtaining the genuine failure; no further physical network changes",
+  "finalAPausedSeconds": 8
+}

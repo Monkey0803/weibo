@@ -216,6 +216,21 @@ export default function videoPlayerLifecycleTest(): void {
       state.dispose();
       expect(state.prepareRetry(session, 99)).assertFalse();
     });
+    it('exit_invalidates_cover_and_prepared_callbacks_before_disappearance_completes', 0, (): void => {
+      const state: VideoFullscreenSession = new VideoFullscreenSession();
+      state.enter(8, true);
+      const exiting: number = state.session;
+      expect(state.accepts(exiting)).assertTrue();
+      state.beginExit();
+      expect(state.phase).assertEqual(VideoFullscreenPhase.EXITING);
+      expect(state.accepts(exiting)).assertFalse();
+      expect(state.activate(exiting)).assertFalse();
+      state.captureExit(8, false);
+      state.completeExit();
+      state.enter(8, false);
+      expect(state.accepts(exiting)).assertFalse();
+      expect(state.accepts(state.session)).assertTrue();
+    });
     it('dispose_invalidates_callbacks_and_appear_only_restores_inline_phase', 0, (): void => {
       const state: VideoFullscreenSession = new VideoFullscreenSession();
       state.enter(8, true);
@@ -364,6 +379,28 @@ export default function videoPlayerLifecycleTest(): void {
       binding.seek(30, 0, (): void => { binding.completeRestore(); seeks++; }, (): void => {});
       expect(timer.pending()).assertEqual(0);
       expect(seeks).assertEqual(2);
+    });
+    it('late_restore_after_switching_media_cannot_overwrite_either_video_or_release_new_writer', 0, async (): Promise<void> => {
+      const disk: BindingTestDisk = new BindingTestDisk();
+      const service: VideoProgressService = new VideoProgressService(disk);
+      const timer: RestoreTestScheduler = new RestoreTestScheduler();
+      const first: VideoProgressBinding = new VideoProgressBinding(service, timer);
+      const second: VideoProgressBinding = new VideoProgressBinding(service);
+      await bindTestProgress(first, disk, 'video-a');
+      await bindTestProgress(second, disk, 'video-b');
+      first.owner = service.begin(first.key); first.save(8, 100, true);
+      let timeouts: number = 0;
+      first.seek(8, 0, (): void => {}, (): void => { timeouts++; });
+      second.owner = service.begin(second.key); second.save(21, 90, true);
+      // A queued old seek acknowledgement arrives after B has taken playback ownership.
+      first.completeRestore(); first.save(0, 100, true); first.release();
+      timer.run(timer.latest);
+      expect(timeouts).assertEqual(0);
+      expect(timer.pending()).assertEqual(0);
+      expect(service.read(first.key).position).assertEqual(8);
+      expect(service.read(second.key).position).assertEqual(21);
+      expect(service.owns(second.owner)).assertTrue();
+      second.release(); await service.flush();
     });
     it('writer_handoff_prevents_previous_binding_from_saving_or_releasing_new_owner', 0, async (): Promise<void> => {
       const disk: BindingTestDisk = new BindingTestDisk();
