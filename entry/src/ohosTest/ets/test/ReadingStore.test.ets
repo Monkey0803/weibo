@@ -27,6 +27,24 @@ class ReadingMemory implements ReadingStorage {
 
 export default function readingStoreTest(): void {
   describe('ReadingStore', () => {
+    it('protects_position_only_history_and_restores_on_failed_clear', 0, (): void => {
+      const memory = new ReadingMemory();
+      const store = new ReadingStore(memory);
+      store.setAccount('one');
+      store.enable(true);
+      expect(store.hasReadingData()).assertFalse();
+      store.savePositions('anchor', '');
+      expect(store.hasReadingData()).assertTrue();
+      store.enable(false);
+      expect(store.hasReadingData()).assertFalse();
+      memory.failures[memory.failures.length - 1]();
+      expect(store.failed).assertTrue();
+      expect(store.data.enabled).assertTrue();
+      expect(store.data.hotAnchor).assertEqual('anchor');
+      store.setAccount('two');
+      expect(store.hasReadingData()).assertFalse();
+    });
+
     it('upgrades_legacy_entries_and_restores_both_positions_after_restart', 0, (): void => {
       const memory = new ReadingMemory();
       memory.write('guest', '{"enabled":true,"history":[{"id":"123","author":"a","text":"old"}],"hot":[],"rules":[]}');

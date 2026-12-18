@@ -1,5 +1,12 @@
 {
   "string": [
+    {"name": "focus_clear_message", "value": "Only your local priority list will be cleared. You’ll still follow these accounts."},
+    {"name": "reading_clear_message", "value": "This clears history, offline Trending and Following posts, and reading positions on this device. This can’t be undone."},
+    {"name": "reading_clear_confirm", "value": "Clear"},
+    {"name": "reading_disable", "value": "Turn off and clear"},
+    {"name": "account_remove_saved", "value": "Playback progress and cached images for this account will be cleared on this device."},
+    {"name": "account_remove_active", "value": "You’ll be signed out. Playback progress and cached images on this device will be cleared."},
+    {"name": "account_remove_title", "value": "Remove account %s from this device?"},
     {"name": "feed_dismiss_notice", "value": "Dismiss this reading reminder"},
     {"name": "post_expand", "value": "Expand post"},
     {"name": "search_history_clear_message", "value": "Clear this account’s search history on this device? This can’t be undone."},
@@ -51,7 +58,7 @@
     {"name": "reading_rules_help", "value": "Hide posts on Home by keyword, @author or @ID, or #source. Submit one rule at a time."},
     {"name": "reading_add", "value": "Add a filter"},
     {"name": "reading_remove", "value": "Remove filter %s"},
-    {"name": "reading_failed", "value": "Could not save or load. Use up to 20 filters of 50 characters each."},
+    {"name": "reading_failed", "value": "Couldn’t update reading settings. Check your changes and try again."},
     {"name": "reading_search", "value": "Find posts"},
     {"name": "reading_delete", "value": "Remove saved post by %s from history and offline posts"},
     {"name": "reading_expand", "value": "Read offline"},

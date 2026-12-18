@@ -63,8 +63,14 @@ class LocalReadingStorage implements ReadingStorage {
 
   write(key: string, value: string, onFailure: () => void): void {
     if (!this.store) { throw new Error('unavailable'); }
-    this.store.putSync(key, value);
-    this.store.flush().catch((): void => onFailure());
+    const prefs = this.store;
+    const previous = this.read(key);
+    prefs.putSync(key, value);
+    prefs.flush().catch((): void => {
+      try {
+        if (prefs.getSync(key, '') === value) { prefs.putSync(key, previous); }
+      } finally { onFailure(); }
+    });
   }
 }
 
@@ -154,9 +160,16 @@ export class ReadingStore {
     try {
       if (!this.key) { this.failed = true; return; }
       const revision = this.accountRevision;
+      const previous = this.data;
+      const previousFocus = this.focusOnly;
+      const previousGroup = this.activeGroup;
       const sequence = ++this.writeSequence;
       this.storage.write(this.key, JSON.stringify(next), (): void => {
-        if (revision === this.accountRevision && this.writeSequence === sequence) { this.failed = true; }
+        if (revision !== this.accountRevision || this.writeSequence !== sequence) { return; }
+        this.data = previous;
+        this.focusOnly = previousFocus;
+        this.activeGroup = previousGroup;
+        this.failed = true;
       });
       this.data = next;
       this.failed = false;
@@ -253,6 +266,10 @@ export class ReadingStore {
     next.hotAnchor = hot;
     next.followingAnchor = following;
     this.persist(next);
+  }
+
+  hasReadingData(): boolean {
+    return this.hasSavedPosts() || this.data.hotAnchor.length > 0 || this.data.followingAnchor.length > 0;
   }
 
   hasSavedPosts(): boolean {

@@ -1,3 +1,4 @@
+import { confirmRemoval } from '../common/components/ConfirmRemoval';
 import { SavedReadingPosts } from './SavedReadingPosts';
 import { AppSearch } from '../common/components/AppSearch';
 import { AppIconButton } from '../common/components/AppIconButton';
@@ -30,6 +31,17 @@ export struct ReadingSection {
   private createGroup(): void {
     this.invalidGroup = !this.store.createGroup(this.groupName);
     if (!this.invalidGroup) { this.groupName = ''; }
+  }
+
+  private confirmClear(focus: boolean): void {
+    const revision = this.store.accountRevision;
+    confirmRemoval(this.getUIContext(), focus ? $r('app.string.focus_clear', this.store.data.focus.length) :
+      $r('app.string.reading_clear'), focus ? $r('app.string.focus_clear_message') :
+      $r('app.string.reading_clear_message'), $r('app.string.reading_clear_confirm'), (): void => {
+        if (revision !== this.store.accountRevision) { return; }
+        if (focus) { this.store.clearFocus(); }
+        else { this.store.clear(); this.resetSearch(); }
+      });
   }
 
   private confirmRemoveGroup(name: string): void {
@@ -92,7 +104,7 @@ export struct ReadingSection {
       }
       if (this.store.data.focus.length > 0) {
         Button($r('app.string.focus_clear', this.store.data.focus.length)).buttonStyle(ButtonStyleMode.TEXTUAL)
-          .onClick((): void => this.store.clearFocus())
+          .onClick((): void => this.confirmClear(true))
       }
       if (this.store.failed) {
         Text($r('app.string.reading_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
@@ -107,7 +119,7 @@ export struct ReadingSection {
               .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_primary'))
               .id('reading_saved_toggle').layoutWeight(1).onClick((): void => { this.expanded = !this.expanded; })
             AppIconButton({ icon: AppIconName.CLEAR_HISTORY, label: $r('app.string.reading_clear'),
-              onTap: (): void => { this.store.clear(); this.resetSearch(); } })
+              onTap: (): void => this.confirmClear(false) })
           }.width('100%')
           if (this.expanded) {
             SavedReadingPosts({ navPathStack: this.navPathStack })

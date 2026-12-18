@@ -1,3 +1,4 @@
+import { confirmRemoval } from '../common/components/ConfirmRemoval';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppActionLabel } from '../common/components/AppActionLabel';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
@@ -48,6 +49,15 @@ export struct AccountsPageView {
     } else {
       notificationService.showError(this.getUIContext(), $r('app.string.account_switch_failed'));
     }
+  }
+
+  private confirmAccountRemoval(account: AccountSummary): void {
+    const accounts = authViewModel.accounts;
+    confirmRemoval(this.getUIContext(), $r('app.string.account_remove_title', account.userId),
+      account.active ? $r('app.string.account_remove_active') : $r('app.string.account_remove_saved'),
+      $r('app.string.action_remove_account'), (): void => {
+        if (accounts === authViewModel.accounts) { this.removeAccount(account); }
+      });
   }
 
   private async removeAccount(account: AccountSummary): Promise<void> {
@@ -103,7 +113,7 @@ export struct AccountsPageView {
           AppActionLabel({ icon: AppIconName.ACCOUNT_REMOVE, label: $r('app.string.action_remove_account'),
             tint: $r('app.color.hm_error') })
         }
-        .accessibilityText($r('app.string.action_remove_account'))
+        .accessibilityText($r('app.string.account_remove_title', account.userId))
         .fontSize($r('app.float.type_body_size'))
         .labelStyle({ maxLines: 2 })
         .type(ButtonType.Normal)
@@ -113,7 +123,7 @@ export struct AccountsPageView {
         .buttonStyle(ButtonStyleMode.TEXTUAL)
         .fontColor($r('app.color.hm_error'))
         .enabled(this.busyUserId.length === 0)
-        .onClick(() => this.removeAccount(account))
+        .onClick(() => this.confirmAccountRemoval(account))
         .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
       }.width('100%')
     }

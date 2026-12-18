@@ -1,3 +1,4 @@
+import { confirmRemoval } from '../common/components/ConfirmRemoval';
 import { SettingsSwitchRow } from './SettingsSwitchRow';
 import { readingStore } from '../service/ReadingStore';
 import { ReadingSection } from './ReadingSection';
@@ -16,6 +17,22 @@ import { ResponsiveContent } from './ResponsiveContent';
 
 @ComponentV2
 export struct SettingsPrivacyView {
+  @Local switchRevision: number = 0;
+
+  private changeReading(value: boolean): void {
+    // Recreate the native switch from committed state while confirmation is pending.
+    this.switchRevision++;
+    if (value || !readingStore.hasReadingData()) {
+      readingStore.enable(value);
+      return;
+    }
+    const revision = readingStore.accountRevision;
+    confirmRemoval(this.getUIContext(), $r('app.string.reading_disable'), $r('app.string.reading_clear_message'),
+      $r('app.string.reading_disable'), (): void => {
+        if (revision === readingStore.accountRevision) { readingStore.enable(false); }
+      });
+  }
+
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Local viewportHeightVp: number = 0;
   @Local contentHeightVp: number = 0;
@@ -57,8 +74,10 @@ export struct SettingsPrivacyView {
             Column() {
               SettingsSwitchRow({ icon: AppIconName.APPEARANCE, title: $r('app.string.reading_large'),
                 isOn: readingStore.data.large, onToggle: (value: boolean): void => readingStore.useLarge(value) })
-              SettingsSwitchRow({ icon: AppIconName.VIEW_POST, title: $r('app.string.reading_toggle'),
-                isOn: readingStore.data.enabled, onToggle: (value: boolean): void => readingStore.enable(value) })
+              ForEach([this.switchRevision], (_revision: number) => {
+                SettingsSwitchRow({ icon: AppIconName.VIEW_POST, title: $r('app.string.reading_toggle'),
+                  isOn: readingStore.data.enabled, onToggle: (value: boolean): void => this.changeReading(value) })
+              }, (revision: number): string => revision.toString())
               ReadingSection({ navPathStack: this.navPathStack })
             }.width('100%').backgroundColor($r('app.color.hm_card_background'))
             .borderRadius($r('app.float.radius_content_card'))
