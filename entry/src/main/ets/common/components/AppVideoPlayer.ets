@@ -19,6 +19,7 @@ import { appSettings } from '../../model/AppSettings';
 import { VIDEO_PLAYBACK_RATE_OPTIONS } from '../../model/SettingsOptions';
 import { contentActionService } from '../../service/ContentActionService';
 import { fullscreenSystemBars } from '../../service/FullscreenSystemBarController';
+import { videoKeepScreenOn } from '../../service/VideoKeepScreenOn';
 import { inlineVideoCoordinator } from '../../service/InlineVideoCoordinator';
 import { deviceService } from '../../service/DeviceService';
 import {
@@ -80,8 +81,11 @@ export struct AppVideoPlayer {
   private navigationLayoutOwner: number = 0;
   @Local private progressService: VideoProgressService = videoProgress;
   private inlinePrepared: boolean = false;
+  private inlineHidden: boolean = false;
   private inlineNativePosition: number = 0;
   private fullscreenNativePosition: number = 0;
+  private screenOwner: number = 0;
+  private screenTransferTimer: number = -1;
   private startingPlayback: boolean = false;
   private progressInputAt: number = 0;
 
@@ -91,7 +95,7 @@ export struct AppVideoPlayer {
       videoProgressKeyLabel(this.progressBinding.key), this.progressBinding.owner, this.playbackTimeSeconds);
     this.releaseProgress();
     this.progressBinding.key = '';
-    this.playbackActive = false;
+    this.endPlayback();
     this.inlinePrepared = false;
     this.inlineNativePosition = 0;
     this.fullscreenNativePosition = 0;
@@ -115,7 +119,7 @@ export struct AppVideoPlayer {
       this.progressBinding.key = '';
       this.safePause(this.inlineController);
       this.safePause(this.fullscreenController);
-      this.playbackActive = false;
+      this.endPlayback();
       this.playbackTimeSeconds = 0;
       this.loadProgress();
     } else if (this.progressBinding.key.length > 0 && !this.progressService.owns(this.progressBinding.owner) && !this.progressSeeking) {
@@ -123,7 +127,7 @@ export struct AppVideoPlayer {
       this.playbackTimeSeconds = saved.position;
       if (this.playbackActive) {
         this.safePause(this.activeController());
-        this.playbackActive = false;
+        this.endPlayback();
       }
     }
   }
@@ -136,7 +140,7 @@ export struct AppVideoPlayer {
       (outcome: VideoProgressBindOutcome): void => {
         if (outcome === VideoProgressBindOutcome.RELEASED_OWNER) {
           this.safePause(this.activeController());
-          this.playbackActive = false;
+          this.endPlayback();
         }
         this.restoreSharedPosition();
       });
@@ -160,7 +164,7 @@ export struct AppVideoPlayer {
       (): void => {
         if (!this.disposed) {
           this.safePause(this.activeController());
-          this.playbackActive = false;
+          this.endPlayback();
           this.startingPlayback = false;
           this.showControls();
         }
@@ -192,6 +196,7 @@ export struct AppVideoPlayer {
 
   aboutToAppear(): void {
     this.disposed = false;
+    this.inlineHidden = false;
     this.progressBinding.key = '';
     this.inlinePrepared = false;
     this.inlineNativePosition = 0;
@@ -206,6 +211,7 @@ export struct AppVideoPlayer {
   aboutToDisappear(): void {
     this.releaseProgress();
     this.disposed = true;
+    this.endPlayback();
     this.fullscreenState.dispose();
     this.clearControlsTimer();
     this.clearPlaybackTransferTimer();
@@ -259,10 +265,38 @@ export struct AppVideoPlayer {
     }
   }
 
+  private clearScreenTransfer(): void {
+    if (this.screenTransferTimer < 0) { return; }
+    clearTimeout(this.screenTransferTimer);
+    this.screenTransferTimer = -1;
+  }
+
+  // 全屏切换期间保留常亮。新播放器未能启动时不能无限持有。
+  private beginScreenTransfer(): void {
+    this.clearScreenTransfer();
+    if (!this.screenOwner) { return; }
+    this.screenTransferTimer = setTimeout((): void => {
+      this.screenTransferTimer = -1;
+      this.releaseScreen();
+    }, VideoProgressConstants.SCREEN_TRANSFER_MS);
+  }
+
+  private releaseScreen(): void {
+    this.clearScreenTransfer();
+    videoKeepScreenOn.release(this.screenOwner);
+    this.screenOwner = 0;
+  }
+
+  private endPlayback(): void {
+    this.playbackActive = false;
+    this.releaseScreen();
+  }
+
   private safeStart(controller: VideoController): void {
     try {
       controller.start();
     } catch (_error) {
+      this.endPlayback();
     }
   }
 
@@ -378,6 +412,13 @@ export struct AppVideoPlayer {
       this.safePause(this.activeController());
       return;
     }
+    if (this.playerFailed || (!fullscreenMode && this.inlineHidden)) {
+      this.safePause(this.activeController());
+      this.endPlayback();
+      return;
+    }
+    this.clearScreenTransfer();
+    this.screenOwner = videoKeepScreenOn.acquire();
     this.playbackActive = true;
     this.scheduleControlsHide();
   }
@@ -386,7 +427,7 @@ export struct AppVideoPlayer {
     if (!this.acceptsPlaybackEvent(fullscreenMode, session)) {
       return;
     }
-    this.playbackActive = false;
+    this.endPlayback();
     this.saveProgress(true);
     this.showControls();
   }
@@ -397,7 +438,7 @@ export struct AppVideoPlayer {
     if (!this.acceptsPlaybackEvent(fullscreenMode, session)) {
       return;
     }
-    this.playbackActive = false;
+    this.endPlayback();
     this.playbackTimeSeconds = this.videoDurationSeconds;
     this.progressBinding.restoreTarget = -1;
     this.clearRestoreTimer();
@@ -430,7 +471,11 @@ export struct AppVideoPlayer {
   }
 
   private onPlaybackError(fullscreenMode: boolean, session: number = 0): void {
-    if (this.acceptsPlaybackEvent(fullscreenMode, session)) {
+    const entering = fullscreenMode && this.fullscreenState.phase === VideoFullscreenPhase.ENTERING &&
+      this.fullscreenState.accepts(session);
+    if (this.acceptsPlaybackEvent(fullscreenMode, session) || entering) {
+      this.fullscreenState.shouldResume = false;
+      this.endPlayback();
       this.playerFailed = true;
     }
   }
@@ -625,6 +670,7 @@ export struct AppVideoPlayer {
     this.saveProgress(true);
     this.navigationLayoutOwner = deviceService.acquireNavigationLayout();
     this.fullscreenState.enter(this.playbackTimeSeconds, this.playbackActive);
+    this.beginScreenTransfer();
     this.landscapeForced = false;
     this.orientationBusy = false;
     this.safePause(this.inlineController);
@@ -670,6 +716,7 @@ export struct AppVideoPlayer {
     this.clearPlaybackTransferTimer();
     this.saveProgress(true);
     this.fullscreenState.captureExit(this.playbackTimeSeconds, this.playbackActive);
+    this.beginScreenTransfer();
     this.safePause(this.fullscreenController);
     this.fullscreenVisible = false;
   }
@@ -1098,11 +1145,13 @@ export struct AppVideoPlayer {
     })
     .onVisibleAreaChange([0.0, 0.25], (isVisible: boolean, currentRatio: number) => {
       if (!this.disposed && this.fullscreenState.phase === VideoFullscreenPhase.INLINE) {
+        this.inlineHidden = this.pauseWhenHidden && (!isVisible || currentRatio < 0.25);
         if (isVisible && currentRatio >= 0.25 && !this.playbackActive) {
           this.restoreSharedPosition();
-        } else if (this.pauseWhenHidden && (!isVisible || currentRatio < 0.25)) {
+        } else if (this.inlineHidden) {
           this.saveProgress(true);
           this.safePause(this.inlineController);
+          this.endPlayback();
         }
       }
     })

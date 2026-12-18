@@ -18,6 +18,7 @@ import imageDiskStorageTest from './ImageDiskStorage.test';
 import authCoordinationTest from './AuthCoordination.test';
 import noticePresentationTest from './NoticePresentation.test';
 import weiboRepositoryCompositionTest from './WeiboRepositoryComposition.test';
+import videoKeepScreenOnTest from './VideoKeepScreenOn.test';
 import videoPlayerLifecycleTest from './VideoPlayerLifecycle.test';
 import likeProtocolRealTest from './LikeProtocolReal.test';
 import postInteractionSyncTest from './PostInteractionSync.test';
@@ -90,6 +91,7 @@ export default function testsuite() {
   authCoordinationTest();
   noticePresentationTest();
   weiboRepositoryCompositionTest();
+  videoKeepScreenOnTest();
   videoPlayerLifecycleTest();
   likeProtocolRealTest();
   postInteractionSyncTest();

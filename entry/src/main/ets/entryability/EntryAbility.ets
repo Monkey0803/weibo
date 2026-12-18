@@ -1,4 +1,5 @@
 import { searchHistoryPreferences } from '../service/SearchHistoryStore';
+import { VideoScreenTarget, videoKeepScreenOn } from '../service/VideoKeepScreenOn';
 import { appVisibility } from '../service/AppVisibility';
 import { composeDraftStore } from '../service/ComposeDraftStore';
 import { composeEmotionCache } from '../service/ComposeEmotionCache';
@@ -18,6 +19,16 @@ import { deviceService } from '../service/DeviceService';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'HdsEntry';
+
+class MainVideoScreen implements VideoScreenTarget {
+  private readonly target: window.Window;
+
+  constructor(target: window.Window) { this.target = target; }
+
+  read(): boolean { return this.target.getWindowProperties().isKeepScreenOn; }
+
+  write(keep: boolean): Promise<void> { return this.target.setWindowKeepScreenOn(keep); }
+}
 
 export default class EntryAbility extends UIAbility {
   private mainWindow: window.Window | undefined = undefined;
@@ -63,6 +74,7 @@ export default class EntryAbility extends UIAbility {
       }
       const mainWindow: window.Window = windowStage.getMainWindowSync();
       this.mainWindow = mainWindow;
+      videoKeepScreenOn.attach(new MainVideoScreen(mainWindow));
       // 全局沉浸：内容延伸至系统栏区域。
       mainWindow.setWindowLayoutFullScreen(true).catch((e: BusinessError) => {
         hilog.error(DOMAIN, TAG, 'setWindowLayoutFullScreen failed: %{public}d', e.code);
@@ -88,13 +100,18 @@ export default class EntryAbility extends UIAbility {
   onWindowStageDestroy(): void {
     deviceService.detach();
     safeArea.detach();
+    videoKeepScreenOn.detach();
     this.mainWindow = undefined;
   }
 
-  onForeground(): void { appVisibility.foreground = true; }
+  onForeground(): void {
+    appVisibility.foreground = true;
+    videoKeepScreenOn.sync();
+  }
 
   onBackground(): void {
     appVisibility.foreground = false;
+    videoKeepScreenOn.sync();
     videoProgress.flush();
   }
 
@@ -103,6 +120,7 @@ export default class EntryAbility extends UIAbility {
     fullscreenSystemBars.reset();
     deviceService.detach();
     safeArea.detach();
+    videoKeepScreenOn.detach();
     this.mainWindow = undefined;
     hilog.info(DOMAIN, TAG, 'onDestroy');
   }
