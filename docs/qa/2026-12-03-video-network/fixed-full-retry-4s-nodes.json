@@ -1,0 +1,13 @@
+{
+  "source": "fixed-full-retry-4s.json",
+  "selection": "Largest visible native Video parent subtree; only Video/Slider/Button/Text attributes. URL and system-window attributes omitted.",
+  "nodes": [
+    {
+      "type": "Video",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[0,0][1316,2832]",
+      "hierarchy": "ROOT9631,1,0,0"
+    }
+  ]
+}

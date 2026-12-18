@@ -1,0 +1,37 @@
+{
+  "source": "fixed-weak-play-playing.json",
+  "selection": "Largest visible native Video parent subtree; only Video/Slider/Button/Text attributes. URL and system-window attributes omitted.",
+  "nodes": [
+    {
+      "type": "Video",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[0,0][1316,2832]",
+      "hierarchy": "ROOT9631,1,0,0"
+    },
+    {
+      "type": "Text",
+      "text": "当前视频无法播放。",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[469,1351][845,1411]",
+      "hierarchy": "ROOT9631,1,0,1,1"
+    },
+    {
+      "type": "Button",
+      "text": "重试",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[336,1435][527,1566]",
+      "hierarchy": "ROOT9631,1,0,1,2,0"
+    },
+    {
+      "type": "Button",
+      "text": "在浏览器中打开",
+      "enabled": "true",
+      "visible": "true",
+      "bounds": "[551,1435][979,1566]",
+      "hierarchy": "ROOT9631,1,0,1,2,1"
+    }
+  ]
+}

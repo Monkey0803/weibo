@@ -1,0 +1,10 @@
+OHOS_REPORT_STATUS: test=accepts_failures_during_entry_and_active_but_rejects_exit_and_old_sessions
+OHOS_REPORT_STATUS: test=accepts_failures_during_entry_and_active_but_rejects_exit_and_old_sessions
+OHOS_REPORT_STATUS: test=retry_rearms_preparation_without_reusing_ready_flags_or_entry_autoplay
+OHOS_REPORT_STATUS: test=retry_rearms_preparation_without_reusing_ready_flags_or_entry_autoplay
+OHOS_REPORT_STATUS: test=entry_retry_preserves_cover_wait_and_rejects_stale_or_disposed_requests
+OHOS_REPORT_STATUS: test=entry_retry_preserves_cover_wait_and_rejects_stale_or_disposed_requests
+OHOS_REPORT_RESULT: stream=Tests run: 457, Failure: 0, Error: 0, Pass: 457, Ignore: 0
+OHOS_REPORT_CODE: 0
+OHOS_REPORT_STATUS: taskconsuming=8541
+TestFinished-ResultCode: 0

@@ -36,3 +36,5 @@
 `VideoPlaybackPolicy` 维护时间格式、全屏回调/迁移判定、Slider 输入与进度提交纯策略；旧组件导出入口保留兼容，测试直接导入策略文件。`VideoFullscreenSession` 维护全屏阶段、会话序号、准备条件及退出播放意图，phase/viewSession 通过 V2 Trace 保持渲染依赖。`VideoProgressBinding` 维护本实例的绑定键、writer、账号、初始化代次和精确恢复等待，定时器通过窄调度接口可替换测试。
 
 `AppVideoPlayer` 继续负责原生事件适配、渲染、两个控制器、单实例协调及窗口方向/系统栏/导航布局令牌。控制栏/播放迁移定时器仍由组件清理；恢复定时器随进度绑定释放。超时继续保留恢复屏障，阻止旧位置反写。保存、释放、暂停、窗口恢复及 seek 的先后沿用原实现。详情及未验边界见 [播放器治理验证](VIDEO_PLAYER_GOVERNANCE_VERIFICATION.md)。
+
+弱网、真实断网与加载失败重试的修复和本轮真机结果见[网络异常验收](VIDEO_NETWORK_ACCEPTANCE.md)。

@@ -1,0 +1,120 @@
+{
+  "files": [
+    {
+      "path": "cleanup.json",
+      "sha256": "2b60714e92bac5fe61ee6348211797d12e01c61a1ceb87f1630b7cf64a1d455f",
+      "bytes": 298
+    },
+    {
+      "path": "environment.json",
+      "sha256": "2a154f39dc0729bf1376f9c10148abfde09877e92a6dbba9fa9e623a19e03bde",
+      "bytes": 852
+    },
+    {
+      "path": "fixed-cached-after-full-failure-nodes.json",
+      "sha256": "8574562070dca1fa06b407356e7be80576b91d8c80a9640faed323c8fb421e97",
+      "bytes": 2188
+    },
+    {
+      "path": "fixed-full-failed-online-nodes.json",
+      "sha256": "a539ec7eaff9e944ddd4f80b1e0fef8e5917d28c0250cb6d1eada56ea78fcc0d",
+      "bytes": 975
+    },
+    {
+      "path": "fixed-full-failed-online.jpeg",
+      "sha256": "b72e25ea7a420085d56e1eee60f76a74a63d9df14f186f8b20fa4286c9b8fe25",
+      "bytes": 252374
+    },
+    {
+      "path": "fixed-full-retry-4s-nodes.json",
+      "sha256": "608557879636a4b6bda349a8787d1bb705a923a8db2e74e15be1844c0cd8bd33",
+      "bytes": 365
+    },
+    {
+      "path": "fixed-full-retry-4s.jpeg",
+      "sha256": "2b8c23f70cc0eaa47eda219d00d3d8b5aaf580394e20fcdcbee12bc854fe29aa",
+      "bytes": 208530
+    },
+    {
+      "path": "fixed-full-retry-paused-nodes.json",
+      "sha256": "8862e7a330fe5a90fc286128bc99cd680f8bcd31fd8569ba79dcaab33114d713",
+      "bytes": 2048
+    },
+    {
+      "path": "fixed-full-retry-paused.jpeg",
+      "sha256": "78ecd4a6ed80ca4447abb9d6c65e5567c91d0ffbfba6d0a52c3363e695ddfc45",
+      "bytes": 209468
+    },
+    {
+      "path": "fixed-offline-failure-nodes.json",
+      "sha256": "7a20bd362e50c43d05b9c84db6f8ab07ab0b4a5fe98ea2d281f9685ca84f289f",
+      "bytes": 2653
+    },
+    {
+      "path": "fixed-offline-failure.jpeg",
+      "sha256": "335534e6323408e5f86ee48d5a20bcaeba0a4a8d4b05265e91b01e9d719b63d6",
+      "bytes": 257512
+    },
+    {
+      "path": "fixed-weak-failed-after-recovery-nodes.json",
+      "sha256": "d8c26a4e15b7b6dca90ef06aec75034057a6fa0aa85006545b9d1436c3e03875",
+      "bytes": 983
+    },
+    {
+      "path": "fixed-weak-failed-after-recovery.jpeg",
+      "sha256": "b72e25ea7a420085d56e1eee60f76a74a63d9df14f186f8b20fa4286c9b8fe25",
+      "bytes": 252374
+    },
+    {
+      "path": "fixed-weak-play-playing-nodes.json",
+      "sha256": "ac230dabecf2ce4852f864b29e868baa2ecbe23ea02ee6b7f7e76663020ca31a",
+      "bytes": 974
+    },
+    {
+      "path": "fixed-weak-play-playing.jpeg",
+      "sha256": "b72e25ea7a420085d56e1eee60f76a74a63d9df14f186f8b20fa4286c9b8fe25",
+      "bytes": 252374
+    },
+    {
+      "path": "fixed-weak-retry-paused-nodes.json",
+      "sha256": "c81d88cfb77b949bf3a51ca5109aa0c7a09b13cb06c2bf51fcb67c08a038b7bd",
+      "bytes": 2048
+    },
+    {
+      "path": "fixed-weak-retry-paused.jpeg",
+      "sha256": "96cead031745454d1f9b165ad2aa8e4c717aee1a26200a37232893f0bb01301f",
+      "bytes": 289361
+    },
+    {
+      "path": "fixed-weak-retry-playing-nodes.json",
+      "sha256": "770d7f393f0a76350213067916ddc31ad4fe4bdb7fb72f51490a0af72c064914",
+      "bytes": 372
+    },
+    {
+      "path": "fixed-weak-retry-playing.jpeg",
+      "sha256": "f0c5d029d52160c4f21b77946421aad7c679d47904e59e92795ac9f15f6b2c74",
+      "bytes": 266203
+    },
+    {
+      "path": "hypium-summary.txt",
+      "sha256": "4d88e6afffb05ac7a01bcee6da6140299df19af86eb0a4d7fa94e8d4b39846b0",
+      "bytes": 758
+    },
+    {
+      "path": "native-events.txt",
+      "sha256": "3bc17cf6940811fa6c75e1cc1d03ce50d8741338066511e9708134787128bc1e",
+      "bytes": 9514
+    },
+    {
+      "path": "offline-full-failed-nodes.json",
+      "sha256": "c625ddb76481f1c5a42bd96fe149235428f73c068d2db704a1b5c41990e94138",
+      "bytes": 2046
+    },
+    {
+      "path": "offline-full-failed.jpeg",
+      "sha256": "f1270521cef1630fa1405761c7bf08cc4167bd08cfa571290567cc4117673b75",
+      "bytes": 160922
+    }
+  ],
+  "full_native_report_sha256": "03d98df682d77a91bfd519b997fc6083297c1d7a1f593abcb8d97d91c4cf669c"
+}
