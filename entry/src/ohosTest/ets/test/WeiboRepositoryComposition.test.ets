@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { ApiFailureKind, CommentLoadMode, FeedKind, Result, SearchKind, SessionSnapshot, WeiboComment } from '../../../main/ets/model/WeiboModels';
+import { ApiFailureKind, CommentLoadMode, FeedKind, PageResult, WeiboPost, Result, SearchKind, SessionSnapshot, WeiboComment } from '../../../main/ets/model/WeiboModels';
 import { NotificationKind } from '../../../main/ets/model/NotificationModels';
 import { accountManager } from '../../../main/ets/service/AccountManager';
 import { WeiboHttpClient } from '../../../main/ets/service/WeiboHttpClient';
@@ -78,6 +78,33 @@ function repositoryPublisher(f: RepositoryFixture, upload: RepositoryUploadPrepa
 
 export default function weiboRepositoryCompositionTest(): void {
   describe('WeiboRepositoryComposition', (): void => {
+    it('coalesces_inflight_list_reads_only_for_the_same_context', 0, async (): Promise<void> => {
+      const f = new RepositoryFixture();
+      const pending = f.client.reads.defer();
+      f.client.reads.enqueue(Result.ok<string>('second'));
+      f.client.reads.enqueue(Result.ok<string>('fresh'));
+      const first = f.client.sharedList('list', 'a');
+      const shared = f.client.sharedList('list', 'a');
+      expect((await f.client.sharedList('list', 'b')).data).assertEqual('second');
+      expect(f.client.calls.length).assertEqual(2);
+      pending.finish(Result.fail<string>('offline', false, ApiFailureKind.NETWORK));
+      expect((await first).failureKind).assertEqual(ApiFailureKind.NETWORK);
+      expect((await shared).failureKind).assertEqual(ApiFailureKind.NETWORK);
+      expect((await f.client.sharedList('list', 'a')).data).assertEqual('fresh');
+    });
+    it('favorites_keeps_unavailable_rows_out_of_shared_interaction_state', 0, async (): Promise<void> => {
+      const previous: string = accountManager.activeUserId;
+      accountManager.activeUserId = 'favorites-fixture';
+      try {
+        const f: RepositoryFixture = new RepositoryFixture();
+        f.client.reads.enqueue(Result.ok<string>('{"data":[{"id":"1","user":{"id":"12"}},{"id":"2","deleted":"1","pics":{}}]}'));
+        const page: Result<PageResult<WeiboPost>> = await f.repository.favorites('favorites-fixture', 1);
+        expect(page.success).assertTrue(); expect(page.data?.items.length).assertEqual(2);
+        expect(page.data?.items[0].interactionState !== undefined).assertTrue();
+        expect(page.data?.items[1].unavailable).assertTrue();
+        expect(page.data?.items[1].interactionState === undefined).assertTrue();
+      } finally { accountManager.activeUserId = previous; }
+    });
     it('verification_reads_keep_auth_and_cooldown_metadata_and_do_not_close_unknown_writes', 0, async (): Promise<void> => {
       const kinds: ApiFailureKind[] = [ApiFailureKind.AUTH_EXPIRED, ApiFailureKind.RATE_LIMITED];
       for (let index: number = 0; index < kinds.length; index++) {

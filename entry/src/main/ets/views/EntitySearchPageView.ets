@@ -72,8 +72,8 @@ export struct EntitySearchPageView {
   }
 
   @Builder
-  private postItem(index: number, scrolling: boolean, key: string) {
-    this.renderPost(ListItemKeys.postAtKey(this.viewModel.posts, index, key), scrolling)
+  private postItem(item: RepeatItem<string>, scrolling: boolean) {
+    this.renderPost(ListItemKeys.postAtKey(this.viewModel.posts, item.index, item.item), scrolling)
   }
 
   @Builder
@@ -116,6 +116,7 @@ export struct EntitySearchPageView {
         itemKeys: ListItemKeys.posts(this.viewModel.posts),
         scroller: scrollers.entitySearch,
         cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
+        reuseItems: false,
         prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
         hasMore: this.viewModel.hasMore && !this.viewModel.manualMoreRequired,
         loadingMore: this.viewModel.loadingMore,

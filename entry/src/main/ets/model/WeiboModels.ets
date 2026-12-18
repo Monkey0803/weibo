@@ -194,6 +194,8 @@ export class WeiboPost {
   liked: boolean = false;
   isLongText: boolean = false;
   fullTextUnavailable: boolean = false;
+  /** A server-confirmed unavailable favorite remains in list order without post actions. */
+  unavailable: boolean = false;
   favorited: boolean = false;
   media: WeiboMedia = new WeiboMedia();
   repost?: WeiboPost;

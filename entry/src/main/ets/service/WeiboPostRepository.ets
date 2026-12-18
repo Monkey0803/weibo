@@ -20,7 +20,7 @@ export class WeiboPostRepository {
     const read: PostInteractionRead = this.context.interactions.beginRead();
     if (kind === FeedKind.FOLLOWING) {
       const url: string = WeiboSession.MOBILE_ORIGIN + WeiboRequestPolicy.followingFeedPath(cursor);
-      const response: Result<string> = await this.context.client.get(url, WeiboRequestPolicy.followingFeedReferer());
+      const response: Result<string> = await this.context.client.sharedList(url, WeiboRequestPolicy.followingFeedReferer());
       return this.parseFollowingPostPage(response, read);
     }
     let url: string = WeiboSession.MOBILE_ORIGIN +
@@ -28,14 +28,14 @@ export class WeiboPostRepository {
     if (cursor.length > 0) {
       url += '&since_id=' + encodeURIComponent(cursor);
     }
-    return this.parsePostPage(await this.context.client.get(url), page, 'feed.hot', read);
+    return this.parsePostPage(await this.context.client.sharedList(url), page, 'feed.hot', read);
   }
 
   async search(keyword: string, page: number,
     kind: SearchKind = SearchKind.COMPREHENSIVE): Promise<Result<PageResult<WeiboPost>>> {
     const read: PostInteractionRead = this.context.interactions.beginRead();
     const url: string = WeiboSession.MOBILE_ORIGIN + WeiboRequestPolicy.searchPath(keyword, page, kind);
-    return this.parsePostPage(await this.context.client.get(url), page, 'search.posts', read);
+    return this.parsePostPage(await this.context.client.sharedList(url), page, 'search.posts', read);
   }
 
   async postDetail(postId: string, includeFullText: boolean = true): Promise<Result<WeiboPost>> {
@@ -87,7 +87,7 @@ export class WeiboPostRepository {
   }
 
   async hotTopics(): Promise<Result<WeiboHotTopic[]>> {
-    const response: Result<string> = await this.context.client.get(
+    const response: Result<string> = await this.context.client.sharedList(
       WeiboSession.DESKTOP_ORIGIN + '/ajax/side/hotSearch');
     if (!response.success || !response.data) {
       return Result.fail<WeiboHotTopic[]>(response.message, response.authRequired,
@@ -136,7 +136,7 @@ export class WeiboPostRepository {
     }
     try {
       const parsed: PageResult<WeiboPost> = WeiboParser.parseFavorites(response.data, page);
-      this.context.interactions.acceptAll(parsed.items, read);
+      this.context.interactions.acceptAll(parsed.items.filter((post: WeiboPost): boolean => !post.unavailable), read);
       return Result.ok<PageResult<WeiboPost>>(parsed);
     } catch (_) { return this.context.parseFailure<PageResult<WeiboPost>>('favorites.list', response.data); }
   }

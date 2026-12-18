@@ -43,6 +43,19 @@ export class SocialRichTextCache {
     return parts;
   }
 
+  layoutLength(parts: SocialRichTextPart[], failedImages: string[]): number {
+    let length = 0;
+    for (const part of parts) {
+      length += this.isImage(part, failedImages) ? 1 : part.text.length;
+      if (part.entity?.isSuperTopic) { length++; }
+    }
+    return length;
+  }
+
+  private isImage(part: SocialRichTextPart, failedImages: string[]): boolean {
+    return part.imageUrl.length > 0 && !failedImages.includes(part.imageUrl);
+  }
+
   plainSelection(text: string, start: number, end: number, failedImages: string[]): string {
     const first: number = Math.min(start, end);
     const last: number = Math.max(start, end);
@@ -50,7 +63,7 @@ export class SocialRichTextCache {
     let cursor: number = 0;
     let selected: string = '';
     for (const part of parts) {
-      const isImage: boolean = part.imageUrl.length > 0 && !failedImages.includes(part.imageUrl);
+      const isImage: boolean = this.isImage(part, failedImages);
       // Text selection counts each ImageSpan as one UTF-16 position.
       const next: number = cursor + (isImage ? 1 : part.text.length);
       const from: number = Math.max(first, cursor);

@@ -44,7 +44,9 @@ export class DirectMessageRouteParam {
   readonly title: ResourceStr;
   readonly avatarUrl: string;
 
-  constructor(userId: string, title: ResourceStr, avatarUrl: string = '') {
+  readonly unreadCount: number;
+  constructor(userId: string, title: ResourceStr, avatarUrl: string = '', unreadCount: number = 0) {
+    this.unreadCount = unreadCount;
     this.userId = userId;
     this.title = title;
     this.avatarUrl = avatarUrl;

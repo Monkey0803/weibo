@@ -9,6 +9,7 @@ export struct SocialUserRow {
   @Param user: WeiboUser = new WeiboUser();
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Param selectionMode: boolean = false;
+  @Param inheritMaterial: boolean = false;
   @Event onSelect: () => void = (): void => {};
   private openUser(): void {
     if (this.selectionMode) { this.onSelect(); return; }
@@ -26,7 +27,7 @@ export struct SocialUserRow {
       Column({ space: $r('app.float.space_4') }) {
         Text(this.user.name)
           .attributeModifier(new AppTextStyle(AppTextRole.BODY))
-          .fontWeight(FontWeight.Medium).fontColor($r('app.color.hm_text_primary'))
+          .fontWeight(FontWeight.Medium).fontColor(this.inheritMaterial ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'))
           .width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
         if (this.user.description.length > 0 && !this.selectionMode) {
           SocialRichText({
@@ -45,11 +46,11 @@ export struct SocialUserRow {
     }
     .alignItems(this.user.description.length > 0 ? VerticalAlign.Top : VerticalAlign.Center)
     .width('100%').padding($r('app.float.list_card_padding'))
-    .backgroundColor($r('app.color.hm_card_glass')).borderRadius($r('app.float.radius_list_card'))
+    .backgroundColor(this.inheritMaterial ? Color.Transparent : $r('app.color.hm_card_glass')).borderRadius($r('app.float.radius_list_card'))
     .margin({ bottom: $r('app.float.space_8') })
     .constraintSize({ minHeight: $r('app.float.row_social_min_height') })
     .stateStyles({
-      normal: { .backgroundColor($r('app.color.hm_card_glass')) },
+      normal: { .backgroundColor(this.inheritMaterial ? Color.Transparent : $r('app.color.hm_card_glass')) },
       pressed: { .backgroundColor($r('app.color.hm_social_card_pressed')) }
     })
     .onClick(() => this.openUser())

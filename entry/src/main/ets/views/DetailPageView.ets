@@ -1,9 +1,10 @@
-import { EmotionTextEditor } from '../common/components/EmotionTextEditor';
+import { DetailCommentComposer } from './DetailCommentComposer';
+import { PostTimelineSorter } from '../service/PostTimelineSorter';
+import { CommentOrderHeader } from './CommentOrderHeader';
+import { readingStore } from '../service/ReadingStore';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
-import { AppIcon } from '../common/components/AppIcon';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
-import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { CommentLoadMode, LoadState, PostRouteParam,
@@ -20,17 +21,18 @@ import { notificationService } from '../service/NotificationService';
 import { MaterialController } from '../service/MaterialController';
 import { ThemeColorController } from '../service/ThemeColorController';
 import { appSettings } from '../model/AppSettings';
-import { MaterialKind } from '../common/constants/SettingsConstants';
 import { HdsBarWidthRangeOptions, HdsTabs, HdsTabsFloatingStyle } from '@kit.UIDesignKit';
 import { ResponsiveContent } from './ResponsiveContent';
 import { WeiboPostCard } from './WeiboPostCard';
+import { AppVirtualPagedList } from '../common/components/AppVirtualPagedList';
+import { ListItemKeys } from '../service/ListItemKeys';
 import { AppSheet } from '../common/components/AppSheet';
 import { CommentItemView } from './CommentItemView';
 import { CommentRepliesView } from './CommentRepliesView';
 import { CommentRepliesViewModel } from '../viewmodel/CommentRepliesViewModel';
 import { AccountManager, accountManager } from '../service/AccountManager';
 
-const COMMENT_INPUT_ID: string = 'detail-comment-input';
+
 
 @ComponentV2
 export struct DetailPageView {
@@ -44,7 +46,7 @@ export struct DetailPageView {
   @Local postHeightVp: number = 0;
   @Local commentsHeaderHeightVp: number = 0;
   @Local commentsStateHeightVp: number = 0;
-  private viewModel: DetailViewModel = new DetailViewModel();
+  private viewModel: DetailViewModel = new DetailViewModel(undefined, undefined, readingStore);
   @Local repliesVisible: boolean = false;
   private replies: CommentRepliesViewModel = new CommentRepliesViewModel();
   private accountState: AccountManager = accountManager;
@@ -96,6 +98,7 @@ export struct DetailPageView {
 
   aboutToAppear(): void {
     this.active = true;
+    readingStore.visit(this.routeParam.post);
     this.scrollToCommentsPending = this.routeParam.focusComments;
     this.viewModel.load(this.routeParam.post);
   }
@@ -128,14 +131,6 @@ export struct DetailPageView {
       if (this.active) { this.scrollToComments(); }
       this.commentScrollTimer = undefined;
     }, 0);
-  }
-
-  private handleVisibleRange(endIndex: number): void {
-    const lastCommentIndex: number = this.viewModel.comments.length + 3;
-    if (!this.viewModel.loadMoreCommentsFailed && this.viewModel.comments.length > 0 &&
-      endIndex >= lastCommentIndex - CommonConstants.AUTO_LOAD_MORE_THRESHOLD) {
-      this.viewModel.loadMoreComments();
-    }
   }
 
   private async sendComment(): Promise<void> {
@@ -218,25 +213,6 @@ export struct DetailPageView {
     }
   }
 
-  private requestCommentFocus(): void {
-    try {
-      this.getUIContext().getFocusController().requestFocus(COMMENT_INPUT_ID);
-    } catch (_err) {
-      // HdsTabs 仍在切换布局时可能暂时找不到输入框，用户下一次点击会再次请求焦点。
-    }
-  }
-
-  private materialActive(): boolean {
-    if (!appSettings.immersiveOn || appSettings.materialType === MaterialKind.NONE ||
-      !MaterialController.appMaterialOn()) {
-      return false;
-    }
-    if (appSettings.materialType === MaterialKind.IMMERSIVE) {
-      return MaterialController.immersiveSupported();
-    }
-    return MaterialController.supportedTypes().length > 0;
-  }
-
   private composerBarWidth(): number {
     return Math.max(this.tabsWidthVp - 2 * 16, 84);
   }
@@ -261,95 +237,28 @@ export struct DetailPageView {
   }
 
   @Builder
-  commentComposer() {
-    Row({ space: $r('app.float.space_8') }) {
-      Stack({ alignContent: Alignment.End }) {
-        EmotionTextEditor({ text: this.commentText, placeholder: $r('app.string.comment_hint'),
-          controlId: COMMENT_INPUT_ID, onInputTap: (): void => this.requestCommentFocus(),
-          textColor: this.materialActive() ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'),
-          hintColor: this.materialActive() ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary'),
-          caretTint: ThemeColorController.brand(),
-          onChange: (text: string): void => { this.commentText = text; } })
-          .padding({
-            left: $r('app.float.space_12'),
-            right: $r('app.float.control_min_height'),
-            top: $r('app.float.space_8'),
-            bottom: $r('app.float.space_8')
-          })
-          .constraintSize({
-            minHeight: appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_8')),
-            maxHeight: $r('app.float.detail_comment_input_max_height')
-          })
-          .width('100%')
-          .backgroundColor(this.materialActive() ? Color.Transparent : $r('app.color.hm_card_background'))
-          .borderRadius($r('app.float.radius_media'))
-        if (this.commentText.length > 0) {
-          Button() {
-            AppIcon({ icon: AppIconName.CLOSE_CIRCLE, iconSize: $r('app.float.icon_disclosure_size'), tint: this.materialActive()
-                ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary') })
-          }
-          .buttonStyle(ButtonStyleMode.TEXTUAL)
-          .width($r('app.float.control_min_height'))
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
-          .accessibilityText($r('app.string.action_clear_comment'))
-          .onClick(() => this.commentText = '')
-        }
-      }
-      .layoutWeight(1)
-      Button() {
-        AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_disclosure_size'), tint: this.canSendComment()
-            ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
-      }
-        .buttonStyle(ButtonStyleMode.TEXTUAL)
-        .width($r('app.float.control_min_height'))
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
-        .enabled(this.canSendComment())
-        .accessibilityText($r('app.string.action_send'))
-        .onClick(() => this.sendComment())
-    }
-    .width('100%')
-    .padding($r('app.float.space_8'))
-    .alignItems(VerticalAlign.Center)
-    .borderRadius($r('app.float.radius_media'))
-    .onAreaChange((_oldArea: Area, newArea: Area) => {
-      const height: number = Number(newArea.height);
-      if (height > 0 && height !== this.composerHeightVp) {
-        this.composerHeightVp = height;
-      }
-    })
-  }
-
-  @Builder
   composerBackdrop() {
     Row()
       .width('100%')
       .height(this.composerHeightVp)
   }
 
+  @Local latest: boolean = false;
+
+  @Computed
+  get orderedComments(): WeiboComment[] {
+    return this.latest ? PostTimelineSorter.newestComments(this.viewModel.comments) : this.viewModel.comments;
+  }
+
   @Builder
   commentsHeader() {
-    Column({ space: $r('app.float.space_4') }) {
-      Row() {
-        Text($r('app.string.comments_title'))
-          .attributeModifier(new AppTextStyle(AppTextRole.TITLE))
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.hm_text_primary'))
-        Blank()
-        Text(this.viewModel.commentsCount().toString())
-          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-          .fontColor($r('app.color.hm_text_secondary'))
-      }
-      .width('100%')
-      if (this.viewModel.commentLoadMode === CommentLoadMode.BASIC &&
-        this.viewModel.commentsState !== LoadState.ERROR) {
-        Text($r('app.string.comments_basic_sort_notice'))
-        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-        .fontColor($r('app.color.hm_text_secondary'))
-        .width('100%')
-      }
-    }
-    .width('100%')
-    .padding({ top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+    CommentOrderHeader({ count: this.viewModel.commentsCount(), latest: this.latest,
+      basic: this.viewModel.commentLoadMode === CommentLoadMode.BASIC && this.viewModel.commentsState !== LoadState.ERROR,
+      onOrder: (latest: boolean): void => {
+        if (latest === this.latest) { return; }
+        this.latest = latest;
+        this.scrollToComments();
+      } })
   }
 
   @Builder
@@ -381,74 +290,92 @@ export struct DetailPageView {
   }
 
   @Builder
-  commentList() {
-    List({ scroller: scrollers.detail }) {
-      ListItem() { Row().height(safeArea.contentTopInsetVp) }
-        .margin({ bottom: $r('app.float.space_16') })
+  private commentListLeadingContent() {
+    ListItem() { Row().height(safeArea.contentTopInsetVp) }
+      .margin({ bottom: $r('app.float.space_16') })
+    ListItem() {
+      WeiboPostCard({
+        post: this.viewModel.post,
+        navPathStack: this.navPathStack,
+        expanded: true,
+        showMetrics: true,
+        onCommentRequested: (): void => this.scrollToComments()
+      })
+    }
+    .margin({ bottom: $r('app.float.space_20') })
+    .onAreaChange((_oldArea: Area, newArea: Area) => this.postHeightVp = Number(newArea.height))
+    ListItem() { this.commentsHeader() }
+      .onAreaChange((_oldArea: Area, newArea: Area) => this.commentsHeaderHeightVp = Number(newArea.height))
+    ListItem() { this.commentsState() }
+      .onAreaChange((_oldArea: Area, newArea: Area) => this.commentsStateHeightVp = Number(newArea.height))
+  }
+
+  @Builder
+  private commentItem(item: RepeatItem<string>, _scrolling: boolean) {
+    Column() {
+      CommentItemView({
+        comment: this.orderedComments[item.index],
+        navPathStack: this.navPathStack,
+        showPreview: true,
+        onOpenReplies: (): void => this.openReplies(this.orderedComments[item.index])
+      })
+      Divider().color($r('app.color.hm_divider'))
+        .margin({ left: $r('app.float.detail_comment_indent') })
+    }
+  }
+
+  @Builder
+  private commentListTrailingContent() {
+    if (this.viewModel.loadingMoreComments) {
       ListItem() {
-        WeiboPostCard({
-          post: this.viewModel.post,
-          navPathStack: this.navPathStack,
-          expanded: true,
-          showMetrics: true,
-          onCommentRequested: (): void => this.scrollToComments()
-        })
+        Row({ space: $r('app.float.space_8') }) {
+          LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
+          Text($r('app.string.loading_more')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary'))
+        }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_12'))
       }
-      .margin({ bottom: $r('app.float.space_20') })
-      .onAreaChange((_oldArea: Area, newArea: Area) => this.postHeightVp = Number(newArea.height))
-      ListItem() { this.commentsHeader() }
-        .onAreaChange((_oldArea: Area, newArea: Area) => this.commentsHeaderHeightVp = Number(newArea.height))
-      ListItem() { this.commentsState() }
-        .onAreaChange((_oldArea: Area, newArea: Area) => this.commentsStateHeightVp = Number(newArea.height))
-      ForEach(this.viewModel.comments, (comment: WeiboComment) => {
-        ListItem() {
-          Column() {
-            CommentItemView({
-              comment: comment,
-              navPathStack: this.navPathStack,
-              showPreview: true,
-              onOpenReplies: (): void => this.openReplies(comment)
-            })
-            Divider()
-              .color($r('app.color.hm_divider'))
-              .margin({ left: $r('app.float.detail_comment_indent') })
-          }
-        }
-      }, (comment: WeiboComment) => comment.id)
-      if (this.viewModel.loadingMoreComments) {
-        ListItem() {
-          Row({ space: $r('app.float.space_8') }) {
-            LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
-            Text($r('app.string.loading_more')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary'))
-          }.width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_12'))
-        }
-      } else if (this.viewModel.loadMoreCommentsFailed) {
-        ListItem() {
-          Column({ space: $r('app.float.space_8') }) {
-            Text(this.moreCommentsErrorMessage()).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-              .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-            AppIconButton({ icon: this.moreCommentsRequireLogin() ? AppIconName.LOGIN : AppIconName.REFRESH,
-              label: this.moreCommentsRequireLogin() ? $r('app.string.action_login') : $r('app.string.action_retry'),
-              controlId: 'comments_more_action', onTap: (): void => this.retryMoreComments() })
-          }.width('100%').padding($r('app.float.space_12'))
-        }
+    } else if (this.viewModel.manualComments) {
+      ListItem() {
+        Button($r('app.string.reading_more')).onClick((): void => { this.viewModel.loadMoreComments(); })
+      }
+    } else if (this.viewModel.stalledComments) {
+      ListItem() {
+        Button($r('app.string.action_refresh')).onClick((): void => { this.viewModel.loadComments(); })
+      }
+    } else if (this.viewModel.loadMoreCommentsFailed) {
+      ListItem() {
+        Column({ space: $r('app.float.space_8') }) {
+          Text(this.moreCommentsErrorMessage()).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
+          AppIconButton({ icon: this.moreCommentsRequireLogin() ? AppIconName.LOGIN : AppIconName.REFRESH,
+            label: this.moreCommentsRequireLogin() ? $r('app.string.action_login') : $r('app.string.action_retry'),
+            controlId: 'comments_more_action', onTap: (): void => this.retryMoreComments() })
+        }.width('100%').padding($r('app.float.space_12'))
       }
     }
-    .width('100%')
-    .height('100%')
-    .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
-    .contentEndOffset(Math.max(this.composerHeightVp + safeArea.bottomInsetVp,
-      this.viewModel.comments.length === 0
-        ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
+  }
+
+  @Builder
+  commentList() {
+    AppVirtualPagedList({
+      itemKeys: ListItemKeys.comments(this.orderedComments),
+      scroller: scrollers.detail,
+      cachedCount: CommonConstants.LIGHT_LIST_CACHED_COUNT,
+      prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
+      hasMore: this.viewModel.commentsHasMore,
+      loadingMore: this.viewModel.loadingMoreComments,
+      loadMoreBlocked: this.viewModel.loadMoreCommentsFailed || this.viewModel.manualComments,
+      contentEndOffset: Math.max(this.composerHeightVp + safeArea.bottomInsetVp,
+        this.viewModel.comments.length === 0 ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
           safeArea.contentTopInsetVp + this.postHeightVp +
-          this.commentsHeaderHeightVp + this.commentsStateHeightVp) : 0))
-    .scrollBar(BarState.Off)
-    .onScrollIndex((_startIndex: number, endIndex: number, _centerIndex: number) => {
-      this.handleVisibleRange(endIndex);
-    })
-    .onAreaChange((_oldArea: Area, newArea: Area) => {
-      this.viewportHeightVp = Number(newArea.height);
-      this.handleCommentListReady(Number(newArea.width));
+          this.commentsHeaderHeightVp + this.commentsStateHeightVp) : 0),
+      leadingContent: this.commentListLeadingContent.bind(this),
+      itemContent: this.commentItem.bind(this),
+      trailingContent: this.commentListTrailingContent.bind(this),
+      onLoadMore: () => this.viewModel.loadMoreComments(),
+      onViewportChanged: (widthVp: number, heightVp: number) => {
+        this.viewportHeightVp = heightVp;
+        this.handleCommentListReady(widthVp);
+      }
     })
   }
 
@@ -478,7 +405,15 @@ export struct DetailPageView {
       })
 
       Row() {
-        this.commentComposer()
+        DetailCommentComposer({
+          commentText: this.commentText,
+          sendEnabled: this.canSendComment(),
+          onTextChange: (text: string): void => { this.commentText = text; },
+          onSend: (): void => { this.sendComment(); },
+          onMeasured: (height: number): void => {
+            if (height !== this.composerHeightVp) { this.composerHeightVp = height; }
+          }
+        })
       }
       .width('100%')
       .padding({

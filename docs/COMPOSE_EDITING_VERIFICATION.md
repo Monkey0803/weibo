@@ -58,10 +58,27 @@ UI 矩阵在隔离工程副本执行，使用真实 ComposePageView 和内存草
 
 附件预览已调整为 Keyline 图标操作栏，并补验单图、多图切换、排序、删除相邻选择、删完关闭、错误图禁用缩放及紧凑弹层；本轮结果与深色原生关闭按钮的样式边界见 [附件预览验收](ATTACHMENT_PREVIEW_VERIFICATION.md)。该后续记录不将前文的真实相册/上传或键盘未验项改为通过。
 
+## 发布页键盘底部间距（2026-12-11）
+
+发布页原先使用 `contentBottomInsetVp`，把悬浮页签栏预留量也放到了编辑卡片底部；RESIZE 后仍保留该预留量，形成键盘上方的大块背景空白。现改为键盘弹出时保留 `space_8`（8vp），收起时保留系统导航安全区加 8vp。尺寸仍经当前窗口 `px2vp()` 换算，复用 `ResponsiveContent`、现有编辑/附件滚动区和底部操作栏。
+
+键盘状态由 `SafeAreaController` 通过已有 `avoidAreaChange` 监听和 `TYPE_KEYBOARD` 查询提供，固定键盘具有底部避让区域才视为显示；浮动键盘无底部避让时仍保留导航区。查询失败或窗口 detach 清除键盘状态，监听仍由 `EntryAbility` 独占管理。没有改变其他页面的 `contentBottomInsetVp`、发布业务、草稿或离页恢复键盘模式的逻辑。
+
+本轮主 HAP、正常测试 HAP 构建通过；UI 检查器自测与全量检查通过。主机运行已注册的 SafeAreaController、AdaptiveLayoutMetrics 套件 9/9 通过，另以模拟窗口事件验证显示/收起、零底部区域、查询失败、重新绑定/解绑和原页签预留保持；主机模拟不代表原生验收。API 26 专用模拟器 `Codex_Compose_QA`（`127.0.0.1:5557`）原生执行 SafeAreaController、ComposeEditing、ComposeSafety、ComposeMediaPolicy 共 27/27，通过，Failure/Error/Ignore 均为 0，ResultCode 0。原生截图及交互结果见 [UI 验收记录](UI_ACCEPTANCE.md)。
+
+
 ## 附件删除按钮背景（2026-12-11）
 
 白色 Keyline 删除图标复用 `hm_preview_control` 深浅色半透明遮罩作为圆角背板。AppIconButton 新增可选 `surfaceColor`，默认透明，玻璃分支仍优先使用原材质底色；只有附件删除调用方显式启用，不改变 44vp 点击区域、圆角、禁用反馈、读屏名称或删除回调。
 
 主 HAP、隔离测试 HAP 构建通过，UI 检查器自测/全量检查及 git diff --check 通过；独立评审无发现。API26 专用 Codex_Compose_QA（本轮 PID44871、5557）原生受控截图检查浅深色主题下白色、暗色及复杂 SVG 图案：启用态白 X 与背板清晰，底部普通图标仍透明。点删除计数 3→2、不打开预览；发送禁用态 enabled=false，点击后计数仍 3/9 且不打开预览。禁用态沿用整体淡化，白底上的 X 较淡，不能用启用态结果证明禁用态对比度充分。
 
-仅展示颜色变化，不新增或重跑纯业务逻辑用例；本地证据位于 test_data_20261211_attachment_remove_background/。测试使用隔离副本与受控本地图片，不包含真实相册/上传或真机材质验收；并行编辑页底部安全区调整未纳入本次颜色验证。原有工作区及并行改动保留，本次提交仅包含预览图标与删除按钮背景，未推送。
+仅展示颜色变化，不新增或重跑纯业务逻辑用例；本地证据位于 test_data_20261211_attachment_remove_background/。测试使用隔离副本与受控本地图片，不包含真实相册/上传或真机材质验收；并行编辑页底部安全区调整未纳入本次颜色验证。原有工作区及并行改动保留，未提交或推送。
+
+## 表情 Grid 布局（2026-12-11）
+
+表情模式改为原生 Grid / GridItem 与 Repeat 虚拟化，复用 ComposeAssistViewModel 的分类过滤、表情 ID、服务端排序和原有插入回调；用户、话题仍使用 AppVirtualPagedList。网格按实际视口宽度、56vp最小媒体槽位及8vp间距计算列数，图片44vp等比居中，无图片时显示可自然增高的文字；分类切换回到顶部，读屏保留完整表情名称。
+
+CachedNetworkImage 新增默认空的可选 `failureLabel`，仅表情传入名称，图片失败时显示单行省略文字，避免原有错误文案和重试按钮溢出缩略图。已检索 ImagePreviewItem、AnimatedNetworkImage、WeiboMediaTile 调用，均沿用默认完整失败展示；本轮不改变图片加载、缓存及重试流程。
+
+本轮构建、测试与原生验收见 [表情网格验证](EMOTION_GRID_VERIFICATION.md)，不将前文历史结果当作本轮通过证据。

@@ -37,7 +37,7 @@
 | socialUsers | www `/ajax/friendships/friends`，粉丝使用同一路径的relate=fans参数 | 接口权限依目标和会话；必须有用户数组，分页保留原始页长度语义。 |
 | reposts | m `/api/statuses/repostTimeline` | 有明确列表；仅已有精确“暂无转发”文案可转为空，登录/HTTP拒绝不转空。 |
 | follow | www `/ajax/friendships/create`、`/ajax/friendships/destory` | 沿用服务器现有路径拼写；用户触发，需明确回执。 |
-| favorites | www `/ajax/favorites/all_fav` | 仅当前账号；账号不匹配先失败，返回须为明确收藏数组。 |
+| favorites | www `/ajax/favorites/all_fav` | 仅当前账号；账号不匹配先失败，返回须为明确收藏数组；明确 deleted 标记保留不可操作占位，不因缺作者吞整页，未知结构仍失败。见[修复验证](FAVORITES_LOADING_VERIFICATION.md)。 |
 | favorite | www `/ajax/statuses/createFavorites`、`/ajax/statuses/destoryFavorites` | 用户触发，明确回执；未知结果需核实。 |
 | uploadPicture | m `/api/statuses/uploadPic`、picupload.weibo.com `/interface/pic_upload.php` | 账号发布流程使用；先解固定接口JSONP对象并做失败分类，再提取图片ID，不执行回调。PNG/GIF等按原准备流程，不新增上传重试。 |
 | publish | m `/api/statuses/update` | 用户触发；必须有创建微博ID，不以本地内容冒充成功。 |
@@ -112,3 +112,7 @@
 ### 提交范围与隔离快照检查
 
 本次提交聚焦接口失败处理及未读计数，不包含此前尚未提交的超话展示、官方游客网页UI、其他图标迁移与布局调整。基于HEAD与暂存差异创建独立构建目录，主HAP、ohosTest HAP、UI检查器自测与静态检查均通过；542/542是完整工作区的原生回归记录，未作为独立提交快照的重复设备运行结果。
+
+## 2026-12-16 游客复测
+
+宿主机无 Cookie 请求热搜返回 HTTP 403，热门和关注返回 HTTP 432。手机模拟器经应用内官方游客页面建立会话后，原生热门、详情评论和回复列表可见。两种请求环境不同，登录态接口仍未验证。见[优化验收](OPTIMIZATION_QA.md)。

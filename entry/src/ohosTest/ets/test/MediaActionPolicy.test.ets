@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { MediaActionKind, MediaActionPolicy } from '../../../main/ets/service/MediaActionService';
+import { MediaActionKind, MediaActionPolicy } from '../../../main/ets/service/MediaActionPolicy';
 
 export default function mediaActionPolicyTest() {
   describe('MediaActionPolicy', () => {

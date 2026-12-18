@@ -424,12 +424,18 @@ export class MaterialController {
     return options;
   }
 
+  /** Content may expose the native sheet only when the guarded glass recipe actually exists. */
+  static sheetGlassActive(enabled: boolean): boolean {
+    return enabled && MaterialController.materialUsable() && MaterialController.glassMaterial(enabled) !== undefined;
+  }
+
   /** 半模态沿用弹窗材质与能力守卫，不在页面另建材质配方。 */
-  static sheetOptions(options: SheetOptions, enabled: boolean): SheetOptions {
+  static sheetOptions(options: SheetOptions, enabled: boolean, glassSurface: boolean = false): SheetOptions {
     if (!MaterialController.componentApiAvailable() || !deviceInfo.apiAvailable('26.0.0')) {
       return options;
     }
-    const material: uiMaterial.Material | undefined = MaterialController.dialogMaterial(enabled);
+    const material: uiMaterial.Material | undefined = glassSurface ?
+      MaterialController.glassMaterial(enabled) : MaterialController.dialogMaterial(enabled);
     if (material !== undefined && deviceInfo.apiAvailable('26.0.0')) {
       options.systemMaterial = material;
     }

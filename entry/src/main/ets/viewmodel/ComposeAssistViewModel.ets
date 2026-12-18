@@ -87,6 +87,13 @@ export class ComposeAssistViewModel {
     this.categories = names;
     if (!names.includes(this.category)) { this.category = names[0] ?? ''; }
   }
+  async loadMore(): Promise<void> {
+    if ((this.kind !== ComposeAssistKind.USERS && this.kind !== ComposeAssistKind.TOPICS) ||
+      this.loading || !this.hasMore || this.items.length === 0 || this.error !== '' || this.requiresLogin ||
+      !this.valid(this.sequence)) { return; }
+    await this.load();
+  }
+
   async load(): Promise<void> {
     if (this.loading || this.kind === ComposeAssistKind.NONE || this.page >= ComposeAssistLimits.MAX_SEARCH_PAGES ||
       (this.kind !== ComposeAssistKind.EMOTIONS && this.keyword.trim().length === 0)) { return; }

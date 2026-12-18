@@ -6,6 +6,12 @@ import { IMAGE_QUALITY_OPTIONS, IMAGE_CACHE_SIZE_OPTIONS } from '../../../main/e
 
 export default function imageQualityPolicyTest(): void {
   describe('ImageQualityPolicy', (): void => {
+    it('tile_decode_uses_bounded_pixel_buckets', 0, (): void => {
+      expect(ImageQualityPolicy.tileSide(302, 270)).assertEqual(360);
+      expect(ImageQualityPolicy.tileSide(360, 240)).assertEqual(360);
+      expect(ImageQualityPolicy.tileSide(1200, 900)).assertEqual(720);
+      expect(ImageQualityPolicy.tileSide(0, 0)).assertEqual(720);
+    });
     it('quality_modes_and_missing_variants_use_only_provided_urls', 0, (): void => {
       const picture = new WeiboPicture(); picture.thumbnailUrl = 'small'; picture.screenUrl = 'screen'; picture.originalUrl = 'original';
       expect(ImageQualityPolicy.preview(picture, 'balanced')).assertEqual('screen');

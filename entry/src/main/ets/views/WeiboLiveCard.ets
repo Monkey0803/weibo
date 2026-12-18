@@ -8,6 +8,7 @@ export struct WeiboLiveCard {
   @Param posterUrl: string = '';
   @Param title: string = '';
   @Param state: WeiboLiveState = WeiboLiveState.UNKNOWN;
+  @Param cardHeight: Length = $r('app.float.media_single_height');
   @Event onOpen: () => void = (): void => {};
   @Local posterFailed: boolean = false;
 
@@ -112,7 +113,7 @@ export struct WeiboLiveCard {
       .borderRadius($r('app.float.radius_media'))
     }
     .width('100%')
-    .height($r('app.float.media_single_height'))
+    .height(this.cardHeight)
     .clip(true)
     .borderRadius($r('app.float.radius_media'))
     .accessibilityText(this.accessibilityLabel())

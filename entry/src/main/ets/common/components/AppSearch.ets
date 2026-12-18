@@ -10,6 +10,8 @@ export struct AppSearch {
   @Param text: string = '';
   @Param placeholder: ResourceStr = '';
   @Param useImmersiveMaterial: boolean = false;
+  /** Use the parent sheet surface without constructing another material layer. */
+  @Param inheritMaterial: boolean = false;
   @Event onChange: (value: string) => void = () => {};
   @Event onSubmit: (value: string) => void = () => {};
   @Event onSearchFocus: () => void = () => {};
@@ -17,7 +19,7 @@ export struct AppSearch {
   private controller: SearchController = new SearchController();
 
   private materialActive(): boolean {
-    return this.useImmersiveMaterial && MaterialController.materialUsable() && appSettings.immersiveOn;
+    return (this.useImmersiveMaterial || this.inheritMaterial) && MaterialController.materialUsable() && appSettings.immersiveOn;
   }
 
   private searchIconOptions(): IconOptions {
@@ -59,7 +61,7 @@ export struct AppSearch {
   }
 
   build() {
-    if (this.useImmersiveMaterial) {
+    if (this.useImmersiveMaterial && !this.inheritMaterial) {
       Stack() {
         this.SearchField(Color.Transparent)
       }
@@ -70,7 +72,7 @@ export struct AppSearch {
       .borderRadius($r('app.float.radius_control'))
       .attributeModifier(new WeiboStackSystemMaterialModifier(appSettings.immersiveOn))
     } else {
-      this.SearchField($r('app.color.hm_search_background'))
+      this.SearchField(this.inheritMaterial && this.materialActive() ? Color.Transparent : $r('app.color.hm_search_background'))
     }
   }
 }

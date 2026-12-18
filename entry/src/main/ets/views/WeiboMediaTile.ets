@@ -15,6 +15,7 @@ export struct WeiboMediaTile {
   @Param imageIndex: number = 0;
   @Param remainingCount: number = 0;
   @Event onOpen: (imageIndex: number) => void = (imageIndex: number): void => {};
+  @Local sidePx: number = 0;
   @Local imageVisible: boolean = false;
 
   aboutToAppear(): void {
@@ -36,7 +37,7 @@ export struct WeiboMediaTile {
   build() {
     Stack({ alignContent: Alignment.Center }) {
       CachedNetworkImage({
-        imageUrl: this.tileUrl(), small: true, sidePx: 720, active: this.imageVisible,
+        imageUrl: this.tileUrl(), small: true, sidePx: this.sidePx, active: this.imageVisible && this.sidePx > 0,
         onImageInfo: (pixelWidth: number, pixelHeight: number, animated: boolean): void => {
           this.detectedAnimated = animated;
           this.detectedLong = pixelWidth > 0 && pixelHeight / pixelWidth >= 3;
@@ -73,6 +74,10 @@ export struct WeiboMediaTile {
     .clip(true)
     .borderRadius($r('app.float.radius_media'))
     .onClick(() => this.openImage())
+    .onAreaChange((_old: Area, area: Area): void => {
+      const ui = this.getUIContext();
+      this.sidePx = ImageQualityPolicy.tileSide(ui.vp2px(Number(area.width)), ui.vp2px(Number(area.height)));
+    })
     .onVisibleAreaChange([0.0, 0.25], (isVisible: boolean, currentRatio: number) => {
       this.imageVisible = isVisible && currentRatio >= 0.25;
     })

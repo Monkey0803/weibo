@@ -1,4 +1,4 @@
-import { FrameCallback } from '@kit.ArkUI';
+import { TextLayoutFrame } from './TextLayoutFrame';
 import { KeyCode } from '@kit.InputKit';
 import { image } from '@kit.ImageKit';
 import { pasteboard } from '@kit.BasicServicesKit';
@@ -14,12 +14,6 @@ import { contentActionService } from '../../service/ContentActionService';
 import { notificationService } from '../../service/NotificationService';
 import { appTypographyMetrics } from '../styles/AppTypographyMetrics';
 import { EmotionEditorLimits } from '../constants/EmotionEditorLimits';
-
-class EmotionEditorLayoutFrame extends FrameCallback {
-  private readonly action: () => void;
-  constructor(action: () => void) { super(); this.action = action; }
-  onFrame(_time: number): void { this.action(); }
-}
 
 /** Plain-text controller boundary used by the existing compose selection/assist flow. */
 export class EmotionTextEditorController {
@@ -263,7 +257,7 @@ export struct EmotionTextEditor {
 
   private scheduleMeasure(): void {
     if (this.contentHeight !== undefined) { return; }
-    this.getUIContext().postFrameCallback(new EmotionEditorLayoutFrame((): void => {
+    this.getUIContext().postFrameCallback(new TextLayoutFrame((): void => {
       if (this.ready && this.alive) { this.measuredLines = Math.max(1, this.native.getLayoutManager().getLineCount()); }
     }));
   }

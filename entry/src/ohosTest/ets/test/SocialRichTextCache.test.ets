@@ -85,6 +85,8 @@ export default function socialRichTextCacheTest(): void {
       const url: string = 'https://h5.sinaimg.cn/lang.png';
       cache.setEmotions([new ComposeAssistItem('[浪]', '[浪]', '[浪]', url)]);
       const text: string = '😀A[浪]B[未知]';
+      expect(cache.layoutLength(cache.parts(text, []), [])).assertEqual(9);
+      expect(cache.layoutLength(cache.parts(text, []), [url])).assertEqual(text.length);
       expect(cache.plainSelection(text, 3, 4, [])).assertEqual('[浪]');
       expect(cache.plainSelection(text, 4, 5, [])).assertEqual('B');
       expect(cache.plainSelection(text, 9, 0, [])).assertEqual(text);

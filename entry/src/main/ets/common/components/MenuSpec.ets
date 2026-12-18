@@ -1,4 +1,5 @@
 import { AppIconName } from '../constants/AppIconName';
+
 /** 一条菜单项。id 在同一张菜单中必须唯一。 */
 export class MenuItemSpec {
   readonly id: string;

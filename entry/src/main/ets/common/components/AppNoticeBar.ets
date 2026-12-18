@@ -62,6 +62,9 @@ export struct AppNoticeBar {
       }
     }
     .width('100%')
+    .constraintSize({
+      maxWidth: $r('app.float.notice_max_width')
+    })
     .padding($r('app.float.space_12'))
     .alignItems(HorizontalAlign.Start)
   }

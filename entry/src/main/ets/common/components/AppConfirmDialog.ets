@@ -1,7 +1,8 @@
-import { AdaptiveLayoutMetrics } from '../../service/AdaptiveLayoutMetrics';
-import { deviceService } from '../../service/DeviceService';
 import { appTypographyMetrics } from '../styles/AppTypographyMetrics';
 import { AppTextStyle, AppTextRole } from '../styles/AppVisualStyles';
+import { AdaptiveLayoutMetrics } from '../../service/AdaptiveLayoutMetrics';
+import { deviceService } from '../../service/DeviceService';
+
 /** 可复用的确认弹窗内容，由调用方通过 PromptAction 放入系统弹窗背板。 */
 @ComponentV2
 export struct AppConfirmDialog {
@@ -62,6 +63,10 @@ export struct AppConfirmDialog {
       .width('100%')
     }
     .width('100%')
+    .constraintSize({
+      maxWidth: $r('app.float.dialog_max_width'),
+      maxHeight: AdaptiveLayoutMetrics.dialogMaxHeight(deviceService.windowHeightVp)
+    })
     .padding($r('app.float.space_20'))
   }
 }

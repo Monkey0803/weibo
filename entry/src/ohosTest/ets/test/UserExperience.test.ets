@@ -98,6 +98,30 @@ export default function userExperienceTest(): void {
       let rejected: boolean = false; try { WeiboParser.parseFavorites('{"ok":1,"data":{}}',1); } catch (_) { rejected = true; }
       expect(rejected).assertTrue(); expect(WeiboParser.parseFavorites('{"ok":1,"data":[]}', 1).hasMore).assertFalse();
     });
+    it('favorites_deleted_string_marker_preserves_valid_rows_and_unavailable_position', 0, (): void => {
+      const page: PageResult<WeiboPost> = WeiboParser.parseFavorites('{"ok":1,"count":20,"data":[{"idstr":"90071992547409933","text":"valid","user":{"id":"12"}},{"idstr":"90071992547409934","deleted":"1"},{"id":"15","text":"next","user":{"id":"13"}}]}', 1);
+      expect(page.items.map((post: WeiboPost): string => post.id).join(',')).assertEqual('90071992547409933,90071992547409934,15');
+      expect(page.items[0].unavailable).assertFalse(); expect(page.items[1].unavailable).assertTrue();
+      expect(page.items[1].favorited).assertTrue(); expect(page.hasMore).assertTrue();
+    });
+    it('favorites_tombstones_ignore_stale_media_and_respect_cursor_end', 0, (): void => {
+      const page: PageResult<WeiboPost> = WeiboParser.parseFavorites('{"max_id":"0","data":[{"id":"1","deleted":"1","pics":{},"source":42,"retweeted_status":false}]}', 1);
+      expect(page.items.length).assertEqual(1); expect(page.items[0].unavailable).assertTrue();
+      expect(page.items[0].text).assertEqual(''); expect(page.hasMore).assertFalse();
+    });
+    it('favorites_duplicate_identity_keeps_first_row_availability', 0, (): void => {
+      const page: PageResult<WeiboPost> = WeiboParser.parseFavorites('{"data":[{"id":"1","text":"valid","user":{"id":"12"}},{"id":"1","deleted":"1"},{"id":"2","deleted":"1"},{"id":"2","user":{"id":"12"}}]}', 1);
+      expect(page.items.length).assertEqual(2); expect(page.items[0].unavailable).assertFalse();
+      expect(page.items[1].unavailable).assertTrue();
+    });
+    it('favorites_rejects_unmarked_missing_author_and_missing_identity', 0, (): void => {
+      for (const content of ['{"data":[{"id":"1"}]}', '{"data":[{"deleted":"1"}]}', '{"data":[null]}', '{"data":[{"id":"1","deleted":"0"}]}']) {
+        let rejected: boolean = false; try { WeiboParser.parseFavorites(content, 1); } catch (_) { rejected = true; }
+        expect(rejected).assertTrue();
+      }
+      const page: PageResult<WeiboPost> = WeiboParser.parseFavorites('{"data":[{"id":"1","deleted":"1"}]}', 1);
+      expect(page.items.length).assertEqual(1); expect(page.items[0].unavailable).assertTrue(); expect(page.hasMore).assertTrue();
+    });
     it('search_users_parse_nested_cards_and_clear_query_rejects_late_result', 0, async (): Promise<void> => {
       const parsed: PageResult<WeiboUser> = WeiboParser.parseSearchUsers('{"ok":1,"data":{"cards":[{"card_group":[{"user":{"id":90071992547409933,"screen_name":"fixture"}}]}]}}');
       expect(parsed.items[0].id).assertEqual('90071992547409933');
@@ -162,6 +186,25 @@ export default function userExperienceTest(): void {
       const hidden: TestPendingResult<PageResult<WeiboPost>> = repo.pages.defer(); const refresh: Promise<void> = vm.load('b');
       vm.invalidate(); hidden.finish(uxPage(['late'])); await refresh; expect(vm.posts[0].id).assertEqual('b');
     });
+    it('favorites_preserves_failure_classification_and_clears_refresh_state', 0, async (): Promise<void> => {
+      const repo: UxFavoritesRepository = new UxFavoritesRepository(); const vm: FavoritesViewModel = new FavoritesViewModel(repo);
+      repo.pages.enqueue(Result.fail<PageResult<WeiboPost>>('', false, ApiFailureKind.HTTP_STATUS, 432));
+      await vm.load('a');
+      expect((vm.errorMessage as Resource).id).assertEqual($r('app.string.failure_http').id);
+      expect(vm.state).assertEqual(LoadState.ERROR); expect(vm.refreshing).assertFalse();
+      repo.pages.enqueue(uxPage(['1'], true)); await vm.load('a');
+      repo.pages.enqueue(Result.fail<PageResult<WeiboPost>>('', false, ApiFailureKind.NETWORK));
+      await vm.loadMore();
+      expect((vm.loadMoreErrorMessage as Resource).id).assertEqual($r('app.string.failure_network').id);
+      expect(vm.loadingMore).assertFalse(); expect(vm.posts[0].id).assertEqual('1');
+      repo.pages.enqueue(Result.fail<PageResult<WeiboPost>>('', false, ApiFailureKind.RATE_LIMITED));
+      await vm.load('a');
+      expect((vm.errorMessage as Resource).id).assertEqual($r('app.string.error_rate_limited').id);
+      expect(vm.refreshing).assertFalse(); expect(vm.loadMoreErrorMessage).assertEqual('');
+      repo.pages.enqueue(Result.fail<PageResult<WeiboPost>>('', false, ApiFailureKind.NO_COOKIE));
+      await vm.load('a'); expect(vm.authRequired).assertTrue();
+      expect((vm.errorMessage as Resource).id).assertEqual($r('app.string.error_login_expired').id);
+    });
     it('favorites_empty_and_error_are_distinct', 0, async (): Promise<void> => {
       const repo: UxFavoritesRepository = new UxFavoritesRepository(); const vm: FavoritesViewModel = new FavoritesViewModel(repo);
       repo.pages.enqueue(uxPage([])); await vm.load('a'); expect(vm.state).assertEqual(LoadState.EMPTY);
@@ -173,6 +216,25 @@ export default function userExperienceTest(): void {
       history.setAccount('a'); for (let index: number = 0; index < 25; index++) { history.add('word' + index); }
       history.add(' word10 '); expect(history.items.length).assertEqual(20); expect(history.items[0]).assertEqual('word10');
       history.add('  '); expect(history.items.length).assertEqual(20);
+    });
+    it('history_clear_confirmation_expires_on_change_or_account_switch', 0, (): void => {
+      const history = new SearchHistoryStore(new UxHistoryStorage());
+      history.setAccount('a');
+      history.add('first');
+      const beforeChange = history.version;
+      history.add('second');
+      history.clear(beforeChange);
+      expect(history.items.length).assertEqual(2);
+      const beforeSwitch = history.version;
+      history.setAccount('b');
+      history.add('third');
+      history.clear(beforeSwitch);
+      expect(history.items[0]).assertEqual('third');
+      history.setAccount('a');
+      history.clear(beforeSwitch);
+      expect(history.items.length).assertEqual(2);
+      history.clear(history.version);
+      expect(history.items.length).assertEqual(0);
     });
     it('history_account_switch_and_clear_are_isolated', 0, (): void => {
       const history: SearchHistoryStore = new SearchHistoryStore(new UxHistoryStorage());

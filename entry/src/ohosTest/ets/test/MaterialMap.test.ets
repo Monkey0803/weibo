@@ -10,6 +10,27 @@ import { MaterialController, WeiboMaterialComputeLevel,
 
 export default function materialMapTest() {
   describe('MaterialController', () => {
+    it('sheet_glass_is_opt_in_and_preserves_native_sheet_options', 0, () => {
+      const legacy: SheetOptions = { height: SheetSize.MEDIUM, showClose: false };
+      const glass: SheetOptions = { height: SheetSize.LARGE, showClose: true };
+      MaterialController.sheetOptions(legacy, true);
+      MaterialController.sheetOptions(glass, true, true);
+      expect(legacy.height).assertEqual(SheetSize.MEDIUM);
+      expect(legacy.showClose).assertFalse();
+      expect(glass.height).assertEqual(SheetSize.LARGE);
+      expect(glass.showClose).assertTrue();
+      expect(legacy.systemMaterial === MaterialController.dialogMaterial(true)).assertTrue();
+      expect(glass.systemMaterial === MaterialController.glassMaterial(true)).assertTrue();
+    });
+    it('sheet_content_transparency_requires_an_enabled_constructed_glass_material', 0, () => {
+      expect(MaterialController.sheetGlassActive(false)).assertFalse();
+      const available: boolean = MaterialController.materialUsable() && MaterialController.glassMaterial(true) !== undefined;
+      expect(MaterialController.sheetGlassActive(true)).assertEqual(available);
+      const disabled: SheetOptions = { height: SheetSize.MEDIUM };
+      MaterialController.sheetOptions(disabled, false, true);
+      // Native Material.empty 的 JS 包装对象不保证引用恒等，按能力检查显式关闭分支。
+      expect(disabled.systemMaterial !== undefined).assertEqual(MaterialController.materialUsable());
+    });
     it('component_api_probe_matches_runtime_version_guard', 0, () => {
       expect(MaterialController.componentApiAvailable()).assertEqual(deviceInfo.apiAvailable('26.0.0'));
     });

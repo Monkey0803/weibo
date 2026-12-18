@@ -238,6 +238,15 @@ export default function weiboParserTest() {
       expect(created.id).assertEqual('c9');
     });
 
+    it('preserves_primary_string_ids_over_created_result_fallbacks', 0, () => {
+      const comment: WeiboComment = WeiboParser.parseCreatedComment(
+        '{"data":{"comment":{"idstr":"9007199254740993"},"comments":[{"idstr":"2"}],"data":[{"idstr":"3"}],"id":"4"}}');
+      expect(comment.id).assertEqual('9007199254740993');
+      const post: WeiboPost = WeiboParser.parseCreatedPost(
+        '{"data":{"status":{"idstr":"9007199254740995"},"statuses":[{"idstr":"2"}],"data":[{"idstr":"3"}],"id":"4"}}');
+      expect(post.id).assertEqual('9007199254740995');
+    });
+
     it('parses_created_post_and_favorite_state', 0, () => {
       const post: WeiboPost = WeiboParser.parseCreatedPost(
         '{"data":{"idstr":"p1","text":"Published","favorited":true}}');

@@ -80,10 +80,10 @@ export struct CommentRepliesView {
   }
 
   @Builder
-  private replyItem(index: number, _scrolling: boolean, _key: string) {
+  private replyItem(item: RepeatItem<string>, _scrolling: boolean) {
     Column() {
       CommentItemView({
-        comment: this.model.items[index],
+        comment: this.model.items[item.index],
         navPathStack: this.navPathStack,
         onNavigate: (action: () => void): void => this.onNavigate(action)
       })

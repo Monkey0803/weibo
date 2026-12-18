@@ -1,0 +1,92 @@
+name: HarmonyOS native QA
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        description: Dedicated macOS QA runner
+        required: true
+        options: [build, hypium, screenshots, layout, endurance]
+      span:
+        type: choice
+        description: Expected GridCol span for layout only
+        options: ['12', '10', '8']
+permissions:
+  contents: read
+concurrency:
+  group: weilan-native-qa
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: [self-hosted, macOS, weilan-qa]
+    timeout-minutes: 60
+    env:
+      QA_DEVICE: ${{ vars.WEILAN_QA_DEVICE }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: weibo
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check shared icons and resolve dependencies
+        working-directory: weibo
+        run: |
+          test -d ../HAR/keyline-icons
+          /Applications/DevEco-Studio.app/Contents/tools/ohpm/bin/ohpm install
+      - name: Build HAPs
+        if: inputs.suite == 'build'
+        working-directory: weibo
+        run: scripts/check-native.sh
+      - name: Run full Hypium suite
+        if: inputs.suite == 'hypium'
+        working-directory: weibo
+        run: scripts/check-native.sh "${QA_DEVICE:?Set WEILAN_QA_DEVICE}"
+      - name: Capture and verify native fixtures
+        id: fixture
+        if: contains(fromJSON('["screenshots","layout","endurance"]'), inputs.suite)
+        working-directory: weibo
+        env:
+          SUITE: ${{ inputs.suite }}
+          SPAN: ${{ inputs.span }}
+        shell: bash
+        run: |
+          export PATH="/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains:$PATH"
+          device="${QA_DEVICE:?Set WEILAN_QA_DEVICE}"
+          hdc list targets | tr -d '\r' | grep -Fx -- "$device"
+          out=$(mktemp -d "$RUNNER_TEMP/weilan-qa.XXXXXXXX")
+          echo "restore=true" >> "$GITHUB_OUTPUT"
+          capture=(node scripts/capture-ui-spec.mjs --device "$device" --output "$out")
+          case "$SUITE" in
+            screenshots) "${capture[@]}" --matrix ;;
+            layout)
+              "${capture[@]}" --native-window --screens feed,privacy,settings,profile,compose,detail,dm
+              node scripts/check-native-layout.mjs "$out" "$SPAN" | tee "$out/layout-report.json"
+              ;;
+            endurance)
+              "${capture[@]}" --native-window --screens feed
+              hdc -t "$device" shell aa force-stop com.example.weibo
+              hdc -t "$device" shell aa start -b com.example.weibo -m entry_test -a TestAbility --ps uiScreen endurance --pi uiWidth 0 --ps uiScale 1 --ps uiLanguage zh
+              sleep 8
+              node scripts/sample-performance.mjs "$device" 1830 30 --endurance >"$out/pss.csv" 2>"$out/progress.csv"
+              node scripts/check-endurance.mjs "$out/pss.csv" "$out/progress.csv" | tee "$out/endurance-report.json"
+              ;;
+            *) exit 2 ;;
+          esac
+          if [[ "$SUITE" != screenshots ]]; then
+            {
+              echo "### $SUITE"
+              echo '```json'
+              cat "$out/$SUITE-report.json"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Restore regular packages and verify Hypium
+        if: always() && steps.fixture.outputs.restore == 'true'
+        working-directory: weibo
+        run: |
+          /Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc -t "$QA_DEVICE" shell aa force-stop com.example.weibo || true
+          scripts/check-native.sh "${QA_DEVICE:?}"

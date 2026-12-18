@@ -110,18 +110,6 @@ export struct ProfileContent {
 
   @Builder
   profileDetails() {
-    if (this.viewModel.user.verifiedReason.trim().length > 0) {
-      Text(this.viewModel.user.verifiedReason)
-        .width('100%')
-        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-        .fontColor(ThemeColorController.brand())
-        .maxLines(2)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .padding({ left: $r('app.float.space_12'), right: $r('app.float.space_12'),
-          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-        .backgroundColor(ThemeColorController.soft())
-        .borderRadius($r('app.float.radius_media'))
-    }
     if (this.viewModel.user.ipLocation.trim().length > 0 || this.hasProfileDetails()) {
       Row({ space: $r('app.float.space_8') }) {
         if (this.viewModel.user.ipLocation.trim().length > 0) {
@@ -166,46 +154,52 @@ export struct ProfileContent {
 
   @Builder
   profileActions() {
-    Row({ space: $r('app.float.space_8') }) {
-      if (authViewModel.loggedIn && this.viewModel.user.id !== authViewModel.userId) {
-        Button(this.viewModel.user.following ? $r('app.string.profile_followed') :
-          $r('app.string.action_follow')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-          .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-          .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-            top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-          .layoutWeight(1)
-          .constraintSize({ minHeight: $r('app.float.control_min_height') })
-          .fontColor(this.viewModel.user.following ? ThemeColorController.brand() : $r('sys.color.white'))
-          .backgroundColor(this.viewModel.user.following ? ThemeColorController.soft() :
-            ThemeColorController.brand())
-          .accessibilityText(this.viewModel.user.following ? $r('app.string.action_unfollow') :
-            $r('app.string.action_follow'))
-          .enabled(!this.viewModel.followPending)
-          .onClick((): void => { this.toggleFollow(); })
-      } else {
-        Blank()
-      }
-      ProfileMenuButton({ user: this.viewModel.user })
+    if (authViewModel.loggedIn && this.viewModel.user.id !== authViewModel.userId) {
+      Button(this.viewModel.user.following ? $r('app.string.profile_followed') :
+        $r('app.string.action_follow')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+        .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
+        .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
+          top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+        .constraintSize({ minHeight: $r('app.float.control_min_height') })
+        .fontColor(this.viewModel.user.following ? ThemeColorController.brand() : $r('sys.color.white'))
+        .backgroundColor(this.viewModel.user.following ? ThemeColorController.soft() :
+          ThemeColorController.brand())
+        .accessibilityText(this.viewModel.user.following ? $r('app.string.action_unfollow') :
+          $r('app.string.action_follow'))
+        .enabled(!this.viewModel.followPending)
+        .onClick((): void => { this.toggleFollow(); })
+        .width('100%')
     }
-    .width('100%')
-    .alignItems(VerticalAlign.Center)
   }
 
   @Builder
   profileHeader() {
     Column({ space: $r('app.float.space_12') }) {
-      if (this.viewModel.user.description.trim().length > 0) {
-        SocialRichText({
-          text: this.viewModel.user.description,
-          entities: this.viewModel.user.descriptionEntities,
-          fontSize: $r('app.float.type_secondary_size'),
-          lineHeight: $r('app.float.type_secondary_line_height'),
-          fontColor: $r('app.color.hm_text_secondary'),
-          maxLines: 2,
-          brandColor: ThemeColorController.brand(),
-          navPathStack: this.navPathStack
-        })
+      Row({ space: $r('app.float.icon_text_gap') }) {
+        Column({ space: $r('app.float.label_gap') }) {
+          if (this.viewModel.user.verifiedReason.trim().length > 0) {
+            Text(this.viewModel.user.verifiedReason)
+              .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              .fontColor(ThemeColorController.brand())
+          }
+          if (this.viewModel.user.description.trim().length > 0) {
+            SocialRichText({
+              text: this.viewModel.user.description,
+              entities: this.viewModel.user.descriptionEntities,
+              fontSize: $r('app.float.type_secondary_size'),
+              lineHeight: $r('app.float.type_secondary_line_height'),
+              fontColor: $r('app.color.hm_text_secondary'),
+              brandColor: ThemeColorController.brand(),
+              navPathStack: this.navPathStack
+            })
+          }
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        ProfileMenuButton({ user: this.viewModel.user })
       }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
       this.profileStats()
       this.profileDetails()
       this.profileActions()

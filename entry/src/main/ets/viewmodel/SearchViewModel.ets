@@ -41,6 +41,7 @@ export class SearchViewModel {
 
   setAccount(accountId: string): void {
     if (accountId === this.accountId && this.sessionGeneration === WeiboSession.generation()) { return; }
+    if (accountId !== this.accountId) { this.query = ''; }
     this.accountId = accountId;
     this.history?.setAccount(accountId);
     this.invalidate();
@@ -64,7 +65,9 @@ export class SearchViewModel {
   }
 
   updateQuery(value: string): void {
-    if (value.trim().length === 0) { this.invalidate(); }
+    if (value.trim().length === 0 || (this.keyword.length > 0 && value.trim() !== this.keyword)) {
+      this.invalidate();
+    }
     this.query = value;
   }
 
@@ -74,6 +77,7 @@ export class SearchViewModel {
     if (normalized.length === 0) {
       return;
     }
+    this.query = keyword;
     this.history?.add(normalized);
     const sequence: number = ++this.requestSequence;
     this.showingPreviousResults = this.posts.length > 0 && normalized !== this.keyword;

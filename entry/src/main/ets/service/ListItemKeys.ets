@@ -12,6 +12,12 @@ export class ListItemKeys {
     return items[index]?.id === key ? items[index] : items.find((item: DirectMessage): boolean => item.id === key);
   }
 
+  /** 首页有一个前置项。滑到分页尾部时仍以最后一条可见微博作为阅读锚点。 */
+  static feedAnchor(keys: string[], firstListIndex: number, previous: string): string {
+    if (keys.length === 0 || firstListIndex < 0) { return previous; }
+    return keys[Math.min(keys.length - 1, Math.max(0, firstListIndex - 1))] || previous;
+  }
+
   static posts(posts: WeiboPost[]): string[] {
     return posts.map((post: WeiboPost): string => post.id);
   }

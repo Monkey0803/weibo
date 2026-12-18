@@ -29,7 +29,7 @@ export struct DirectMessageListPageView {
     const title: ResourceStr = item.user.name.length > 0 ? item.user.name :
       $r('app.string.notification_unknown_user');
     this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DIRECT_MESSAGE_THREAD,
-      new DirectMessageRouteParam(item.user.id, title, item.user.avatarUrl)));
+      new DirectMessageRouteParam(item.user.id, title, item.user.avatarUrl, item.unreadCount)));
   }
 
   private dateText(value: string): ResourceStr {

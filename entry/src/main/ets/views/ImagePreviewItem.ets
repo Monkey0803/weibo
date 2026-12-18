@@ -107,11 +107,11 @@ export struct ImagePreviewItem {
   private tileIndex(key: string): number { return Number(key.substring(key.lastIndexOf(':') + 1)); }
 
   @LocalBuilder
-  LongTile(_index: number, _scrolling: boolean, key: string) {
-    ImageRegionTile({ imageUrl: this.selectedUrl, regionY: this.tileIndex(key) * this.tileHeightPx(),
-      regionWidth: this.viewport.sourceWidth, regionHeight: this.tileSourceHeight(this.tileIndex(key)),
+  LongTile(item: RepeatItem<string>, _scrolling: boolean) {
+    ImageRegionTile({ imageUrl: this.selectedUrl, regionY: this.tileIndex(item.item) * this.tileHeightPx(),
+      regionWidth: this.viewport.sourceWidth, regionHeight: this.tileSourceHeight(this.tileIndex(item.item)),
       sidePx: this.sidePx(), showStatus: true })
-      .width('100%').height(this.tileDisplayHeight(this.tileIndex(key)))
+      .width('100%').height(this.tileDisplayHeight(this.tileIndex(item.item)))
   }
 
   private readerEndOffset(): number {

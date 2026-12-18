@@ -36,11 +36,11 @@ function AppMenuRow(item: MenuItemSpec) {
     .padding({ top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
     .padding({ left: $r('app.float.space_12'), right: $r('app.float.space_12') })
     .alignItems(VerticalAlign.Center)
-    .backgroundColor(item.selected ? ThemeColorController.soft() : $r('app.color.hm_page_transparent'))
-    .borderRadius($r('app.float.radius_control'))
   }
   .width('100%')
   .constraintSize({ minHeight: $r('app.float.menu_item_height') })
+  .backgroundColor(item.selected ? ThemeColorController.soft() : $r('app.color.hm_page_transparent'))
+  .borderRadius($r('app.float.radius_control'))
   .onClick(() => {
     if (item.itemEnabled) {
       item.action();
@@ -54,6 +54,9 @@ function AppMenuRows(section: MenuSectionSpec) {
     MenuItem(AppMenuRow(item))
       .enabled(item.itemEnabled)
       .accessibilityChecked(item.selected)
+      .onTouch((event: TouchEvent) => {
+        event.stopPropagation();
+      })
   }, (item: MenuItemSpec) => item.key())
 }
 

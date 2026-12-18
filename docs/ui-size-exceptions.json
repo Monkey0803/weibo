@@ -1,5 +1,7 @@
 {
   "resources": {
+    "compose_emotion_cell_min": "表情媒体网格专用最小槽位56vp，用于按实际视口计算列数；文字表情允许自然增高，不作为普通列表行高。",
+    "compose_emotion_image_size": "表情媒体缩略图44vp等比槽位，与点击区域独立；不作为功能图标尺寸。",
     "sheet_compact_height": "原生半模态的320vp紧凑吸附挡位；内容仍独立滚动，不作为普通卡片或行高。",
     "direct_message_meta_min_height": "私信右侧时间/角标对齐槽位；仅最小高度，允许字体放大时自然增高。",
     "tab_item_height": "系统壳层、弹层宽度、分段控件或响应式槽位；保留原生结构。",

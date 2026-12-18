@@ -41,6 +41,7 @@ class SessionCredentials {
 }
 
 export class WeiboHttpClient {
+  private readonly pendingReads: Map<string, Promise<Result<string>>> = new Map();
   private requestSequence: number = 0;
   private rateLimit: RateLimitPolicy = new RateLimitPolicy();
   private rateLimitOrigin: string = '';
@@ -58,6 +59,22 @@ export class WeiboHttpClient {
       429, '', wait) : undefined;
   }
 
+  // Only list reads opt in. Detail verification, session probes and writes always run independently.
+  async sharedList(url: string, referer: string = ''): Promise<Result<string>> {
+    const generation = WeiboSession.generation();
+    const key = JSON.stringify([generation.toString(), referer, url]);
+    const pending = this.pendingReads.get(key);
+    const request = pending ?? this.get(url, referer);
+    if (!pending) { this.pendingReads.set(key, request); }
+    try {
+      const response = await request;
+      return generation === WeiboSession.generation() ? response :
+        Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
+    } finally {
+      if (this.pendingReads.get(key) === request) { this.pendingReads.delete(key); }
+    }
+  }
+
   async get(url: string, refererOverride: string = ''): Promise<Result<string>> {
     const limited: Result<string> | undefined = this.limited(url);
     if (limited !== undefined) { return limited; }
@@ -70,7 +87,9 @@ export class WeiboHttpClient {
     if (!WeiboSession.writesAllowed()) {
       return Result.fail<string>('', true, ApiFailureKind.AUTH_EXPIRED);
     }
-    return this.request(url, http.RequestMethod.POST, body, refererOverride);
+    this.pendingReads.clear();
+    try { return await this.request(url, http.RequestMethod.POST, body, refererOverride); }
+    finally { this.pendingReads.clear(); }
   }
 
   async postMobilePicture(bytes: ArrayBuffer, fileName: string, contentType: string): Promise<Result<string>> {

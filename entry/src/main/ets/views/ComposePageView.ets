@@ -1,3 +1,5 @@
+import { shareInbox } from '../service/ShareInbox';
+import { SharePrompt } from './SharePrompt';
 import { AppSheet } from '../common/components/AppSheet';
 import { ComposeAssistKind } from '../model/ComposeAssistModels';
 import { ComposeAssistViewModel } from '../viewmodel/ComposeAssistViewModel';
@@ -110,6 +112,7 @@ export struct ComposePageView {
   private editorController: EmotionTextEditorController = new EmotionTextEditorController();
   @Local assist: ComposeAssistViewModel = new ComposeAssistViewModel();
   @Local previewId: string = '';
+  @Local assistGlassSurface: boolean = false;
   private selectionStart: number = 0;
   private selectionEnd: number = 0;
   private restoreCaret: number = -1;
@@ -117,6 +120,8 @@ export struct ComposePageView {
 
   aboutToAppear(): void {
     this.active = true;
+    shareInbox.editorOpen = true;
+    this.assistGlassSurface = false;
     this.editorAccount = accountManager.activeUserId;
     this.viewModel.restoreDraft(this.editorAccount);
     this.selectionStart = this.viewModel.text.length; this.selectionEnd = this.selectionStart;
@@ -134,6 +139,7 @@ export struct ComposePageView {
   private editorAccountChanged(): void {
     if (this.active && this.editorAccount !== this.authState.userId) {
       this.viewModel.saveDraft();
+      shareInbox.clear();
       this.accountStale = true;
       this.closeAssist();
     }
@@ -215,6 +221,8 @@ export struct ComposePageView {
 
   aboutToDisappear(): void {
     this.active = false;
+    shareInbox.editorOpen = false;
+    shareInbox.clear();
     this.closeAssist();
     this.exitController.onBack = (): boolean => false;
     if (this.autosaveTimer !== undefined) { clearTimeout(this.autosaveTimer); this.autosaveTimer = undefined; }
@@ -253,6 +261,14 @@ export struct ComposePageView {
     }
   }
 
+  private editorBottomInset(): Length {
+    const uiContext = this.getUIContext();
+    const context = uiContext.getHostContext();
+    if (context === undefined) { return $r('app.float.space_8'); }
+    const gap: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
+    return gap + (safeArea.keyboardVisible ? 0 : safeArea.bottomInsetVp);
+  }
+
   private editorHeight(): Length {
     const minimum: Length = appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_16'), 3);
     const context = this.getUIContext().getHostContext();
@@ -263,6 +279,7 @@ export struct ComposePageView {
 
   private openAssist(kind: ComposeAssistKind): void {
     if (!this.viewModel.canEdit() || this.accountStale) { return; }
+    this.assistGlassSurface = kind === ComposeAssistKind.USERS || kind === ComposeAssistKind.TOPICS;
     this.previewId = ''; this.assist.open(kind); this.editorController.stopEditing();
   }
   private closeAssist(): void { this.assist.close(); this.previewId = ''; }
@@ -276,6 +293,7 @@ export struct ComposePageView {
   }
   private sheetDismissed(): void {
     this.closeAssist();
+    this.assistGlassSurface = false;
     if (this.active && !this.accountStale && this.restoreCaret >= 0) {
       this.getUIContext().getFocusController().requestFocus('compose_editor');
       this.editorController.caretPosition(this.restoreCaret); this.restoreCaret = -1;
@@ -305,7 +323,7 @@ export struct ComposePageView {
         onNavigate: (direction: number): void => this.navigatePreview(direction),
         onMove: (direction: number): void => this.movePreview(direction), onRemove: (): void => this.removePreview() })
     } else {
-      ComposeAssistPanel({ model: this.assist, onInsert: (text: string): void => this.insertAssist(text),
+      ComposeAssistPanel({ model: this.assist, glassSurface: this.assistGlassSurface, onInsert: (text: string): void => this.insertAssist(text),
         onLogin: (): void => { this.closeAssist(); this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, '')); } })
     }
   }
@@ -325,6 +343,21 @@ export struct ComposePageView {
       Column({ space: $r('app.float.space_12') }) {
         Scroll() {
           Column({ space: $r('app.float.space_12') }) {
+            if (shareInbox.text.length > 0 || shareInbox.rejected) {
+              SharePrompt({ editing: true, onAccept: (): void => {
+                if (!this.viewModel.canEdit() || this.accountStale || this.editorAccount !== accountManager.activeUserId) { return; }
+                const end = this.viewModel.text.length;
+                const addition = (end > 0 ? '\n' : '') + shareInbox.text;
+                if (end + addition.length > ComposeTextEditing.MAX_LENGTH) {
+                  notificationService.showError(this.getUIContext(), $r('app.string.compose_limit_reached'));
+                  return;
+                }
+                this.selectionStart = end;
+                this.selectionEnd = end;
+                this.insertAssist(addition);
+                shareInbox.clear();
+              } })
+            }
             if (this.viewModel.draftCleanupPending) {
               Text($r('app.string.draft_sent_cleanup_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
                 .fontColor($r('app.color.hm_error')).width('100%')
@@ -389,19 +422,18 @@ export struct ComposePageView {
               AppIconButton({ icon: AppIconName.COMPOSE_EMOTION, label: $r('app.string.compose_emotion'),
                 disabled: !this.viewModel.canEdit(), controlId: 'compose_emotions', onTap: (): void => this.openAssist(ComposeAssistKind.EMOTIONS) })
             }
-            Text(this.viewModel.attachments.length.toString() + ' / ' + ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
+            Text(this.viewModel.uploadIndex > 0 ? $r('app.string.upload_position', this.viewModel.uploadIndex,
+              this.viewModel.attachments.length) :
+              this.viewModel.attachments.length.toString() + ' / ' + ComposeMediaPolicy.MAX_IMAGE_COUNT.toString())
               .attributeModifier(new AppTextStyle(AppTextRole.METADATA)).fontColor($r('app.color.hm_text_secondary'))
           }.width('100%')
           Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween, alignItems: ItemAlign.Center }) {
             Text(this.viewModel.text.length.toString() + ' / ' + ComposeTextEditing.MAX_LENGTH.toString())
               .attributeModifier(new AppTextStyle(AppTextRole.METADATA)).fontColor($r('app.color.hm_text_secondary'))
-            Button(this.viewModel.sending ? $r('app.string.media_publishing') : $r('app.string.action_publish'))
-              .id('compose_publish').fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-              .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-              .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-                top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
-              .constraintSize({ minHeight: $r('app.float.control_min_height') })
-              .enabled(this.viewModel.canSend()).onClick((): void => { this.editorController.stopEditing(); this.send(); })
+            AppIconButton({ icon: AppIconName.SEND,
+              label: this.viewModel.sending ? $r('app.string.media_publishing') : $r('app.string.action_publish'),
+              disabled: !this.viewModel.canSend(), loading: this.viewModel.sending, controlId: 'compose_publish',
+              onTap: (): void => { this.editorController.stopEditing(); this.send(); } })
           }.width('100%')
         }.width('100%').padding($r('app.float.space_12'))
           .border({ width: { top: $r('app.float.stroke_width') }, color: $r('app.color.hm_divider') })
@@ -416,8 +448,9 @@ export struct ComposePageView {
       }
     }
     }.width('100%').height('100%').padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
-      top: safeArea.contentTopInsetVp, bottom: safeArea.contentBottomInsetVp })
+      top: safeArea.contentTopInsetVp, bottom: this.editorBottomInset() })
     AppSheet({ visible: this.assist.kind !== ComposeAssistKind.NONE || this.previewId.length > 0,
+      glassSurface: this.assistGlassSurface,
       content: this.AssistSheet.bind(this), onClosing: (): void => this.closeAssist(), onDismiss: (): void => this.sheetDismissed() })
     }.width('100%').height('100%')
   }

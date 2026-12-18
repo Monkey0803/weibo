@@ -122,4 +122,29 @@ hvigorw --mode module -p module=entry@default -p product=default assembleHap
 - **材质等级只能查不能设**（`uiMaterial`）：`EXQUISITE` / `GENTLE` / `SMOOTH` 三档由设备算力决定，没有 `ADAPTIVE`、也没有 setter；
   `hdsMaterial` 可以设四档，但必须用 `ADAPTIVE`（低算力设备上强设高等级会卡顿发热），本工程 `params()` 已在 `SMOOTH` 设备上强制收敛。
 - **通透玻璃**的性能与视觉边界：`systemMaterial` 只装饰当前组件（不继承），功耗上只保留少量小面积玻璃、不要在系统材质上再叠加一层；玻璃后面不要长期放视频/动图等持续变化的内容。设备算力等级不同、系统"光感强度"不同，效果本来就不同，不要试图强行统一。
-- **模拟器**验不了沉浸视效、智感握姿、防窥保护，只会走降级分支（801）；这些要真机验。
+- **模拟器**可检查布局、能力守卫和自身材质渲染，支持程度以当前实例的运行探测为准；不能将模拟器结果作为真机光感、智感握姿或防窥保护的证明，设备体验仍须真机验收。
+
+## 编辑辅助面板分页与材质
+
+话题和用户选择共用 `ComposeAssistPanel`，续页由 `AppVirtualPagedList` 预取回调进入 `ComposeAssistViewModel.loadMore()`；失败保留内容并显式重试。`AppSheet` 的通透材质是可选项，由 `MaterialController` 统一构造，子搜索与选择行只继承样式。验证与设备边界见[选择面板验证](docs/COMPOSE_ASSIST_PANEL_VERIFICATION.md)。
+
+- 解析与传输入口见 [代码组织指南](docs/CODE_ORGANIZATION.md)。业务调用继续使用 WeiboParser 和 MediaActionService，评论、微博内容和传输实现分别在 WeiboCommentParser、WeiboPostParser 和 MediaTransfer。
+- 收藏读取：`WeiboParser.parseFavorites` 将明确删除标记转为不可操作占位，保留列表顺序与分页；异常条目不写共享互动状态。根因及真实只读验收见[收藏加载验证](docs/FAVORITES_LOADING_VERIFICATION.md)。
+
+### 阅读优化与原生回归（2026-12-16）
+
+- 阅读行为和边界见 [代码组织指南](docs/CODE_ORGANIZATION.md#阅读与媒体边界2026-12-16) 和 [优化验收记录](docs/OPTIMIZATION_QA.md)。
+- Node 24 运行 `node scripts/check-integrity.mjs` 及 `node --test scripts/tests/*.test.mjs`。原生构建入口为 `scripts/check-native.sh`，传入已核对、已解锁的专用模拟器 ID 后会覆盖安装主包和测试包并检查完整报告。原生截图夹具在构建时会临时替换测试入口，不可同时构建或运行原生测试。
+
+- 原生窗口、折叠切换及固定数据持续滚动复跑见[持续浏览与多设备验收](docs/ENDURANCE_LAYOUT_QA.md#复跑)。仅测试入口接收 endurance 场景。
+
+### 外壳与业务子组件
+
+- 标题按钮和关注/热门入口在 `views/HomeTitleBar.ets`，标题配置和共享导航栈在 `pages/Index.ets`。
+- 播放控制条见 `common/components/VideoPlaybackControls.ets`，微博媒体布局见 `views/PostMediaContent.ets`，详情输入栏见 `views/DetailCommentComposer.ets`。状态归属见[组织指南](docs/CODE_ORGANIZATION.md#外壳和播放控件拆分2026-12-16)。
+- 仅检查以上场景时，沿用原生截图脚本并传入 `--screens controls,feed,detail,media,video --matrix`。
+
+### 本机关注分组与离线阅读
+
+- 账号数据、成员上限和缓存失效见 `service/ReadingStore.ets` 与 `common/constants/UserContentLimits.ets`。作者菜单在 `views/WeiboPostCard.ets`，分组过滤在 `views/HomeFeedListView.ets`，分组管理在 `views/ReadingSection.ets`。
+- 首页读取失败时从共享导航栈进入 `PAGE_OFFLINE`。独立阅读页与设置内嵌列表都用 `views/SavedReadingPosts.ets`。原生夹具新增 `--screens groups,group-feed,offline,feed-offline,reading --matrix`，分组场景只验受控展示，不能代替登录验收。

@@ -1,3 +1,4 @@
+import { TextLayoutFrame } from './TextLayoutFrame';
 import { common } from '@kit.AbilityKit';
 import { ColorMetrics } from '@kit.ArkUI';
 import { pasteboard } from '@kit.BasicServicesKit';
@@ -17,6 +18,8 @@ export struct SocialRichText {
   @Param fontSize: Resource = $r('app.float.type_body_size');
   @Param fontColor: ResourceColor = $r('app.color.hm_text_primary');
   @Param lineHeight: Resource = $r('app.float.type_body_line_height');
+  @Event onLayoutLength: (length: number) => void = () => {};
+  @Param layoutOptions: TextOptions | undefined = undefined;
   @Param maxLines: number = 100000;
   @Param brandColor: ResourceColor = $r('app.color.hm_brand');
   @Param navPathStack: NavPathStack = new NavPathStack();
@@ -35,7 +38,26 @@ export struct SocialRichText {
     return socialRichTextCache.parts(this.text, this.emotionsOnly ? [] : this.entities);
   }
 
+  private mounted: boolean = false;
+
+  private reportLayout(): void {
+    if (this.mounted && this.layoutOptions) {
+      this.onLayoutLength(socialRichTextCache.layoutLength(this.parts(this.emotionCatalog.revision), this.failedEmotions));
+    }
+  }
+
+  // 虚拟列表更换正文或表情回退后，预览高度可能不变。
+  @Monitor('text', 'entities', 'failedEmotions', 'emotionCatalog.revision', 'maxLines')
+  refreshLayout(): void {
+    if (this.layoutOptions && this.mounted) {
+      this.getUIContext().postFrameCallback(new TextLayoutFrame((): void => this.reportLayout()));
+    }
+  }
+
+  aboutToDisappear(): void { this.mounted = false; }
+
   aboutToAppear(): void {
+    this.mounted = true;
     this.emotionCatalog.ensureLoaded();
   }
 
@@ -74,7 +96,7 @@ export struct SocialRichText {
   }
 
   build() {
-    Text() {
+    Text(undefined, this.layoutOptions) {
       ForEach(this.parts(this.emotionCatalog.revision), (part: SocialRichTextPart) => {
         if (part.imageUrl.length > 0 && !this.failedEmotions.includes(part.imageUrl)) {
           ImageSpan(part.imageUrl)
@@ -107,6 +129,7 @@ export struct SocialRichText {
         }
       }, (part: SocialRichTextPart): string => part.key)
     }
+    .onSizeChange((): void => this.reportLayout())
     .fontSize(this.fontSize)
     .fontColor(this.fontColor)
     .lineHeight(this.lineHeight)

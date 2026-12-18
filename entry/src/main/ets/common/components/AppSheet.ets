@@ -12,6 +12,7 @@ export struct AppSheet {
   @Param initialSize: SheetSize = SheetSize.LARGE;
   @Param showClose: boolean = true;
   @Param dragBar: boolean = true;
+  @Param glassSurface: boolean = false;
   @BuilderParam content: () => void = emptyAppSheetContent;
   @Event onDismiss: () => void = (): void => {};
   @Event onClosing: () => void = (): void => {};
@@ -38,7 +39,7 @@ export struct AppSheet {
       onWillDisappear: (): void => this.onClosing(),
       onDisappear: (): void => this.onDismiss()
     };
-    return MaterialController.sheetOptions(options, appSettings.immersiveOn);
+    return MaterialController.sheetOptions(options, appSettings.immersiveOn, this.glassSurface);
   }
 
   build() {

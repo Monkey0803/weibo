@@ -1,3 +1,4 @@
+import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
@@ -25,25 +26,24 @@ export struct SettingsOptionRow {
 
   build() {
     Row({ space: $r('app.float.icon_text_gap') }) {
-      Row({ space: $r('app.float.space_12') }) {
-        AppIcon({
-          icon: this.icon,
-          iconSize: $r('app.float.icon_primary_size'),
-          tint: ThemeColorController.brand()
-        })
-        Text(this.title)
-          .attributeModifier(new AppTextStyle(AppTextRole.BODY))
-          .fontColor($r('app.color.hm_text_primary'))
-          .layoutWeight(1)
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-      }.layoutWeight(1)
-      Text(this.choice.labelOf(this.currentId))
-        .attributeModifier(new AppTextStyle(AppTextRole.BODY))
-        .fontColor($r('app.color.hm_text_secondary'))
-        .constraintSize({ maxWidth: '40%' })
-        .maxLines(2)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
+      AppIcon({
+        icon: this.icon,
+        iconSize: $r('app.float.icon_primary_size'),
+        tint: ThemeColorController.brand()
+      })
+      if (appTypographyMetrics.fontScale > 1) {
+        Column({ space: $r('app.float.space_4') }) {
+          Text(this.title).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+            .fontColor($r('app.color.hm_text_primary'))
+          Text(this.choice.labelOf(this.currentId)).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+            .fontColor($r('app.color.hm_text_secondary'))
+        }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+      } else {
+        Text(this.title).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+          .fontColor($r('app.color.hm_text_primary')).layoutWeight(1)
+        Text(this.choice.labelOf(this.currentId)).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+          .fontColor($r('app.color.hm_text_secondary')).constraintSize({ maxWidth: '40%' })
+      }
       AppIcon({
         icon: AppIconName.DOWN,
         iconSize: $r('app.float.icon_disclosure_size'),

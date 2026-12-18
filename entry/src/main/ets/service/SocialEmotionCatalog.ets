@@ -14,6 +14,7 @@ export interface SocialEmotionRepository {
 export class SocialEmotionCatalog {
   @Trace revision: number = 0;
   @Trace items: ComposeAssistItem[] = [];
+  private restored: boolean = false;
   private updatedAt: number = 0;
   private nextRetry: number = 0;
   private pending?: Promise<Result<ComposeAssistPage>>;
@@ -30,7 +31,8 @@ export class SocialEmotionCatalog {
   }
 
   restore(): void {
-    if (this.items.length > 0) { return; }
+    if (this.restored || this.items.length > 0) { return; }
+    this.restored = true;
     try {
       const record: ComposeEmotionRecord | undefined = this.storage?.read('');
       if (record !== undefined && record.items.length > 0) {
@@ -48,6 +50,7 @@ export class SocialEmotionCatalog {
   }
 
   composeEmotions(): Promise<Result<ComposeAssistPage>> {
+    this.restore();
     if (this.pending !== undefined) { return this.pending; }
     if (!this.needsRefresh()) {
       return Promise.resolve(Result.ok<ComposeAssistPage>(new ComposeAssistPage(this.items)));

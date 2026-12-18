@@ -21,6 +21,7 @@ export interface ComposePostRepository {
 @ObservedV2
 export class ComposeViewModel {
   @Trace text: string = '';
+  @Trace uploadIndex: number = 0;
   @Trace sending: boolean = false;
   @Trace errorMessage: string = '';
   @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
@@ -187,8 +188,14 @@ export class ComposeViewModel {
       const attachment: ComposeMediaAttachment = this.attachments[index];
       if (attachment.pictureId.length === 0) {
         attachment.uploadState = ComposeMediaUploadState.UPLOADING;
-        const upload: Result<string> = await this.repository.uploadPicture(
-          attachment.path, attachment.fileName, attachment.contentType);
+        this.uploadIndex = index + 1;
+        let upload: Result<string>;
+        try {
+          upload = await this.repository.uploadPicture(attachment.path, attachment.fileName, attachment.contentType);
+        } catch (_) {
+          upload = Result.fail<string>('', false, ApiFailureKind.NETWORK);
+        }
+        this.uploadIndex = 0;
         if (accountId !== accountManager.activeUserId || generation !== WeiboSession.generation()) {
           return this.accountChanged();
         }
@@ -198,7 +205,7 @@ export class ComposeViewModel {
           this.errorMessage = upload.message;
           this.failureKind = upload.failureKind;
           return Result.fail<WeiboPost>(upload.message, upload.authRequired,
-            upload.failureKind, upload.statusCode);
+            upload.failureKind, upload.statusCode, upload.writeKey, upload.retryAfterMs);
         }
         attachment.pictureId = upload.data;
         attachment.uploadState = ComposeMediaUploadState.UPLOADED;

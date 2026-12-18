@@ -46,7 +46,10 @@ export default class TestAbility extends UIAbility {
   async onWindowStageCreate(windowStage: window.WindowStage): Promise<void> {
     await this.ready;
     const widthPx: number = windowStage.getMainWindowSync().getWindowProperties().windowRect.width;
-    windowStage.setCustomDensity(Math.min(4, widthPx / this.widthVp));
+    if (this.widthVp > 0) { windowStage.setCustomDensity(Math.min(4, widthPx / this.widthVp)); }
+    if (AppStorage.get<string>('ui-screen') === 'endurance') {
+      await windowStage.getMainWindowSync().setWindowKeepScreenOn(true);
+    }
     deviceService.attach(windowStage.getMainWindowSync());
     windowStage.loadContent('testability/pages/Index');
   }

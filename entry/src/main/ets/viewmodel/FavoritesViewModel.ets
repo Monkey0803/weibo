@@ -2,6 +2,7 @@ import { LoadState, PageResult, Result, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { WeiboSession } from '../service/WeiboSession';
 import { ListMerge } from '../service/ListMerge';
+import { FailurePresentation } from '../service/FailurePresentation';
 
 export interface FavoritesRepository {
   favorites(accountId: string, page: number): Promise<Result<PageResult<WeiboPost>>>;
@@ -14,8 +15,8 @@ export class FavoritesViewModel {
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
   @Trace authRequired: boolean = false;
-  @Trace errorMessage: string = '';
-  @Trace loadMoreErrorMessage: string = '';
+  @Trace errorMessage: ResourceStr = '';
+  @Trace loadMoreErrorMessage: ResourceStr = '';
   @Trace loadMoreFailed: boolean = false;
   private accountId: string = '';
   private page: number = 1;
@@ -31,7 +32,7 @@ export class FavoritesViewModel {
     this.generation = WeiboSession.generation();
     this.refreshing = this.posts.length > 0;
     this.state = LoadState.LOADING; this.loadingMore = false; this.hasMore = false;
-    this.errorMessage = ''; this.authRequired = false; this.loadMoreFailed = false;
+    this.errorMessage = ''; this.authRequired = false; this.loadMoreFailed = false; this.loadMoreErrorMessage = '';
     const result: Result<PageResult<WeiboPost>> = await this.repository.favorites(accountId, 1);
     if (!this.current(sequence)) { return; }
     this.refreshing = false;
@@ -39,7 +40,7 @@ export class FavoritesViewModel {
       this.posts = ListMerge.appendUnique<WeiboPost>([], result.data.items, (post: WeiboPost): string => post.id);
       this.page = 1; this.hasMore = result.data.hasMore;
       this.state = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
-    } else { this.errorMessage = result.message; this.authRequired = result.authRequired; this.state = LoadState.ERROR; }
+    } else { this.errorMessage = FailurePresentation.message(result); this.authRequired = FailurePresentation.requiresLogin(result); this.state = LoadState.ERROR; }
   }
 
   async loadMore(): Promise<void> {
@@ -53,7 +54,7 @@ export class FavoritesViewModel {
       const previousCount: number = this.posts.length;
       this.posts = ListMerge.appendUnique<WeiboPost>(this.posts, result.data.items, (post: WeiboPost): string => post.id);
       this.page = page; this.hasMore = result.data.hasMore && this.posts.length > previousCount;
-    } else { this.loadMoreFailed = true; this.loadMoreErrorMessage = result.message; this.authRequired = result.authRequired; }
+    } else { this.loadMoreFailed = true; this.loadMoreErrorMessage = FailurePresentation.message(result); this.authRequired = FailurePresentation.requiresLogin(result); }
     this.loadingMore = false;
   }
   invalidate(): void { this.sequence++; this.loadingMore = false; this.refreshing = false; }

@@ -42,6 +42,15 @@ function threadPage(ids: string[], cursor: string = '', more: boolean = false): 
 
 export default function directMessageThreadViewModelTest(): void {
   describe('DirectMessageThreadViewModel', () => {
+    it('anchors_unread_at_incoming_messages_and_clamps_to_loaded_page', 0, (): void => {
+      const vm = new DirectMessageThreadViewModel(new ThreadTestRepository());
+      vm.items = [threadMessage('a'), threadMessage('b'), threadMessage('c'), threadMessage('d')];
+      vm.items[1].outgoing = true;
+      expect(vm.firstUnread(0)).assertEqual(-1);
+      expect(vm.firstUnread(2)).assertEqual(2);
+      expect(vm.firstUnread(3)).assertEqual(0);
+      expect(vm.firstUnread(90)).assertEqual(0);
+    });
     it('refresh_latest_keeps_history_cursor_and_deduplicates', 0, async (): Promise<void> => {
       const repo: ThreadTestRepository = new ThreadTestRepository(); const model: DirectMessageThreadViewModel = new DirectMessageThreadViewModel(repo);
       repo.pages.enqueue(threadPage(['10','20'], 'older', true)); await model.load('peer','a'); model.draft = 'keep';

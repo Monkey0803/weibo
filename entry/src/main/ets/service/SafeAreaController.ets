@@ -28,6 +28,8 @@ export class SafeAreaController {
   @Trace topInsetVp: number = 0;
   /** 底部系统导航条高度（vp）。 */
   @Trace bottomInsetVp: number = 0;
+  /** 固定软键盘是否占据窗口底部；RESIZE 页面不再重复预留系统导航区。 */
+  @Trace keyboardVisible: boolean = false;
   /** 可滚动内容顶部预留量（vp）= 系统状态栏 + HDS 标题栏高度。 */
   @Trace contentTopInsetVp: number = 0;
   /** 可滚动内容底部预留量（vp）= 悬浮页签栏避让高度 + 系统导航条高度。 */
@@ -68,8 +70,8 @@ export class SafeAreaController {
   attach(context: common.Context, mainWindow: window.Window): void {
     // 窗口重建 / 接续恢复时可能再次 attach：先释放旧监听，避免重复订阅。
     this.detach();
-    this.tabClearanceVp = this.readFloat(context, $r('app.float.tab_clearance'));
     this.mainWindow = mainWindow;
+    this.tabClearanceVp = this.readFloat(context, $r('app.float.tab_clearance'));
     this.refresh();
     try {
       mainWindow.on('avoidAreaChange', () => {
@@ -83,6 +85,7 @@ export class SafeAreaController {
 
   /** 解绑监听（窗口销毁时调用）。 */
   detach(): void {
+    this.keyboardVisible = false;
     const mainWindow: window.Window | undefined = this.mainWindow;
     if (mainWindow === undefined) {
       return;
@@ -125,6 +128,14 @@ export class SafeAreaController {
       systemBottom = 0;
     }
     this.topInsetVp = systemTop;
+    try {
+      const keyboardArea: window.AvoidArea = mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD);
+      this.keyboardVisible = keyboardArea.visible && keyboardArea.bottomRect.height > 0;
+    } catch (err) {
+      const error: BusinessError = err as BusinessError;
+      hilog.error(DOMAIN, TAG, 'getWindowAvoidArea(TYPE_KEYBOARD) failed: %{public}d', error.code);
+      this.keyboardVisible = false;
+    }
     let indicatorBottom: number = 0;
     try {
       const indicator: window.AvoidArea =

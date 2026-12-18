@@ -1,10 +1,12 @@
+import { PostCategory, PostFilter } from '../service/PostFilter';
+import { PostCategoryBar } from './PostCategoryBar';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppActionLabel } from '../common/components/AppActionLabel';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { SocialRichText } from '../common/components/SocialRichText';
 import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
-import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
+import { AppTextStyle, AppTextRole, AppCardStyle } from '../common/styles/AppVisualStyles';
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { profileTabViewModel } from '../viewmodel/ProfileViewModel';
 import { RouterConstants } from '../common/constants/RouterConstants';
@@ -23,11 +25,13 @@ import { ThemeColorController } from '../service/ThemeColorController';
 import { AppVirtualPagedList } from '../common/components/AppVirtualPagedList';
 import { ListItemKeys } from '../service/ListItemKeys';
 import { WeiboPostCard } from './WeiboPostCard';
+import { socialRichTextCache } from '../service/SocialRichTextCache';
 
 @ComponentV2
 export struct ProfileTabView {
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Local showBackToTop: boolean = false;
+  @Local category: PostCategory = PostCategory.ALL;
   @Local viewportHeightVp: number = 0;
   @Local mainHeightVp: number = 0;
   @Local footerHeightVp: number = 0;
@@ -72,8 +76,10 @@ export struct ProfileTabView {
       notificationService.showError(this.getUIContext(), $r('app.string.logout_failed'));
       return;
     }
+    this.category = PostCategory.ALL;
     profileTabViewModel.clear();
     postInteractionViewModel.clear();
+    socialRichTextCache.clear();
     notificationService.showSuccess(this.getUIContext(), $r('app.string.logout_success'));
   }
 
@@ -116,6 +122,31 @@ export struct ProfileTabView {
     if (this.viewportHeightVp > 0 && this.mainHeightVp > 0 && contentHeight <= this.viewportHeightVp) {
       this.tryLoadMore();
     }
+  }
+
+  @Builder
+  private ShortcutEntry(icon: AppIconName, label: Resource, route: string) {
+    Button({ type: ButtonType.Normal }) {
+      Column({ space: $r('app.float.icon_text_gap') }) {
+        AppIcon({ icon: icon, iconSize: $r('app.float.icon_navigation_size'), tint: ThemeColorController.brand() })
+        Text(label).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+          .fontColor($r('app.color.hm_text_primary')).textAlign(TextAlign.Center)
+          .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis }).width('100%')
+      }.width('100%').accessibilityLevel('no-hide-descendants')
+    }
+    .layoutWeight(1).buttonStyle(ButtonStyleMode.TEXTUAL)
+    .padding({ left: $r('app.float.space_4'), right: $r('app.float.space_4'),
+      top: $r('app.float.space_8'), bottom: $r('app.float.space_8') })
+    .borderRadius($r('app.float.radius_control'))
+    .constraintSize({ minHeight: $r('app.float.control_min_height') })
+    .accessibilityText(label)
+    .onClick((): void => this.navPathStack.pushPath(new NavPathInfo(route, '')))
+  }
+
+  @Computed
+  get visiblePosts(): WeiboPost[] {
+    return this.category === PostCategory.ALL ? profileTabViewModel.posts :
+      profileTabViewModel.posts.filter((post: WeiboPost): boolean => PostFilter.matches(post, this.category));
   }
 
   @Builder
@@ -188,42 +219,30 @@ export struct ProfileTabView {
       }
       .onAreaChange((_oldArea: Area, newArea: Area) => this.mainHeightVp = Number(newArea.height))
       ListItem() {
-        Flex({ wrap: FlexWrap.Wrap }) {
-          Button() {
-            AppActionLabel({ icon: AppIconName.FAVORITE, label: $r('app.string.favorites_title') })
-          }
-          .accessibilityText($r('app.string.favorites_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .buttonStyle(ButtonStyleMode.TEXTUAL).constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_FAVORITES, '')))
-          Button() {
-            AppActionLabel({ icon: AppIconName.DIRECT_MESSAGES, label: $r('app.string.direct_message_title') })
-          }
-          .accessibilityText($r('app.string.direct_message_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .buttonStyle(ButtonStyleMode.TEXTUAL).constraintSize({ minHeight: $r('app.float.control_min_height') })
-            .onClick(() => this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DIRECT_MESSAGES, '')))
-        }.width('100%')
-      }
-      ListItem() {
-        Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
-          Button() {
-            AppActionLabel({ icon: AppIconName.ACCOUNT_MANAGE, label: $r('app.string.action_manage_accounts') })
-          }
-          .accessibilityText($r('app.string.action_manage_accounts')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-            .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
-            .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
-              top: $r('app.float.space_8'), bottom: $r('app.float.space_8') }).buttonStyle(ButtonStyleMode.TEXTUAL)
-            .onClick(() => this.openAccounts())
-          .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
+        Flex({ direction: FlexDirection.Row, alignItems: ItemAlign.Stretch }) {
+          this.ShortcutEntry(AppIconName.FAVORITE, $r('app.string.favorites_title'), RouterConstants.PAGE_FAVORITES)
+          this.ShortcutEntry(AppIconName.DIRECT_MESSAGES, $r('app.string.direct_message_title'), RouterConstants.PAGE_DIRECT_MESSAGES)
+          this.ShortcutEntry(AppIconName.ACCOUNT_MANAGE, $r('app.string.action_manage_accounts'), RouterConstants.PAGE_ACCOUNTS)
         }
         .width('100%')
-        .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
+        .attributeModifier(new AppCardStyle())
+        .backgroundColor($r('app.color.hm_card_background'))
       }
+      .margin({ bottom: $r('app.float.content_card_gap') })
+    }
+    if (authViewModel.loggedIn && profileTabViewModel.posts.length > 0) {
+      ListItem() {
+        PostCategoryBar({ selected: this.category, empty: this.visiblePosts.length === 0,
+          more: profileTabViewModel.hasMore && !profileTabViewModel.loadingMore && !profileTabViewModel.loadMoreFailed,
+          onSelect: (category: PostCategory): void => { this.category = category; },
+          onMore: (): void => { profileTabViewModel.loadMore(); } })
+      }.margin({ bottom: $r('app.float.space_12') })
     }
   }
 
   @Builder
-  private postItem(index: number, scrolling: boolean, key: string) {
-    this.renderPost(ListItemKeys.postAtKey(profileTabViewModel.posts, index, key), scrolling)
+  private postItem(item: RepeatItem<string>, scrolling: boolean) {
+    this.renderPost(ListItemKeys.postAtKey(this.visiblePosts, item.index, item.item), scrolling)
   }
 
   @Builder
@@ -270,13 +289,14 @@ export struct ProfileTabView {
       Stack({ alignContent: gripSensor.bottomAlign }) {
         Refresh({ refreshing: this.profileRefreshing, promptText: $r('app.string.pull_to_refresh') }) {
           AppVirtualPagedList({
-            itemKeys: authViewModel.loggedIn ? ListItemKeys.posts(profileTabViewModel.posts) : [],
+            itemKeys: authViewModel.loggedIn ? ListItemKeys.posts(this.visiblePosts) : [],
             scroller: scrollers.profile,
             cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
+            reuseItems: false,
             prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
             hasMore: authViewModel.loggedIn && profileTabViewModel.hasMore,
             loadingMore: profileTabViewModel.loadingMore,
-            loadMoreBlocked: profileTabViewModel.loadMoreFailed,
+            loadMoreBlocked: this.visiblePosts.length === 0 || profileTabViewModel.loadMoreFailed,
             springEdgeEffect: true,
             contentEndOffset: deviceService.wide ? 0 : safeArea.contentBottomInsetVp,
             leadingContent: this.listLeadingContent.bind(this),

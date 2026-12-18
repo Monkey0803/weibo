@@ -1,10 +1,11 @@
+import { SettingsSwitchRow } from './SettingsSwitchRow';
 import { AppIconName } from '../common/constants/AppIconName';
 import { promptAction } from '@kit.ArkUI';
 import { appSettings } from '../model/AppSettings';
 import { IMAGE_QUALITY_OPTIONS, IMAGE_CACHE_SIZE_OPTIONS } from '../model/SettingsOptions';
 import { settingsViewModel } from '../viewmodel/SettingsViewModel';
 import { ImageCacheSettingsViewModel, formatImageBytes } from '../viewmodel/ImageCacheSettingsViewModel';
-import { imageCacheUsage } from '../service/ImageResources';
+import { imageCacheUsage, imageFileCache } from '../service/ImageResources';
 import { SettingsOptionRow } from './SettingsOptionRow';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { AppConfirmDialog } from '../common/components/AppConfirmDialog';
@@ -71,20 +72,15 @@ export struct SettingsImageCacheSection {
         onPick: (id: string): void => settingsViewModel.setImageQuality(id) })
       this.Hint($r('app.string.image_quality_hint'))
       Divider().color($r('app.color.hm_divider'))
-      Row({ space: $r('app.float.icon_text_gap') }) {
-        Text($r('app.string.image_cache_enabled')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-          .fontColor($r('app.color.hm_text_primary')).layoutWeight(1)
-        Toggle({ type: ToggleType.Switch, isOn: appSettings.imageCacheEnabled })
-          .onChange((enabled: boolean): void => settingsViewModel.setImageCacheEnabled(enabled))
-          .accessibilityText($r('app.string.image_cache_enabled'))
-      }
-      .width('100%').constraintSize({ minHeight: $r('app.float.row_single_min_height') })
-      .padding($r('app.float.list_card_padding'))
+      SettingsSwitchRow({ title: $r('app.string.image_cache_enabled'), isOn: appSettings.imageCacheEnabled,
+        onToggle: (enabled: boolean): void => settingsViewModel.setImageCacheEnabled(enabled) })
       this.Hint($r('app.string.image_cache_hint'))
       Divider().color($r('app.color.hm_divider'))
       SettingsOptionRow({ icon: AppIconName.CACHE_CAPACITY, title: $r('app.string.image_cache_capacity'),
         choice: IMAGE_CACHE_SIZE_OPTIONS, currentId: appSettings.imageCacheSize,
         onPick: (id: string): void => settingsViewModel.setImageCacheSize(id) })
+      this.Hint($r('app.string.image_session_stats', imageFileCache.stats.hits, imageFileCache.stats.downloads,
+        imageFileCache.stats.shared))
       this.Hint($r('app.string.image_cache_usage', formatImageBytes(imageCacheUsage.bytes), formatImageBytes(imageCacheUsage.pendingBytes)))
       Button(this.vm.clearing ? $r('app.string.image_cache_busy') : $r('app.string.image_cache_clear'))
         .fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })

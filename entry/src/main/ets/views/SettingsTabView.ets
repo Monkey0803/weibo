@@ -10,6 +10,7 @@ import { settingsViewModel } from '../viewmodel/SettingsViewModel';
 import { ResponsiveContent } from './ResponsiveContent';
 import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
+import { deviceService } from '../service/DeviceService';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { CommonConstants } from '../common/constants/CommonConstants';
 import { ThemeColorController } from '../service/ThemeColorController';
@@ -111,13 +112,15 @@ export struct SettingsTabView {
             .width('100%')
             .backgroundColor($r('app.color.hm_card_background'))
             .borderRadius($r('app.float.radius_content_card'))
-            Blank().height(safeArea.contentBottomInsetVp)
           }
           .width('100%')
-          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter') })
+          .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
+            bottom: deviceService.navigationWide ? safeArea.bottomInsetVp : safeArea.contentBottomInsetVp })
+          .flexShrink(0)
           .alignItems(HorizontalAlign.Start)
           .onAreaChange((_oldArea: Area, newArea: Area) => this.contentHeightVp = Number(newArea.height))
-          Blank().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))
+          Row().height(CommonConstants.shortContentEndOffset(this.viewportHeightVp, this.contentHeightVp))
+            .flexShrink(0)
         }
         .width('100%')
       }
@@ -126,6 +129,7 @@ export struct SettingsTabView {
       .onAreaChange((_oldArea: Area, newArea: Area) => this.viewportHeightVp = Number(newArea.height))
       .align(Alignment.TopStart)
       .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
       .clip(false)
       .backgroundColor($r('app.color.hm_page_transparent'))
     }

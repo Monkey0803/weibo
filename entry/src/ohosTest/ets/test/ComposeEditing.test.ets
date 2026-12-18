@@ -1,3 +1,9 @@
+import { systemShare } from '@kit.ShareKit';
+import { Want } from '@kit.AbilityKit';
+import { ShortcutRequest } from '../../../main/ets/service/ShortcutRequest';
+import { RouterConstants } from '../../../main/ets/common/constants/RouterConstants';
+import { ShareInbox, SharedRecordReader } from '../../../main/ets/service/ShareInbox';
+import { uniformTypeDescriptor } from '@kit.ArkData';
 import { describe, expect, it } from '@ohos/hypium';
 import { ComposeTextEditing, ComposeTextEdit } from '../../../main/ets/service/ComposeTextEditing';
 import { ComposeAssistParser } from '../../../main/ets/service/ComposeAssistParser';
@@ -22,8 +28,10 @@ class EditingAssistRepository implements ComposeAssistRepository {
   emotions: TestResultQueue<ComposeAssistPage> = new TestResultQueue<ComposeAssistPage>();
   users: TestResultQueue<PageResult<WeiboUser>> = new TestResultQueue<PageResult<WeiboUser>>();
   topics: TestResultQueue<ComposeAssistPage> = new TestResultQueue<ComposeAssistPage>();
-  async searchUsers(_keyword: string, _page: number): Promise<Result<PageResult<WeiboUser>>> { return this.users.next(); }
-  async searchComposeTopics(_keyword: string, _page: number): Promise<Result<ComposeAssistPage>> { return this.topics.next(); }
+  userPages: number[] = [];
+  topicPages: number[] = [];
+  async searchUsers(_keyword: string, page: number): Promise<Result<PageResult<WeiboUser>>> { this.userPages.push(page); return this.users.next(); }
+  async searchComposeTopics(_keyword: string, page: number): Promise<Result<ComposeAssistPage>> { this.topicPages.push(page); return this.topics.next(); }
   async composeEmotions(): Promise<Result<ComposeAssistPage>> { return this.emotions.next(); }
 }
 class EditingDrafts implements ComposeDraftStorage {
@@ -42,8 +50,130 @@ class EditingPostRepository implements ComposePostRepository {
   }
 }
 function editingPicture(id: string): ComposeMediaAttachment { return new ComposeMediaAttachment(id, '/invalid/' + id, '', id, 'image/png'); }
+function editingAssistItems(ids: string[]): ComposeAssistItem[] {
+  return ids.map((id: string): ComposeAssistItem => new ComposeAssistItem(id, id, '#' + id + '#'));
+}
+function editingAssistUsers(ids: string[]): WeiboUser[] {
+  return ids.map((id: string): WeiboUser => { const user: WeiboUser = new WeiboUser(); user.id = id; user.name = id; return user; });
+}
+function enqueueEditingPage(repo: EditingAssistRepository, kind: ComposeAssistKind, ids: string[], hasMore: boolean): void {
+  if (kind === ComposeAssistKind.USERS) { repo.users.enqueue(Result.ok<PageResult<WeiboUser>>(new PageResult<WeiboUser>(editingAssistUsers(ids), '', hasMore))); }
+  else { repo.topics.enqueue(Result.ok<ComposeAssistPage>(new ComposeAssistPage(editingAssistItems(ids), hasMore))); }
+}
+function enqueueEditingFailure(repo: EditingAssistRepository, kind: ComposeAssistKind): void {
+  if (kind === ComposeAssistKind.USERS) { repo.users.enqueue(Result.fail<PageResult<WeiboUser>>('', false, ApiFailureKind.NETWORK)); }
+  else { repo.topics.enqueue(Result.fail<ComposeAssistPage>('', false, ApiFailureKind.NETWORK)); }
+}
+async function checkEditingAutomaticPages(kind: ComposeAssistKind): Promise<void> {
+  const repo: EditingAssistRepository = new EditingAssistRepository();
+  const model: ComposeAssistViewModel = new ComposeAssistViewModel(new EditingEmotionStorage(), repo);
+  model.open(kind); model.keyword = 'test';
+  await model.loadMore();
+  expect(repo.userPages.length + repo.topicPages.length).assertEqual(0);
+  enqueueEditingPage(repo, kind, ['a', 'b'], true); await model.load();
+  const userPending: TestPendingResult<PageResult<WeiboUser>> | undefined = kind === ComposeAssistKind.USERS ? repo.users.defer() : undefined;
+  const topicPending: TestPendingResult<ComposeAssistPage> | undefined = kind === ComposeAssistKind.TOPICS ? repo.topics.defer() : undefined;
+  const loading: Promise<void> = model.loadMore(); await model.loadMore();
+  expect(model.loading).assertTrue();
+  userPending?.finish(Result.ok<PageResult<WeiboUser>>(new PageResult<WeiboUser>(editingAssistUsers(['b', 'c']), '', true)));
+  topicPending?.finish(Result.ok<ComposeAssistPage>(new ComposeAssistPage(editingAssistItems(['b', 'c']), true)));
+  await loading;
+  expect(model.items.map((item: ComposeAssistItem): string => item.id).join(',')).assertEqual('a,b,c');
+  enqueueEditingPage(repo, kind, ['d'], false); await model.loadMore(); await model.loadMore();
+  expect(model.hasMore).assertFalse();
+  expect((kind === ComposeAssistKind.USERS ? repo.userPages : repo.topicPages).join(',')).assertEqual('1,2,3');
+  model.close();
+}
+async function checkEditingFailedPageRetry(kind: ComposeAssistKind): Promise<void> {
+  const repo: EditingAssistRepository = new EditingAssistRepository();
+  const model: ComposeAssistViewModel = new ComposeAssistViewModel(new EditingEmotionStorage(), repo);
+  model.open(kind); model.keyword = 'test';
+  enqueueEditingPage(repo, kind, ['a'], true); await model.load();
+  enqueueEditingFailure(repo, kind); await model.loadMore();
+  expect(model.items.length).assertEqual(1); expect(model.error !== '').assertTrue();
+  await model.loadMore();
+  expect(repo.userPages.length + repo.topicPages.length).assertEqual(2);
+  enqueueEditingPage(repo, kind, ['b'], true); await model.load();
+  expect((kind === ComposeAssistKind.USERS ? repo.userPages : repo.topicPages).join(',')).assertEqual('1,2,2');
+  enqueueEditingPage(repo, kind, ['a', 'b'], true); await model.loadMore(); await model.loadMore();
+  expect(model.items.length).assertEqual(2); expect(model.hasMore).assertFalse();
+  expect(repo.userPages.length + repo.topicPages.length).assertEqual(4);
+  model.close();
+}
+class DeferredShareReader extends SharedRecordReader {
+  pending: ((records: systemShare.SharedRecord[]) => void)[] = [];
+  read(_want: Want): Promise<systemShare.SharedRecord[]> {
+    return new Promise<systemShare.SharedRecord[]>((resolve: (records: systemShare.SharedRecord[]) => void): void => {
+      this.pending.push(resolve);
+    });
+  }
+}
+
 export default function composeEditingTest(): void {
   describe('ComposeEditing', (): void => {
+    it('external_shortcuts_only_accept_known_destinations', 0, (): void => {
+      const request = new ShortcutRequest();
+      request.receive({ parameters: { weilanShortcut: '../compose' } });
+      expect(request.destination).assertEqual('');
+      request.receive({ parameters: { weilanShortcut: 'reading' } });
+      expect(request.destination).assertEqual(RouterConstants.PAGE_SETTINGS_PRIVACY);
+      request.receive({ parameters: { weilanShortcut: 'trends' } });
+      expect(request.destination).assertEqual(RouterConstants.PAGE_HOT_SEARCH);
+    });
+    it('late_share_cannot_replace_a_newer_share_or_restore_a_dismissed_prompt', 0, async (): Promise<void> => {
+      const reader = new DeferredShareReader();
+      const inbox = new ShareInbox(reader);
+      const intent: Want = { action: 'ohos.want.action.sendData' };
+      const plain = uniformTypeDescriptor.UniformDataType.PLAIN_TEXT;
+      const first = inbox.receive(intent);
+      const second = inbox.receive(intent);
+      reader.pending[1]([{ utd: plain, content: 'second' }]);
+      await second;
+      reader.pending[0]([]);
+      await first;
+      expect(inbox.text).assertEqual('second');
+      expect(inbox.rejected).assertFalse();
+      const third = inbox.receive(intent);
+      inbox.clear();
+      reader.pending[2]([{ utd: plain, content: 'third' }]);
+      await third;
+      expect(inbox.text).assertEqual('');
+      expect(inbox.rejected).assertFalse();
+    });
+    it('accepts_one_bounded_text_or_web_link_without_file_access', 0, (): void => {
+      const plain = uniformTypeDescriptor.UniformDataType.PLAIN_TEXT;
+      const link = uniformTypeDescriptor.UniformDataType.HYPERLINK;
+      expect(ShareInbox.extract([{ utd: plain, content: ' hello ' }])).assertEqual('hello');
+      expect(ShareInbox.extract([{ utd: link, content: 'https://example.com' }])).assertEqual('https://example.com');
+      expect(ShareInbox.extract([{ utd: link, content: 'file:///example' }])).assertEqual('');
+      expect(ShareInbox.extract([{ utd: plain, content: 'x'.repeat(2001) }])).assertEqual('');
+      expect(ShareInbox.extract([{ utd: plain, content: 'a' }, { utd: plain, content: 'b' }])).assertEqual('');
+    });
+    it('topic_auto_pages_are_serial_deduplicated_and_stop_at_last_page', 0, async (): Promise<void> => { await checkEditingAutomaticPages(ComposeAssistKind.TOPICS); });
+    it('user_auto_pages_are_serial_deduplicated_and_stop_at_last_page', 0, async (): Promise<void> => { await checkEditingAutomaticPages(ComposeAssistKind.USERS); });
+    it('topic_failed_auto_page_keeps_items_and_retries_the_same_page', 0, async (): Promise<void> => { await checkEditingFailedPageRetry(ComposeAssistKind.TOPICS); });
+    it('user_failed_auto_page_keeps_items_and_retries_the_same_page', 0, async (): Promise<void> => { await checkEditingFailedPageRetry(ComposeAssistKind.USERS); });
+    it('auto_paging_rejects_closed_keyword_and_session_contexts', 0, async (): Promise<void> => {
+      const repo: EditingAssistRepository = new EditingAssistRepository();
+      const model: ComposeAssistViewModel = new ComposeAssistViewModel(new EditingEmotionStorage(), repo);
+      model.open(ComposeAssistKind.TOPICS); model.keyword = 'old';
+      enqueueEditingPage(repo, ComposeAssistKind.TOPICS, ['a'], true); await model.load();
+      model.search('new'); await model.loadMore(); model.close(); await model.loadMore();
+      expect(repo.topicPages.join(',')).assertEqual('1');
+      model.open(ComposeAssistKind.TOPICS); model.keyword = 'test';
+      enqueueEditingPage(repo, ComposeAssistKind.TOPICS, ['a'], true); await model.load();
+      WeiboSession.invalidateRequests(); await model.loadMore(); expect(repo.topicPages.join(',')).assertEqual('1,1'); model.close();
+    });
+    it('automatic_pages_keep_the_existing_twenty_page_bound', 0, async (): Promise<void> => {
+      const repo: EditingAssistRepository = new EditingAssistRepository();
+      const model: ComposeAssistViewModel = new ComposeAssistViewModel(new EditingEmotionStorage(), repo);
+      model.open(ComposeAssistKind.TOPICS); model.keyword = 'test';
+      for (let page: number = 1; page <= 20; page++) {
+        enqueueEditingPage(repo, ComposeAssistKind.TOPICS, [page.toString()], true);
+        if (page === 1) { await model.load(); } else { await model.loadMore(); }
+      }
+      await model.loadMore(); expect(repo.topicPages.length).assertEqual(20); expect(model.hasMore).assertFalse(); model.close();
+    });
     it('inserts_at_saved_selection_and_restores_caret', 0, (): void => {
       const edit: ComposeTextEdit = ComposeTextEditing.insert('你好世界', 1, 3, '@用户 ');
       expect(edit.text).assertEqual('你@用户 界'); expect(edit.caret).assertEqual(5);

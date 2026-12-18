@@ -101,3 +101,30 @@
 ## 阅读与编辑表情补全（2026-12-11）
 
 阅读和编辑共享公开目录生命周期，平台富文本编辑与图片资源所有权留在公共组件，纯文本位置映射、历史与重试策略留在服务层；验证和原生边界见[表情编辑验证](EMOTION_EDITOR_VERIFICATION.md)。
+
+## 阅读与媒体边界（2026-12-16）
+
+- 离线正文、屏蔽和本机特别关注共用 `ReadingStore`。账号切换沿用 `AuthAccountCoordinator → FeedViewModel`，只在持久层使用账号键。阅读记录默认关闭。启用后保存最近 20 条记录、两条时间线各 10 条离线正文，以及微博位置、作者名、微博字符串 ID、限长正文和一层转发文字，不保留原始响应、图片或互动状态。详情读取通过注入的 ReadingStore 补全已有记录，账号代次和请求上下文共同限制写回。
+- `PostFilter` 和 `PostCategoryBar` 复用于个人主页和收藏。评论最新排序与时间线复用 `PostTimelineSorter`，分页沿用服务端游标。主评论、楼中楼和时间线复用 `CursorHistory`，各自决定空页、页码和手动继续的语义。
+- `WeiboParser` 保持解析入口并组装时间线。`WeiboUserParser` 负责用户字段，`WeiboPostParser` 负责微博正文、转发与媒体，`WeiboCommentParser` 负责评论和回复，三类评论列表共享条目转换，分别处理各自的游标或页码。`PostBodyText`、`CommentOrderHeader` 分别负责正文和排序控件。`MediaCacheRegistry` 负责临时空间配额和清理，`VideoPictureSession` 只在用户从播放中的内嵌视频主动进入画中画时接管播放。
+- `MediaActionService` 保留相册保存、系统分享与原有导出。每次传输由 `MediaTransfer` 持有请求、取消信号和临时文件，纯类型与大小限制由 `MediaActionPolicy` 提供。
+- `ShareInbox` 通过可注入的 `SharedRecordReader` 读取系统分享，只暂存一条外部文本或链接，经用户确认追加到编辑器。桌面卡片在 `widget` 中，`ShortcutRequest` 仅接受热搜和阅读管理两个入口，导航仍由 Index 持有。
+
+- 设置开关统一使用 SettingsSwitchRow。PostInteractionStore 的强缓存保持 LRU，弱索引只持有淘汰项。测试入口驱动固定数据列表，采样工具独立于业务代码，见[持续浏览与多设备记录](ENDURANCE_LAYOUT_QA.md)。
+
+## 外壳和播放控件拆分（2026-12-16）
+
+| 宿主 | 子组件 | 边界 |
+| --- | --- | --- |
+| Index | views/HomeTitleBar | 标题栏组装关注与热门切换、热搜、发布、通知和刷新。Index 继续创建共享导航栈，负责页签重选回顶、标题样式和目的页映射。 |
+| AppVideoPlayer | common/components/VideoPlaybackControls | 控件只呈现状态和分发输入，触摸取消、键盘、拖动和方向切换交回宿主。宿主持有播放器、进度恢复、全屏会话及定时器。 |
+| WeiboPostCard | views/PostMediaContent | 有媒体时才挂载子组件，局部宽度变化只参与媒体布局。卡片保留预览、直播跳转和写入流程。 |
+| DetailPageView | views/DetailCommentComposer | 输入栏持有焦点请求并上报高度，页面持有草稿、发送状态、HDS 背板及回复列表生命周期。 |
+
+原生截图的 controls 场景同时挂载标题栏和两种播放控件。检查器使用同一窗口中的刷新或更多按钮宽度作为进度条最小可操作宽度的回归参照，不依赖模拟密度值。
+
+## 本机分组与离线正文（2026-12-16）
+
+ReadingStore 复用账号级存储，分组和阅读记录独立开关。刷新请求由 FeedViewModel 同时检查时间线请求序号和离线缓存代次。账号变更、开关变化、移除或清空会使旧请求的离线写回失效，清除缓存不会取消用户正在等待的在线刷新。历史、关注及热门共用正文裁剪、转发文本、搜索与移除策略。缓存只保留有限文本，不持久化媒体地址与互动状态。
+
+HomeFeedListView 只对关注流应用当前本地成员集，再应用屏蔽规则。未选择分组时成员集为空引用，选中空分组时成员集为空数组，保留两种不同的结果。分组切换不改变服务端游标。WeiboPostCard 的分组和屏蔽菜单捕获账号代次，跨账号的旧菜单回调失效。SavedReadingPosts 复用设置和首页离线入口的浏览逻辑，在线查看仍沿用共享详情导航。

@@ -38,7 +38,8 @@ export class PostInteractionStore {
   private known: Map<string, WeakRef<PostInteractionState>> = new Map<string, WeakRef<PostInteractionState>>();
   private states: Map<string, PostInteractionState> = new Map<string, PostInteractionState>();
   private calibrations: Map<string, PostCalibration> = new Map<string, PostCalibration>();
-  private accesses: number = 0;
+  private evictions: number = 0;
+  private mostRecentId: string = '';
   private revision: number = 0;
   private order: number = 0;
   private generation: number = WeiboSession.generation();
@@ -50,6 +51,7 @@ export class PostInteractionStore {
   }
 
   clear(): void {
+    this.evictions = 0; this.mostRecentId = '';
     this.states.clear(); this.known.clear(); this.calibrations.clear();
     this.context = new Object();
     this.generation = WeiboSession.generation();
@@ -65,25 +67,41 @@ export class PostInteractionStore {
     if (post.id.length === 0) {
       return undefined;
     }
-    let state: PostInteractionState | undefined = this.states.get(post.id) ?? this.known.get(post.id)?.deref();
-    // 弱索引不延长业务对象寿命，定期清除已回收对象留下的 ID；普通强缓存仍有固定容量。
-    if (++this.accesses % 64 === 0) {
-      this.known.forEach((reference: WeakRef<PostInteractionState>, key: string): void => {
-        if (reference.deref() === undefined) { this.known.delete(key); }
-      });
+    // 同一卡片读点赞数、评论数和选中状态时，不重复更新 LRU 或分配弱引用。
+    const cached = this.states.get(post.id);
+    if (cached !== undefined) {
+      if (this.mostRecentId !== post.id) {
+        this.states.delete(post.id);
+        this.states.set(post.id, cached);
+        this.mostRecentId = post.id;
+      }
+      if (post.interactionState !== cached) { post.interactionState = cached; }
+      return cached;
     }
+    let state = this.known.get(post.id)?.deref();
     if (state === undefined && post.interactionState?.context === this.context) { state = post.interactionState; }
-    if (!this.states.has(post.id) && this.states.size >= this.capacity) {
-      const evictable: PostInteractionState | undefined = Array.from(this.states.values()).find(
-        (item: PostInteractionState): boolean => !item.pending && item.pendingComments === 0);
+    if (this.states.size >= this.capacity) {
+      let evictable: PostInteractionState | undefined = undefined;
+      for (const candidate of this.states.values()) {
+        if (!candidate.pending && candidate.pendingComments === 0) {
+          evictable = candidate;
+          break;
+        }
+      }
       if (evictable === undefined) { return undefined; }
       this.states.delete(evictable.postId);
+      this.known.set(evictable.postId, new WeakRef<PostInteractionState>(evictable));
+      if (++this.evictions % 64 === 0) {
+        this.known.forEach((reference: WeakRef<PostInteractionState>, key: string): void => {
+          if (reference.deref() === undefined) { this.known.delete(key); }
+        });
+      }
     }
     if (state === undefined) { state = new PostInteractionState(post, this.context); }
-    else { this.states.delete(post.id); }
+    this.known.delete(post.id);
     post.interactionState = state;
     this.states.set(post.id, state);
-    this.known.set(post.id, new WeakRef<PostInteractionState>(state));
+    this.mostRecentId = post.id;
     return state;
   }
 

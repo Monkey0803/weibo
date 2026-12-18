@@ -3,13 +3,13 @@ import { EmotionEditorLimits } from '../common/constants/EmotionEditorLimits';
 import { AppActionLabel } from '../common/components/AppActionLabel';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
-import { AppIcon } from '../common/components/AppIcon';
+import { KeyboardAvoidMode } from '@kit.ArkUI';
 import { SocialRichText } from '../common/components/SocialRichText';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { appVisibility, AppVisibility } from '../service/AppVisibility';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
-import { appTypographyMetrics } from '../common/styles/AppTypographyMetrics';
+import { ThemeColorController } from '../service/ThemeColorController';
 import { ListItemKeys } from '../service/ListItemKeys';
 import { presentUnknownWrite } from '../service/WriteVerificationPresenter';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
@@ -42,14 +42,22 @@ export struct DirectMessageThreadPageView {
   private scrollTimer: number | undefined = undefined;
   private active: boolean = false;
   private generation: number = 0;
+  private previousKeyboardMode: KeyboardAvoidMode | undefined = undefined;
 
   aboutToAppear(): void {
+    this.previousKeyboardMode = this.getUIContext().getKeyboardAvoidMode();
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
     this.active = true;
     this.generation++;
     this.load(this.generation);
   }
 
   aboutToDisappear(): void {
+    if (this.previousKeyboardMode !== undefined &&
+      this.getUIContext().getKeyboardAvoidMode() === KeyboardAvoidMode.RESIZE) {
+      this.getUIContext().setKeyboardAvoidMode(this.previousKeyboardMode);
+    }
+    this.previousKeyboardMode = undefined;
     this.active = false;
     this.generation++;
     this.stopUpdates();
@@ -63,7 +71,7 @@ export struct DirectMessageThreadPageView {
   private async load(generation: number = this.generation): Promise<void> {
     await this.viewModel.load(this.routeParam.userId, authViewModel.userId);
     if (this.active && generation === this.generation) {
-      this.scrollToBottom(false, generation);
+      this.scrollToMessage(false, generation, this.viewModel.firstUnread(this.routeParam.unreadCount));
       this.scheduleUpdate();
     }
   }
@@ -106,19 +114,21 @@ export struct DirectMessageThreadPageView {
     this.updatesPaused = !success;
     if (success) {
       const added: number = Math.max(0, this.viewModel.items.length - previous);
-      if (added > 0 && follow && this.nearBottom) { this.scrollToBottom(true); }
+      if (added > 0 && follow && this.nearBottom) { this.scrollToMessage(true); }
       else { this.newMessages += added; }
     }
     this.scheduleUpdate();
   }
 
-  private scrollToBottom(smooth: boolean, generation: number = this.generation): void {
+  private scrollToMessage(smooth: boolean, generation: number = this.generation, unread: number = -1): void {
     if (this.scrollTimer !== undefined) {
       clearTimeout(this.scrollTimer);
     }
     this.scrollTimer = setTimeout((): void => {
       if (this.active && generation === this.generation && this.viewModel.items.length > 0) {
-        scrollers.directMessageThread.scrollToIndex(this.viewModel.items.length + 1, smooth, ScrollAlign.END);
+        const offset = this.viewModel.hasOlder || this.viewModel.loadingOlder ? 2 : 1;
+        const target = unread >= 0 ? unread : this.viewModel.items.length - 1;
+        scrollers.directMessageThread.scrollToIndex(offset + target, smooth, unread >= 0 ? ScrollAlign.START : ScrollAlign.END);
       }
       this.scrollTimer = undefined;
     }, 50);
@@ -140,7 +150,7 @@ export struct DirectMessageThreadPageView {
     }
     if (result.success) {
       directMessageListViewModel.refresh();
-      this.scrollToBottom(true, generation);
+      this.scrollToMessage(true, generation);
       return;
     }
     FailurePresentation.show(this.getUIContext(), result, (): void => {
@@ -238,9 +248,17 @@ export struct DirectMessageThreadPageView {
     }
     .width('100%').layoutWeight(1).edgeEffect(EdgeEffect.Spring)
     .onScrollIndex((_start: number, end: number): void => {
-      this.nearBottom = end >= this.viewModel.items.length;
+      const older = this.viewModel.hasOlder || this.viewModel.loadingOlder;
+      this.nearBottom = end >= this.viewModel.items.length + (older ? 1 : 0);
       if (this.nearBottom) { this.newMessages = 0; }
     })
+  }
+
+  private composerBottomInset(): number {
+    const context = this.getUIContext().getHostContext();
+    const gap: number = context === undefined ? 0 :
+      this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
+    return gap + (safeArea.keyboardVisible ? 0 : safeArea.bottomInsetVp);
   }
 
   @Builder
@@ -248,31 +266,23 @@ export struct DirectMessageThreadPageView {
     Row({ space: $r('app.float.space_8') }) {
       EmotionTextEditor({ text: this.viewModel.draft, placeholder: $r('app.string.direct_message_input_hint'),
         limit: EmotionEditorLimits.MESSAGE_LENGTH, editable: !this.viewModel.sending && !this.accountStale,
+        visibleLines: 4, verticalInset: $r('app.float.space_8'),
+        editorInsets: { top: $r('app.float.space_8'), bottom: $r('app.float.space_8'),
+          left: $r('app.float.space_12'), right: $r('app.float.space_12') },
         onChange: (text: string): void => { this.viewModel.draft = text; } })
-        .padding({ top: $r('app.float.space_8'), bottom: $r('app.float.space_8'),
-          left: $r('app.float.space_12'), right: $r('app.float.space_12') })
-        .constraintSize({ minHeight: appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_8')) })
         .borderRadius($r('app.float.radius_control'))
         .layoutWeight(1)
         .backgroundColor($r('app.color.hm_card_background'))
-      Button() {
-        if (this.viewModel.sending) {
-          LoadingProgress().width($r('app.float.icon_primary_size')).height($r('app.float.icon_primary_size'))
-        } else {
-          AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_primary_size'), tint: this.viewModel.canSend() ? Color.White : $r('app.color.hm_text_secondary') })
-        }
-      }
-      .width($r('app.float.icon_button_size'))
-      .height($r('app.float.icon_button_size'))
-      .enabled(this.viewModel.canSend())
-      .backgroundColor(this.viewModel.canSend() ? $r('app.color.hm_brand') : $r('app.color.hm_card_background'))
-      .accessibilityText($r('app.string.action_send'))
-      .onClick(() => this.send())
-      .constraintSize({ minHeight: $r('app.float.control_min_height') })
+      AppIconButton({ icon: AppIconName.SEND, label: $r('app.string.action_send'),
+        disabled: !this.viewModel.canSend() || this.accountStale, loading: this.viewModel.sending,
+        tint: this.viewModel.canSend() ? $r('sys.color.white') : $r('app.color.hm_text_secondary'),
+        surfaceColor: this.viewModel.canSend() ? ThemeColorController.brand() : $r('app.color.hm_card_background'),
+        controlId: 'dm_send', onTap: (): void => { this.send(); } })
+        .flexShrink(0)
     }
-    .width('100%')
+    .width('100%').alignItems(VerticalAlign.Bottom).flexShrink(0)
     .padding({ left: $r('app.float.page_gutter'), right: $r('app.float.page_gutter'),
-      top: $r('app.float.space_8'), bottom: safeArea.contentBottomInsetVp })
+      top: $r('app.float.space_8'), bottom: this.composerBottomInset() })
     .backgroundColor($r('app.color.hm_card_glass'))
   }
 
@@ -292,7 +302,7 @@ export struct DirectMessageThreadPageView {
               .layoutWeight(1)
               .id('dm_new_messages')
               .constraintSize({ minHeight: $r('app.float.control_min_height') })
-              .onClick((): void => { this.newMessages = 0; this.scrollToBottom(true); })
+              .onClick((): void => { this.newMessages = 0; this.scrollToMessage(true); })
           }
         }.width('100%').margin({ top: safeArea.contentTopInsetVp })
         if (this.updatesPaused) {

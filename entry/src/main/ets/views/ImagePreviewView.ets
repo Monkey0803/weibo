@@ -57,6 +57,16 @@ export struct ImagePreviewTitle {
       this.currentUrl(), MediaActionKind.IMAGE));
   }
 
+  private async saveAll(): Promise<void> {
+    const result = await mediaActionService.saveItems(this.hostContext(), this.mediaActions,
+      this.routeParam.imageUrls, MediaActionKind.IMAGE);
+    if (!result.success && result.saved > 0) {
+      notificationService.showInfo(this.getUIContext(), $r('app.string.image_partial', result.saved));
+    } else {
+      this.notifyResult(result);
+    }
+  }
+
   private async shareImage(): Promise<void> {
     this.notifyResult(await mediaActionService.share(this.hostContext(), this.mediaActions,
       this.currentUrl(), MediaActionKind.IMAGE), true);
@@ -82,6 +92,8 @@ export struct ImagePreviewTitle {
     return MenuSpec.fromItems([
       new MenuItemSpec('save-image', $r('app.string.action_save_image'), () => this.saveImage()).withIcon(AppIconName.DOWNLOAD)
         .withEnabled(available),
+      new MenuItemSpec('save-all', $r('app.string.image_save_all'), () => this.saveAll()).withIcon(AppIconName.DOWNLOAD)
+        .withEnabled(available && this.routeParam.imageUrls.length > 1),
       new MenuItemSpec('share-image', $r('app.string.action_share_image'), () => this.shareImage()).withIcon(AppIconName.SHARE)
         .withEnabled(available),
       new MenuItemSpec('copy-image-link', $r('app.string.action_copy_link'), () => this.copyImageLink()).withIcon(AppIconName.COPY_LINK)

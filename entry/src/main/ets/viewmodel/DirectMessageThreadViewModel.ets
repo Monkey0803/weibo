@@ -37,6 +37,19 @@ export class DirectMessageThreadViewModel {
     this.repository = repository;
   }
 
+  firstUnread(count: number): number {
+    if (!Number.isFinite(count) || count <= 0) { return -1; }
+    let remaining = Math.floor(count);
+    let oldest = -1;
+    for (let index = this.items.length - 1; index >= 0; index--) {
+      if (!this.items[index].outgoing) {
+        oldest = index;
+        if (--remaining === 0) { break; }
+      }
+    }
+    return oldest;
+  }
+
   async load(peerId: string, accountId: string): Promise<void> {
     if (this.sending) {
       return;

@@ -1,3 +1,5 @@
+import { CursorHistory } from '../service/CursorHistory';
+import { readingStore, ReadingStore } from '../service/ReadingStore';
 import { FailurePresentation } from '../service/FailurePresentation';
 import { ListMerge } from '../service/ListMerge';
 import { FeedKind, LoadState, PageResult, Result, WeiboPost } from '../model/WeiboModels';
@@ -23,8 +25,12 @@ export class FeedTimelineState {
   @Trace loadMoreAuthRequired: boolean = false;
   @Trace loadMoreFailed: boolean = false;
   @Trace loadMoreFailure: Result<PageResult<WeiboPost>> | undefined = undefined;
+  @Trace previousAnchor: string = '';
+  @Trace previousHead: string = '';
+  firstVisible: string = '';
   @Trace resetSequence: number = 0;
   page: number = 1;
+  readonly cursors = new CursorHistory();
   cursor: string = '';
   requestSequence: number = 0;
   // 滚动位置不参与渲染，避免每帧滚动触发列表重建。
@@ -39,7 +45,10 @@ export class FeedViewModel {
   private readonly repository: FeedRepository;
   private accountId: string = '';
 
-  constructor(repository: FeedRepository = weiboRepository) {
+  private readonly reading?: ReadingStore;
+
+  constructor(repository: FeedRepository = weiboRepository, reading?: ReadingStore) {
+    this.reading = reading;
     this.repository = repository;
   }
 
@@ -79,6 +88,10 @@ export class FeedViewModel {
 
   async refresh(kind: FeedKind = this.kind): Promise<void> {
     const timeline: FeedTimelineState = this.timeline(kind);
+    const cacheGeneration = this.reading?.cacheGeneration;
+    const oldHead = timeline.posts[0]?.id ?? '';
+    const saved = kind === FeedKind.HOT ? this.reading?.data.hotAnchor : this.reading?.data.followingAnchor;
+    const anchor = timeline.firstVisible || saved || oldHead;
     const sequence: number = ++timeline.requestSequence;
     timeline.visited = true;
     timeline.loadingMore = false;
@@ -97,9 +110,17 @@ export class FeedViewModel {
     if (result.success && result.data) {
       timeline.posts = kind === FeedKind.FOLLOWING ?
         PostTimelineSorter.newestFirst(result.data.items) : result.data.items;
+      timeline.previousHead = kind === FeedKind.FOLLOWING ? oldHead : '';
+      timeline.previousAnchor = anchor;
+      timeline.firstVisible = timeline.posts[0]?.id ?? '';
+      if (this.reading && this.reading.cacheGeneration === cacheGeneration) {
+        this.reading.cacheFeed(timeline.posts, kind === FeedKind.FOLLOWING);
+      }
       timeline.page = 1;
       timeline.cursor = result.data.nextCursor;
-      timeline.hasMore = result.data.hasMore;
+      timeline.cursors.reset();
+      timeline.cursors.advance(timeline.cursor);
+      timeline.hasMore = result.data.hasMore && timeline.cursor !== '0';
       timeline.state = timeline.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
       timeline.errorMessage = result.message;
@@ -136,8 +157,8 @@ export class FeedViewModel {
       }
       timeline.page = nextPage;
       timeline.cursor = result.data.nextCursor;
-      timeline.hasMore = kind === FeedKind.FOLLOWING ?
-        result.data.hasMore && newPostCount > 0 && timeline.cursor !== cursor : result.data.hasMore;
+      const advanced = timeline.cursor.length > 0 ? timeline.cursors.advance(timeline.cursor) : kind === FeedKind.HOT;
+      timeline.hasMore = result.data.hasMore && newPostCount > 0 && timeline.cursor !== '0' && advanced;
     } else {
       timeline.loadMoreFailed = true;
       timeline.loadMoreErrorMessage = result.message;
@@ -151,23 +172,81 @@ export class FeedViewModel {
     this.timeline(kind).scrollOffsetVp = Number.isFinite(offsetVp) ? Math.max(0, offsetVp) : 0;
   }
 
+  savePositions(): void {
+    if (!this.reading?.data.enabled) { return; }
+    this.reading.savePositions(this.hot.firstVisible || this.reading.data.hotAnchor,
+      this.following.firstVisible || this.reading.data.followingAnchor);
+  }
+
   setAccount(userId: string): void {
     if (this.accountId === userId) {
       return;
     }
+    this.savePositions();
     this.accountId = userId;
+    this.reading?.setAccount(userId);
     this.clearProtected();
+    const hot: FeedTimelineState = this.hot;
+    const retained: WeiboPost[] = hot.posts.map((post: WeiboPost): WeiboPost => this.publicPost(post));
+    const offset: number = hot.scrollOffsetVp;
+    this.resetTimeline(hot);
+    hot.posts = retained;
+    hot.scrollOffsetVp = offset;
+    if (hot.visited && this.kind === FeedKind.HOT) {
+      this.refresh(FeedKind.HOT);
+    }
+  }
+
+  // 白名单复制公共字段，避免修改详情页仍在使用的对象或携带旧账号的互动状态。
+  private publicPost(post: WeiboPost): WeiboPost {
+    const copy: WeiboPost = new WeiboPost();
+    copy.id = post.id;
+    copy.mid = post.mid;
+    copy.text = post.text;
+    copy.textEntities = post.textEntities;
+    copy.createdAt = post.createdAt;
+    copy.source = post.source;
+    copy.repostsCount = post.repostsCount;
+    copy.commentsCount = post.commentsCount;
+    copy.likesCount = post.likesCount;
+    copy.isLongText = post.isLongText;
+    copy.fullTextUnavailable = post.fullTextUnavailable;
+    copy.unavailable = post.unavailable;
+    copy.media = post.media;
+    copy.user.id = post.user.id;
+    copy.user.name = post.user.name;
+    copy.user.avatarUrl = post.user.avatarUrl;
+    copy.user.description = post.user.description;
+    copy.user.descriptionEntities = post.user.descriptionEntities;
+    copy.user.followersCount = post.user.followersCount;
+    copy.user.followingCount = post.user.followingCount;
+    copy.user.statusesCount = post.user.statusesCount;
+    copy.user.verified = post.user.verified;
+    copy.user.location = post.user.location;
+    copy.user.verifiedReason = post.user.verifiedReason;
+    copy.user.ipLocation = post.user.ipLocation;
+    copy.user.birthday = post.user.birthday;
+    copy.user.joinedAt = post.user.joinedAt;
+    if (post.repost) { copy.repost = this.publicPost(post.repost); }
+    return copy;
   }
 
   clearProtected(): void {
-    const timeline: FeedTimelineState = this.following;
+    this.resetTimeline(this.following);
+  }
+
+  private resetTimeline(timeline: FeedTimelineState): void {
     timeline.requestSequence += 1;
     timeline.posts = [];
+    timeline.previousHead = '';
+    timeline.previousAnchor = '';
+    timeline.firstVisible = '';
     timeline.loadingMore = false;
     timeline.refreshing = false;
     timeline.state = LoadState.IDLE;
     timeline.hasMore = false;
     timeline.page = 1;
+    timeline.cursors.reset();
     timeline.cursor = '';
     timeline.errorMessage = '';
     timeline.authRequired = false;
@@ -176,7 +255,7 @@ export class FeedViewModel {
     timeline.loadMoreAuthRequired = false;
     timeline.loadMoreFailed = false;
     timeline.scrollOffsetVp = 0;
-    timeline.resetSequence += 1;
+    if (timeline === this.following) { timeline.resetSequence += 1; }
   }
 
   private merge(current: WeiboPost[], incoming: WeiboPost[]): WeiboPost[] {
@@ -185,4 +264,4 @@ export class FeedViewModel {
   }
 }
 
-export const feedViewModel: FeedViewModel = new FeedViewModel();
+export const feedViewModel: FeedViewModel = new FeedViewModel(undefined, readingStore);

@@ -1,9 +1,11 @@
+import { shortcutRequest } from '../service/ShortcutRequest';
+import { shareInbox } from '../service/ShareInbox';
+import { readingStorage, readingStore } from '../service/ReadingStore';
 import { searchHistoryPreferences } from '../service/SearchHistoryStore';
 import { VideoScreenTarget, videoKeepScreenOn } from '../service/VideoKeepScreenOn';
 import { appVisibility } from '../service/AppVisibility';
 import { composeDraftStore } from '../service/ComposeDraftStore';
 import { composeEmotionCache } from '../service/ComposeEmotionCache';
-import { socialEmotionCatalog } from '../service/SocialEmotionCatalog';
 import { imageDiskStorage } from '../service/ImageResources';
 import { weiboHttpClient } from '../service/WeiboHttpClient';
 import { videoProgress } from '../service/VideoProgressService';
@@ -49,11 +51,14 @@ export default class EntryAbility extends UIAbility {
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    shareInbox.receive(want);
+    shortcutRequest.receive(want);
     imageDiskStorage.initialize(this.context.cacheDir);
     composeDraftStore.initialize(this.context);
     composeEmotionCache.initialize(this.context);
-    socialEmotionCatalog.restore();
     searchHistoryPreferences.initialize(this.context);
+    readingStorage.initialize(this.context);
+    readingStore.setAccount('');
     const resources = this.context.resourceManager;
     weiboHttpClient.setRateLimitMessageProvider((): string => resources.getStringByNameSync('error_rate_limited'));
     videoProgress.initialize(new VideoProgressPreferencesStorage(this.context));
@@ -64,6 +69,11 @@ export default class EntryAbility extends UIAbility {
     } catch (err) {
       hilog.error(DOMAIN, TAG, 'setColorMode failed');
     }
+  }
+
+  onNewWant(want: Want, _launchParam: AbilityConstant.LaunchParam): void {
+    shareInbox.receive(want);
+    shortcutRequest.receive(want);
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
@@ -116,6 +126,7 @@ export default class EntryAbility extends UIAbility {
   }
 
   onDestroy(): void {
+    shareInbox.clear();
     videoProgress.flush();
     fullscreenSystemBars.reset();
     deviceService.detach();

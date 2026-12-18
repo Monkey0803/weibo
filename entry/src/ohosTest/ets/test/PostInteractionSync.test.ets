@@ -64,6 +64,39 @@ async function interactionSyncFlush(): Promise<void> {
 
 export default function postInteractionSyncTest(): void {
   describe('PostInteractionSync', (): void => {
+    it('reuses_visible_state_across_eviction_and_invalidates_it_after_clear', 0, (): void => {
+      const store = new PostInteractionStore(2);
+      const a = interactionSyncPost('a');
+      const b = interactionSyncPost('b');
+      const first = store.stateFor(a);
+      const second = store.stateFor(b);
+      if (!first || !second) { expect(false).assertTrue(); return; }
+      for (let index = 0; index < 100; index++) {
+        expect(store.stateFor(a) === first).assertTrue();
+      }
+      store.stateFor(interactionSyncPost('c'));
+      second.pending = true;
+      expect(store.pending('b')).assertFalse();
+      expect(store.current(second)).assertTrue();
+      expect(store.stateFor(interactionSyncPost('b')) === second).assertTrue();
+      expect(store.pending('b')).assertTrue();
+      store.clear();
+      expect(store.current(second)).assertFalse();
+      expect(store.stateFor(b) === second).assertFalse();
+    });
+
+    it('never_evicts_pending_writes_or_comments_to_admit_another_card', 0, (): void => {
+      const store = new PostInteractionStore(2);
+      const first = store.stateFor(interactionSyncPost('one'));
+      const second = store.stateFor(interactionSyncPost('two'));
+      if (!first || !second) { expect(false).assertTrue(); return; }
+      first.pending = true;
+      second.pendingComments = 1;
+      expect(store.stateFor(interactionSyncPost('three')) === undefined).assertTrue();
+      second.pendingComments = 0;
+      expect(store.stateFor(interactionSyncPost('three')) !== undefined).assertTrue();
+      expect(store.pending('one')).assertTrue();
+    });
     it('success_updates_aliases_immediately_then_calibrates_all_counts', 0, async (): Promise<void> => {
       const repository: InteractionSyncRepository = new InteractionSyncRepository();
       const model: PostInteractionViewModel = new PostInteractionViewModel(repository);

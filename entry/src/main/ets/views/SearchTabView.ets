@@ -26,6 +26,21 @@ export struct SearchTabView {
   @Local controlsHeightVp: number = 0;
   @Local singlePostHeightVp: number = 0;
 
+  @Computed
+  get suggestions(): string[] { return searchHistory.suggestions(searchViewModel.query); }
+
+  private confirmClearHistory(): void {
+    const version = searchHistory.version;
+    this.getUIContext().showAlertDialog({
+      title: $r('app.string.search_history_clear_accessibility'),
+      message: $r('app.string.search_history_clear_message'),
+      primaryButton: { value: $r('app.string.action_cancel'), action: (): void => {} },
+      secondaryButton: { value: $r('app.string.search_history_clear'), action: (): void => {
+        searchHistory.clear(version);
+      } }
+    });
+  }
+
   private updateBackToTopVisibility(): void {
     const shouldShow: boolean =
       scrollers.search.currentOffset().yOffset >= CommonConstants.BACK_TO_TOP_SHOW_OFFSET_VP;
@@ -50,13 +65,15 @@ export struct SearchTabView {
             .fontColor($r('app.color.hm_text_secondary')).width('100%')
           AppIconButton({ icon: AppIconName.HOT, label: $r('app.string.hot_search_title'), controlId: 'search_hot_topics',
             onTap: (): void => { this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')); } })
-          if (searchHistory.items.length > 0) {
+          if (this.suggestions.length > 0) {
             Row() {
               Text($r('app.string.search_history_title')).attributeModifier(new AppTextStyle(AppTextRole.SECTION)).layoutWeight(1)
-              AppIconButton({ icon: AppIconName.CLEAR_HISTORY, label: $r('app.string.search_history_clear_accessibility'),
-                controlId: 'search_history_clear', onTap: (): void => searchHistory.clear() })
+              if (searchViewModel.query.trim().length === 0) {
+                AppIconButton({ icon: AppIconName.CLEAR_HISTORY, label: $r('app.string.search_history_clear_accessibility'),
+                controlId: 'search_history_clear', onTap: (): void => this.confirmClearHistory() })
+              }
             }.width('100%')
-            ForEach(searchHistory.items, (keyword: string) => {
+            ForEach(this.suggestions, (keyword: string) => {
               Row() {
                 Button(keyword).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
                   .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
@@ -112,11 +129,11 @@ export struct SearchTabView {
   }
 
   @Builder
-  private postItem(index: number, scrolling: boolean, key: string) {
+  private postItem(item: RepeatItem<string>, scrolling: boolean) {
     if (searchViewModel.kind === SearchKind.USERS) {
-      this.renderUser(ListItemKeys.userAtKey(searchViewModel.users, index, key))
+      this.renderUser(ListItemKeys.userAtKey(searchViewModel.users, item.index, item.item))
     } else {
-      this.renderPost(ListItemKeys.postAtKey(searchViewModel.posts, index, key), scrolling)
+      this.renderPost(ListItemKeys.postAtKey(searchViewModel.posts, item.index, item.item), scrolling)
     }
   }
 
@@ -178,6 +195,7 @@ export struct SearchTabView {
           itemKeys: searchViewModel.kind === SearchKind.USERS ? ListItemKeys.users(searchViewModel.users) : ListItemKeys.posts(searchViewModel.posts),
           scroller: scrollers.search,
           cachedCount: CommonConstants.POST_LIST_CACHED_COUNT,
+          reuseItems: false,
           prefetchDistance: CommonConstants.AUTO_LOAD_MORE_THRESHOLD,
           hasMore: searchViewModel.hasMore && !searchViewModel.manualMoreRequired,
           loadingMore: searchViewModel.loadingMore,
