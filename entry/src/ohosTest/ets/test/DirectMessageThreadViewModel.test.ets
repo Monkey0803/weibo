@@ -137,6 +137,7 @@ export default function directMessageThreadViewModelTest(): void {
       page.finish(Result.fail<DirectMessagePage>('offline'));
       await loading;
       expect(model.items.length).assertEqual(2);
+      expect(model.olderFailed).assertTrue();
       expect(model.errorMessage).assertEqual('offline');
       expect(model.loadingOlder).assertFalse();
       repository.pages.enqueue(threadPage(['m1', 'm2']));

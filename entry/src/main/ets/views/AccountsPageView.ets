@@ -11,12 +11,12 @@ import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel'
 import { notificationService } from '../service/NotificationService';
 import { ResponsiveContent } from './ResponsiveContent';
 import { ThemeColorController } from '../service/ThemeColorController';
-import { LoadState } from '../model/WeiboModels';
 import { safeArea } from '../service/SafeAreaController';
 
 @ComponentV2
 export struct AccountsPageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
+  @Local switching: boolean = false;
   @Local busyUserId: string = '';
 
   private clearSessionContent(): void {
@@ -36,16 +36,14 @@ export struct AccountsPageView {
     if (account.active || this.busyUserId.length > 0) {
       return;
     }
+    this.switching = true;
     this.busyUserId = account.userId;
     const success: boolean = await authViewModel.switchAccount(account.userId);
     this.busyUserId = '';
     this.clearSessionContent();
     if (success) {
-      await profileTabViewModel.load(authViewModel.userId);
       notificationService.showSuccess(this.getUIContext(), $r('app.string.account_switch_success'));
-    } else if (authViewModel.state === LoadState.ERROR) {
-      notificationService.showError(this.getUIContext(), authViewModel.errorMessage.length > 0 ?
-        authViewModel.errorMessage : $r('app.string.account_switch_failed'));
+      await profileTabViewModel.load(authViewModel.userId);
     } else {
       notificationService.showError(this.getUIContext(), $r('app.string.account_switch_failed'));
     }
@@ -64,6 +62,7 @@ export struct AccountsPageView {
     if (this.busyUserId.length > 0) {
       return;
     }
+    this.switching = false;
     this.busyUserId = account.userId;
     const removed: boolean = await authViewModel.removeAccount(account.userId);
     if (!removed) {
@@ -95,7 +94,8 @@ export struct AccountsPageView {
       Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.End, alignItems: ItemAlign.Center }) {
         if (!account.active) {
           Button() {
-            AppActionLabel({ icon: AppIconName.ACCOUNT_SWITCH, label: $r('app.string.action_switch_account') })
+            AppActionLabel({ icon: AppIconName.ACCOUNT_SWITCH, label: this.switching && this.busyUserId === account.userId ?
+              $r('app.string.action_processing') : $r('app.string.action_switch_account') })
           }
           .accessibilityText($r('app.string.action_switch_account'))
           .fontSize($r('app.float.type_body_size'))
@@ -110,7 +110,8 @@ export struct AccountsPageView {
           .constraintSize({ minHeight: $r('app.float.control_min_height'), maxWidth: '100%' })
         }
         Button() {
-          AppActionLabel({ icon: AppIconName.ACCOUNT_REMOVE, label: $r('app.string.action_remove_account'),
+          AppActionLabel({ icon: AppIconName.ACCOUNT_REMOVE, label: !this.switching && this.busyUserId === account.userId ?
+              $r('app.string.action_processing') : $r('app.string.action_remove_account'),
             tint: $r('app.color.hm_error') })
         }
         .accessibilityText($r('app.string.account_remove_title', account.userId))

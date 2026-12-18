@@ -6,7 +6,6 @@ import { notificationService } from '../service/NotificationService';
 import { safeArea } from '../service/SafeAreaController';
 import { ResponsiveContent } from './ResponsiveContent';
 import { LoadState } from '../model/WeiboModels';
-import { ThemeColorController } from '../service/ThemeColorController';
 
 @ComponentV2
 export struct LoginPageView {
@@ -61,9 +60,6 @@ export struct LoginPageView {
           .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor($r('app.color.hm_text_secondary'))
           .width('100%')
-        Text(this.guestMode ? $r('app.string.guest_browsing_notice') : $r('app.string.web_login_notice'))
-          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-          .fontColor(ThemeColorController.brand())
         Web({ src: this.guestMode ? WeiboSession.MOBILE_ORIGIN + '/' : WeiboSession.LOGIN_URL, controller: this.controller })
           .javaScriptAccess(true)
           .domStorageAccess(true)

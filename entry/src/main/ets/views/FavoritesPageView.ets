@@ -1,14 +1,12 @@
+import { LoadRecovery } from './LoadRecovery';
 import { PostCategory, PostFilter } from '../service/PostFilter';
 import { PostCategoryBar } from './PostCategoryBar';
 import { AppSearch } from '../common/components/AppSearch';
-import { AppIconName } from '../common/constants/AppIconName';
-import { AppIconButton } from '../common/components/AppIconButton';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, WeiboPost } from '../model/WeiboModels';
 import { FavoritesViewModel } from '../viewmodel/FavoritesViewModel';
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel';
-import { RouterConstants } from '../common/constants/RouterConstants';
 import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
 import { CommonConstants } from '../common/constants/CommonConstants';
@@ -72,17 +70,9 @@ export struct FavoritesPageView {
       ListItem() { Text($r('app.string.favorites_empty')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).width('100%').textAlign(TextAlign.Center) }
     } else if (this.viewModel.state === LoadState.ERROR) {
       ListItem() {
-        Text(this.viewModel.errorMessage)
-          .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error')).width('100%')
+        LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.failureKind,
+          retry: (): void => { this.viewModel.load(authViewModel.userId); } })
       }
-      if (this.viewModel.authRequired) {
-        ListItem() { AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
-          onTap: (): void => { this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, '')); } }) }
-      }
-      ListItem() { Row() {
-        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-          onTap: (): void => { this.viewModel.load(authViewModel.userId); } })
-      }.width('100%').justifyContent(FlexAlign.Center) }
     }
   }
 
@@ -121,10 +111,8 @@ export struct FavoritesPageView {
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() {
         Column({ space: $r('app.float.space_8') }) {
-          Text(this.viewModel.loadMoreErrorMessage).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { this.viewModel.loadMore(); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.failureKind,
+            fallback: $r('app.string.pagination_load_failed'), retry: (): void => { this.viewModel.loadMore(); } })
         }.width('100%').padding($r('app.float.space_12'))
       }
     }

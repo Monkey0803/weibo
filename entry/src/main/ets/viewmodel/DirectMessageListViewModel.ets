@@ -1,3 +1,4 @@
+import { FailurePresentation } from '../service/FailurePresentation';
 import { ListMerge } from '../service/ListMerge';
 import {
   DirectMessageConversation,
@@ -17,6 +18,7 @@ export class DirectMessageListViewModel {
   @Trace refreshing: boolean = false;
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
+  @Trace moreKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace errorMessage: string = '';
   @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace loadMoreFailed: boolean = false;
@@ -66,7 +68,7 @@ export class DirectMessageListViewModel {
       this.state = this.items.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
       this.errorMessage = result.message;
-      this.failureKind = result.failureKind;
+      this.failureKind = FailurePresentation.kind(result);
       this.state = LoadState.ERROR;
     }
   }
@@ -91,6 +93,7 @@ export class DirectMessageListViewModel {
       this.hasMore = result.data.hasMore;
     } else {
       this.loadMoreFailed = true;
+      this.moreKind = FailurePresentation.kind(result);
       this.errorMessage = result.message;
     }
     this.loadingMore = false;

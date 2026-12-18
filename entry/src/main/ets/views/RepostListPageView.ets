@@ -1,5 +1,4 @@
-import { AppIconName } from '../common/constants/AppIconName';
-import { AppIconButton } from '../common/components/AppIconButton';
+import { LoadRecovery } from './LoadRecovery';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, RepostListRouteParam, WeiboPost } from '../model/WeiboModels';
 import { RepostListViewModel } from '../viewmodel/RepostListViewModel';
@@ -36,8 +35,8 @@ export struct RepostListPageView {
       ListItem() { Text($r('app.string.empty_reposts')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).width('100%').textAlign(TextAlign.Center) }
     } else if (this.viewModel.state === LoadState.ERROR) {
       ListItem() { Row() {
-        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-          onTap: (): void => { this.viewModel.load(this.routeParam.postId); } })
+        LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.failureKind, fallback: $r('app.string.reposts_failed'),
+          retry: (): void => { this.viewModel.load(this.routeParam.postId); } })
       }.width('100%').justifyContent(FlexAlign.Center) }
     }
   }
@@ -71,11 +70,8 @@ export struct RepostListPageView {
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() {
         Column({ space: $r('app.float.space_8') }) {
-          Text(this.viewModel.loadMoreErrorMessage.length > 0
-            ? this.viewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { this.viewModel.loadMore(); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.moreKind, fallback: $r('app.string.pagination_load_failed'),
+            retry: (): void => { this.viewModel.loadMore(); } })
         }.width('100%').padding($r('app.float.space_12'))
       }
     }

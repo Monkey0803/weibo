@@ -45,6 +45,8 @@ export struct WeiboPostCard {
   }
 
   @Local repostEditorVisible: boolean = false;
+  @Local pendingLikeId: string = '';
+  @Local pendingRepostId: string = '';
   @Local repostText: string = '';
   private suppressNextCardClick: boolean = false;
   aboutToAppear(): void {
@@ -239,7 +241,15 @@ export struct WeiboPostCard {
     if (!this.requireLogin()) {
       return;
     }
-    const result: Result<boolean> = await postInteractionViewModel.toggleLike(this.post);
+    const postId = this.post.id;
+    this.pendingLikeId = postId;
+    let result: Result<boolean>;
+    try {
+      result = await postInteractionViewModel.toggleLike(this.post);
+    } finally {
+      if (this.pendingLikeId === postId) { this.pendingLikeId = ''; }
+    }
+    if (this.post.id !== postId) { return; }
     if (presentUnknownWrite(this.getUIContext(), result, (): boolean => true,
       (operation: WeiboWriteOperation, snapshot: WriteVerificationSnapshot): void => {
         if (operation.target === this.post.id) { postInteractionViewModel.syncVerified(this.post, snapshot); }
@@ -257,7 +267,15 @@ export struct WeiboPostCard {
     if (!this.requireLogin()) {
       return;
     }
-    const result: Result<boolean> = await postInteractionViewModel.repostResult(this.post, content);
+    const postId = this.post.id;
+    this.pendingRepostId = postId;
+    let result: Result<boolean>;
+    try {
+      result = await postInteractionViewModel.repostResult(this.post, content);
+    } finally {
+      if (this.pendingRepostId === postId) { this.pendingRepostId = ''; }
+    }
+    if (this.post.id !== postId) { return; }
     if (presentUnknownWrite(this.getUIContext(), result, (): boolean => true,
       (operation: WeiboWriteOperation, snapshot: WriteVerificationSnapshot): void => {
         if (operation.target === this.post.id) { postInteractionViewModel.syncVerified(this.post, snapshot); }
@@ -531,8 +549,12 @@ export struct WeiboPostCard {
               this.repostText = '';
             })
           Button() {
-            AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_disclosure_size'), tint: this.canSendEditedRepost()
-                ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
+            if (this.pendingRepostId === this.post.id) {
+              LoadingProgress().width($r('app.float.icon_disclosure_size')).height($r('app.float.icon_disclosure_size'))
+            } else {
+              AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_disclosure_size'), tint: this.canSendEditedRepost()
+                  ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
+            }
           }
             .buttonStyle(ButtonStyleMode.TEXTUAL)
             .backgroundColor(Color.Transparent)
@@ -560,7 +582,11 @@ export struct WeiboPostCard {
   metrics() {
     Row() {
       Button() {
-        this.metricItem(AppIconName.REPOST, postInteractionViewModel.repostsCount(this.post), false)
+        if (this.pendingRepostId === this.post.id) {
+          LoadingProgress().width($r('app.float.icon_disclosure_size')).height($r('app.float.icon_disclosure_size'))
+        } else {
+          this.metricItem(AppIconName.REPOST, postInteractionViewModel.repostsCount(this.post), false)
+        }
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .padding(0)
@@ -592,8 +618,12 @@ export struct WeiboPostCard {
       .onClick(() => this.openPost(true))
       .constraintSize({ minHeight: $r('app.float.control_min_height') })
       Button() {
-        this.metricItem(AppIconName.HEART, postInteractionViewModel.likesCount(this.post),
-          postInteractionViewModel.liked(this.post))
+        if (this.pendingLikeId === this.post.id) {
+          LoadingProgress().width($r('app.float.icon_disclosure_size')).height($r('app.float.icon_disclosure_size'))
+        } else {
+          this.metricItem(AppIconName.HEART, postInteractionViewModel.likesCount(this.post),
+            postInteractionViewModel.liked(this.post))
+        }
       }
       .buttonStyle(ButtonStyleMode.TEXTUAL)
       .padding(0)

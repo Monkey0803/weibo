@@ -1,3 +1,4 @@
+import { LoadRecovery } from './LoadRecovery';
 import { EmotionTextEditor } from '../common/components/EmotionTextEditor';
 import { EmotionEditorLimits } from '../common/constants/EmotionEditorLimits';
 import { AppActionLabel } from '../common/components/AppActionLabel';
@@ -19,7 +20,6 @@ import { DirectMessageThreadViewModel } from '../viewmodel/DirectMessageThreadVi
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { directMessageListViewModel } from '../viewmodel/DirectMessageListViewModel';
 import { FailurePresentation } from '../service/FailurePresentation';
-import { notificationService } from '../service/NotificationService';
 import { safeArea } from '../service/SafeAreaController';
 import { scrollers } from '../service/ScrollerRegistry';
 import { ResponsiveContent } from './ResponsiveContent';
@@ -206,6 +206,11 @@ export struct DirectMessageThreadPageView {
           Row() { LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size')) }
             .width('100%').justifyContent(FlexAlign.Center).padding($r('app.float.space_12'))
         }
+      } else if (this.viewModel.olderFailed) {
+        ListItem() {
+          LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.olderKind,
+            fallback: $r('app.string.pagination_load_failed'), retry: (): void => { this.viewModel.loadOlder(); } })
+        }
       } else if (this.viewModel.hasOlder) {
         ListItem() {
           Button($r('app.string.direct_message_load_older')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
@@ -224,10 +229,8 @@ export struct DirectMessageThreadPageView {
       } else if (this.viewModel.state === LoadState.ERROR) {
         ListItem() {
           Column({ space: $r('app.float.space_12') }) {
-            Text(this.viewModel.errorMessage.length > 0 ? this.viewModel.errorMessage :
-              $r('app.string.direct_message_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
-            AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'), disabled: this.viewModel.sending,
-              onTap: (): void => { this.load(this.generation); } })
+            LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.failureKind, fallback: $r('app.string.direct_message_unavailable'), disabled: this.viewModel.sending,
+              retry: (): void => { this.load(this.generation); } })
           }.width('100%').alignItems(HorizontalAlign.Center).padding($r('app.float.space_20'))
         }
       } else if (this.viewModel.state === LoadState.EMPTY) {
@@ -290,9 +293,12 @@ export struct DirectMessageThreadPageView {
     ResponsiveContent() {
       Column() {
         Row({ space: $r('app.float.space_8') }) {
-          AppIconButton({ icon: AppIconName.REFRESH_MESSAGES, label: $r('app.string.dm_refresh_latest'),
-            disabled: this.viewModel.sending, loading: this.viewModel.refreshingLatest,
-            controlId: 'dm_refresh_latest', onTap: (): void => { this.refreshLatest(true); } })
+          if (this.viewModel.state !== LoadState.ERROR && this.viewModel.state !== LoadState.LOADING &&
+            !FailurePresentation.loginKind(this.viewModel.latestFailureKind)) {
+            AppIconButton({ icon: AppIconName.REFRESH_MESSAGES, label: $r('app.string.dm_refresh_latest'),
+              disabled: this.viewModel.sending, loading: this.viewModel.refreshingLatest,
+              controlId: 'dm_refresh_latest', onTap: (): void => { this.refreshLatest(true); } })
+          }
           if (this.newMessages > 0) {
             Button() {
               AppActionLabel({ icon: AppIconName.NEW_MESSAGES, label: $r('app.string.dm_new_messages', this.newMessages),
@@ -305,7 +311,9 @@ export struct DirectMessageThreadPageView {
               .onClick((): void => { this.newMessages = 0; this.scrollToMessage(true); })
           }
         }.width('100%').margin({ top: safeArea.contentTopInsetVp })
-        if (this.updatesPaused) {
+        if (this.updatesPaused && FailurePresentation.loginKind(this.viewModel.latestFailureKind)) {
+          LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.latestFailureKind })
+        } else if (this.updatesPaused) {
           Text($r('app.string.dm_updates_paused')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
             .fontColor($r('app.color.hm_text_secondary')).width('100%')
           if (this.viewModel.latestGap) {
@@ -314,7 +322,7 @@ export struct DirectMessageThreadPageView {
               .onClick((): void => { this.updatesPaused = false; this.updateReads = 0; this.load(); })
           }
           if (this.viewModel.latestError.length > 0) {
-            Text(this.viewModel.latestError).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+            Text(FailurePresentation.read(this.viewModel.latestFailureKind, $r('app.string.direct_message_unavailable'))).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
               .fontColor($r('app.color.hm_error')).width('100%')
           }
         }

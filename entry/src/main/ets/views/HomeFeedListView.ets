@@ -1,3 +1,4 @@
+import { ThemeColorController } from '../service/ThemeColorController';
 import { AppMenu } from '../common/components/AppMenu';
 import { MenuItemSpec, MenuSpec } from '../common/components/MenuSpec';
 import { MaterialController } from '../service/MaterialController';
@@ -122,15 +123,12 @@ export struct HomeFeedListView {
       return $r('app.string.guest_pagination_limited');
     }
     const failure = this.timeline.loadMoreFailure;
-    return failure === undefined ? $r('app.string.pagination_load_failed') : FailurePresentation.message(failure);
+    return failure === undefined ? $r('app.string.pagination_load_failed') : FailurePresentation.read(FailurePresentation.kind(failure), $r('app.string.pagination_load_failed'));
   }
 
   @Builder
   private guestAccess() {
     if (this.feedKind === FeedKind.HOT && !authViewModel.loggedIn && !authViewModel.addingAccount) {
-      Text($r('app.string.guest_browsing_offer'))
-        .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-        .fontColor($r('app.color.hm_text_secondary'))
       Button($r('app.string.guest_browsing_title')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
         .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
         .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
@@ -166,13 +164,12 @@ export struct HomeFeedListView {
         if (this.timeline.authRequired) {
           Text(this.feedKind === FeedKind.HOT && !authViewModel.loggedIn ?
             $r('app.string.guest_browsing_required') : $r('app.string.error_login_required'))
-            .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
+            .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_text_secondary'))
         } else if (this.timeline.posts.length > 0) {
           Text($r('app.string.refresh_failed_showing_previous')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
-        } else if (this.timeline.errorMessage.length > 0) {
-          Text(this.timeline.errorMessage).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         } else {
-          Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
+          Text(FailurePresentation.read(this.timeline.failureKind, $r('app.string.error_api_unavailable')))
+            .attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
         }
         this.guestAccess()
         if (readingStore.hasSavedPosts()) {
@@ -182,11 +179,13 @@ export struct HomeFeedListView {
         }
         Row({ space: $r('app.float.space_12') }) {
           if (this.timeline.authRequired) {
-            AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
-              controlId: 'home_error_login', onTap: (): void => this.login() })
+            Button($r('app.string.login_title')).buttonStyle(ButtonStyleMode.TEXTUAL)
+              .fontColor(ThemeColorController.brand()).id('home_error_login').onClick((): void => this.login())
+          } else {
+            Button($r('app.string.action_retry')).buttonStyle(ButtonStyleMode.TEXTUAL)
+              .fontColor(ThemeColorController.brand()).id('home_error_retry')
+              .onClick((): void => { feedViewModel.refresh(this.feedKind); })
           }
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            controlId: 'home_error_retry', onTap: (): void => { feedViewModel.refresh(this.feedKind); } })
         }.width('100%').justifyContent(FlexAlign.Center)
       }.width('100%')
     } else if (this.timeline.state === LoadState.EMPTY) {
@@ -339,11 +338,12 @@ export struct HomeFeedListView {
           }
           Row({ space: $r('app.float.space_12') }) {
             if (this.timeline.loadMoreAuthRequired) {
-              AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
-                controlId: 'home_more_login', onTap: (): void => { this.login(); } })
+              Button($r('app.string.login_title')).buttonStyle(ButtonStyleMode.TEXTUAL)
+                .fontColor(ThemeColorController.brand()).id('home_more_login').onClick((): void => this.login())
+            } else {
+              AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
+                controlId: 'home_more_retry', onTap: (): void => { feedViewModel.loadMore(this.feedKind); } })
             }
-            AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-              controlId: 'home_more_retry', onTap: (): void => { feedViewModel.loadMore(this.feedKind); } })
           }.width('100%').justifyContent(FlexAlign.Center)
         }.width('100%').padding($r('app.float.space_12'))
       }

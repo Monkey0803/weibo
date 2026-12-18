@@ -1,3 +1,4 @@
+import { FailurePresentation } from '../service/FailurePresentation';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
 import { WeiboSession } from '../service/WeiboSession';
 import { ListMerge } from '../service/ListMerge';
@@ -25,6 +26,8 @@ export class DirectMessageThreadViewModel {
   private sessionGeneration: number = WeiboSession.generation();
   @Trace draft: string = '';
   @Trace errorMessage: string = '';
+  @Trace olderFailed: boolean = false;
+  @Trace olderKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
   private peerId: string = '';
   private accountId: string = '';
@@ -61,6 +64,7 @@ export class DirectMessageThreadViewModel {
     this.accountId = accountId;
     this.items = [];
     this.cursor = '';
+    this.olderFailed = false;
     this.hasOlder = false;
     this.loadingOlder = false;
     this.state = LoadState.LOADING;
@@ -77,7 +81,7 @@ export class DirectMessageThreadViewModel {
       this.state = this.items.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
       this.errorMessage = result.message;
-      this.failureKind = result.failureKind;
+      this.failureKind = FailurePresentation.kind(result);
       this.state = LoadState.ERROR;
     }
   }
@@ -86,6 +90,7 @@ export class DirectMessageThreadViewModel {
 
   clear(): void {
     this.invalidate(); this.items = []; this.draft = ''; this.peerId = ''; this.accountId = '';
+    this.olderFailed = false;
     this.hasOlder = false; this.state = LoadState.IDLE; this.latestError = ''; this.latestGap = false;
   }
 
@@ -108,7 +113,7 @@ export class DirectMessageThreadViewModel {
       if (sequence !== this.requestSequence || latest !== this.latestSequence ||
         peer !== this.peerId || account !== this.accountId || this.sessionGeneration !== WeiboSession.generation()) { return false; }
       if (!result.success || !result.data) {
-        this.refreshingLatest = false; this.latestError = result.message; this.latestFailureKind = result.failureKind; return false;
+        this.refreshingLatest = false; this.latestError = result.message; this.latestFailureKind = FailurePresentation.kind(result); return false;
       }
       incoming = this.mergeOlder(result.data.items, incoming);
       oldestCursor = result.data.nextCursor; more = result.data.hasMore;
@@ -139,6 +144,7 @@ export class DirectMessageThreadViewModel {
     const peerId: string = this.peerId;
     const accountId: string = this.accountId;
     const cursor: string = this.cursor;
+    this.olderFailed = false;
     this.loadingOlder = true;
     const result: Result<DirectMessagePage> = await this.repository.directMessages(peerId, accountId, cursor);
     if (sequence !== this.requestSequence || peerId !== this.peerId || accountId !== this.accountId || this.sessionGeneration !== WeiboSession.generation()) {
@@ -151,14 +157,16 @@ export class DirectMessageThreadViewModel {
       this.errorMessage = '';
     } else {
       this.errorMessage = result.message;
-      this.failureKind = result.failureKind;
+      this.olderFailed = true;
+      this.olderKind = FailurePresentation.kind(result);
     }
     this.loadingOlder = false;
   }
 
   canSend(): boolean {
     return this.sessionGeneration === WeiboSession.generation() &&
-      this.failureKind !== ApiFailureKind.AUTH_EXPIRED && this.latestFailureKind !== ApiFailureKind.AUTH_EXPIRED &&
+      !FailurePresentation.loginKind(this.failureKind) && !FailurePresentation.loginKind(this.latestFailureKind) &&
+      !(this.olderFailed && FailurePresentation.loginKind(this.olderKind)) &&
       !this.sending && this.draft.trim().length > 0 &&
       this.peerId.length > 0 && this.accountId.length > 0;
   }
@@ -186,7 +194,7 @@ export class DirectMessageThreadViewModel {
       this.draft = '';
     } else {
       this.errorMessage = result.message;
-      this.failureKind = result.failureKind;
+      this.failureKind = FailurePresentation.kind(result);
     }
     return result;
   }

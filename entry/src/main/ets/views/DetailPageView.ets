@@ -176,7 +176,7 @@ export struct DetailPageView {
 
   private commentsErrorMessage(): ResourceStr {
     const failure = this.viewModel.commentsFailure;
-    return failure === undefined ? $r('app.string.error_api_unavailable') : FailurePresentation.message(failure);
+    return failure === undefined ? $r('app.string.error_api_unavailable') : FailurePresentation.read(FailurePresentation.kind(failure), $r('app.string.error_api_unavailable'));
   }
 
   private moreCommentsRequireLogin(): boolean {
@@ -189,7 +189,7 @@ export struct DetailPageView {
     if (this.moreCommentsRequireLogin() && !authViewModel.loggedIn) {
       return $r('app.string.error_login_required');
     }
-    return failure === undefined ? $r('app.string.pagination_load_failed') : FailurePresentation.message(failure);
+    return failure === undefined ? $r('app.string.pagination_load_failed') : FailurePresentation.read(FailurePresentation.kind(failure), $r('app.string.pagination_load_failed'));
   }
 
   private retryMoreComments(): void {
@@ -407,7 +407,7 @@ export struct DetailPageView {
       Row() {
         DetailCommentComposer({
           commentText: this.commentText,
-          sendEnabled: this.canSendComment(),
+          sending: this.viewModel.mutating, sendEnabled: this.canSendComment(),
           onTextChange: (text: string): void => { this.commentText = text; },
           onSend: (): void => { this.sendComment(); },
           onMeasured: (height: number): void => {

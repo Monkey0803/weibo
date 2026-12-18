@@ -12,6 +12,7 @@ const COMMENT_INPUT_ID: string = 'detail-comment-input';
 @ComponentV2
 export struct DetailCommentComposer {
   @Param commentText: string = '';
+  @Param sending: boolean = false;
   @Param sendEnabled: boolean = false;
   @Event onTextChange: (text: string) => void = (): void => {};
   @Event onSend: () => void = (): void => {};
@@ -72,8 +73,12 @@ export struct DetailCommentComposer {
       }
       .layoutWeight(1)
       Button() {
-        AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_disclosure_size'), tint: this.sendEnabled
-            ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
+        if (this.sending) {
+          LoadingProgress().width($r('app.float.icon_disclosure_size')).height($r('app.float.icon_disclosure_size'))
+        } else {
+          AppIcon({ icon: AppIconName.SEND, iconSize: $r('app.float.icon_disclosure_size'), tint: this.sendEnabled
+              ? ThemeColorController.brand() : $r('app.color.hm_text_secondary') })
+        }
       }
         .buttonStyle(ButtonStyleMode.TEXTUAL)
         .width($r('app.float.control_min_height'))

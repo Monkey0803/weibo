@@ -1,3 +1,5 @@
+import { FailurePresentation } from '../service/FailurePresentation';
+import { ApiFailureKind } from '../model/WeiboModels';
 import { SearchRepository } from '../service/SearchRepositoryContract';
 import { searchHistory, SearchHistoryStore } from '../service/SearchHistoryStore';
 import { ListMerge } from '../service/ListMerge';
@@ -21,6 +23,8 @@ export class SearchViewModel {
   @Trace state: LoadState = LoadState.IDLE;
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
+  @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
+  @Trace moreKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace errorMessage: string = '';
   @Trace loadMoreErrorMessage: string = '';
   @Trace loadMoreFailed: boolean = false;
@@ -128,10 +132,12 @@ export class SearchViewModel {
       if (!result.success || result.data === undefined) {
         if (initial) {
           this.errorMessage = result.message;
+          this.failureKind = FailurePresentation.kind(result);
           this.state = LoadState.ERROR;
         } else {
           this.loadMoreFailed = true;
           this.loadMoreErrorMessage = result.message;
+          this.moreKind = FailurePresentation.kind(result);
         }
         this.loadingMore = false;
         return;
@@ -166,8 +172,15 @@ export class SearchViewModel {
       this.users = ListMerge.appendUnique<WeiboUser>(initial ? [] : this.users, result.data.items, (user: WeiboUser): string => user.id);
       this.posts = []; this.page = page; this.hasMore = result.data.hasMore && this.users.length > previousCount;
       this.state = this.users.length > 0 ? LoadState.READY : LoadState.EMPTY; this.showingPreviousResults = false;
-    } else if (initial) { this.errorMessage = result.message; this.state = LoadState.ERROR; }
-    else { this.loadMoreFailed = true; this.loadMoreErrorMessage = result.message; }
+    } else if (initial) {
+      this.errorMessage = result.message;
+      this.failureKind = FailurePresentation.kind(result);
+      this.state = LoadState.ERROR;
+    } else {
+      this.loadMoreFailed = true;
+      this.loadMoreErrorMessage = result.message;
+      this.moreKind = FailurePresentation.kind(result);
+    }
   }
 
   async selectKind(kind: SearchKind): Promise<void> {

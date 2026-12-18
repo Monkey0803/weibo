@@ -1,7 +1,6 @@
+import { LoadRecovery } from './LoadRecovery';
 import { PostCategory, PostFilter } from '../service/PostFilter';
 import { PostCategoryBar } from './PostCategoryBar';
-import { AppIconName } from '../common/constants/AppIconName';
-import { AppIconButton } from '../common/components/AppIconButton';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { UserRouteParam, WeiboPost } from '../model/WeiboModels';
 import { ProfileViewModel } from '../viewmodel/ProfileViewModel';
@@ -88,8 +87,8 @@ export struct ProfilePageView {
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() {
         Row() {
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { this.viewModel.loadMore(); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.moreKind, fallback: $r('app.string.pagination_load_failed'),
+            retry: (): void => { this.viewModel.loadMore(); } })
         }.width('100%').justifyContent(FlexAlign.Center)
       }
     }

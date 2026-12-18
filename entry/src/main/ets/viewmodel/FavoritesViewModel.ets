@@ -1,4 +1,4 @@
-import { LoadState, PageResult, Result, WeiboPost } from '../model/WeiboModels';
+import { ApiFailureKind, LoadState, PageResult, Result, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { WeiboSession } from '../service/WeiboSession';
 import { ListMerge } from '../service/ListMerge';
@@ -14,6 +14,7 @@ export class FavoritesViewModel {
   @Trace refreshing: boolean = false;
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
+  @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace authRequired: boolean = false;
   @Trace errorMessage: ResourceStr = '';
   @Trace loadMoreErrorMessage: ResourceStr = '';
@@ -40,7 +41,7 @@ export class FavoritesViewModel {
       this.posts = ListMerge.appendUnique<WeiboPost>([], result.data.items, (post: WeiboPost): string => post.id);
       this.page = 1; this.hasMore = result.data.hasMore;
       this.state = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
-    } else { this.errorMessage = FailurePresentation.message(result); this.authRequired = FailurePresentation.requiresLogin(result); this.state = LoadState.ERROR; }
+    } else { this.errorMessage = FailurePresentation.message(result); this.failureKind = FailurePresentation.kind(result); this.authRequired = FailurePresentation.requiresLogin(result); this.state = LoadState.ERROR; }
   }
 
   async loadMore(): Promise<void> {
@@ -54,7 +55,7 @@ export class FavoritesViewModel {
       const previousCount: number = this.posts.length;
       this.posts = ListMerge.appendUnique<WeiboPost>(this.posts, result.data.items, (post: WeiboPost): string => post.id);
       this.page = page; this.hasMore = result.data.hasMore && this.posts.length > previousCount;
-    } else { this.loadMoreFailed = true; this.loadMoreErrorMessage = FailurePresentation.message(result); this.authRequired = FailurePresentation.requiresLogin(result); }
+    } else { this.loadMoreFailed = true; this.loadMoreErrorMessage = FailurePresentation.message(result); this.failureKind = FailurePresentation.kind(result); this.authRequired = FailurePresentation.requiresLogin(result); }
     this.loadingMore = false;
   }
   invalidate(): void { this.sequence++; this.loadingMore = false; this.refreshing = false; }

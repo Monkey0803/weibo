@@ -1,5 +1,4 @@
-import { AppIconName } from '../common/constants/AppIconName';
-import { AppIconButton } from '../common/components/AppIconButton';
+import { LoadRecovery } from './LoadRecovery';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { EntitySearchRouteParam, LoadState, WeiboHotTopic } from '../model/WeiboModels';
 import { HotSearchViewModel } from '../viewmodel/HotSearchViewModel';
@@ -95,10 +94,8 @@ export struct HotSearchPageView {
           } else if (this.viewModel.state === LoadState.ERROR) {
             ListItem() {
               Column({ space: $r('app.float.space_12') }) {
-                Text(this.viewModel.errorMessage.length > 0 ? this.viewModel.errorMessage :
-                  $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
-                AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-                  onTap: (): void => { this.viewModel.load(); } })
+                LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.failureKind,
+                  retry: (): void => { this.viewModel.load(); } })
               }.width('100%').padding($r('app.float.space_20'))
             }
           } else if (this.viewModel.state === LoadState.EMPTY) {

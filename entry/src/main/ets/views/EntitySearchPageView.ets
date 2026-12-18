@@ -1,5 +1,4 @@
-import { AppIconName } from '../common/constants/AppIconName';
-import { AppIconButton } from '../common/components/AppIconButton';
+import { LoadRecovery } from './LoadRecovery';
 import { AuthViewModel, authViewModel } from '../viewmodel/AuthViewModel';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { EntitySearchRouteParam, LoadState, WeiboPost } from '../model/WeiboModels';
@@ -61,11 +60,8 @@ export struct EntitySearchPageView {
     } else if (this.viewModel.state === LoadState.ERROR) {
       ListItem() {
         Column({ space: $r('app.float.space_8') }) {
-          Text(this.viewModel.errorMessage.length > 0 ?
-            this.viewModel.errorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { this.viewModel.search(this.routeParam.query); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.failureKind,
+            retry: (): void => { this.viewModel.search(this.routeParam.query); } })
         }.width('100%')
       }
     }
@@ -97,8 +93,8 @@ export struct EntitySearchPageView {
       }
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() { Row() {
-        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-          onTap: (): void => { this.viewModel.loadMore(); } })
+        LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.moreKind, fallback: $r('app.string.pagination_load_failed'),
+          retry: (): void => { this.viewModel.loadMore(); } })
       }.width('100%').justifyContent(FlexAlign.Center) }
     } else if (this.viewModel.manualMoreRequired && this.viewModel.posts.length > 0) {
       ListItem() { Button($r('app.string.search_continue_topic')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })

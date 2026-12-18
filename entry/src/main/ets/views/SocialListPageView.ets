@@ -1,4 +1,4 @@
-import { AppIconButton } from '../common/components/AppIconButton';
+import { LoadRecovery } from './LoadRecovery';
 import { AppIcon } from '../common/components/AppIcon';
 import { AppIconName } from '../common/constants/AppIconName';
 import { SocialUserRow } from './SocialUserRow';
@@ -58,12 +58,8 @@ export struct SocialListPageView {
     } else if (this.viewModel.state === LoadState.ERROR) {
       ListItem() {
         Column({ space: $r('app.float.space_12') }) {
-          Text(this.viewModel.errorMessage.length > 0
-            ? this.viewModel.errorMessage : $r('app.string.error_api_unavailable'))
-            .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY)).fontColor($r('app.color.hm_text_secondary'))
-            .textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'), tint: ThemeColorController.brand(),
-            onTap: (): void => { this.viewModel.load(this.routeParam.userId, this.routeParam.kind); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.failureKind,
+            retry: (): void => { this.viewModel.load(this.routeParam.userId, this.routeParam.kind); } })
         }.cardSurface().padding($r('app.float.space_20'))
       }
     }
@@ -94,11 +90,8 @@ export struct SocialListPageView {
     } else if (this.viewModel.loadMoreFailed) {
       ListItem() {
         Column({ space: $r('app.float.space_8') }) {
-          Text(this.viewModel.loadMoreErrorMessage.length > 0
-            ? this.viewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { this.viewModel.loadMore(); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.moreKind, fallback: $r('app.string.pagination_load_failed'),
+            retry: (): void => { this.viewModel.loadMore(); } })
         }.cardSurface()
       }
     }

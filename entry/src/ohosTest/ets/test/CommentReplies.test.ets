@@ -121,6 +121,11 @@ export default function commentRepliesTest(): void {
       expect(model.paginationStalled).assertTrue();
       expect(model.items.length).assertEqual(2);
       expect(repository.calls.length).assertEqual(2);
+      repository.pages.enqueue(replyTestPage(['a', 'c'], 'next', true));
+      await model.reload();
+      expect(model.paginationStalled).assertFalse();
+      expect(model.items.length).assertEqual(3);
+      expect(model.items[1].id).assertEqual('b');
     });
     it('stops_missing_and_cyclic_cursors', 0, async (): Promise<void> => {
       const repository: ReplyTestRepository = new ReplyTestRepository();

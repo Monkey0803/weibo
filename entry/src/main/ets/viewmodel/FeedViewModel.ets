@@ -1,3 +1,4 @@
+import { ApiFailureKind } from '../model/WeiboModels';
 import { CursorHistory } from '../service/CursorHistory';
 import { readingStore, ReadingStore } from '../service/ReadingStore';
 import { FailurePresentation } from '../service/FailurePresentation';
@@ -19,6 +20,7 @@ export class FeedTimelineState {
   @Trace loadingMore: boolean = false;
   @Trace refreshing: boolean = false;
   @Trace hasMore: boolean = false;
+  @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace errorMessage: string = '';
   @Trace authRequired: boolean = false;
   @Trace loadMoreErrorMessage: string = '';
@@ -124,6 +126,7 @@ export class FeedViewModel {
       timeline.state = timeline.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
       timeline.errorMessage = result.message;
+      timeline.failureKind = FailurePresentation.kind(result);
       timeline.authRequired = FailurePresentation.requiresLogin(result);
       timeline.state = LoadState.ERROR;
     }

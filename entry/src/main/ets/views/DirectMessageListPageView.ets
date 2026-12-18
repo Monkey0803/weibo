@@ -1,5 +1,4 @@
-import { AppIconName } from '../common/constants/AppIconName';
-import { AppIconButton } from '../common/components/AppIconButton';
+import { LoadRecovery } from './LoadRecovery';
 import { AppCardStyle, AppCardRole } from '../common/styles/AppVisualStyles';
 import { AppUnreadBadge } from '../common/components/AppUnreadBadge';
 import { SocialRichText } from '../common/components/SocialRichText';
@@ -12,7 +11,6 @@ import { directMessageListViewModel } from '../viewmodel/DirectMessageListViewMo
 import { safeArea } from '../service/SafeAreaController';
 import { scrollers } from '../service/ScrollerRegistry';
 import { ResponsiveContent } from './ResponsiveContent';
-import { ThemeColorController } from '../service/ThemeColorController';
 import { PostDateDisplay, PostDateFormatter, PostDateKind } from '../service/PostDateFormatter';
 
 @ComponentV2
@@ -70,11 +68,8 @@ export struct DirectMessageListPageView {
     } else if (directMessageListViewModel.state === LoadState.ERROR) {
       ListItem() {
         Column({ space: $r('app.float.space_12') }) {
-          Text(directMessageListViewModel.errorMessage.length > 0 ? directMessageListViewModel.errorMessage :
-            $r('app.string.direct_message_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { directMessageListViewModel.activate(authViewModel.userId); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: directMessageListViewModel.failureKind, fallback: $r('app.string.direct_message_unavailable'),
+            retry: (): void => { directMessageListViewModel.activate(authViewModel.userId); } })
         }.width('100%').padding($r('app.float.space_20'))
       }
     }
@@ -162,8 +157,8 @@ export struct DirectMessageListPageView {
           } else if (directMessageListViewModel.loadMoreFailed) {
             ListItem() {
               Row() {
-                AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-                  onTap: (): void => { directMessageListViewModel.loadMore(); } })
+                LoadRecovery({ navPathStack: this.navPathStack, kind: directMessageListViewModel.moreKind, fallback: $r('app.string.pagination_load_failed'),
+                  retry: (): void => { directMessageListViewModel.loadMore(); } })
               }.width('100%').justifyContent(FlexAlign.Center)
             }
           }
@@ -171,7 +166,7 @@ export struct DirectMessageListPageView {
         }
         .width('100%').height('100%')
         .edgeEffect(EdgeEffect.Spring)
-        .onReachEnd(() => directMessageListViewModel.loadMore())
+        .onReachEnd(() => { if (!directMessageListViewModel.loadMoreFailed) { directMessageListViewModel.loadMore(); } })
       }
       .width('100%').height('100%')
       .onRefreshing(() => directMessageListViewModel.refresh())

@@ -1,3 +1,5 @@
+import { ThemeColorController } from '../service/ThemeColorController';
+import { LoadRecovery } from './LoadRecovery';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { searchHistory } from '../service/SearchHistoryStore';
@@ -61,10 +63,10 @@ export struct SearchTabView {
         Row().height($r('app.float.search_title_segment_height'))
           .margin({ bottom: $r('app.float.space_16') })
         if (searchViewModel.state === LoadState.IDLE) {
-          Text($r('app.string.search_start_hint')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_text_secondary')).width('100%')
-          AppIconButton({ icon: AppIconName.HOT, label: $r('app.string.hot_search_title'), controlId: 'search_hot_topics',
-            onTap: (): void => { this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')); } })
+          Button($r('app.string.hot_search_title')).buttonStyle(ButtonStyleMode.TEXTUAL)
+            .fontSize($r('app.float.type_body_size')).fontColor(ThemeColorController.brand())
+            .constraintSize({ minHeight: $r('app.float.control_min_height') }).id('search_hot_topics')
+            .onClick((): void => { this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_HOT_SEARCH, '')); })
           if (this.suggestions.length > 0) {
             Row() {
               Text($r('app.string.search_history_title')).attributeModifier(new AppTextStyle(AppTextRole.SECTION)).layoutWeight(1)
@@ -75,7 +77,11 @@ export struct SearchTabView {
             }.width('100%')
             ForEach(this.suggestions, (keyword: string) => {
               Row() {
-                Button(keyword).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+                Button() {
+                  Text(keyword).attributeModifier(new AppTextStyle(AppTextRole.BODY))
+                    .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .width('100%').textAlign(TextAlign.Start).fontColor($r('app.color.hm_text_primary'))
+                }.fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
                   .constraintSize({ minHeight: $r('app.float.control_min_height') }).buttonStyle(ButtonStyleMode.TEXTUAL)
                   .layoutWeight(1).onClick((): void => { searchViewModel.query = keyword; searchViewModel.search(keyword); })
                 AppIconButton({ icon: AppIconName.REMOVE_HISTORY,
@@ -110,18 +116,13 @@ export struct SearchTabView {
             }
           }.width('100%')
         } else if (searchViewModel.state === LoadState.ERROR) {
-          if (searchViewModel.errorMessage.length > 0) {
-            Text(searchViewModel.errorMessage).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error')).width('100%')
-          } else {
-            Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error')).width('100%')
-          }
           if (searchViewModel.showingPreviousResults) {
             Text($r('app.string.search_previous_results')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
               .fontColor($r('app.color.hm_text_secondary'))
               .width('100%')
           }
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { searchViewModel.search(searchViewModel.keyword); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: searchViewModel.failureKind,
+            retry: (): void => { searchViewModel.search(searchViewModel.keyword); } })
         }
       }.width('100%')
     }
@@ -166,12 +167,8 @@ export struct SearchTabView {
     } else if (searchViewModel.loadMoreFailed) {
       ListItem() {
         Column({ space: $r('app.float.space_8') }) {
-          Text(searchViewModel.loadMoreErrorMessage.length > 0
-            ? searchViewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_error'))
-            .textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { searchViewModel.loadMore(); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: searchViewModel.moreKind, fallback: $r('app.string.pagination_load_failed'),
+            retry: (): void => { searchViewModel.loadMore(); } })
         }.width('100%').padding($r('app.float.space_12'))
       }
     } else if (searchViewModel.manualMoreRequired && searchViewModel.posts.length > 0) {

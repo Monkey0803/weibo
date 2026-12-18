@@ -1,5 +1,5 @@
+import { LoadRecovery } from './LoadRecovery';
 import { ThemeColorController } from '../service/ThemeColorController';
-import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { SocialRichText } from '../common/components/SocialRichText';
@@ -16,7 +16,7 @@ import { notificationCenterViewModel } from '../viewmodel/NotificationCenterView
 import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
 import { ListItemKeys } from '../service/ListItemKeys';
-import { notificationService } from '../service/NotificationService';
+import { FailurePresentation } from '../service/FailurePresentation';
 import { NotificationPostViewModel } from '../viewmodel/NotificationPostViewModel';
 import { ResponsiveContent } from './ResponsiveContent';
 
@@ -95,8 +95,9 @@ export struct NotificationCenterPageView {
       this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_DETAIL,
         new PostRouteParam(result.data, false)));
     } else {
-      notificationService.showError(this.getUIContext(), result.message.length > 0
-        ? result.message : $r('app.string.notification_open_failed'));
+      FailurePresentation.show(this.getUIContext(), result, (): void => {
+        this.navPathStack.pushPath(new NavPathInfo(RouterConstants.PAGE_LOGIN, ''));
+      });
     }
   }
 
@@ -110,8 +111,6 @@ export struct NotificationCenterPageView {
         Column({ space: $r('app.float.label_gap') }) {
           Text($r('app.string.direct_message_title')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.hm_text_primary'))
-          Text($r('app.string.direct_message_entry_hint')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
-            .fontColor($r('app.color.hm_text_secondary'))
         }.layoutWeight(1).alignItems(HorizontalAlign.Start)
         AppIcon({ icon: AppIconName.RIGHT, iconSize: $r('app.float.icon_disclosure_size'), tint: $r('app.color.hm_text_secondary') })
       }
@@ -145,11 +144,8 @@ export struct NotificationCenterPageView {
     } else if (notificationCenterViewModel.state === LoadState.ERROR) {
       ListItem() {
         Column({ space: $r('app.float.space_12') }) {
-          Text(notificationCenterViewModel.errorMessage.length > 0
-            ? notificationCenterViewModel.errorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { notificationCenterViewModel.load(false); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: notificationCenterViewModel.failureKind,
+            retry: (): void => { notificationCenterViewModel.load(false); } })
         }.width('100%').padding($r('app.float.space_20'))
       }
     }
@@ -222,11 +218,8 @@ export struct NotificationCenterPageView {
     } else if (notificationCenterViewModel.loadMoreFailed) {
       ListItem() {
         Column({ space: $r('app.float.space_8') }) {
-          Text(notificationCenterViewModel.loadMoreErrorMessage.length > 0
-            ? notificationCenterViewModel.loadMoreErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-            .fontColor($r('app.color.hm_error')).textAlign(TextAlign.Center)
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { notificationCenterViewModel.loadMore(); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: notificationCenterViewModel.moreKind, fallback: $r('app.string.pagination_load_failed'),
+            retry: (): void => { notificationCenterViewModel.loadMore(); } })
         }.width('100%').padding($r('app.float.list_card_padding'))
       }
     }

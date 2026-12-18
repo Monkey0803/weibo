@@ -1,3 +1,4 @@
+import { LoadRecovery } from './LoadRecovery';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { WeiboWriteOperation, WriteVerificationSnapshot } from '../service/WriteOperationGuard';
@@ -10,7 +11,6 @@ import { ProfileMenuButton } from './ProfileMenuButton';
 import { RouterConstants } from '../common/constants/RouterConstants';
 import { authViewModel } from '../viewmodel/AuthViewModel';
 import { FailurePresentation } from '../service/FailurePresentation';
-import { notificationService } from '../service/NotificationService';
 import { ThemeColorController } from '../service/ThemeColorController';
 import { appSettings } from '../model/AppSettings';
 import { SocialCountFormatter } from '../service/SocialCountFormatter';
@@ -155,7 +155,7 @@ export struct ProfileContent {
   @Builder
   profileActions() {
     if (authViewModel.loggedIn && this.viewModel.user.id !== authViewModel.userId) {
-      Button(this.viewModel.user.following ? $r('app.string.profile_followed') :
+      Button(this.viewModel.followPending ? $r('app.string.action_processing') : this.viewModel.user.following ? $r('app.string.profile_followed') :
         $r('app.string.action_follow')).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
         .type(ButtonType.Normal).borderRadius($r('app.float.radius_control'))
         .padding({ left: $r('app.float.space_16'), right: $r('app.float.space_16'),
@@ -217,28 +217,22 @@ export struct ProfileContent {
         LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
       }
       if (this.viewModel.profileState === LoadState.ERROR) {
-        if (this.viewModel.errorMessage.length > 0) {
-          Text(this.viewModel.errorMessage).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
-        } else {
-          Text($r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY)).fontColor($r('app.color.hm_error'))
-        }
-        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-          onTap: (): void => { this.viewModel.retry(); } })
+        LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.failureKind,
+          retry: (): void => { this.viewModel.retry(); } })
       } else if (this.showHeader && this.viewModel.profileState === LoadState.READY) {
         this.profileHeader()
       }
-      if (this.viewModel.postsState === LoadState.EMPTY) {
+      if (this.viewModel.postsState === LoadState.LOADING && this.viewModel.profileState === LoadState.READY) {
+        LoadingProgress().width($r('app.float.progress_size')).height($r('app.float.progress_size'))
+      } else if (this.viewModel.postsState === LoadState.EMPTY) {
         Text($r('app.string.empty_profile_posts')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
           .fontColor($r('app.color.hm_text_secondary'))
           .textAlign(TextAlign.Center)
           .width('100%')
           .padding($r('app.float.space_20'))
-      } else if (this.viewModel.postsState === LoadState.ERROR) {
-        Text(this.viewModel.postsErrorMessage.length > 0
-          ? this.viewModel.postsErrorMessage : $r('app.string.error_api_unavailable')).attributeModifier(new AppTextStyle(AppTextRole.BODY))
-          .fontColor($r('app.color.hm_error'))
-        AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-          onTap: (): void => { this.viewModel.retry(); } })
+      } else if (this.viewModel.postsState === LoadState.ERROR && this.viewModel.profileState !== LoadState.ERROR) {
+        LoadRecovery({ navPathStack: this.navPathStack, kind: this.viewModel.postsKind,
+          retry: (): void => { this.viewModel.retry(); } })
       }
     }.width('100%')
   }

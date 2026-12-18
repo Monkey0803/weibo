@@ -1,3 +1,5 @@
+import { FailurePresentation } from '../service/FailurePresentation';
+import { ApiFailureKind } from '../model/WeiboModels';
 import { ListMerge } from '../service/ListMerge';
 import { LoadState, PageResult, Result, SocialListKind, WeiboUser } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
@@ -12,6 +14,8 @@ export class SocialListViewModel {
   @Trace state: LoadState = LoadState.IDLE;
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
+  @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
+  @Trace moreKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace errorMessage: string = '';
   @Trace loadMoreErrorMessage: string = '';
   @Trace loadMoreFailed: boolean = false;
@@ -49,6 +53,7 @@ export class SocialListViewModel {
       this.state = this.users.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
       this.errorMessage = result.message;
+      this.failureKind = FailurePresentation.kind(result);
       this.state = LoadState.ERROR;
     }
   }
@@ -76,6 +81,7 @@ export class SocialListViewModel {
     } else {
       this.loadMoreFailed = true;
       this.loadMoreErrorMessage = result.message;
+      this.moreKind = FailurePresentation.kind(result);
     }
     this.loadingMore = false;
   }

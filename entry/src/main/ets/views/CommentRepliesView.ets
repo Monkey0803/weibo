@@ -1,3 +1,4 @@
+import { FailurePresentation } from '../service/FailurePresentation';
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIconButton } from '../common/components/AppIconButton';
 import { AppVirtualPagedList } from '../common/components/AppVirtualPagedList';
@@ -44,8 +45,7 @@ export struct CommentRepliesView {
   @Builder
   private error() {
     Column({ space: $r('app.float.space_8') }) {
-      Text(this.model.errorMessage.length > 0 ? this.model.errorMessage :
-        (this.model.authRequired ? $r('app.string.error_login_required') : $r('app.string.error_api_unavailable')))
+      Text(FailurePresentation.read(this.model.failureKind, $r('app.string.error_api_unavailable')))
         .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
         .fontColor($r('app.color.hm_text_secondary'))
         .textAlign(TextAlign.Center)
@@ -117,6 +117,11 @@ export struct CommentRepliesView {
           .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
           .fontColor($r('app.color.hm_text_secondary'))
           .padding($r('app.float.space_16'))
+      }
+      ListItem() {
+        Button($r('app.string.replies_reload')).buttonStyle(ButtonStyleMode.TEXTUAL)
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          .onClick((): void => { this.model.reload(); })
       }
     } else if (!this.model.hasMore && (this.model.state === LoadState.READY || this.model.state === LoadState.EMPTY)) {
       ListItem() {

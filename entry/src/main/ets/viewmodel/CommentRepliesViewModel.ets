@@ -1,3 +1,4 @@
+import { FailurePresentation } from '../service/FailurePresentation';
 import { CursorHistory } from '../service/CursorHistory';
 import { ApiFailureKind, LoadState, PageResult, Result, WeiboComment } from '../model/WeiboModels';
 import { ListMerge } from '../service/ListMerge';
@@ -19,6 +20,7 @@ export class CommentRepliesViewModel {
   @Trace loadMoreFailed: boolean = false;
   @Trace paginationStalled: boolean = false;
   @Trace manualMoreRequired: boolean = false;
+  @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace errorMessage: string = '';
   @Trace authRequired: boolean = false;
   private postId: string = '';
@@ -70,7 +72,7 @@ export class CommentRepliesViewModel {
 
   async reload(): Promise<void> {
     if (this.postId.length === 0 || this.state === LoadState.LOADING || this.authRequired) { return; }
-    this.items = [];
+    // Keep previously read replies while rebuilding the cursor chain.
     this.cursor = '';
     this.hasMore = false;
     this.loadMoreFailed = false;
@@ -111,7 +113,8 @@ export class CommentRepliesViewModel {
     this.loadingMore = false;
     if (!result.success || result.data === undefined) {
       this.errorMessage = result.message;
-      this.authRequired = result.authRequired || result.failureKind === ApiFailureKind.AUTH_EXPIRED;
+      this.failureKind = FailurePresentation.kind(result);
+      this.authRequired = FailurePresentation.requiresLogin(result);
       if (more) { this.loadMoreFailed = true; } else { this.state = LoadState.ERROR; }
       return;
     }

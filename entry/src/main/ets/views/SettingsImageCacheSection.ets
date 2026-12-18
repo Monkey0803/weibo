@@ -5,7 +5,7 @@ import { appSettings } from '../model/AppSettings';
 import { IMAGE_QUALITY_OPTIONS, IMAGE_CACHE_SIZE_OPTIONS } from '../model/SettingsOptions';
 import { settingsViewModel } from '../viewmodel/SettingsViewModel';
 import { ImageCacheSettingsViewModel, formatImageBytes } from '../viewmodel/ImageCacheSettingsViewModel';
-import { imageCacheUsage, imageFileCache } from '../service/ImageResources';
+import { imageCacheUsage } from '../service/ImageResources';
 import { SettingsOptionRow } from './SettingsOptionRow';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { AppConfirmDialog } from '../common/components/AppConfirmDialog';
@@ -14,6 +14,7 @@ import { applyWeiboDialogSystemMaterial } from '../common/modifiers/SystemMateri
 @ComponentV2
 export struct SettingsImageCacheSection {
   @Local vm: ImageCacheSettingsViewModel = new ImageCacheSettingsViewModel();
+  @Local expanded: boolean = false;
   @Local dialogActive: boolean = false;
   private dialogId: number | undefined = undefined;
   private closeRequested: boolean = false;
@@ -70,24 +71,34 @@ export struct SettingsImageCacheSection {
       SettingsOptionRow({ icon: AppIconName.IMAGE_QUALITY, title: $r('app.string.image_quality'),
         choice: IMAGE_QUALITY_OPTIONS, currentId: appSettings.imageQuality,
         onPick: (id: string): void => settingsViewModel.setImageQuality(id) })
-      this.Hint($r('app.string.image_quality_hint'))
       Divider().color($r('app.color.hm_divider'))
       SettingsSwitchRow({ title: $r('app.string.image_cache_enabled'), isOn: appSettings.imageCacheEnabled,
         onToggle: (enabled: boolean): void => settingsViewModel.setImageCacheEnabled(enabled) })
-      this.Hint($r('app.string.image_cache_hint'))
-      Divider().color($r('app.color.hm_divider'))
-      SettingsOptionRow({ icon: AppIconName.CACHE_CAPACITY, title: $r('app.string.image_cache_capacity'),
-        choice: IMAGE_CACHE_SIZE_OPTIONS, currentId: appSettings.imageCacheSize,
-        onPick: (id: string): void => settingsViewModel.setImageCacheSize(id) })
-      this.Hint($r('app.string.image_session_stats', imageFileCache.stats.hits, imageFileCache.stats.downloads,
-        imageFileCache.stats.shared))
-      this.Hint($r('app.string.image_cache_usage', formatImageBytes(imageCacheUsage.bytes), formatImageBytes(imageCacheUsage.pendingBytes)))
-      Button(this.vm.clearing ? $r('app.string.image_cache_busy') : $r('app.string.image_cache_clear'))
-        .fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
-        .constraintSize({ minHeight: $r('app.float.control_min_height') })
-        .margin($r('app.float.list_card_padding')).enabled(!this.vm.clearing && !this.dialogActive)
-        .onClick((): void => { this.confirmClear(); }).id('image-cache-clear')
-      if (this.vm.result !== '') { this.Hint(this.vm.result) }
+      Row() {
+        Button(this.expanded ? $r('app.string.cache_fold') : $r('app.string.cache_manage'))
+          .buttonStyle(ButtonStyleMode.TEXTUAL).fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .constraintSize({ minHeight: $r('app.float.control_min_height') }).layoutWeight(1)
+          .enabled(!this.vm.clearing).onClick((): void => { this.expanded = !this.expanded; })
+        Text($r('app.string.image_cache_used', formatImageBytes(imageCacheUsage.bytes)))
+          .attributeModifier(new AppTextStyle(AppTextRole.SECONDARY)).fontColor($r('app.color.hm_text_secondary'))
+      }.width('100%').padding($r('app.float.space_8'))
+      if (this.expanded) {
+        Button(this.vm.clearing ? $r('app.string.image_cache_busy') : $r('app.string.image_cache_clear'))
+          .fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+          .constraintSize({ minHeight: $r('app.float.control_min_height') })
+          .margin($r('app.float.list_card_padding')).enabled(!this.vm.clearing && !this.dialogActive)
+          .onClick((): void => { this.confirmClear(); }).id('image-cache-clear')
+        if (this.vm.result !== '') { this.Hint(this.vm.result) }
+      }
+      if (this.expanded || !appSettings.imageCacheEnabled) { this.Hint($r('app.string.image_cache_hint')) }
+      if (this.expanded) {
+        SettingsOptionRow({ icon: AppIconName.CACHE_CAPACITY, title: $r('app.string.image_cache_capacity'),
+          choice: IMAGE_CACHE_SIZE_OPTIONS, currentId: appSettings.imageCacheSize,
+          onPick: (id: string): void => settingsViewModel.setImageCacheSize(id) })
+        if (imageCacheUsage.pendingBytes > 0) {
+          this.Hint($r('app.string.image_cache_usage', formatImageBytes(imageCacheUsage.bytes), formatImageBytes(imageCacheUsage.pendingBytes)))
+        }
+      }
     }
     .width('100%').backgroundColor($r('app.color.hm_card_background'))
     .borderRadius($r('app.float.radius_content_card'))

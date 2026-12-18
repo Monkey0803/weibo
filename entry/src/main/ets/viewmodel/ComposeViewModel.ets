@@ -32,6 +32,7 @@ export class ComposeViewModel {
   private draftAccountId: string = '';
   @Trace draftCleanupPending: boolean = false;
   @Trace draftProblem: boolean = false;
+  @Trace draftNotice: Resource = $r('app.string.draft_save_failed');
 
   constructor(repository: ComposePostRepository = weiboRepository, drafts: ComposeDraftStorage = composeDraftStore) {
     this.repository = repository;
@@ -45,7 +46,11 @@ export class ComposeViewModel {
       this.text = draft.text;
       this.attachments = draft.attachments;
       this.draftProblem = draft.missingAttachmentCount > 0;
-    } catch (_) { this.draftProblem = true; }
+      this.draftNotice = $r('app.string.draft_missing_images');
+    } catch (_) {
+      this.draftProblem = true;
+      this.draftNotice = $r('app.string.draft_restore_failed');
+    }
   }
 
   hasDraft(): boolean { return this.text.length > 0 || this.attachments.length > 0; }
@@ -54,11 +59,16 @@ export class ComposeViewModel {
     if (this.draftCleanupPending || this.draftAccountId.length === 0) { return false; }
     const saved: boolean = this.drafts.save(this.draftAccountId, this.text, this.attachments);
     this.draftProblem = !saved;
+    this.draftNotice = $r('app.string.draft_save_failed');
     return saved;
   }
 
   discardDraft(): boolean {
-    if (!this.drafts.clear(this.draftAccountId)) { this.draftProblem = true; return false; }
+    if (!this.drafts.clear(this.draftAccountId)) {
+      this.draftProblem = true;
+      this.draftNotice = $r('app.string.draft_discard_failed');
+      return false;
+    }
     this.text = '';
     this.cleanup();
     return true;

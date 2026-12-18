@@ -118,7 +118,11 @@ export default function detailViewModelTest() {
       expect(model.commentsState).assertEqual(LoadState.ERROR);
       expect(model.commentsFailure?.failureKind).assertEqual(ApiFailureKind.NETWORK);
       expect(FailurePresentation.requiresLogin(failure)).assertFalse();
-      expect(FailurePresentation.message(failure)).assertEqual('offline detail');
+      expectMessageResource(FailurePresentation.message(failure), $r('app.string.failure_network'));
+      expectMessageResource(FailurePresentation.message(Result.fail<boolean>('internal', false, ApiFailureKind.PARSE)),
+        $r('app.string.failure_parse'));
+      expectMessageResource(FailurePresentation.read(ApiFailureKind.HTTP_STATUS, $r('app.string.pagination_load_failed')),
+        $r('app.string.pagination_load_failed'));
       expectMessageResource(FailurePresentation.message(Result.fail<boolean>('', false, ApiFailureKind.NETWORK)),
         $r('app.string.failure_network'));
       expect(FailurePresentation.requiresLogin(Result.fail<boolean>('', false, ApiFailureKind.RATE_LIMITED))).assertFalse();

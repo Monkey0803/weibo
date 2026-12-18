@@ -1,3 +1,4 @@
+import { LoadRecovery } from './LoadRecovery';
 import { PostCategory, PostFilter } from '../service/PostFilter';
 import { PostCategoryBar } from './PostCategoryBar';
 import { AppIconButton } from '../common/components/AppIconButton';
@@ -192,8 +193,9 @@ export struct ProfileTabView {
             AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
               onTap: (): void => { authViewModel.refresh(); } })
           }
-          AppIconButton({ icon: AppIconName.LOGIN, label: $r('app.string.action_login'),
-            onTap: (): void => { this.login(); } })
+          Button($r('app.string.login_title')).backgroundColor(ThemeColorController.brand())
+            .fontSize($r('app.float.type_body_size')).constraintSize({ minHeight: $r('app.float.control_min_height') })
+            .onClick((): void => this.login())
           if (authViewModel.accounts.length > 0) {
             Button() {
             AppActionLabel({ icon: AppIconName.ACCOUNT_MANAGE, label: $r('app.string.action_manage_accounts') })
@@ -268,8 +270,8 @@ export struct ProfileTabView {
     } else if (authViewModel.loggedIn && profileTabViewModel.loadMoreFailed) {
       ListItem() {
         Row() {
-          AppIconButton({ icon: AppIconName.REFRESH, label: $r('app.string.action_retry'),
-            onTap: (): void => { profileTabViewModel.loadMore(); } })
+          LoadRecovery({ navPathStack: this.navPathStack, kind: profileTabViewModel.moreKind, fallback: $r('app.string.pagination_load_failed'),
+            retry: (): void => { profileTabViewModel.loadMore(); } })
         }.width('100%').justifyContent(FlexAlign.Center)
       }
     }

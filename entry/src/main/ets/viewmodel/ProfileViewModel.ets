@@ -1,3 +1,4 @@
+import { FailurePresentation } from '../service/FailurePresentation';
 import { WriteVerificationSnapshot } from '../service/WriteOperationGuard';
 import { WeiboSession } from '../service/WeiboSession';
 import { ApiFailureKind, LoadState, PageResult, Result, WeiboPost, WeiboUser } from '../model/WeiboModels';
@@ -27,7 +28,10 @@ export class ProfileViewModel {
   @Trace state: LoadState = LoadState.IDLE;
   @Trace profileState: LoadState = LoadState.IDLE;
   @Trace postsState: LoadState = LoadState.IDLE;
+  @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
+  @Trace moreKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace errorMessage: string = '';
+  @Trace postsKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace postsErrorMessage: string = '';
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
@@ -43,6 +47,10 @@ export class ProfileViewModel {
   private requestSequence: number = 0;
 
   async load(userId: string): Promise<void> {
+    await this.loadPage(userId, false);
+  }
+
+  private async loadPage(userId: string, keepProfile: boolean): Promise<void> {
     const sequence: number = ++this.requestSequence;
     const generation: number = WeiboSession.generation();
     this.userId = userId;
@@ -59,11 +67,12 @@ export class ProfileViewModel {
       return;
     }
     this.state = LoadState.LOADING;
-    this.profileState = LoadState.LOADING;
+    if (!keepProfile) { this.profileState = LoadState.LOADING; }
     this.postsState = LoadState.LOADING;
     this.errorMessage = '';
     this.postsErrorMessage = '';
-    const profile: Result<WeiboUser> = await this.repository.profile(userId);
+    const profile: Result<WeiboUser> = keepProfile ? Result.ok<WeiboUser>(this.user) :
+      await this.repository.profile(userId);
     if (sequence !== this.requestSequence || userId !== this.userId || generation !== WeiboSession.generation()) {
       return;
     }
@@ -76,6 +85,7 @@ export class ProfileViewModel {
       this.profileState = LoadState.READY;
     } else {
       this.errorMessage = profile.message;
+      this.failureKind = FailurePresentation.kind(profile);
       this.profileState = LoadState.ERROR;
     }
     const postsEmpty: boolean = isProfilePostPageEmpty(posts);
@@ -91,18 +101,21 @@ export class ProfileViewModel {
       this.postsState = LoadState.EMPTY;
     } else {
       this.postsErrorMessage = posts.message;
+      this.postsKind = FailurePresentation.kind(posts);
       this.postsState = LoadState.ERROR;
     }
     if (profile.success || posts.success || postsEmpty) {
       this.state = LoadState.READY;
     } else {
+      if (FailurePresentation.requiresLogin(posts)) { this.failureKind = this.postsKind; }
       this.errorMessage = profile.message.length > 0 ? profile.message : posts.message;
       this.state = LoadState.ERROR;
     }
   }
 
   async retry(): Promise<void> {
-    await this.load(this.userId);
+    if (this.followPending || this.postsState === LoadState.LOADING) { return; }
+    await this.loadPage(this.userId, this.profileState === LoadState.READY && this.postsState === LoadState.ERROR);
   }
 
   async loadMore(): Promise<void> {
@@ -130,6 +143,7 @@ export class ProfileViewModel {
     } else {
       this.loadMoreFailed = true;
       this.loadMoreErrorMessage = result.message;
+      this.moreKind = FailurePresentation.kind(result);
     }
     this.loadingMore = false;
   }

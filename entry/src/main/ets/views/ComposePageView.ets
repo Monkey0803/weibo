@@ -178,7 +178,7 @@ export struct ComposePageView {
   private leaveEditor(save: boolean): void {
     if (!this.active || this.leaving) { return; }
     if (!(save ? this.viewModel.saveDraft() : this.viewModel.discardDraft())) {
-      notificationService.showError(this.getUIContext(), $r('app.string.draft_save_failed'));
+      notificationService.showError(this.getUIContext(), this.viewModel.draftNotice);
       return;
     }
     this.leaving = true;
@@ -363,7 +363,7 @@ export struct ComposePageView {
                 .fontColor($r('app.color.hm_error')).width('100%')
             }
             if (this.viewModel.draftProblem) {
-              Text($r('app.string.draft_save_failed')).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
+              Text(this.viewModel.draftNotice).attributeModifier(new AppTextStyle(AppTextRole.SECONDARY))
                 .fontColor($r('app.color.hm_error')).width('100%')
             }
             EmotionTextEditor({ editor: this.editorController, text: this.viewModel.text,

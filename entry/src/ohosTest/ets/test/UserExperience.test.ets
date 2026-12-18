@@ -242,9 +242,13 @@ export default function userExperienceTest(): void {
       history.add('private-b'); history.clear(); history.setAccount('a'); expect(history.items[0]).assertEqual('private-a');
       history.remove('private-a'); expect(history.items.length).assertEqual(0);
     });
-    it('failure_keeps_server_reason_and_classifies_empty_errors', 0, (): void => {
-      expect(FailurePresentation.message(Result.fail<boolean>('specific rejection', false, ApiFailureKind.API_REJECTED))).assertEqual('specific rejection');
-      expect(FailurePresentation.message(Result.fail<boolean>('post deleted', false, ApiFailureKind.HTTP_STATUS, 403))).assertEqual('post deleted');
+    it('failure_preserves_reason_in_result_but_presents_localized_copy', 0, (): void => {
+      const rejected = Result.fail<boolean>('specific rejection', false, ApiFailureKind.API_REJECTED);
+      const forbidden = Result.fail<boolean>('post deleted', false, ApiFailureKind.HTTP_STATUS, 403);
+      expect(rejected.message).assertEqual('specific rejection');
+      expect(forbidden.message).assertEqual('post deleted');
+      expect((FailurePresentation.message(rejected) as Resource).id).assertEqual($r('app.string.failure_rejected').id);
+      expect((FailurePresentation.message(forbidden) as Resource).id).assertEqual($r('app.string.failure_http').id);
       expect((FailurePresentation.message(Result.fail<boolean>('', false, ApiFailureKind.HTTP_STATUS, 503)) as Resource).id)
         .assertEqual($r('app.string.failure_http').id);
       expect((FailurePresentation.message(Result.fail<boolean>('', true, ApiFailureKind.AUTH_EXPIRED)) as Resource).id)

@@ -1,3 +1,5 @@
+import { FailurePresentation } from '../service/FailurePresentation';
+import { ApiFailureKind } from '../model/WeiboModels';
 import { LoadState, PageResult, Result, WeiboPost } from '../model/WeiboModels';
 import { weiboRepository } from '../service/WeiboRepository';
 import { PostTimelineSorter } from '../service/PostTimelineSorter';
@@ -8,6 +10,8 @@ export class RepostListViewModel {
   @Trace state: LoadState = LoadState.IDLE;
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
+  @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
+  @Trace moreKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace errorMessage: string = '';
   @Trace loadMoreErrorMessage: string = '';
   @Trace loadMoreFailed: boolean = false;
@@ -36,6 +40,7 @@ export class RepostListViewModel {
       this.state = this.posts.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
       this.errorMessage = result.message;
+      this.failureKind = FailurePresentation.kind(result);
       this.state = LoadState.ERROR;
     }
   }
@@ -61,6 +66,7 @@ export class RepostListViewModel {
     } else {
       this.loadMoreFailed = true;
       this.loadMoreErrorMessage = result.message;
+      this.moreKind = FailurePresentation.kind(result);
     }
     this.loadingMore = false;
   }

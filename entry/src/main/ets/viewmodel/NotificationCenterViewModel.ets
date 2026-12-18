@@ -1,3 +1,4 @@
+import { FailurePresentation } from '../service/FailurePresentation';
 import { ListMerge } from '../service/ListMerge';
 import {
   NotificationKind,
@@ -23,6 +24,7 @@ export class NotificationCenterViewModel {
   @Trace refreshing: boolean = false;
   @Trace loadingMore: boolean = false;
   @Trace hasMore: boolean = false;
+  @Trace moreKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace errorMessage: string = '';
   @Trace failureKind: ApiFailureKind = ApiFailureKind.NONE;
   @Trace loadMoreFailed: boolean = false;
@@ -99,7 +101,7 @@ export class NotificationCenterViewModel {
       this.state = this.items.length > 0 ? LoadState.READY : LoadState.EMPTY;
     } else {
       this.errorMessage = result.message;
-      this.failureKind = result.failureKind;
+      this.failureKind = FailurePresentation.kind(result);
       this.state = LoadState.ERROR;
     }
   }
@@ -127,6 +129,7 @@ export class NotificationCenterViewModel {
     } else {
       this.loadMoreFailed = true;
       this.loadMoreErrorMessage = result.message;
+      this.moreKind = FailurePresentation.kind(result);
     }
     this.loadingMore = false;
   }
