@@ -37,10 +37,19 @@ interface VideoProgressPayload {
 
 /** Only hashes are used as aliases: signed URLs never enter persisted history. */
 function progressDigest(value: string): string {
-  const digest: cryptoFramework.Md = cryptoFramework.createMd('SHA256');
-  const data: cryptoFramework.DataBlob = { data: new util.TextEncoder().encodeInto(value) };
-  digest.updateSync(data);
-  return Array.from(digest.digestSync().data).map((part: number): string => part.toString(16).padStart(2, '0')).join('');
+  if (canIUse('SystemCapability.Security.CryptoFramework.MessageDigest')) {
+    try {
+      // @SuppressWarnings syscap
+      const digest: cryptoFramework.Md = cryptoFramework.createMd('SHA256');
+      const data: cryptoFramework.DataBlob = { data: new util.TextEncoder().encodeInto(value) };
+      digest.updateSync(data);
+      return Array.from(digest.digestSync().data).map((part: number): string => part.toString(16).padStart(2, '0')).join('');
+    } catch (error) {
+      console.error('VideoProgressService.progressDigest failed');
+      throw error as Error;
+    }
+  }
+  throw new Error('Required system capability unavailable for progressDigest');
 }
 
 @ObservedV2

@@ -55,7 +55,7 @@ export struct SearchTabView {
     scrollers.search.scrollToIndex(0, true, ScrollAlign.START);
   }
 
-  @Builder
+  @LocalBuilder
   private listLeadingContent() {
     ListItem() {
       Column() {
@@ -129,7 +129,7 @@ export struct SearchTabView {
     .onAreaChange((_oldArea: Area, newArea: Area) => this.controlsHeightVp = Number(newArea.height))
   }
 
-  @Builder
+  @LocalBuilder
   private postItem(item: RepeatItem<string>, scrolling: boolean) {
     if (searchViewModel.kind === SearchKind.USERS) {
       this.renderUser(ListItemKeys.userAtKey(searchViewModel.users, item.index, item.item))
@@ -152,7 +152,7 @@ export struct SearchTabView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private listTrailingContent() {
     if (searchViewModel.posts.length === 0) {
       ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
@@ -202,9 +202,9 @@ export struct SearchTabView {
             ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
               this.controlsHeightVp + (searchViewModel.posts.length === 1 ? this.singlePostHeightVp :
                 CommonConstants.shortContentScrollDistance(this.viewportHeightVp))) : 0),
-          leadingContent: this.listLeadingContent.bind(this),
-          itemContent: this.postItem.bind(this),
-          trailingContent: this.listTrailingContent.bind(this),
+          leadingContent: this.listLeadingContent,
+          itemContent: this.postItem,
+          trailingContent: this.listTrailingContent,
           onLoadMore: () => searchViewModel.loadMore(),
           onScrollingChanged: (_scrolling: boolean) => this.updateBackToTopVisibility(),
           onViewportHeightChanged: (heightVp: number) => this.viewportHeightVp = heightVp

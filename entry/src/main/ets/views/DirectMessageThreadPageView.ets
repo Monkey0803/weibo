@@ -258,10 +258,15 @@ export struct DirectMessageThreadPageView {
   }
 
   private composerBottomInset(): number {
-    const context = this.getUIContext().getHostContext();
-    const gap: number = context === undefined ? 0 :
-      this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
-    return gap + (safeArea.keyboardVisible ? 0 : safeArea.bottomInsetVp);
+    try {
+      const context = this.getUIContext().getHostContext();
+      const gap: number = context === undefined ? 0 :
+        this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
+      return gap + (safeArea.keyboardVisible ? 0 : safeArea.bottomInsetVp);
+    } catch (error) {
+      console.warn('DirectMessageThreadPageView.composerBottomInset failed');
+      return 0;
+    }
   }
 
   @Builder

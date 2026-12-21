@@ -4,17 +4,22 @@ import { window } from '@kit.ArkUI';
 import { appTypographyMetrics } from '../../../main/ets/common/styles/AppTypographyMetrics';
 
 async function waitForUiSpecWindow(): Promise<window.Window> {
-  const delegator = abilityDelegatorRegistry.getAbilityDelegator();
-  for (let attempt: number = 0; attempt < 30; attempt++) {
-    try {
-      const ability = await delegator.getCurrentTopAbility();
-      return await window.getLastWindow(ability.context);
-    } catch (_err) {
-      await new Promise<void>((resolve: () => void): void => { setTimeout(resolve, 100); });
+  try {
+    const delegator = abilityDelegatorRegistry.getAbilityDelegator();
+    for (let attempt: number = 0; attempt < 30; attempt++) {
+      try {
+        const ability = await delegator.getCurrentTopAbility();
+        return await window.getLastWindow(ability.context);
+      } catch (_err) {
+        await new Promise<void>((resolve: () => void): void => { setTimeout(resolve, 100); });
+      }
     }
+    const ability = await delegator.getCurrentTopAbility();
+    return await window.getLastWindow(ability.context);
+  } catch (error) {
+    console.error('UiTypographyMetrics.test.waitForUiSpecWindow failed');
+    throw error as Error;
   }
-  const ability = await delegator.getCurrentTopAbility();
-  return await window.getLastWindow(ability.context);
 }
 
 export default function uiTypographyMetricsTest() {

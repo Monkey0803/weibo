@@ -87,7 +87,7 @@ export struct DetailPageView {
     if (this.active && action !== undefined) { action(); }
   }
 
-  @Builder
+  @LocalBuilder
   private repliesContent() {
     CommentRepliesView({
       model: this.replies,
@@ -289,7 +289,7 @@ export struct DetailPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private commentListLeadingContent() {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
       .margin({ bottom: $r('app.float.space_16') })
@@ -310,7 +310,7 @@ export struct DetailPageView {
       .onAreaChange((_oldArea: Area, newArea: Area) => this.commentsStateHeightVp = Number(newArea.height))
   }
 
-  @Builder
+  @LocalBuilder
   private commentItem(item: RepeatItem<string>, _scrolling: boolean) {
     Column() {
       CommentItemView({
@@ -324,7 +324,7 @@ export struct DetailPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private commentListTrailingContent() {
     if (this.viewModel.loadingMoreComments) {
       ListItem() {
@@ -368,9 +368,9 @@ export struct DetailPageView {
         this.viewModel.comments.length === 0 ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
           safeArea.contentTopInsetVp + this.postHeightVp +
           this.commentsHeaderHeightVp + this.commentsStateHeightVp) : 0),
-      leadingContent: this.commentListLeadingContent.bind(this),
-      itemContent: this.commentItem.bind(this),
-      trailingContent: this.commentListTrailingContent.bind(this),
+      leadingContent: this.commentListLeadingContent,
+      itemContent: this.commentItem,
+      trailingContent: this.commentListTrailingContent,
       onLoadMore: () => this.viewModel.loadMoreComments(),
       onViewportChanged: (widthVp: number, heightVp: number) => {
         this.viewportHeightVp = heightVp;
@@ -436,7 +436,7 @@ export struct DetailPageView {
         initialSize: SheetSize.LARGE,
         onClosing: (): void => this.replies.invalidate(),
         onDismiss: (): void => this.repliesDismissed(),
-        content: this.repliesContent.bind(this)
+        content: this.repliesContent
       })
     }.width('100%').height('100%')
   }

@@ -28,12 +28,16 @@ export struct ComposeAssistPanel {
   }
 
   private updateEmotionColumns(viewportWidth: number): void {
-    const uiContext = this.getUIContext();
-    const context = uiContext.getHostContext();
-    if (context === undefined || viewportWidth <= 0) { return; }
-    const minimum: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.compose_emotion_cell_min').id));
-    const gap: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
-    this.emotionColumns = Math.max(1, Math.floor((viewportWidth + gap) / (minimum + gap)));
+    try {
+      const uiContext = this.getUIContext();
+      const context = uiContext.getHostContext();
+      if (context === undefined || viewportWidth <= 0) { return; }
+      const minimum: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.compose_emotion_cell_min').id));
+      const gap: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
+      this.emotionColumns = Math.max(1, Math.floor((viewportWidth + gap) / (minimum + gap)));
+    } catch (error) {
+      console.warn('ComposeAssistPanel.updateEmotionColumns failed');
+    }
   }
 
   @Monitor('model.category')
@@ -188,9 +192,9 @@ export struct ComposeAssistPanel {
       if (this.model.kind === ComposeAssistKind.EMOTIONS) {
         this.EmotionGrid()
       } else {
-        AppVirtualPagedList({ itemKeys: this.keys(), horizontalGutter: 0, itemContent: this.AssistRow.bind(this),
+        AppVirtualPagedList({ itemKeys: this.keys(), horizontalGutter: 0, itemContent: this.AssistRow,
           hasMore: this.model.hasMore, loadingMore: this.model.loading, loadMoreBlocked: this.model.error !== '',
-          trailingContent: this.ListStatus.bind(this),
+          trailingContent: this.ListStatus,
           onLoadMore: (): void => { this.model.loadMore(); } }).layoutWeight(1)
       }
     }.width('100%').height('100%').padding($r('app.float.content_card_padding'))

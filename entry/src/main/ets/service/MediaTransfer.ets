@@ -111,56 +111,61 @@ export class MediaTransfer {
   }
 
   private streamHop(url: string, cookie: string, kind: MediaActionKind): Promise<SecureMediaResponse> {
-    if (this.cancelled || this.finished) { return Promise.resolve<SecureMediaResponse>(new SecureMediaResponse(0)); }
-    this.closeOutput();
-    this.output = fs.openSync(this.partPath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
-    this.received = 0;
-    this.total = 0;
-    this.contentType = '';
-    this.streamComplete = false;
-    return new Promise<SecureMediaResponse>((resolve): void => {
-      let status: number = 0;
-      let ended: boolean = false;
-      let headers: Object = new Object();
-      const request: http.HttpRequest = http.createHttp();
-      this.request = request;
-      this.finishHop = resolve;
-      const complete = (): void => {
-        if (!ended || status === 0 || this.request !== request) { return; }
-        this.finishHop = undefined;
-        this.request = undefined;
-        request.destroy();
-        this.streamComplete = true;
-        resolve(new SecureMediaResponse(status, undefined, MediaUrlPolicy.header(headers, 'location')));
-      };
-      request.on('headersReceive', (received: Object): void => {
-        if (this.request !== request) { return; }
-        headers = received;
-        this.receiveHeaders(received, kind);
+    try {
+      if (this.cancelled || this.finished) { return Promise.resolve<SecureMediaResponse>(new SecureMediaResponse(0)); }
+      this.closeOutput();
+      this.output = fs.openSync(this.partPath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
+      this.received = 0;
+      this.total = 0;
+      this.contentType = '';
+      this.streamComplete = false;
+      return new Promise<SecureMediaResponse>((resolve): void => {
+        let status: number = 0;
+        let ended: boolean = false;
+        let headers: Object = new Object();
+        const request: http.HttpRequest = http.createHttp();
+        this.request = request;
+        this.finishHop = resolve;
+        const complete = (): void => {
+          if (!ended || status === 0 || this.request !== request) { return; }
+          this.finishHop = undefined;
+          this.request = undefined;
+          request.destroy();
+          this.streamComplete = true;
+          resolve(new SecureMediaResponse(status, undefined, MediaUrlPolicy.header(headers, 'location')));
+        };
+        request.on('headersReceive', (received: Object): void => {
+          if (this.request !== request) { return; }
+          headers = received;
+          this.receiveHeaders(received, kind);
+        });
+        request.on('dataReceive', (chunk: ArrayBuffer): void => {
+          if (this.request === request) { this.receiveChunk(chunk); }
+        });
+        request.on('dataReceiveProgress', (info: http.DataReceiveProgressInfo): void => {
+          if (this.request !== request) { return; }
+          if (info.totalSize > 0) { this.total = info.totalSize; }
+          this.progress(MediaActionStage.DOWNLOADING, this.received, this.total);
+        });
+        request.on('dataEnd', (): void => { ended = true; complete(); });
+        const options: http.HttpRequestOptions = {
+          method: http.RequestMethod.GET,
+          header: { 'Accept': kind === MediaActionKind.IMAGE ? 'image/*' : 'video/*', 'Cookie': cookie,
+            'Referer': WeiboSession.MOBILE_ORIGIN + '/',
+            'User-Agent': 'Mozilla/5.0 (Linux; HarmonyOS; Mobile) AppleWebKit/537.36 Mobile Safari/537.36' },
+          usingCache: false, maxLimit: this.maxBytes, maxRedirects: 0, connectTimeout: 15000, readTimeout: 120000
+        };
+        request.requestInStream(url, options).then((code: number): void => {
+          status = code; complete();
+        }).catch((): void => {
+          if (this.request === request) { this.finish('network'); }
+          resolve(new SecureMediaResponse(0));
+        });
       });
-      request.on('dataReceive', (chunk: ArrayBuffer): void => {
-        if (this.request === request) { this.receiveChunk(chunk); }
-      });
-      request.on('dataReceiveProgress', (info: http.DataReceiveProgressInfo): void => {
-        if (this.request !== request) { return; }
-        if (info.totalSize > 0) { this.total = info.totalSize; }
-        this.progress(MediaActionStage.DOWNLOADING, this.received, this.total);
-      });
-      request.on('dataEnd', (): void => { ended = true; complete(); });
-      const options: http.HttpRequestOptions = {
-        method: http.RequestMethod.GET,
-        header: { 'Accept': kind === MediaActionKind.IMAGE ? 'image/*' : 'video/*', 'Cookie': cookie,
-          'Referer': WeiboSession.MOBILE_ORIGIN + '/',
-          'User-Agent': 'Mozilla/5.0 (Linux; HarmonyOS; Mobile) AppleWebKit/537.36 Mobile Safari/537.36' },
-        usingCache: false, maxLimit: this.maxBytes, maxRedirects: 0, connectTimeout: 15000, readTimeout: 120000
-      };
-      request.requestInStream(url, options).then((code: number): void => {
-        status = code; complete();
-      }).catch((): void => {
-        if (this.request === request) { this.finish('network'); }
-        resolve(new SecureMediaResponse(0));
-      });
-    });
+    } catch (error) {
+      console.error('MediaTransfer.streamHop failed');
+      throw error as Error;
+    }
   }
 
   private receiveHeaders(headers: Object, kind: MediaActionKind): void {

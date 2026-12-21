@@ -150,7 +150,7 @@ export struct ProfileTabView {
       profileTabViewModel.posts.filter((post: WeiboPost): boolean => PostFilter.matches(post, this.category));
   }
 
-  @Builder
+  @LocalBuilder
   private listLeadingContent() {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
     if (authViewModel.loggedIn && profileTabViewModel.state === LoadState.READY &&
@@ -242,7 +242,7 @@ export struct ProfileTabView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private postItem(item: RepeatItem<string>, scrolling: boolean) {
     this.renderPost(ListItemKeys.postAtKey(this.visiblePosts, item.index, item.item), scrolling)
   }
@@ -255,7 +255,7 @@ export struct ProfileTabView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private listTrailingContent() {
     if (authViewModel.loggedIn && profileTabViewModel.posts.length === 0) {
       ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
@@ -301,9 +301,9 @@ export struct ProfileTabView {
             loadMoreBlocked: this.visiblePosts.length === 0 || profileTabViewModel.loadMoreFailed,
             springEdgeEffect: true,
             contentEndOffset: deviceService.wide ? 0 : safeArea.contentBottomInsetVp,
-            leadingContent: this.listLeadingContent.bind(this),
-            itemContent: this.postItem.bind(this),
-            trailingContent: this.listTrailingContent.bind(this),
+            leadingContent: this.listLeadingContent,
+            itemContent: this.postItem,
+            trailingContent: this.listTrailingContent,
             onLoadMore: () => this.tryLoadMore(),
             onScrollingChanged: (_scrolling: boolean) => this.updateBackToTopVisibility(),
             onViewportHeightChanged: (heightVp: number) => {

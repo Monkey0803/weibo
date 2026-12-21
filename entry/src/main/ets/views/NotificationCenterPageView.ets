@@ -101,7 +101,7 @@ export struct NotificationCenterPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private listLeadingContent() {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
       .margin({ bottom: $r('app.float.space_12') })
@@ -151,7 +151,7 @@ export struct NotificationCenterPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private notificationItem(item: RepeatItem<string>, _scrolling: boolean) {
     Row({ space: $r('app.float.space_12') }) {
       Image(notificationCenterViewModel.items[item.index].actor.avatarUrl)
@@ -203,7 +203,7 @@ export struct NotificationCenterPageView {
     .onClick(() => this.openPost(notificationCenterViewModel.items[item.index]))
   }
 
-  @Builder
+  @LocalBuilder
   private listTrailingContent() {
     if (notificationCenterViewModel.items.length === 0) {
       ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
@@ -239,9 +239,9 @@ export struct NotificationCenterPageView {
           loadMoreBlocked: notificationCenterViewModel.loadMoreFailed,
           springEdgeEffect: true,
           contentEndOffset: notificationCenterViewModel.items.length <= 1 ? this.viewportHeightVp : 0,
-          leadingContent: this.listLeadingContent.bind(this),
-          itemContent: this.notificationItem.bind(this),
-          trailingContent: this.listTrailingContent.bind(this),
+          leadingContent: this.listLeadingContent,
+          itemContent: this.notificationItem,
+          trailingContent: this.listTrailingContent,
           onLoadMore: (): void => { notificationCenterViewModel.loadMore(); },
           onViewportHeightChanged: (heightVp: number): void => { this.viewportHeightVp = heightVp; }
         })

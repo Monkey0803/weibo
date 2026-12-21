@@ -26,22 +26,42 @@ export struct AppSegmentButton {
   }
 
   private itemFontColor(material: boolean): ColorMetrics {
-    return ColorMetrics.resourceColor(material
-      ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary'));
+    try {
+      return ColorMetrics.resourceColor(material
+        ? $r('sys.color.font_secondary') : $r('app.color.hm_text_secondary'));
+    } catch (error) {
+      console.warn('AppSegmentButton.itemFontColor failed');
+      return ColorMetrics.rgba(128, 128, 128);
+    }
   }
 
   private itemSelectedFontColor(material: boolean): ColorMetrics {
-    return ColorMetrics.resourceColor(material
-      ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'));
+    try {
+      return ColorMetrics.resourceColor(material
+        ? $r('sys.color.font_primary') : $r('app.color.hm_text_primary'));
+    } catch (error) {
+      console.warn('AppSegmentButton.itemSelectedFontColor failed');
+      return ColorMetrics.rgba(128, 128, 128);
+    }
   }
 
   private itemSelectedBackgroundColor(material: boolean): ColorMetrics {
-    return ColorMetrics.resourceColor(material
-      ? $r('app.color.hm_action_glass_fill') : $r('app.color.hm_card_background'));
+    try {
+      return ColorMetrics.resourceColor(material
+        ? $r('app.color.hm_action_glass_fill') : $r('app.color.hm_card_background'));
+    } catch (error) {
+      console.warn('AppSegmentButton.itemSelectedBackgroundColor failed');
+      return ColorMetrics.rgba(0, 0, 0, 0);
+    }
   }
 
   private buttonBackgroundColor(material: boolean): ColorMetrics | undefined {
-    return material ? undefined : ColorMetrics.resourceColor($r('app.color.hm_card_glass'));
+    try {
+      return material ? undefined : ColorMetrics.resourceColor($r('app.color.hm_card_glass'));
+    } catch (error) {
+      console.warn('AppSegmentButton.buttonBackgroundColor failed');
+      return undefined;
+    }
   }
 
   private buttonRadius(): LengthMetrics {

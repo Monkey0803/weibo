@@ -149,19 +149,24 @@ struct Index {
   private presentNotice(request: NoticeRequest): Promise<void> { return this.noticePresentation.present(request); }
 
   private openNoticeDialog(request: NoticeRequest, generation: number): Promise<number> {
-    this.activeNotice = request;
-    const options: promptAction.CustomDialogOptions = {
-      builder: () => { this.noticeContent(generation); },
-      isModal: false,
-      autoCancel: false,
-      alignment: DialogAlignment.Bottom,
-      offset: { dx: 0, dy: -safeArea.contentBottomInsetVp },
-      onDidDisappear: () => {
-        this.noticePresentation.disappeared(generation);
-      }
-    };
-    applyWeiboDialogSystemMaterial(options, true);
-    return this.getUIContext().getPromptAction().openCustomDialog(options);
+    try {
+      this.activeNotice = request;
+      const options: promptAction.CustomDialogOptions = {
+        builder: () => { this.noticeContent(generation); },
+        isModal: false,
+        autoCancel: false,
+        alignment: DialogAlignment.Bottom,
+        offset: { dx: 0, dy: -safeArea.contentBottomInsetVp },
+        onDidDisappear: () => {
+          this.noticePresentation.disappeared(generation);
+        }
+      };
+      applyWeiboDialogSystemMaterial(options, true);
+      return this.getUIContext().getPromptAction().openCustomDialog(options);
+    } catch (error) {
+      console.error('Index.openNoticeDialog failed');
+      throw error as Error;
+    }
   }
 
   @Builder
@@ -500,7 +505,7 @@ struct Index {
     .backgroundColor($r('app.color.hm_page_transparent'))
   }
 
-  @Builder
+  @LocalBuilder
   sideRail() {
     HdsSideMenu({
       items: this.railItems(),
@@ -509,7 +514,7 @@ struct Index {
     })
   }
 
-  @Builder
+  @LocalBuilder
   wideContent() {
     Column() {
       if (this.currentTab === TabIndex.SEARCH) {
@@ -533,8 +538,8 @@ struct Index {
       autoHide: false,
       minSideBarWidth: $r('app.float.rail_min_width'),
       maxSideBarWidth: $r('app.float.rail_max_width'),
-      sideBarPanelBuilder: this.sideRail.bind(this),
-      contentPanelBuilder: this.wideContent.bind(this)
+      sideBarPanelBuilder: this.sideRail,
+      contentPanelBuilder: this.wideContent
     }).width('100%').height('100%')
   }
 

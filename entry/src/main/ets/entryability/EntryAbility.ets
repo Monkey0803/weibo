@@ -27,9 +27,23 @@ class MainVideoScreen implements VideoScreenTarget {
 
   constructor(target: window.Window) { this.target = target; }
 
-  read(): boolean { return this.target.getWindowProperties().isKeepScreenOn; }
+  read(): boolean {
+    try {
+      return this.target.getWindowProperties().isKeepScreenOn;
+    } catch (error) {
+      console.error('EntryAbility.read failed');
+      throw error as Error;
+    }
+  }
 
-  write(keep: boolean): Promise<void> { return this.target.setWindowKeepScreenOn(keep); }
+  write(keep: boolean): Promise<void> {
+    try {
+      return this.target.setWindowKeepScreenOn(keep);
+    } catch (error) {
+      console.error('EntryAbility.write failed');
+      throw error as Error;
+    }
+  }
 }
 
 export default class EntryAbility extends UIAbility {
@@ -43,7 +57,9 @@ export default class EntryAbility extends UIAbility {
       const colorValue: number =
         this.context.resourceManager.getColorSync($r('app.color.start_window_background').id);
       const backgroundColor: string = '#' + (colorValue >>> 0).toString(16).padStart(8, '0').toUpperCase();
-      this.mainWindow.setWindowBackgroundColor(backgroundColor);
+      if (canIUse('SystemCapability.WindowManager.WindowManager.Core')) {
+        this.mainWindow.setWindowBackgroundColor(backgroundColor);
+      }
     } catch (err) {
       const error: BusinessError = err as BusinessError;
       hilog.error(DOMAIN, TAG, 'updateWindowBackground failed: %{public}d', error.code);

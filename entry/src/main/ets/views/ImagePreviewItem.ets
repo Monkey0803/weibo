@@ -115,14 +115,19 @@ export struct ImagePreviewItem {
   }
 
   private readerEndOffset(): number {
-    if (!this.controlsVisible) { return 0; }
-    const context = this.getUIContext().getHostContext();
-    if (context === undefined) { return safeArea.bottomInsetVp; }
-    const bar: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.preview_action_bar_height').id));
-    const minimum: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.control_min_height').id));
-    const line: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.type_body_line_height').id));
-    const inset: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
-    return bar + Math.max(minimum, line * appTypographyMetrics.fontScale * 2 + inset * 2) + safeArea.bottomInsetVp;
+    try {
+      if (!this.controlsVisible) { return 0; }
+      const context = this.getUIContext().getHostContext();
+      if (context === undefined) { return safeArea.bottomInsetVp; }
+      const bar: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.preview_action_bar_height').id));
+      const minimum: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.control_min_height').id));
+      const line: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.type_body_line_height').id));
+      const inset: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
+      return bar + Math.max(minimum, line * appTypographyMetrics.fontScale * 2 + inset * 2) + safeArea.bottomInsetVp;
+    } catch (error) {
+      console.warn('ImagePreviewItem.readerEndOffset failed');
+      return 0;
+    }
   }
 
   @Builder

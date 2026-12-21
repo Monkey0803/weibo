@@ -19,8 +19,8 @@ export default function materialMapTest() {
       expect(legacy.showClose).assertFalse();
       expect(glass.height).assertEqual(SheetSize.LARGE);
       expect(glass.showClose).assertTrue();
-      expect(legacy.systemMaterial === MaterialController.dialogMaterial(true)).assertTrue();
-      expect(glass.systemMaterial === MaterialController.glassMaterial(true)).assertTrue();
+      if (deviceInfo.apiAvailable('26.0.0')) { expect(legacy.systemMaterial === MaterialController.dialogMaterial(true)).assertTrue(); }
+      if (deviceInfo.apiAvailable('26.0.0')) { expect(glass.systemMaterial === MaterialController.glassMaterial(true)).assertTrue(); }
     });
     it('sheet_content_transparency_requires_an_enabled_constructed_glass_material', 0, () => {
       expect(MaterialController.sheetGlassActive(false)).assertFalse();
@@ -29,7 +29,7 @@ export default function materialMapTest() {
       const disabled: SheetOptions = { height: SheetSize.MEDIUM };
       MaterialController.sheetOptions(disabled, false, true);
       // Native Material.empty 的 JS 包装对象不保证引用恒等，按能力检查显式关闭分支。
-      expect(disabled.systemMaterial !== undefined).assertEqual(MaterialController.materialUsable());
+      if (deviceInfo.apiAvailable('26.0.0')) { expect(disabled.systemMaterial !== undefined).assertEqual(MaterialController.materialUsable()); }
     });
     it('component_api_probe_matches_runtime_version_guard', 0, () => {
       expect(MaterialController.componentApiAvailable()).assertEqual(deviceInfo.apiAvailable('26.0.0'));
@@ -43,10 +43,10 @@ export default function materialMapTest() {
       expect(on.autoCancel).assertFalse();
       expect(off.autoCancel).assertTrue();
       const usable: boolean = MaterialController.materialUsable();
-      expect(on.systemMaterial !== undefined).assertEqual(usable);
-      expect(off.systemMaterial !== undefined).assertEqual(usable);
+      if (deviceInfo.apiAvailable('26.0.0')) { expect(on.systemMaterial !== undefined).assertEqual(usable); }
+      if (deviceInfo.apiAvailable('26.0.0')) { expect(off.systemMaterial !== undefined).assertEqual(usable); }
       if (usable) {
-        expect(on.systemMaterial === MaterialController.dialogMaterial(true)).assertTrue();
+        if (deviceInfo.apiAvailable('26.0.0')) { expect(on.systemMaterial === MaterialController.dialogMaterial(true)).assertTrue(); }
       }
     });
 

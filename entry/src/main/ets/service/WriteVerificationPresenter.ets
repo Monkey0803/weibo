@@ -59,7 +59,10 @@ export function showWriteVerification(uiContext: UIContext, key: string, snapsho
   }
   const context = uiContext.getHostContext();
   if (context === undefined) { return; }
-  const summary: string = '\n\n' + context.resourceManager.getStringByNameSync(state) + '\n\n' +
+  let stateLabel: string = '';
+  try { stateLabel = context.resourceManager.getStringByNameSync(state); }
+  catch (error) { console.warn('Verification state label unavailable'); }
+  const summary: string = '\n\n' + stateLabel + '\n\n' +
     snapshot.summary.substring(0, 3000);
   const operation: WeiboWriteOperation | undefined = writeOperationGuard.operation(key);
   const params: AlertDialogParamWithOptions = {

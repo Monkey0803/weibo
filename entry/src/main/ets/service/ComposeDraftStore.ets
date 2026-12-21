@@ -27,25 +27,30 @@ export class ComposeDraftStore implements ComposeDraftStorage {
   private validName(name: string): boolean { return /^compose_[a-zA-Z0-9_.-]+$/.test(name); }
 
   load(accountId: string): ComposeDraft {
-    const draft: ComposeDraft = new ComposeDraft();
-    const directory: string = this.accountDirectory(accountId);
-    if (!fileIo.accessSync(directory + '/draft.json')) { return draft; }
-    const record: ComposeDraftRecord = JSON.parse(fileIo.readTextSync(directory + '/draft.json')) as ComposeDraftRecord;
-    if (record.version !== 1 || typeof record.text !== 'string' || !Array.isArray(record.images) ||
-      record.images.length > ComposeMediaPolicy.MAX_IMAGE_COUNT) { throw new Error('Invalid draft'); }
-    draft.text = record.text;
-    record.images.forEach((image: ComposeDraftImageRecord): void => {
-      try {
-        if (!this.validName(image.fileName) || !fileIo.accessSync(directory + '/' + image.fileName)) {
-          draft.missingAttachmentCount++; return;
-        }
-        const target: string = this.cacheDirectory + '/' + image.fileName;
-        fileIo.copyFileSync(directory + '/' + image.fileName, target);
-        draft.attachments.push(new ComposeMediaAttachment(image.id, target, fileUri.getUriFromPath(target),
-          image.fileName, image.contentType));
-      } catch (_) { draft.missingAttachmentCount++; }
-    });
-    return draft;
+    try {
+      const draft: ComposeDraft = new ComposeDraft();
+      const directory: string = this.accountDirectory(accountId);
+      if (!fileIo.accessSync(directory + '/draft.json')) { return draft; }
+      const record: ComposeDraftRecord = JSON.parse(fileIo.readTextSync(directory + '/draft.json')) as ComposeDraftRecord;
+      if (record.version !== 1 || typeof record.text !== 'string' || !Array.isArray(record.images) ||
+        record.images.length > ComposeMediaPolicy.MAX_IMAGE_COUNT) { throw new Error('Invalid draft'); }
+      draft.text = record.text;
+      record.images.forEach((image: ComposeDraftImageRecord): void => {
+        try {
+          if (!this.validName(image.fileName) || !fileIo.accessSync(directory + '/' + image.fileName)) {
+            draft.missingAttachmentCount++; return;
+          }
+          const target: string = this.cacheDirectory + '/' + image.fileName;
+          fileIo.copyFileSync(directory + '/' + image.fileName, target);
+          draft.attachments.push(new ComposeMediaAttachment(image.id, target, fileUri.getUriFromPath(target),
+            image.fileName, image.contentType));
+        } catch (_) { draft.missingAttachmentCount++; }
+      });
+      return draft;
+    } catch (error) {
+      console.error('ComposeDraftStore.load failed');
+      throw error as Error;
+    }
   }
 
   save(accountId: string, text: string, attachments: ComposeMediaAttachment[]): boolean {
@@ -85,16 +90,21 @@ export class ComposeDraftStore implements ComposeDraftStorage {
   }
 
   private removeUncommitted(directory: string): void {
-    if (!fileIo.accessSync(directory)) { return; }
-    const record: ComposeDraftRecord = fileIo.accessSync(directory + '/draft.json') ?
-      JSON.parse(fileIo.readTextSync(directory + '/draft.json')) as ComposeDraftRecord :
-      { version: 1, text: '', updatedAt: 0, images: [] };
-    fileIo.listFileSync(directory).forEach((name: string): void => {
-      if (name === 'draft.tmp' || this.validName(name) &&
-        !record.images.some((image: ComposeDraftImageRecord): boolean => image.fileName === name)) {
-        fileIo.unlinkSync(directory + '/' + name);
-      }
-    });
+    try {
+      if (!fileIo.accessSync(directory)) { return; }
+      const record: ComposeDraftRecord = fileIo.accessSync(directory + '/draft.json') ?
+        JSON.parse(fileIo.readTextSync(directory + '/draft.json')) as ComposeDraftRecord :
+        { version: 1, text: '', updatedAt: 0, images: [] };
+      fileIo.listFileSync(directory).forEach((name: string): void => {
+        if (name === 'draft.tmp' || this.validName(name) &&
+          !record.images.some((image: ComposeDraftImageRecord): boolean => image.fileName === name)) {
+          fileIo.unlinkSync(directory + '/' + name);
+        }
+      });
+    } catch (error) {
+      console.error('ComposeDraftStore.removeUncommitted failed');
+      throw error as Error;
+    }
   }
 
   clear(accountId: string): boolean {

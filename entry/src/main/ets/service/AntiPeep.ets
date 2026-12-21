@@ -65,63 +65,67 @@ export class AntiPeepController {
   }
 
   private async doOpen(context?: common.UIAbilityContext): Promise<boolean> {
-    try {
-      if (!this.supported) {
-        this.problem = '设备不支持防窥保护';
-        return false;
-      }
-      if (!canIUse('SystemCapability.Security.DlpAntiPeep')) {
-        this.supported = false;
-        this.problem = '设备不支持防窥保护';
-        return false;
-      }
-      this.supported = true;
-      this.systemSwitchOn = await this.readSystemSwitch();
-      if (!this.supported) {
-        this.problem = '设备不支持防窥保护';
-        return false;
-      }
-      if (!this.systemSwitchOn && context !== undefined) {
-        await this.askSystemSwitch(context);
+    if (canIUse('SystemCapability.Security.DlpAntiPeep')) {
+      try {
+        if (!this.supported) {
+          this.problem = '设备不支持防窥保护';
+          return false;
+        }
+        this.supported = true;
         this.systemSwitchOn = await this.readSystemSwitch();
-      }
-      if (!this.systemSwitchOn) {
-        this.problem = '请在系统设置中开启防窥保护';
+        if (!this.supported) {
+          this.problem = '设备不支持防窥保护';
+          return false;
+        }
+        if (!this.systemSwitchOn && context !== undefined) {
+          await this.askSystemSwitch(context);
+          this.systemSwitchOn = await this.readSystemSwitch();
+        }
+        if (!this.systemSwitchOn) {
+          this.problem = '请在系统设置中开启防窥保护';
+          return false;
+        }
+        if (this.subscribed) {
+          return true;
+        }
+        // @SuppressWarnings syscap
+        dlpAntiPeep.on('dlpAntiPeep', onAntiPeepStatus);
+        this.subscribed = true;
+        this.problem = '';
+        // on 只管之后的变化，进页面时可能已经在被窥视：初值同步取一次。
+        this.peeking = dlpAntiPeep.getDlpAntiPeepInfo() === dlpAntiPeep.DlpAntiPeepStatus.HIDE;
+        return true;
+      } catch (err) {
+        const error: BusinessError = err as BusinessError;
+        console.error('dlpAntiPeep open failed: ' + error.code.toString());
+        this.subscribed = false;
+        if (error.code === 801) {
+          this.supported = false;
+          this.problem = '设备不支持防窥保护';
+        } else {
+          this.problem = '防窥保护暂时不可用';
+        }
         return false;
       }
-      if (this.subscribed) {
-        return true;
-      }
-      // @SuppressWarnings syscap
-      dlpAntiPeep.on('dlpAntiPeep', onAntiPeepStatus);
-      this.subscribed = true;
-      this.problem = '';
-      // on 只管之后的变化，进页面时可能已经在被窥视：初值同步取一次。
-      this.peeking = dlpAntiPeep.getDlpAntiPeepInfo() === dlpAntiPeep.DlpAntiPeepStatus.HIDE;
-      return true;
-    } catch (err) {
-      const error: BusinessError = err as BusinessError;
-      console.error('dlpAntiPeep open failed: ' + error.code.toString());
-      this.subscribed = false;
-      if (error.code === 801) {
-        this.supported = false;
-        this.problem = '设备不支持防窥保护';
-      } else {
-        this.problem = '防窥保护暂时不可用';
-      }
-      return false;
     }
+    this.supported = false;
+    this.problem = '设备不支持防窥保护';
+    return false;
   }
 
   private async askSystemSwitch(context: common.UIAbilityContext): Promise<void> {
-    try {
-      await dlpAntiPeep.requestAntiPeepOptions(context);
-    } catch (err) {
-      const error: BusinessError = err as BusinessError;
-      console.error('requestAntiPeepOptions failed: ' + error.code.toString());
-      if (error.code === 801) {
-        this.supported = false;
+    if (canIUse('SystemCapability.Security.DlpAntiPeep')) {
+      try {
+        await dlpAntiPeep.requestAntiPeepOptions(context);
+      } catch (err) {
+        const error: BusinessError = err as BusinessError;
+        console.error('requestAntiPeepOptions failed: ' + error.code.toString());
+        if (error.code === 801) {
+          this.supported = false;
+        }
       }
+    } else {
+      return;
     }
   }
 
@@ -157,9 +161,11 @@ export class AntiPeepController {
 export const antiPeep: AntiPeepController = new AntiPeepController();
 
 function onAntiPeepStatus(status: dlpAntiPeep.DlpAntiPeepStatus): void {
-  const was: boolean = antiPeep.peeking;
-  antiPeep.peeking = status === dlpAntiPeep.DlpAntiPeepStatus.HIDE;
-  if (antiPeep.peeking && !was) {
-    antiPeep.publishLiveView();
+  if (canIUse('SystemCapability.Security.DlpAntiPeep')) {
+    const was: boolean = antiPeep.peeking;
+    antiPeep.peeking = status === dlpAntiPeep.DlpAntiPeepStatus.HIDE;
+    if (antiPeep.peeking && !was) {
+      antiPeep.publishLiveView();
+    }
   }
 }

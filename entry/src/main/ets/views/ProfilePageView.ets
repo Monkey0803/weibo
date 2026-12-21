@@ -39,7 +39,7 @@ export struct ProfilePageView {
       this.viewModel.posts.filter((post: WeiboPost): boolean => PostFilter.matches(post, this.category));
   }
 
-  @Builder
+  @LocalBuilder
   private listLeadingContent() {
     ListItem() {
       Column({ space: $r('app.float.space_12') }) {
@@ -59,7 +59,7 @@ export struct ProfilePageView {
     .margin({ bottom: $r('app.float.space_12') })
   }
 
-  @Builder
+  @LocalBuilder
   private postItem(item: RepeatItem<string>, scrolling: boolean) {
     this.renderPost(ListItemKeys.postAtKey(this.visiblePosts, item.index, item.item), scrolling)
   }
@@ -72,7 +72,7 @@ export struct ProfilePageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private listTrailingContent() {
     if (this.viewModel.posts.length === 0) {
       ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
@@ -106,9 +106,9 @@ export struct ProfilePageView {
         loadingMore: this.viewModel.loadingMore,
         loadMoreBlocked: this.visiblePosts.length === 0 || this.viewModel.loadMoreFailed,
         contentEndOffset: safeArea.contentBottomInsetVp,
-        leadingContent: this.listLeadingContent.bind(this),
-        itemContent: this.postItem.bind(this),
-        trailingContent: this.listTrailingContent.bind(this),
+        leadingContent: this.listLeadingContent,
+        itemContent: this.postItem,
+        trailingContent: this.listTrailingContent,
         onLoadMore: () => this.tryLoadMore(),
         onViewportHeightChanged: (heightVp: number) => this.viewportHeightVp = heightVp
       })

@@ -79,7 +79,9 @@ export struct SocialRichText {
   }
 
   private superTopicIconFilter(): drawing.ColorFilter {
-    const tint: ColorMetrics = ColorMetrics.resourceColor(this.brandColor);
+    let tint: ColorMetrics;
+    try { tint = ColorMetrics.resourceColor(this.brandColor); }
+    catch (error) { tint = ColorMetrics.rgba(128, 128, 128); }
     const color: common2D.Color = { alpha: tint.alpha, red: tint.red, green: tint.green, blue: tint.blue };
     return drawing.ColorFilter.createBlendModeColorFilter(color, drawing.BlendMode.SRC_IN);
   }

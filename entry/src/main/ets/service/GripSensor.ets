@@ -36,29 +36,35 @@ export class GripSensor {
   }
 
   private start(): void {
-    if (this.subscribed || !this.supported) {
-      return;
-    }
-    try {
-      motion.on('holdingHandChanged', onHoldingHandChanged);
-      this.subscribed = true;
-    } catch (err) {
-      const error: BusinessError = err as BusinessError;
-      console.error('holdingHandChanged on failed: ' + error.code.toString());
-      // 801 = 设备不支持智感握姿。文档里「设备不支持」与「系统开关未开」现象相同，
-      // 应用侧区分不了，所以只把 801 当设备级终态。
-      if (error.code === 801) {
-        this.supported = false;
+    if (canIUse('SystemCapability.MultimodalAwareness.Motion')) {
+      if (this.subscribed || !this.supported) {
+        return;
       }
+      try {
+        motion.on('holdingHandChanged', onHoldingHandChanged);
+        this.subscribed = true;
+      } catch (err) {
+        const error: BusinessError = err as BusinessError;
+        console.error('holdingHandChanged on failed: ' + error.code.toString());
+        // 801 = 设备不支持智感握姿。文档里「设备不支持」与「系统开关未开」现象相同，
+        // 应用侧区分不了，所以只把 801 当设备级终态。
+        if (error.code === 801) {
+          this.supported = false;
+        }
+      }
+    } else {
+      this.supported = false;
     }
   }
 
   stop(): void {
-    if (this.subscribed) {
-      try {
-        motion.off('holdingHandChanged');
-      } catch (err) {
-        // 已经取消或系统侧收回订阅：本地状态照常清理。
+    if (canIUse('SystemCapability.MultimodalAwareness.Motion')) {
+      if (this.subscribed) {
+        try {
+          motion.off('holdingHandChanged');
+        } catch (err) {
+          // 已经取消或系统侧收回订阅：本地状态照常清理。
+        }
       }
     }
     this.subscribed = false;
@@ -71,5 +77,7 @@ export const gripSensor: GripSensor = new GripSensor();
 
 /** 回调写在类外，避免模块级函数里的 this。 */
 function onHoldingHandChanged(status: motion.HoldingHandStatus): void {
-  gripSensor.gripLeft = status === motion.HoldingHandStatus.LEFT_HAND_HELD;
+  if (canIUse('SystemCapability.MultimodalAwareness.Motion')) {
+    gripSensor.gripLeft = status === motion.HoldingHandStatus.LEFT_HAND_HELD;
+  }
 }

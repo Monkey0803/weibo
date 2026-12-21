@@ -54,7 +54,7 @@ export struct CommentRepliesView {
     }.width('100%').padding($r('app.float.space_16'))
   }
 
-  @Builder
+  @LocalBuilder
   private leadingContent() {
     ListItem() {
       CommentItemView({
@@ -79,7 +79,7 @@ export struct CommentRepliesView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private replyItem(item: RepeatItem<string>, _scrolling: boolean) {
     Column() {
       CommentItemView({
@@ -92,7 +92,7 @@ export struct CommentRepliesView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private trailingContent() {
     if (this.model.loadingMore) {
       ListItem() { this.loading() }
@@ -155,9 +155,9 @@ export struct CommentRepliesView {
           loadingMore: this.model.loadingMore,
           loadMoreBlocked: this.model.loadMoreFailed || this.model.manualMoreRequired,
           contentEndOffset: safeArea.bottomInsetVp,
-          leadingContent: this.leadingContent.bind(this),
-          itemContent: this.replyItem.bind(this),
-          trailingContent: this.trailingContent.bind(this),
+          leadingContent: this.leadingContent,
+          itemContent: this.replyItem,
+          trailingContent: this.trailingContent,
           onLoadMore: (): void => { this.model.loadMore(); }
         }).layoutWeight(1)
       }.width('100%').height('100%')

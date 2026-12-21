@@ -259,7 +259,7 @@ export struct HomeFeedListView {
     .borderRadius($r('app.float.radius_media'))
   }
 
-  @Builder
+  @LocalBuilder
   private listLeadingContent() {
     ListItem() {
       Column({ space: $r('app.float.space_12') }) {
@@ -290,7 +290,7 @@ export struct HomeFeedListView {
     .onAreaChange((_oldArea: Area, newArea: Area) => this.statusHeightVp = Number(newArea.height))
   }
 
-  @Builder
+  @LocalBuilder
   private postItem(item: RepeatItem<string>, scrolling: boolean) {
     this.renderPost(ListItemKeys.postAtKey(this.visiblePosts, item.index, item.item), scrolling)
   }
@@ -310,7 +310,7 @@ export struct HomeFeedListView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private listTrailingContent() {
     if (this.timeline.posts.length === 0) {
       ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
@@ -369,9 +369,9 @@ export struct HomeFeedListView {
               ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
                 this.statusHeightVp + (this.visiblePosts.length === 1 ? this.singlePostHeightVp :
                   CommonConstants.shortContentScrollDistance(this.viewportHeightVp))) : 0),
-            leadingContent: this.listLeadingContent.bind(this),
-            itemContent: this.postItem.bind(this),
-            trailingContent: this.listTrailingContent.bind(this),
+            leadingContent: this.listLeadingContent,
+            itemContent: this.postItem,
+            trailingContent: this.listTrailingContent,
             onFirstVisible: (index: number): void => {
               if (this.active && this.timeline.state === LoadState.READY) {
                 this.timeline.firstVisible = ListItemKeys.feedAnchor(this.visibleKeys, index, this.timeline.firstVisible);

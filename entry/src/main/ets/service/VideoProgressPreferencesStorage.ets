@@ -8,14 +8,24 @@ export class VideoProgressPreferencesStorage implements VideoProgressStorage {
   private store: preferences.Preferences | undefined = undefined;
   constructor(context: common.Context) { this.context = context; }
   async load(): Promise<string> {
-    this.store = await preferences.getPreferences(this.context, 'weilan_video_progress_v1');
-    return this.store.getSync('history', '') as string;
+    try {
+      this.store = await preferences.getPreferences(this.context, 'weilan_video_progress_v1');
+      return this.store.getSync('history', '') as string;
+    } catch (error) {
+      console.error('VideoProgressPreferencesStorage.load failed');
+      throw error as Error;
+    }
   }
   async save(value: string): Promise<void> {
-    if (this.store === undefined) {
-      this.store = await preferences.getPreferences(this.context, 'weilan_video_progress_v1');
+    try {
+      if (this.store === undefined) {
+        this.store = await preferences.getPreferences(this.context, 'weilan_video_progress_v1');
+      }
+      this.store.putSync('history', value);
+      await this.store.flush();
+    } catch (error) {
+      console.error('VideoProgressPreferencesStorage.save failed');
+      throw error as Error;
     }
-    this.store.putSync('history', value);
-    await this.store.flush();
   }
 }

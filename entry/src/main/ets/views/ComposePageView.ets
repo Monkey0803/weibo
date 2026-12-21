@@ -212,11 +212,16 @@ export struct ComposePageView {
   }
 
   private imageGridHeight(): number {
-    const ui = this.getUIContext();
-    const resources = this.hostContext().resourceManager;
-    const tile: number = ui.px2vp(resources.getNumber($r('app.float.compose_attachment_height').id));
-    const gap: number = ui.px2vp(resources.getNumber($r('app.float.media_grid_gap').id));
-    return AdaptiveLayoutMetrics.attachmentGridHeight(this.viewModel.attachments.length, 3, tile, gap);
+    try {
+      const ui = this.getUIContext();
+      const resources = this.hostContext().resourceManager;
+      const tile: number = ui.px2vp(resources.getNumber($r('app.float.compose_attachment_height').id));
+      const gap: number = ui.px2vp(resources.getNumber($r('app.float.media_grid_gap').id));
+      return AdaptiveLayoutMetrics.attachmentGridHeight(this.viewModel.attachments.length, 3, tile, gap);
+    } catch (error) {
+      console.warn('ComposePageView.imageGridHeight failed');
+      return 0;
+    }
   }
 
   aboutToDisappear(): void {
@@ -262,19 +267,29 @@ export struct ComposePageView {
   }
 
   private editorBottomInset(): Length {
-    const uiContext = this.getUIContext();
-    const context = uiContext.getHostContext();
-    if (context === undefined) { return $r('app.float.space_8'); }
-    const gap: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
-    return gap + (safeArea.keyboardVisible ? 0 : safeArea.bottomInsetVp);
+    try {
+      const uiContext = this.getUIContext();
+      const context = uiContext.getHostContext();
+      if (context === undefined) { return $r('app.float.space_8'); }
+      const gap: number = uiContext.px2vp(context.resourceManager.getNumber($r('app.float.space_8').id));
+      return gap + (safeArea.keyboardVisible ? 0 : safeArea.bottomInsetVp);
+    } catch (error) {
+      console.warn('ComposePageView.editorBottomInset failed');
+      return $r('app.float.space_8');
+    }
   }
 
   private editorHeight(): Length {
     const minimum: Length = appTypographyMetrics.inputMinHeight(this.getUIContext(), $r('app.float.space_16'), 3);
-    const context = this.getUIContext().getHostContext();
-    if (typeof minimum !== 'number' || context === undefined) { return minimum; }
-    const gap: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.space_12').id));
-    return AdaptiveLayoutMetrics.editorHeight(this.editorViewportHeight, this.imageGridHeight(), gap, minimum);
+    try {
+      const context = this.getUIContext().getHostContext();
+      if (typeof minimum !== 'number' || context === undefined) { return minimum; }
+      const gap: number = this.getUIContext().px2vp(context.resourceManager.getNumber($r('app.float.space_12').id));
+      return AdaptiveLayoutMetrics.editorHeight(this.editorViewportHeight, this.imageGridHeight(), gap, minimum);
+    } catch (error) {
+      console.warn('ComposePageView.editorHeight failed');
+      return minimum;
+    }
   }
 
   private openAssist(kind: ComposeAssistKind): void {
@@ -309,8 +324,12 @@ export struct ComposePageView {
     const caret = this.restoreCaret;
     this.restoreCaret = -1;
     if (this.active && !this.accountStale && this.editorAccount === accountManager.activeUserId && caret >= 0) {
-      this.getUIContext().getFocusController().requestFocus('compose_editor');
-      this.editorController.caretPosition(caret);
+      try {
+        this.getUIContext().getFocusController().requestFocus('compose_editor');
+        this.editorController.caretPosition(caret);
+      } catch (error) {
+        console.warn('ComposePageView.focusEditor failed');
+      }
     }
   }
 
@@ -337,7 +356,7 @@ export struct ComposePageView {
     this.viewModel.removeAttachment(this.previewId); this.scheduleSave();
     this.previewId = this.viewModel.attachments[Math.min(index, this.viewModel.attachments.length - 1)]?.id ?? '';
   }
-  @Builder
+  @LocalBuilder
   private AssistSheet() {
     if (this.previewId.length > 0) {
       ComposeAttachmentPreview({ previewUri: this.previewUri(), imageIndex: this.previewIndex(), imageCount: this.viewModel.attachments.length,
@@ -460,7 +479,7 @@ export struct ComposePageView {
       top: safeArea.contentTopInsetVp, bottom: this.editorBottomInset() })
     AppSheet({ visible: this.assist.kind !== ComposeAssistKind.NONE || this.previewId.length > 0,
       glassSurface: this.assistGlassSurface,
-      content: this.AssistSheet.bind(this), onClosing: (): void => this.closeAssist(), onDismiss: (): void => this.sheetDismissed() })
+      content: this.AssistSheet, onClosing: (): void => this.closeAssist(), onDismiss: (): void => this.sheetDismissed() })
     }.width('100%').height('100%')
   }
 }

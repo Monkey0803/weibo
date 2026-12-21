@@ -5,8 +5,13 @@ import { ComposeTextEditing } from './ComposeTextEditing';
 
 export class SharedRecordReader {
   async read(want: Want): Promise<systemShare.SharedRecord[]> {
-    const data = await systemShare.getSharedData(want);
-    return data.getRecords();
+    try {
+      const data = await systemShare.getSharedData(want);
+      return data.getRecords();
+    } catch (error) {
+      console.error('ShareInbox.read failed');
+      throw error as Error;
+    }
   }
 }
 

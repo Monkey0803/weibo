@@ -57,20 +57,30 @@ class LocalReadingStorage implements ReadingStorage {
   }
 
   read(key: string): string {
-    if (!this.store) { throw new Error('unavailable'); }
-    return this.store.getSync(key, '') as string;
+    try {
+      if (!this.store) { throw new Error('unavailable'); }
+      return this.store.getSync(key, '') as string;
+    } catch (error) {
+      console.warn('ReadingStore.read failed');
+      throw error as Error;
+    }
   }
 
   write(key: string, value: string, onFailure: () => void): void {
-    if (!this.store) { throw new Error('unavailable'); }
-    const prefs = this.store;
-    const previous = this.read(key);
-    prefs.putSync(key, value);
-    prefs.flush().catch((): void => {
-      try {
-        if (prefs.getSync(key, '') === value) { prefs.putSync(key, previous); }
-      } finally { onFailure(); }
-    });
+    try {
+      if (!this.store) { throw new Error('unavailable'); }
+      const prefs = this.store;
+      const previous = this.read(key);
+      prefs.putSync(key, value);
+      prefs.flush().catch((): void => {
+        try {
+          if (prefs.getSync(key, '') === value) { prefs.putSync(key, previous); }
+        } finally { onFailure(); }
+      });
+    } catch (error) {
+      console.warn('ReadingStore.write failed');
+      return onFailure();
+    }
   }
 }
 

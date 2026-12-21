@@ -33,7 +33,7 @@ export struct SocialListPageView {
     .margin({ bottom: $r('app.float.space_8') })
   }
 
-  @Builder
+  @LocalBuilder
   private listLeadingContent() {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
       .margin({ bottom: $r('app.float.space_16') })
@@ -65,7 +65,7 @@ export struct SocialListPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private userItem(item: RepeatItem<string>, _scrolling: boolean) {
     this.renderUser(ListItemKeys.userAtKey(this.viewModel.users, item.index, item.item))
   }
@@ -75,7 +75,7 @@ export struct SocialListPageView {
     if (user !== undefined) { SocialUserRow({ user: user, navPathStack: this.navPathStack }) }
   }
 
-  @Builder
+  @LocalBuilder
   private listTrailingContent() {
     if (this.viewModel.users.length === 0) {
       ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
@@ -109,9 +109,9 @@ export struct SocialListPageView {
         loadingMore: this.viewModel.loadingMore,
         loadMoreBlocked: this.viewModel.loadMoreFailed,
         contentEndOffset: this.viewModel.users.length <= 1 ? this.viewportHeightVp : 0,
-        leadingContent: this.listLeadingContent.bind(this),
-        itemContent: this.userItem.bind(this),
-        trailingContent: this.listTrailingContent.bind(this),
+        leadingContent: this.listLeadingContent,
+        itemContent: this.userItem,
+        trailingContent: this.listTrailingContent,
         onLoadMore: () => this.viewModel.loadMore(),
         onViewportHeightChanged: (heightVp: number) => this.viewportHeightVp = heightVp
       })

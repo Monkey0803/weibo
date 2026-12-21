@@ -263,15 +263,19 @@ export struct EmotionTextEditor {
   }
 
   private loadImages(): void {
-    if (!this.ready || !this.alive || !this.imagePolicy.beginPass(Date.now())) { return; }
-    const doc: EmotionEditorDocument = EmotionEditorDocument.parse(this.snapshot.text, this.catalog.items);
-    const side: number = this.getUIContext().vp2px(this.getUIContext().px2vp(this.getUIContext().getHostContext()?.resourceManager.getNumber($r('app.float.type_body_size').id) ?? 0));
-    if (side <= 0) { return; }
-    for (const run of doc.runs) {
-      if (run.imageUrl.length > 0 && !this.pixels.has(run.imageUrl) && !this.pendingImages.has(run.imageUrl) && this.leases.size + this.pendingImages.size < EmotionEditorLimits.RETAINED_IMAGES && this.imagePolicy.allowed(run.imageUrl, Date.now())) {
-        this.pendingImages.add(run.imageUrl);
-        this.loadImage(run.imageUrl, side, this.cancellation);
+    try {
+      if (!this.ready || !this.alive || !this.imagePolicy.beginPass(Date.now())) { return; }
+      const doc: EmotionEditorDocument = EmotionEditorDocument.parse(this.snapshot.text, this.catalog.items);
+      const side: number = this.getUIContext().vp2px(this.getUIContext().px2vp(this.getUIContext().getHostContext()?.resourceManager.getNumber($r('app.float.type_body_size').id) ?? 0));
+      if (side <= 0) { return; }
+      for (const run of doc.runs) {
+        if (run.imageUrl.length > 0 && !this.pixels.has(run.imageUrl) && !this.pendingImages.has(run.imageUrl) && this.leases.size + this.pendingImages.size < EmotionEditorLimits.RETAINED_IMAGES && this.imagePolicy.allowed(run.imageUrl, Date.now())) {
+          this.pendingImages.add(run.imageUrl);
+          this.loadImage(run.imageUrl, side, this.cancellation);
+        }
       }
+    } catch (error) {
+      console.warn('EmotionTextEditor.loadImages failed');
     }
   }
   private async loadImage(url: string, side: number, token: MediaRequestCancellation): Promise<void> {

@@ -45,7 +45,7 @@ export struct FavoritesPageView {
     this.viewModel.load(authViewModel.userId);
   }
 
-  @Builder
+  @LocalBuilder
   private listLeadingContent() {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
       .margin({ bottom: $r('app.float.space_16') })
@@ -76,7 +76,7 @@ export struct FavoritesPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private postItem(item: RepeatItem<string>, scrolling: boolean) {
     this.renderPost(ListItemKeys.postAtKey(this.visiblePosts, item.index, item.item), scrolling)
   }
@@ -96,7 +96,7 @@ export struct FavoritesPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private listTrailingContent() {
     if (this.visiblePosts.length === 0) {
       ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
@@ -133,9 +133,9 @@ export struct FavoritesPageView {
         contentEndOffset: this.visiblePosts.length <= 1 ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
           safeArea.contentTopInsetVp + (this.visiblePosts.length === 1
             ? this.singlePostHeightVp : CommonConstants.shortContentScrollDistance(this.viewportHeightVp))) : 0,
-        leadingContent: this.listLeadingContent.bind(this),
-        itemContent: this.postItem.bind(this),
-        trailingContent: this.listTrailingContent.bind(this),
+        leadingContent: this.listLeadingContent,
+        itemContent: this.postItem,
+        trailingContent: this.listTrailingContent,
         onLoadMore: () => this.viewModel.loadMore(),
         onViewportHeightChanged: (heightVp: number) => this.viewportHeightVp = heightVp
       })

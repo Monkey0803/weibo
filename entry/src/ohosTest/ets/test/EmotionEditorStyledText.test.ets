@@ -12,9 +12,14 @@ function editorStyled(document: EmotionEditorDocument, pixels: Map<string, image
 }
 
 function editorFontColor(content: StyledString, offset: number): string {
-  const style: StyledStringValue | undefined = content.getStyles(offset, 1, StyledStringKey.FONT)[0]?.styledValue;
-  return style instanceof TextStyle && style.fontColor !== undefined ?
-    editorColorChannels(ColorMetrics.resourceColor(style.fontColor)) : '';
+  try {
+    const style: StyledStringValue | undefined = content.getStyles(offset, 1, StyledStringKey.FONT)[0]?.styledValue;
+    return style instanceof TextStyle && style.fontColor !== undefined ?
+      editorColorChannels(ColorMetrics.resourceColor(style.fontColor)) : '';
+  } catch (error) {
+    console.error('EmotionEditorStyledText.test.editorFontColor failed');
+    throw error as Error;
+  }
 }
 
 function editorColorChannels(color: ColorMetrics): string {

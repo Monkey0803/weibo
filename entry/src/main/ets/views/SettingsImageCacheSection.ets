@@ -24,10 +24,14 @@ export struct SettingsImageCacheSection {
   aboutToDisappear(): void { this.disposed = true; this.closeDialog(); }
 
   private closeDialog(): void {
-    if (!this.dialogActive) { return; }
-    if (this.dialogId === undefined) { this.closeRequested = true; return; }
-    this.getUIContext().getPromptAction().closeCustomDialog(this.dialogId);
-    this.dialogId = undefined;
+    try {
+      if (!this.dialogActive) { return; }
+      if (this.dialogId === undefined) { this.closeRequested = true; return; }
+      this.getUIContext().getPromptAction().closeCustomDialog(this.dialogId);
+      this.dialogId = undefined;
+    } catch (error) {
+      console.warn('SettingsImageCacheSection.closeDialog failed');
+    }
   }
 
   private async confirmClear(): Promise<void> {
@@ -44,8 +48,12 @@ export struct SettingsImageCacheSection {
       this.dialogId = id;
       if (this.disposed || this.closeRequested) { this.closeDialog(); }
     } catch (error) {
-      this.dialogActive = false;
-      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.image_cache_open_failed') });
+      try {
+        this.dialogActive = false;
+        this.getUIContext().getPromptAction().showToast({ message: $r('app.string.image_cache_open_failed') });
+      } catch (error) {
+        console.warn('SettingsImageCacheSection.confirmClear failed');
+      }
     }
   }
 

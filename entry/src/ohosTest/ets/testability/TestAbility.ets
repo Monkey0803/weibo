@@ -12,7 +12,14 @@ const STARTUP_TIMEOUT_MS: number = 15000;
 class TestScreenOnWindow implements NativeTestScreenOn {
   private readonly target: window.Window;
   constructor(target: window.Window) { this.target = target; }
-  setWindowKeepScreenOn(keep: boolean): Promise<void> { return this.target.setWindowKeepScreenOn(keep); }
+  setWindowKeepScreenOn(keep: boolean): Promise<void> {
+    try {
+      return this.target.setWindowKeepScreenOn(keep);
+    } catch (error) {
+      console.error('TestAbility.setWindowKeepScreenOn failed');
+      throw error as Error;
+    }
+  }
 }
 
 export default class TestAbility extends UIAbility {
@@ -40,18 +47,23 @@ export default class TestAbility extends UIAbility {
   }
 
   onWindowStageCreate(stage: window.WindowStage): void {
-    this.testStage = stage;
-    const lease: NativeTestWindowLease = new NativeTestWindowLease();
-    this.windowLease = lease;
-    stage.on('windowStageEvent', this.stageListener);
-    stage.loadContent('testability/pages/Index', (err): void => {
-      if (this.testStage !== stage) { return; }
-      if (err.code) {
-        this.fail('TestAbility loadContent failed: ' + err.code.toString());
-        return;
-      }
-      this.prepareWindow(stage, lease);
-    });
+    try {
+      this.testStage = stage;
+      const lease: NativeTestWindowLease = new NativeTestWindowLease();
+      this.windowLease = lease;
+      stage.on('windowStageEvent', this.stageListener);
+      stage.loadContent('testability/pages/Index', (err): void => {
+        if (this.testStage !== stage) { return; }
+        if (err.code) {
+          this.fail('TestAbility loadContent failed: ' + err.code.toString());
+          return;
+        }
+        this.prepareWindow(stage, lease);
+      });
+    } catch (error) {
+      console.error('TestAbility.onWindowStageCreate failed');
+      throw error as Error;
+    }
   }
 
   private async prepareWindow(stage: window.WindowStage, lease: NativeTestWindowLease): Promise<void> {

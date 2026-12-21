@@ -15,26 +15,31 @@ export class SecureMediaResponse {
 export class SecureMediaClient {
   async fetch(url: string, method: http.RequestMethod, cookie: string, maxBytes: number,
     cancellation?: MediaRequestCancellation): Promise<SecureMediaResponse> {
-    if (cancellation?.cancelled) { return new SecureMediaResponse(0); }
-    const request: http.HttpRequest = http.createHttp();
-    let destroyed: boolean = false;
-    const stop = (): void => {
-      if (!destroyed) { destroyed = true; request.destroy(); }
-    };
-    const unsubscribe: () => void = cancellation?.onCancel(stop) ?? ((): void => {});
     try {
-      const options: http.HttpRequestOptions = {
-        method: method, expectDataType: http.HttpDataType.ARRAY_BUFFER, maxRedirects: 0,
-        maxLimit: maxBytes, connectTimeout: 10000, readTimeout: 30000, usingCache: false,
-        header: { 'Cookie': cookie, 'Referer': WeiboSession.MOBILE_ORIGIN + '/',
-          'User-Agent': 'Mozilla/5.0 (Linux; HarmonyOS; Mobile) AppleWebKit/537.36 Mobile Safari/537.36' }
+      if (cancellation?.cancelled) { return new SecureMediaResponse(0); }
+      const request: http.HttpRequest = http.createHttp();
+      let destroyed: boolean = false;
+      const stop = (): void => {
+        if (!destroyed) { destroyed = true; request.destroy(); }
       };
-      const work: Promise<SecureMediaResponse> = request.request(url, options).then(
-        (response: http.HttpResponse): SecureMediaResponse => new SecureMediaResponse(response.responseCode,
-          response.resultType === http.HttpDataType.ARRAY_BUFFER ? response.result as ArrayBuffer : undefined,
-          MediaUrlPolicy.header(response.header, 'location')));
-      return cancellation === undefined ? await work : await cancellation.race<SecureMediaResponse>(work, new SecureMediaResponse(0));
-    } finally { unsubscribe(); stop(); }
+      const unsubscribe: () => void = cancellation?.onCancel(stop) ?? ((): void => {});
+      try {
+        const options: http.HttpRequestOptions = {
+          method: method, expectDataType: http.HttpDataType.ARRAY_BUFFER, maxRedirects: 0,
+          maxLimit: maxBytes, connectTimeout: 10000, readTimeout: 30000, usingCache: false,
+          header: { 'Cookie': cookie, 'Referer': WeiboSession.MOBILE_ORIGIN + '/',
+            'User-Agent': 'Mozilla/5.0 (Linux; HarmonyOS; Mobile) AppleWebKit/537.36 Mobile Safari/537.36' }
+        };
+        const work: Promise<SecureMediaResponse> = request.request(url, options).then(
+          (response: http.HttpResponse): SecureMediaResponse => new SecureMediaResponse(response.responseCode,
+            response.resultType === http.HttpDataType.ARRAY_BUFFER ? response.result as ArrayBuffer : undefined,
+            MediaUrlPolicy.header(response.header, 'location')));
+        return cancellation === undefined ? await work : await cancellation.race<SecureMediaResponse>(work, new SecureMediaResponse(0));
+      } finally { unsubscribe(); stop(); }
+    } catch (error) {
+      console.error('SecureMediaTransport.fetch failed');
+      throw error as Error;
+    }
   }
 }
 

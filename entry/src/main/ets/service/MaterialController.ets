@@ -436,8 +436,8 @@ export class MaterialController {
     }
     const material: uiMaterial.Material | undefined = glassSurface ?
       MaterialController.glassMaterial(enabled) : MaterialController.dialogMaterial(enabled);
-    if (material !== undefined && deviceInfo.apiAvailable('26.0.0')) {
-      options.systemMaterial = material;
+    if (material !== undefined) {
+      if (deviceInfo.apiAvailable('26.0.0')) { options.systemMaterial = material; }
     }
     return options;
   }

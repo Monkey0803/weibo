@@ -28,10 +28,21 @@ export class ImageDiskStorage implements ImageCacheStorage {
   }
 
   private async digest(value: string): Promise<string> {
-    const digest: cryptoFramework.Md = cryptoFramework.createMd('SHA256');
-    await digest.update({ data: new util.TextEncoder().encodeInto(value) });
-    const result: cryptoFramework.DataBlob = await digest.digest();
-    return Array.from(result.data).map((byte: number): string => byte.toString(16).padStart(2, '0')).join('');
+    if (canIUse('SystemCapability.Security.CryptoFramework.MessageDigest')) {
+      try {
+        // @SuppressWarnings syscap
+        const digest: cryptoFramework.Md = cryptoFramework.createMd('SHA256');
+        // @SuppressWarnings syscap
+        await digest.update({ data: new util.TextEncoder().encodeInto(value) });
+        // @SuppressWarnings syscap
+        const result: cryptoFramework.DataBlob = await digest.digest();
+        return Array.from(result.data).map((byte: number): string => byte.toString(16).padStart(2, '0')).join('');
+      } catch (error) {
+        console.error('ImageDiskStorage.digest failed');
+        throw error as Error;
+      }
+    }
+    throw new Error('Required system capability unavailable for digest');
   }
 
   async key(scope: string, url: string): Promise<string> {
@@ -45,68 +56,93 @@ export class ImageDiskStorage implements ImageCacheStorage {
   }
 
   async list(): Promise<ImageCacheRecord[]> {
-    await this.ready;
-    if (this.directory.length === 0) { return []; }
-    const names: string[] = await fs.listFile(this.directory);
-    const records: ImageCacheRecord[] = [];
-    for (let index: number = 0; index < names.length; index++) {
-      const key: string = names[index];
-      if (!/^[a-f0-9]{64}_[a-f0-9]{64}\.img$/.test(key)) { continue; }
-      try {
-        const stat: fs.Stat = await fs.stat(this.path(key));
-        records.push(new ImageCacheRecord(key, stat.size, stat.mtime * 1000));
-      } catch (error) { /* File may have been removed by the OS. */ }
+    try {
+      await this.ready;
+      if (this.directory.length === 0) { return []; }
+      const names: string[] = await fs.listFile(this.directory);
+      const records: ImageCacheRecord[] = [];
+      for (let index: number = 0; index < names.length; index++) {
+        const key: string = names[index];
+        if (!/^[a-f0-9]{64}_[a-f0-9]{64}\.img$/.test(key)) { continue; }
+        try {
+          const stat: fs.Stat = await fs.stat(this.path(key));
+          records.push(new ImageCacheRecord(key, stat.size, stat.mtime * 1000));
+        } catch (error) { /* File may have been removed by the OS. */ }
+      }
+      return records;
+    } catch (error) {
+      console.error('ImageDiskStorage.list failed');
+      throw error as Error;
     }
-    return records;
   }
 
   async read(key: string): Promise<ArrayBuffer | undefined> {
-    await this.ready;
-    const path: string = this.path(key);
-    if (!await fs.access(path)) { return undefined; }
-    const stat: fs.Stat = await fs.stat(path);
-    if (stat.size <= 0 || stat.size > ImageCacheLimits.MAX_FILE_BYTES) { return new ArrayBuffer(0); }
-    const file: fs.File = await fs.open(path, fs.OpenMode.READ_ONLY);
     try {
-      const data: ArrayBuffer = new ArrayBuffer(stat.size);
-      let offset: number = 0;
-      while (offset < data.byteLength) {
-        const chunk: ArrayBuffer = new ArrayBuffer(data.byteLength - offset);
-        const count: number = await fs.read(file.fd, chunk, { offset: offset, length: chunk.byteLength });
-        if (count <= 0) { return new ArrayBuffer(0); }
-        new Uint8Array(data).set(new Uint8Array(chunk, 0, count), offset); offset += count;
-      }
-      return data;
-    } finally { await fs.close(file); }
+      await this.ready;
+      const path: string = this.path(key);
+      if (!await fs.access(path)) { return undefined; }
+      const stat: fs.Stat = await fs.stat(path);
+      if (stat.size <= 0 || stat.size > ImageCacheLimits.MAX_FILE_BYTES) { return new ArrayBuffer(0); }
+      const file: fs.File = await fs.open(path, fs.OpenMode.READ_ONLY);
+      try {
+        const data: ArrayBuffer = new ArrayBuffer(stat.size);
+        let offset: number = 0;
+        while (offset < data.byteLength) {
+          const chunk: ArrayBuffer = new ArrayBuffer(data.byteLength - offset);
+          const count: number = await fs.read(file.fd, chunk, { offset: offset, length: chunk.byteLength });
+          if (count <= 0) { return new ArrayBuffer(0); }
+          new Uint8Array(data).set(new Uint8Array(chunk, 0, count), offset); offset += count;
+        }
+        return data;
+      } finally { await fs.close(file); }
+    } catch (error) {
+      console.error('ImageDiskStorage.read failed');
+      throw error as Error;
+    }
   }
 
   async write(key: string, data: ArrayBuffer): Promise<void> {
-    await this.ready;
-    const path: string = this.path(key);
-    const temporary: string = path + '.' + (++this.sequence).toString() + '.part';
     try {
-      const file: fs.File = await fs.open(temporary, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
+      await this.ready;
+      const path: string = this.path(key);
+      const temporary: string = path + '.' + (++this.sequence).toString() + '.part';
       try {
-        let offset: number = 0;
-        while (offset < data.byteLength) {
-          const count: number = await fs.write(file.fd, data.slice(offset));
-          if (count <= 0) { throw new Error('cache-write'); } offset += count;
-        }
-        await fs.fsync(file.fd);
-      } finally { await fs.close(file); }
-      await fs.rename(temporary, path);
-    } finally {
-      if (await fs.access(temporary)) { await fs.unlink(temporary); }
+        const file: fs.File = await fs.open(temporary, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.TRUNC);
+        try {
+          let offset: number = 0;
+          while (offset < data.byteLength) {
+            const count: number = await fs.write(file.fd, data.slice(offset));
+            if (count <= 0) { throw new Error('cache-write'); } offset += count;
+          }
+          await fs.fsync(file.fd);
+        } finally { await fs.close(file); }
+        await fs.rename(temporary, path);
+      } finally {
+        if (await fs.access(temporary)) { await fs.unlink(temporary); }
+      }
+    } catch (error) {
+      console.error('ImageDiskStorage.write failed');
+      throw error as Error;
     }
   }
 
   async remove(key: string): Promise<void> {
-    const path: string = this.path(key);
-    if (await fs.access(path)) { await fs.unlink(path); }
+    try {
+      const path: string = this.path(key);
+      if (await fs.access(path)) { await fs.unlink(path); }
+    } catch (error) {
+      console.error('ImageDiskStorage.remove failed');
+      throw error as Error;
+    }
   }
 
   async touch(key: string): Promise<void> {
-    // utimes uses milliseconds (SDK declaration); persisted mtime is used for restart LRU.
-    fs.utimes(this.path(key), Date.now());
+    try {
+      // utimes uses milliseconds (SDK declaration); persisted mtime is used for restart LRU.
+      fs.utimes(this.path(key), Date.now());
+    } catch (error) {
+      console.error('ImageDiskStorage.touch failed');
+      throw error as Error;
+    }
   }
 }

@@ -22,7 +22,7 @@ export struct RepostListPageView {
     this.viewModel.load(this.routeParam.postId);
   }
 
-  @Builder
+  @LocalBuilder
   private listLeadingContent() {
     ListItem() { Row().height(safeArea.contentTopInsetVp) }
       .margin({ bottom: $r('app.float.space_16') })
@@ -41,7 +41,7 @@ export struct RepostListPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private postItem(item: RepeatItem<string>, scrolling: boolean) {
     this.renderPost(ListItemKeys.postAtKey(this.viewModel.posts, item.index, item.item), scrolling)
   }
@@ -55,7 +55,7 @@ export struct RepostListPageView {
     }
   }
 
-  @Builder
+  @LocalBuilder
   private listTrailingContent() {
     if (this.viewModel.posts.length === 0) {
       ListItem() { Row().height(CommonConstants.shortContentScrollDistance(this.viewportHeightVp)) }
@@ -91,9 +91,9 @@ export struct RepostListPageView {
         contentEndOffset: this.viewModel.posts.length <= 1 ? CommonConstants.shortContentEndOffset(this.viewportHeightVp,
           safeArea.contentTopInsetVp + (this.viewModel.posts.length === 1
             ? this.singlePostHeightVp : CommonConstants.shortContentScrollDistance(this.viewportHeightVp))) : 0,
-        leadingContent: this.listLeadingContent.bind(this),
-        itemContent: this.postItem.bind(this),
-        trailingContent: this.listTrailingContent.bind(this),
+        leadingContent: this.listLeadingContent,
+        itemContent: this.postItem,
+        trailingContent: this.listTrailingContent,
         onLoadMore: () => this.viewModel.loadMore(),
         onViewportHeightChanged: (heightVp: number) => this.viewportHeightVp = heightVp
       })
