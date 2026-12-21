@@ -15,7 +15,7 @@ import { ListItemKeys } from '../service/ListItemKeys';
 export struct EntitySearchPageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Param routeParam: EntitySearchRouteParam = new EntitySearchRouteParam('', '');
-  private authState: AuthViewModel = authViewModel;
+  @Local authState: AuthViewModel = authViewModel;
   private viewModel: SearchViewModel = new SearchViewModel();
   @Local viewportHeightVp: number = 0;
   @Local singlePostHeightVp: number = 0;

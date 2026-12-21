@@ -5,7 +5,7 @@ import { AppSearch } from '../common/components/AppSearch';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { LoadState, WeiboPost } from '../model/WeiboModels';
 import { FavoritesViewModel } from '../viewmodel/FavoritesViewModel';
-import { authViewModel } from '../viewmodel/AuthViewModel';
+import { AuthViewModel, authViewModel } from '../viewmodel/AuthViewModel';
 import { postInteractionViewModel } from '../viewmodel/PostInteractionViewModel';
 import { scrollers } from '../service/ScrollerRegistry';
 import { safeArea } from '../service/SafeAreaController';
@@ -31,7 +31,7 @@ export struct FavoritesPageView {
       PostFilter.matches(post, this.category, term) &&
       (post.unavailable || (postInteractionViewModel.favorited(post) && !postInteractionViewModel.deleted(post))));
   }
-  private authState = authViewModel;
+  @Local authState: AuthViewModel = authViewModel;
   @Monitor('authState.userId', 'authState.loggedIn')
   private accountChanged(): void {
     this.category = PostCategory.ALL;

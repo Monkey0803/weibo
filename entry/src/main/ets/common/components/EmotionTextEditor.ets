@@ -146,6 +146,7 @@ export struct EmotionTextEditor {
     this.mutating = true;
     this.native.setStyledString(new MutableStyledString(''));
     this.appliedColorKey = undefined;
+    // Native paste follows the same validation, length limits and undo history as typing.
     this.native.onContentChanged({
       onWillChange: (change: StyledStringChangeValue): boolean => this.willChange(change),
       onDidChange: (_before: TextRange, _after: TextRange): void => this.didChange()
@@ -224,19 +225,6 @@ export struct EmotionTextEditor {
     const current: EmotionEditorSnapshot = this.selection(this.currentDocument());
     if (cut && current.start === selection.start && current.end === selection.end) { this.replaceSelection(''); }
   }
-  private async paste(): Promise<void> {
-    const version: number = this.editVersion;
-    const selection: EmotionEditorSnapshot = this.selection(this.currentDocument());
-    try {
-      const data: pasteboard.PasteData = await pasteboard.getSystemPasteboard().getData();
-      if (!this.alive || !this.ready || version !== this.editVersion || !this.editable || this.composing) { return; }
-      const current: EmotionEditorSnapshot = this.selection(this.currentDocument());
-      if (current.start !== selection.start || current.end !== selection.end) { return; }
-      const text: string = data.getPrimaryText();
-      if (!data.hasType(pasteboard.MIMETYPE_TEXT_PLAIN) || text.length === 0) { return; }
-      this.replaceSelection(text);
-    } catch (_) { /* Preserve input if the user or platform denies clipboard access. */ }
-  }
   private historyKey(event: KeyEvent): boolean {
     if (event.type !== KeyType.Down || this.composing || !this.editable || !event.getModifierKeyState?.(['Ctrl'])) { return false; }
     const redo: boolean = event.keyCode === KeyCode.KEYCODE_Y ||
@@ -311,7 +299,6 @@ export struct EmotionTextEditor {
       .onSelectionChange((range: RichEditorRange): void => this.selectionChanged(range))
       .onCopy((event: CopyEvent): void => { event.preventDefault?.(); this.copySelection(false); })
       .onCut((event: CutEvent): void => { event.preventDefault?.(); this.copySelection(true); })
-      .onPaste((event?: PasteEvent): void => { event?.preventDefault?.(); this.paste(); })
       .onKeyPreIme((event: KeyEvent): boolean => this.historyKey(event))
       .onClick((): void => this.onInputTap())
       .enablePreviewText(true)

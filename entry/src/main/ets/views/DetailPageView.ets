@@ -48,9 +48,9 @@ export struct DetailPageView {
   @Local commentsStateHeightVp: number = 0;
   private viewModel: DetailViewModel = new DetailViewModel(undefined, undefined, readingStore);
   @Local repliesVisible: boolean = false;
-  private replies: CommentRepliesViewModel = new CommentRepliesViewModel();
-  private accountState: AccountManager = accountManager;
-  private authState: AuthViewModel = authViewModel;
+  @Local replies: CommentRepliesViewModel = new CommentRepliesViewModel();
+  @Local accountState: AccountManager = accountManager;
+  @Local authState: AuthViewModel = authViewModel;
   private afterRepliesDismiss: (() => void) | undefined = undefined;
   private active: boolean = false;
   private commentScrollTimer: number | undefined = undefined;

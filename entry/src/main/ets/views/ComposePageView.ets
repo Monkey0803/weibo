@@ -11,8 +11,8 @@ import { AppIconButton } from '../common/components/AppIconButton';
 import { AppIconName } from '../common/constants/AppIconName';
 import { UserContentLimits } from '../common/constants/UserContentLimits';
 import { RouterConstants } from '../common/constants/RouterConstants';
-import { appVisibility } from '../service/AppVisibility';
-import { authViewModel } from '../viewmodel/AuthViewModel';
+import { AppVisibility, appVisibility } from '../service/AppVisibility';
+import { AuthViewModel, authViewModel } from '../viewmodel/AuthViewModel';
 import { ComposeExitController } from '../model/ComposeDraft';
 import { accountManager } from '../service/AccountManager';
 import { WeiboSession } from '../service/WeiboSession';
@@ -98,8 +98,8 @@ struct ComposeMediaThumbnail {
 export struct ComposePageView {
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Param exitController: ComposeExitController = new ComposeExitController();
-  private appState = appVisibility;
-  private authState = authViewModel;
+  @Local appState: AppVisibility = appVisibility;
+  @Local authState: AuthViewModel = authViewModel;
   private editorAccount: string = '';
   private autosaveTimer: number | undefined = undefined;
   @Local accountStale: boolean = false;
