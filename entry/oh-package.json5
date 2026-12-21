@@ -6,6 +6,6 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "@yostar/keyline-icons": "file:../../HAR/keyline-icons"
+    "keyline_icons": "file:../../HAR/keyline-icons"
   }
 }

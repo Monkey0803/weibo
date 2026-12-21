@@ -1,7 +1,7 @@
 import { AppIconName } from '../common/constants/AppIconName';
-import { InfoIconSource } from '@yostar/keyline-icons/src/main/ets/icons/info';
-import { CircleAlertIconSource } from '@yostar/keyline-icons/src/main/ets/icons/circle-alert';
-import { CircleCheckIconSource } from '@yostar/keyline-icons/src/main/ets/icons/circle-check';
+import { InfoIconSource } from 'keyline_icons/src/main/ets/icons/info';
+import { CircleAlertIconSource } from 'keyline_icons/src/main/ets/icons/circle-alert';
+import { CircleCheckIconSource } from 'keyline_icons/src/main/ets/icons/circle-check';
 /** 即时操作反馈：按语义选择图标，支持 HDS 普通背板与系统沉浸材质背板。 */
 import { ColorMetrics, ImageModifier, UIContext } from '@kit.ArkUI';
 import { HdsSnackBar, SnackBarIconOptions, SnackBarOperationOptions, SnackBarOperationType,

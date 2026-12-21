@@ -1,5 +1,5 @@
-import { SearchIconSource } from '@yostar/keyline-icons/src/main/ets/icons/search';
-import { CircleXIconSource } from '@yostar/keyline-icons/src/main/ets/icons/circle-x';
+import { SearchIconSource } from 'keyline_icons/src/main/ets/icons/search';
+import { CircleXIconSource } from 'keyline_icons/src/main/ets/icons/circle-x';
 import { appSettings } from '../../model/AppSettings';
 import { MaterialController } from '../../service/MaterialController';
 import { ThemeColorController } from '../../service/ThemeColorController';

@@ -35,7 +35,7 @@
     {
       "name": "keyline_icons",
       "srcPath": "../HAR/keyline-icons",
-      "targets": [{ "name": "default", "applyToProducts": ["default"] }]
+      "targets": [{ "name": "default" }]
     },
     {
       "name": "entry",
