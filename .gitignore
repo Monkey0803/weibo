@@ -32,3 +32,9 @@ build/
 # Local QA outputs (keep historical tracked reports intact)
 /ui-evidence/
 /qa-local/
+
+# Local DevEco configuration and signing material
+/build-profile.json5
+/build-profile.local.json*
+*.pfx
+.certs/

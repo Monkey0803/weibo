@@ -30,3 +30,7 @@ hvigorw --mode module -p module=entry@default -p product=default assembleHap
 ```
 
 当前实现与验收状态见 [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md)；[docs/PRD.md](docs/PRD.md) 和 [docs/TECH_DESIGN.md](docs/TECH_DESIGN.md) 保留历史首版产品与技术规划。
+
+## 本地签名
+
+在应用根目录运行 `bash ../HAR/init.sh weibo`，加 `--build` 可编译。只提交无签名的 `build-profile.example.json5`。根 `build-profile.json5` 与可选的 `build-profile.local.json` 仅供本机使用。配置格式与迁移步骤见 [HAR 本地签名](https://github.com/Monkey0803/HAR#本地签名)。

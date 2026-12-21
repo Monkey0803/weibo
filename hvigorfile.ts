@@ -1,8 +1,8 @@
-// @ts-nocheck – HarmonyOS template file, only used when copied into a DevEco project
+// @ts-nocheck
 import { appTasks, OhosPluginId, OhosAppContext } from '@ohos/hvigor-ohos-plugin';
 import { hvigor } from '@ohos/hvigor';
 import { join } from 'node:path';
-import applyLocalSigning from './hvigor/local-signing.cjs';
+import applyLocalSigning from '../HAR/local-signing.cjs';
 
 hvigor.afterNodeEvaluate((node) => {
   if (node !== hvigor.getRootNode()) return;

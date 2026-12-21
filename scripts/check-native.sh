@@ -2,6 +2,7 @@
 # Build-only by default. Pass one explicit, unlocked QA target to install and run Hypium.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+bash ../HAR/prepare-profile.sh
 studio="${DEVECO_HOME:-/Applications/DevEco-Studio.app/Contents}"
 export DEVECO_SDK_HOME="${DEVECO_SDK_HOME:-$studio/sdk}"
 if [[ ! -d "$DEVECO_SDK_HOME/openharmony" && -d "$studio/sdk/default" && ! -d "$DEVECO_SDK_HOME/default" ]]; then export DEVECO_SDK_HOME="$studio/sdk"; fi

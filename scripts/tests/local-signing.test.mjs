@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const require = createRequire(import.meta.url);
-const applyLocalSigning = require('../../hvigor/local-signing.cjs');
+const applyLocalSigning = require('../../../HAR/local-signing.cjs');
 test('local signing changes only signing fields and does not rewrite the profile', () => {
   const dir = mkdtempSync(join(tmpdir(), 'weibo-signing-'));
   try {
