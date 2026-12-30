@@ -2,6 +2,7 @@ import { describe, it, expect } from '@ohos/hypium';
 import {
   THEME_OPTIONS,
   THEME_COLOR_OPTIONS,
+  HOME_FEED_OPTIONS,
   LANGUAGE_OPTIONS,
   MATERIAL_TYPE_OPTIONS,
   MATERIAL_LEVEL_OPTIONS,
@@ -12,6 +13,12 @@ import {
 
 export default function settingsOptionsTest() {
   describe('ChoiceSet', () => {
+    it('home_feed_defaults_to_hot_and_accepts_following', 0, (): void => {
+      expect(HOME_FEED_OPTIONS.defaultValue).assertEqual('hot');
+      expect(HOME_FEED_OPTIONS.normalize('following')).assertEqual('following');
+      expect(HOME_FEED_OPTIONS.normalize('invalid')).assertEqual('hot');
+    });
+
     it('indexOf_returns_option_index', 0, () => {
       expect(THEME_OPTIONS.indexOf('dark')).assertEqual(2);
       expect(THEME_COLOR_OPTIONS.indexOf('purple')).assertEqual(2);

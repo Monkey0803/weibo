@@ -8,6 +8,7 @@
 import {
   THEME_OPTIONS,
   THEME_COLOR_OPTIONS,
+  HOME_FEED_OPTIONS,
   LANGUAGE_OPTIONS,
   MATERIAL_TYPE_OPTIONS,
   MATERIAL_LEVEL_OPTIONS,
@@ -30,6 +31,7 @@ export class AppSettings {
   /** 全局背景图片在应用沙箱中的稳定路径；空串表示使用纯色背景。 */
   @Trace backgroundImagePath: string = '';
   /** 语言：'system' | 'zh' | 'en'。 */
+  @Trace homeFeed: string = HOME_FEED_OPTIONS.defaultValue;
   @Trace languageMode: string = LANGUAGE_OPTIONS.defaultValue;
   /** 沉浸光感总开关。 */
   @Trace immersiveOn: boolean = true;

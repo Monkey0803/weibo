@@ -6,6 +6,7 @@
  */
 
 import {
+  HomeFeedPreference,
   ThemeMode,
   ThemeColor,
   AppLanguage,
@@ -68,6 +69,11 @@ export class ChoiceSet {
     return this.labelAtIndex(this.indexOf(id));
   }
 }
+
+export const HOME_FEED_OPTIONS: ChoiceSet = new ChoiceSet([
+  new ChoiceOption(HomeFeedPreference.HOT, $r('app.string.feed_hot')),
+  new ChoiceOption(HomeFeedPreference.FOLLOWING, $r('app.string.feed_following'))
+], HomeFeedPreference.HOT);
 
 /** 主题：跟随系统 / 浅色 / 深色。 */
 export const THEME_OPTIONS: ChoiceSet = new ChoiceSet([

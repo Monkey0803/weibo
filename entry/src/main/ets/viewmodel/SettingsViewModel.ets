@@ -1,5 +1,5 @@
 import { imageFileCache } from '../service/ImageResources';
-import { IMAGE_QUALITY_OPTIONS, IMAGE_CACHE_SIZE_OPTIONS } from '../model/SettingsOptions';
+import { HOME_FEED_OPTIONS, IMAGE_QUALITY_OPTIONS, IMAGE_CACHE_SIZE_OPTIONS } from '../model/SettingsOptions';
 /*
  * SettingsViewModel.ets — 设置的装配与副作用（@ObservedV2）。
  *
@@ -20,6 +20,9 @@ import { BackgroundPickOutcome } from '../common/constants/SettingsConstants';
 
 @ObservedV2
 export class SettingsViewModel {
+  // 仅捕获首次恢复的值，后续设置变更在下一次冷启动生效。
+  @Trace startupFeed?: string;
+
   /** 本机是否支持沉浸式材质（设置页可据此提示降级）。 */
   @Trace immersiveSupported: boolean = true;
   /** 防止连续点击重复打开系统图库。 */
@@ -32,6 +35,9 @@ export class SettingsViewModel {
 
   private async load(context: common.Context): Promise<void> {
     await settingsStore.load(context);
+    if (this.startupFeed === undefined) {
+      this.startupFeed = appSettings.homeFeed;
+    }
     this.applyImageCache();
     if (appSettings.backgroundImagePath.length > 0 &&
       !backgroundImageService.exists(appSettings.backgroundImagePath)) {
@@ -89,6 +95,11 @@ export class SettingsViewModel {
     if (previous.length > 0) {
       backgroundImageService.remove(context, previous);
     }
+  }
+
+  setHomeFeed(id: string): void {
+    appSettings.homeFeed = HOME_FEED_OPTIONS.normalize(id);
+    settingsStore.save();
   }
 
   setLanguage(id: string): void {

@@ -5,6 +5,11 @@
  * 命名上避开与 hdsMaterial 的 MaterialType / MaterialLevel 同名，故用 Kind / Grade。
  */
 
+export enum HomeFeedPreference {
+  HOT = 'hot',
+  FOLLOWING = 'following'
+}
+
 /** 主题：跟随系统 / 浅色 / 深色。 */
 export enum ThemeMode {
   SYSTEM = 'system',

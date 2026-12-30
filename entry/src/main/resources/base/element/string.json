@@ -440,6 +440,7 @@
     { "name": "login_title", "value": "Sign in to Weibo" },
     { "name": "video_title", "value": "Video" },
     { "name": "feed_following", "value": "Following" },
+    { "name": "row_home_feed", "value": "Default home feed" },
     { "name": "feed_hot", "value": "Hot" },
     { "name": "action_refresh", "value": "Refresh" },
     { "name": "pull_to_refresh", "value": "Pull to refresh" },

@@ -67,6 +67,47 @@ function feedTestPage(ids: string[], cursor: string = '', hasMore: boolean = fal
 
 export default function feedViewModelTest() {
   describe('FeedViewModel', () => {
+    it('startup_waits_for_settings_and_session_then_requests_following_once', 0, async (): Promise<void> => {
+      const repo = new FeedTestRepository();
+      repo.enqueue(feedTestPage(['a']));
+      const model = new FeedViewModel(repo);
+      await model.startHome();
+      await model.startHome('following');
+      expect(repo.calls.length).assertEqual(0);
+      model.setAccount('a');
+      await model.startHome('following', true);
+      await model.startHome('hot', false);
+      expect(repo.calls.length).assertEqual(1);
+      expect(repo.calls[0].kind).assertEqual(FeedKind.FOLLOWING);
+      expect(model.kind).assertEqual(FeedKind.FOLLOWING);
+    });
+
+    it('startup_guest_or_failed_session_uses_hot_without_later_switch', 0, async (): Promise<void> => {
+      const repo = new FeedTestRepository();
+      repo.enqueue(feedTestPage(['a']));
+      const model = new FeedViewModel(repo);
+      await model.startHome(undefined, false);
+      expect(repo.calls.length).assertEqual(0);
+      await model.startHome('following', false);
+      await model.startHome('following', true);
+      expect(repo.calls.length).assertEqual(1);
+      expect(repo.calls[0].kind).assertEqual(FeedKind.HOT);
+    });
+
+    it('startup_hot_does_not_wait_and_late_settings_preserve_manual_choice', 0, async (): Promise<void> => {
+      const repo = new FeedTestRepository();
+      repo.enqueue(feedTestPage(['a']));
+      repo.enqueue(feedTestPage(['b']));
+      const model = new FeedViewModel(repo);
+      await model.startHome('hot');
+      expect(repo.calls[0].kind).assertEqual(FeedKind.HOT);
+      const manual = new FeedViewModel(repo);
+      await manual.select(FeedKind.FOLLOWING);
+      await manual.startHome('hot', true);
+      expect(manual.kind).assertEqual(FeedKind.FOLLOWING);
+      expect(repo.calls.length).assertEqual(2);
+    });
+
     it('hot_switch_detaches_nested_account_fields_and_ignores_old_page', 0, async (): Promise<void> => {
       const repo = new FeedTestRepository();
       repo.enqueue(feedTestPage(['a'], 'old', true));

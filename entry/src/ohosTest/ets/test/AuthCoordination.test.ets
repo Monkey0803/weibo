@@ -81,6 +81,7 @@ export default function authCoordinationTest(): void {
     it('guest_refresh_clears_scopes_without_fetching_unread', 0, async (): Promise<void> => {
       const f: CoordinationFixture = new CoordinationFixture(); f.login('A'); f.repository.responses.enqueue(coordinationSession(''));
       await f.auth.refresh(); expect(f.auth.loggedIn).assertFalse(); expect(f.events.includes('notifications:unread')).assertFalse();
+      expect(f.auth.startupLoggedIn).assertFalse();
       expect(f.events[f.events.length - 1]).assertEqual('messages:clear:');
     });
     it('latest_refresh_wins_and_late_identity_never_reaches_shared_targets', 0, async (): Promise<void> => {
@@ -92,6 +93,7 @@ export default function authCoordinationTest(): void {
     it('network_failure_preserves_identity_but_auth_expiry_invalidates_every_scope', 0, async (): Promise<void> => {
       const f: CoordinationFixture = new CoordinationFixture(); f.login('A');
       f.repository.responses.enqueue(Result.fail<SessionInfo>('offline', false, ApiFailureKind.NETWORK)); await f.auth.refresh();
+      expect(f.auth.startupLoggedIn).assertFalse();
       expect(f.auth.userId).assertEqual('A'); expect(f.events.length).assertEqual(0); expect(f.auth.errorMessage).assertEqual('offline');
       f.repository.responses.enqueue(Result.fail<SessionInfo>('expired', true, ApiFailureKind.AUTH_EXPIRED)); await f.auth.refresh();
       expect(f.auth.userId).assertEqual(''); expect(f.auth.state).assertEqual(LoadState.ERROR);
@@ -99,7 +101,9 @@ export default function authCoordinationTest(): void {
     });
     it('logout_invalidates_pending_login_before_clearing_scopes', 0, async (): Promise<void> => {
       const f: CoordinationFixture = new CoordinationFixture(); const late = f.repository.responses.defer(); const refresh = f.auth.refresh();
+      expect(f.auth.startupLoggedIn === undefined).assertTrue();
       expect(await f.auth.logout()).assertTrue(); late.finish(coordinationSession('A')); await refresh;
+      expect(f.auth.startupLoggedIn).assertFalse();
       expect(f.auth.userId).assertEqual(''); expect(f.auth.state).assertEqual(LoadState.READY);
       expect(f.events.slice(0, 2).join(',')).assertEqual('search:invalidate,progress:invalidateWriter');
       expect(f.events.includes('progress:account:A')).assertFalse();
@@ -145,6 +149,7 @@ export default function authCoordinationTest(): void {
       const f: CoordinationFixture = new CoordinationFixture(); f.notifications.unread = new TestPendingResult<boolean>();
       f.repository.responses.enqueue(coordinationSession('A')); const refresh = f.auth.refresh();
       await f.notifications.unreadStarted.response;
+      expect(f.auth.startupLoggedIn).assertTrue();
       expect(await f.auth.logout()).assertTrue(); f.notifications.unread.finish(Result.ok<boolean>(true)); await refresh;
       expect(f.auth.userId).assertEqual(''); expect(f.auth.loggedIn).assertFalse();
     });

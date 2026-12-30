@@ -1,3 +1,5 @@
+import { AuthViewModel, authViewModel } from '../viewmodel/AuthViewModel';
+import { SettingsViewModel, settingsViewModel } from '../viewmodel/SettingsViewModel';
 import { FeedKind } from '../model/WeiboModels';
 import { feedViewModel } from '../viewmodel/FeedViewModel';
 import { HomeFeedListView } from './HomeFeedListView';
@@ -7,12 +9,25 @@ import { HomeFeedListView } from './HomeFeedListView';
 export struct HomeTabView {
   @Param navPathStack: NavPathStack = new NavPathStack();
 
+  @Local settings: SettingsViewModel = settingsViewModel;
+  @Local auth: AuthViewModel = authViewModel;
+
   aboutToAppear(): void {
-    feedViewModel.ensureLoaded();
+    this.loadInitialFeed();
+  }
+
+  @Monitor('settings.startupFeed', 'auth.startupLoggedIn')
+  loadInitialFeed(): void {
+    feedViewModel.startHome(this.settings.startupFeed, this.auth.startupLoggedIn);
   }
 
   build() {
     Stack() {
+      if (!feedViewModel.hot.visited && !feedViewModel.following.visited) {
+        LoadingProgress()
+          .width($r('app.float.progress_size'))
+          .height($r('app.float.progress_size'))
+      }
       if (feedViewModel.hot.visited) {
         HomeFeedListView({
           navPathStack: this.navPathStack,

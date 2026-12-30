@@ -440,6 +440,7 @@
     { "name": "login_title", "value": "登录微博" },
     { "name": "video_title", "value": "视频" },
     { "name": "feed_following", "value": "关注" },
+    { "name": "row_home_feed", "value": "首页默认分类" },
     { "name": "feed_hot", "value": "热门" },
     { "name": "action_refresh", "value": "刷新" },
     { "name": "pull_to_refresh", "value": "下拉刷新" },

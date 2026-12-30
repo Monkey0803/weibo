@@ -12,6 +12,8 @@ export interface AuthSessionRepository {
 
 @ObservedV2
 export class AuthViewModel {
+  // 首次身份检查完成即通知首页，不等待未读消息，也不改变会话错误状态。
+  @Trace startupLoggedIn?: boolean;
   @Trace loggedIn: boolean = false;
   @Trace userId: string = '';
   @Trace state: LoadState = LoadState.IDLE;
@@ -63,6 +65,9 @@ export class AuthViewModel {
       this.coordinator.setProgressAccount(this.userId);
       this.coordinator.setContentAccount(this.userId);
       this.state = LoadState.READY;
+      if (this.startupLoggedIn === undefined) {
+        this.startupLoggedIn = this.loggedIn;
+      }
       this.coordinator.clearInbox(this.userId);
       this.syncAccounts();
       if (this.loggedIn) {
@@ -72,6 +77,7 @@ export class AuthViewModel {
       this.errorMessage = result.message;
       this.failureKind = result.failureKind;
       this.state = LoadState.ERROR;
+      this.startupLoggedIn = false;
       if (result.authRequired) {
         this.clearIdentity();
       }
@@ -83,6 +89,7 @@ export class AuthViewModel {
       return false;
     }
     this.transitioning = true;
+    this.startupLoggedIn = false;
     this.coordinator.invalidate();
     if (this.state === LoadState.LOADING) {
       this.state = this.loggedIn ? LoadState.READY : LoadState.IDLE;

@@ -11,6 +11,7 @@ export class PreferencesConstants {
   static readonly KEY_THEME_MODE: string = 'themeMode';
   static readonly KEY_THEME_COLOR: string = 'themeColor';
   static readonly KEY_BACKGROUND_IMAGE_PATH: string = 'backgroundImagePath';
+  static readonly KEY_HOME_FEED: string = 'homeFeed';
   static readonly KEY_LANGUAGE_MODE: string = 'languageMode';
   static readonly KEY_MATERIAL_TYPE: string = 'materialType';
   static readonly KEY_MATERIAL_LEVEL: string = 'materialLevel';

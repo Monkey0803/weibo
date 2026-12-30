@@ -11,6 +11,7 @@ import { appSettings } from '../model/AppSettings';
 import {
   THEME_OPTIONS,
   THEME_COLOR_OPTIONS,
+  HOME_FEED_OPTIONS,
   LANGUAGE_OPTIONS,
   MATERIAL_TYPE_OPTIONS,
   MATERIAL_LEVEL_OPTIONS,
@@ -43,6 +44,8 @@ export class SettingsStore {
       appSettings.themeColor = THEME_COLOR_OPTIONS.normalize(themeColor);
       appSettings.backgroundImagePath = store.getSync(PreferencesConstants.KEY_BACKGROUND_IMAGE_PATH,
         appSettings.backgroundImagePath) as string;
+      appSettings.homeFeed = HOME_FEED_OPTIONS.normalize(
+        store.getSync(PreferencesConstants.KEY_HOME_FEED, HOME_FEED_OPTIONS.defaultValue) as string);
       appSettings.languageMode = LANGUAGE_OPTIONS.normalize(language);
       appSettings.materialType = MATERIAL_TYPE_OPTIONS.normalize(materialType);
       appSettings.materialLevel = MATERIAL_LEVEL_OPTIONS.normalize(materialLevel);
@@ -84,6 +87,7 @@ export class SettingsStore {
       store.putSync(PreferencesConstants.KEY_THEME_MODE, appSettings.themeMode);
       store.putSync(PreferencesConstants.KEY_THEME_COLOR, appSettings.themeColor);
       store.putSync(PreferencesConstants.KEY_BACKGROUND_IMAGE_PATH, appSettings.backgroundImagePath);
+      store.putSync(PreferencesConstants.KEY_HOME_FEED, appSettings.homeFeed);
       store.putSync(PreferencesConstants.KEY_LANGUAGE_MODE, appSettings.languageMode);
       store.putSync(PreferencesConstants.KEY_MATERIAL_TYPE, appSettings.materialType);
       store.putSync(PreferencesConstants.KEY_MATERIAL_LEVEL, appSettings.materialLevel);

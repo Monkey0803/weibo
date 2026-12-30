@@ -1,3 +1,4 @@
+import { HomeFeedPreference } from '../common/constants/SettingsConstants';
 import { ApiFailureKind } from '../model/WeiboModels';
 import { CursorHistory } from '../service/CursorHistory';
 import { readingStore, ReadingStore } from '../service/ReadingStore';
@@ -73,6 +74,18 @@ export class FeedViewModel {
 
   timeline(kind: FeedKind): FeedTimelineState {
     return kind === FeedKind.FOLLOWING ? this.following : this.hot;
+  }
+
+  async startHome(preference?: string, loggedIn?: boolean): Promise<void> {
+    // 手动选择、刷新和首次加载都会同步标记 visited，后到的恢复结果不再切换分类。
+    if (this.hot.visited || this.following.visited || preference === undefined) {
+      return;
+    }
+    const following = preference === HomeFeedPreference.FOLLOWING;
+    if (following && loggedIn === undefined) {
+      return;
+    }
+    await this.select(following && loggedIn ? FeedKind.FOLLOWING : FeedKind.HOT);
   }
 
   async select(kind: FeedKind): Promise<void> {

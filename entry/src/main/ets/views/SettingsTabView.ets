@@ -5,7 +5,7 @@ import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 /* 设置首页：常用选项与二级设置入口。 */
 import { common } from '@kit.AbilityKit';
 import { appSettings } from '../model/AppSettings';
-import { THEME_OPTIONS, LANGUAGE_OPTIONS, VIDEO_PLAYBACK_RATE_OPTIONS } from '../model/SettingsOptions';
+import { THEME_OPTIONS, HOME_FEED_OPTIONS, LANGUAGE_OPTIONS, VIDEO_PLAYBACK_RATE_OPTIONS } from '../model/SettingsOptions';
 import { settingsViewModel } from '../viewmodel/SettingsViewModel';
 import { ResponsiveContent } from './ResponsiveContent';
 import { scrollers } from '../service/ScrollerRegistry';
@@ -84,6 +84,14 @@ export struct SettingsTabView {
                 choice: LANGUAGE_OPTIONS,
                 currentId: appSettings.languageMode,
                 onPick: (id: string) => settingsViewModel.setLanguage(id)
+              })
+              Divider().color($r('app.color.hm_divider'))
+              SettingsOptionRow({
+                icon: AppIconName.HOME,
+                title: $r('app.string.row_home_feed'),
+                choice: HOME_FEED_OPTIONS,
+                currentId: appSettings.homeFeed,
+                onPick: (id: string): void => settingsViewModel.setHomeFeed(id)
               })
               Divider().color($r('app.color.hm_divider'))
               SettingsOptionRow({
