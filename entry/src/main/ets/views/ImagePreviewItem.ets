@@ -182,8 +182,12 @@ export struct ImagePreviewItem {
               .fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
               .constraintSize({ minHeight: $r('app.float.control_min_height') }).onClick((): void => this.readLong())
           }
-        }.width('100%').justifyContent(FlexAlign.Center).margin({ bottom: $r('app.float.preview_action_bar_height') })
-      }.width('100%').height('100%').hitTestBehavior(HitTestMode.Transparent)
+        }.width('100%').justifyContent(FlexAlign.Center).margin({ bottom: $r('app.float.space_8') })
+        Row()
+          .width('100%')
+          .height($r('app.float.preview_action_bar_height'))
+          .hitTestBehavior(HitTestMode.None)
+      }.width('100%').height('100%').padding({ bottom: safeArea.bottomInsetVp }).hitTestBehavior(HitTestMode.Transparent)
       }
     }.width('100%').height('100%').clip(true)
     .onAreaChange((_old: Area, area: Area): void => {
