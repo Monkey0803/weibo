@@ -14,6 +14,13 @@ export struct PostMediaContent {
   @Event onImage: (index: number) => void = (): void => {};
   @Event onLive: () => void = (): void => {};
   @Local mediaWidthVp: number = 0;
+  private measuredMediaWidthVp: number = 0;
+
+  aboutToReuse(): void {
+    if (this.measuredMediaWidthVp > 0) {
+      this.mediaWidthVp = this.measuredMediaWidthVp;
+    }
+  }
 
   private adaptiveSingleImageHeight(): Length {
     const resource: Resource = $r('app.float.media_single_height');
@@ -84,7 +91,10 @@ export struct PostMediaContent {
         onOpen: (imageIndex: number) => this.onImage(imageIndex)
       })
         .height(this.adaptiveSingleImageHeight())
-        .onAreaChange((_old: Area, area: Area): void => { this.mediaWidthVp = Number(area.width); })
+        .onAreaChange((_old: Area, area: Area): void => {
+          this.measuredMediaWidthVp = Number(area.width);
+          this.mediaWidthVp = this.measuredMediaWidthVp;
+        })
     } else if (this.post.media.imageUrls.length === 2) {
       Row({ space: $r('app.float.media_grid_gap') }) {
         WeiboMediaTile({

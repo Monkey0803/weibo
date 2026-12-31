@@ -108,7 +108,7 @@ export struct ImagePreviewItem {
   private tileIndex(key: string): number { return Number(key.substring(key.lastIndexOf(':') + 1)); }
 
   @LocalBuilder
-  LongTile(item: RepeatItem<string>, _scrolling: boolean) {
+  LongTile(item: RepeatItem<string>) {
     ImageRegionTile({ imageUrl: this.selectedUrl, regionY: this.tileIndex(item.item) * this.tileHeightPx(),
       regionWidth: this.viewport.sourceWidth, regionHeight: this.tileSourceHeight(this.tileIndex(item.item)),
       sidePx: this.sidePx(), showStatus: true })

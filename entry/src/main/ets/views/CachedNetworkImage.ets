@@ -23,6 +23,8 @@ export struct CachedNetworkImage {
 
   aboutToAppear(): void { this.disposed = false; this.load(); }
   aboutToDisappear(): void { this.disposed = true; this.vm.stop(); }
+  aboutToRecycle(): void { this.disposed = true; this.vm.stop(); }
+  aboutToReuse(): void { this.disposed = false; this.load(this.retryId > 0); }
   @Monitor('imageUrl', 'active', 'retryId', 'sidePx')
   private sourceChanged(): void { if (!this.disposed) { this.load(this.retryId > 0); } }
   private async load(force: boolean = false): Promise<void> {

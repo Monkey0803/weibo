@@ -130,11 +130,11 @@ export struct SearchTabView {
   }
 
   @LocalBuilder
-  private postItem(item: RepeatItem<string>, scrolling: boolean) {
+  private postItem(item: RepeatItem<string>) {
     if (searchViewModel.kind === SearchKind.USERS) {
       this.renderUser(ListItemKeys.userAtKey(searchViewModel.users, item.index, item.item))
     } else {
-      this.renderPost(ListItemKeys.postAtKey(searchViewModel.posts, item.index, item.item), scrolling)
+      this.renderPost(ListItemKeys.postAtKey(searchViewModel.posts, item.index, item.item))
     }
   }
 
@@ -144,9 +144,9 @@ export struct SearchTabView {
   }
 
   @Builder
-  private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
+  private renderPost(post: WeiboPost | undefined) {
     if (post) {
-      WeiboPostCard({ post: post, navPathStack: this.navPathStack, scrolling: scrolling })
+      WeiboPostCard({ post: post, navPathStack: this.navPathStack })
         .margin({ bottom: $r('app.float.space_12') })
         .onAreaChange((_oldArea: Area, newArea: Area) => this.singlePostHeightVp = Number(newArea.height))
     }

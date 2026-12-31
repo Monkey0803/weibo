@@ -207,6 +207,23 @@ export struct AppVideoPlayer {
 
 
   aboutToAppear(): void {
+    this.activatePlayback();
+  }
+
+  aboutToReuse(): void {
+    this.resetReuseState();
+    this.activatePlayback();
+  }
+
+  aboutToDisappear(): void {
+    this.deactivatePlayback();
+  }
+
+  aboutToRecycle(): void {
+    this.deactivatePlayback();
+  }
+
+  private activatePlayback(): void {
     this.disposed = false;
     this.inlineHidden = false;
     this.progressBinding.key = '';
@@ -220,7 +237,7 @@ export struct AppVideoPlayer {
     }
   }
 
-  aboutToDisappear(): void {
+  private deactivatePlayback(): void {
     this.picture.stop();
     this.retryPosition = -1;
     this.releaseProgress();
@@ -236,6 +253,24 @@ export struct AppVideoPlayer {
       inlineVideoCoordinator.unregister(this.inlineController);
     }
     this.restoreFullscreenWindow();
+  }
+
+  // 非装饰成员在复用时不重置，需显式恢复为初始值；@Local 状态由复用流程重置。
+  private resetReuseState(): void {
+    this.retryPosition = -1;
+    this.retryOwner = 0;
+    this.startingPlayback = false;
+    this.progressInputAt = 0;
+    this.screenOwner = 0;
+    this.screenTransferTimer = -1;
+    this.previousOrientationCaptured = false;
+    this.previousOrientation = window.Orientation.UNSPECIFIED;
+    this.orientationChanged = false;
+    this.orientationRequest = undefined;
+    this.systemBarsOwner = 0;
+    this.navigationLayoutOwner = 0;
+    this.controlsTimer = -1;
+    this.playbackTransferTimer = -1;
   }
 
   private hostContext(): common.UIAbilityContext {

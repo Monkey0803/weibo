@@ -311,7 +311,7 @@ export struct DetailPageView {
   }
 
   @LocalBuilder
-  private commentItem(item: RepeatItem<string>, _scrolling: boolean) {
+  private commentItem(item: RepeatItem<string>) {
     Column() {
       CommentItemView({
         comment: this.orderedComments[item.index],

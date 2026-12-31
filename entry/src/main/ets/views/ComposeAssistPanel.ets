@@ -67,7 +67,7 @@ export struct ComposeAssistPanel {
     return user;
   }
   @LocalBuilder
-  private AssistRow(item: RepeatItem<string>, _scrolling: boolean) {
+  private AssistRow(item: RepeatItem<string>) {
     if (this.model.kind === ComposeAssistKind.USERS) {
       SocialUserRow({ user: this.user(item.item), selectionMode: true, inheritMaterial: this.glassActive(),
         onSelect: (): void => this.onInsert(this.item(item.item).insertion) })

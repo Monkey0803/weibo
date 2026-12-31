@@ -291,17 +291,16 @@ export struct HomeFeedListView {
   }
 
   @LocalBuilder
-  private postItem(item: RepeatItem<string>, scrolling: boolean) {
-    this.renderPost(ListItemKeys.postAtKey(this.visiblePosts, item.index, item.item), scrolling)
+  private postItem(item: RepeatItem<string>) {
+    this.renderPost(ListItemKeys.postAtKey(this.visiblePosts, item.index, item.item))
   }
 
   @Builder
-  private renderPost(post: WeiboPost | undefined, scrolling: boolean) {
+  private renderPost(post: WeiboPost | undefined) {
     if (post) {
       WeiboPostCard({
         post: post,
-        navPathStack: this.navPathStack,
-        scrolling: scrolling
+        navPathStack: this.navPathStack
       })
         .margin({ bottom: $r('app.float.space_12') })
         .onAreaChange((_oldArea: Area, newArea: Area) => {

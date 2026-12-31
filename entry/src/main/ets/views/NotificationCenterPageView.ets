@@ -152,7 +152,7 @@ export struct NotificationCenterPageView {
   }
 
   @LocalBuilder
-  private notificationItem(item: RepeatItem<string>, _scrolling: boolean) {
+  private notificationItem(item: RepeatItem<string>) {
     Row({ space: $r('app.float.space_12') }) {
       Image(notificationCenterViewModel.items[item.index].actor.avatarUrl)
         .width($r('app.float.avatar_list_size')).height($r('app.float.avatar_list_size'))

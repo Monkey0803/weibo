@@ -28,14 +28,15 @@ import { contentActionService } from '../service/ContentActionService';
 import { SocialRichText } from '../common/components/SocialRichText';
 import { socialEntityInteractionGuard } from '../service/SocialEntityInteractionGuard';
 import { SocialCountFormatter } from '../service/SocialCountFormatter';
+import { scrollActivity } from '../service/ScrollActivityState';
 
+@ReusableV2
 @ComponentV2
 export struct WeiboPostCard {
   @Param post: WeiboPost = new WeiboPost();
   @Param navPathStack: NavPathStack = new NavPathStack();
   @Param expanded: boolean = false;
   @Param showMetrics: boolean = true;
-  @Param scrolling: boolean = false;
   @Event onCommentRequested: () => void = (): void => {};
   @Local metricSlots: number = 0;
 
@@ -50,6 +51,11 @@ export struct WeiboPostCard {
   @Local repostText: string = '';
   private suppressNextCardClick: boolean = false;
   aboutToAppear(): void {
+    postInteractionViewModel.remember(this.post);
+  }
+
+  aboutToReuse(): void {
+    this.suppressNextCardClick = false;
     postInteractionViewModel.remember(this.post);
   }
 
@@ -691,10 +697,10 @@ export struct WeiboPostCard {
     .width('100%')
     .backgroundColor(appSettings.cardGlowEnabled
       ? $r('app.color.hm_card_glass') : $r('app.color.hm_card_background'))
-    .backdropBlur(appSettings.cardGlowEnabled && !this.scrolling ? BlurStyle.COMPONENT_ULTRA_THIN : 0)
+    .backdropBlur(appSettings.cardGlowEnabled && !scrollActivity.active ? BlurStyle.COMPONENT_ULTRA_THIN : 0)
     .shadow({
-      radius: appSettings.cardGlowEnabled && !this.scrolling ? this.glowRadius() : 0,
-      color: appSettings.cardGlowEnabled && !this.scrolling ? this.glowColor() : Color.Transparent,
+      radius: appSettings.cardGlowEnabled && !scrollActivity.active ? this.glowRadius() : 0,
+      color: appSettings.cardGlowEnabled && !scrollActivity.active ? this.glowColor() : Color.Transparent,
       offsetX: 0,
       offsetY: $r('app.float.card_glow_shadow_offset')
     })

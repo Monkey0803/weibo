@@ -93,3 +93,10 @@ node scripts/sample-performance.mjs "${DEVICE:?}" 1800 30 > qa-local/pss.csv
 - 首页使用筛选后的稳定 ID 定位阅读位置，首尾辅助项映射到最近的微博。详情切换不同评论排序时复用评论定位。微博卡片按四行实际排版显示展开入口，服务端长文仍进入详情。搜索历史确认仅对打开弹窗时的账号和记录版本有效。
 - DevEco Studio 本地 clean 后 default、ohosTest HAP 均构建并安装成功。WeilanPadQA 模拟器全量 Hypium 658/658 通过，无忽略项。新增验证操作栏布局阈值、阅读锚点和过期清空确认，扩展表情加载与回退长度测试。
 - UI 检查及自测、232 个模块与 502 个字符串完整性、73 套测试注册、24 项 Node 测试和 git diff --check 通过。截图抽查、交互步骤与未验边界见 [UI 验收记录](UI_ACCEPTANCE.md)。
+
+### 列表复用与滚动状态解耦（2026-12-31）
+
+- 帖子卡片 `WeiboPostCard` 启用 `@ReusableV2`，各列表维持 `Repeat.virtualScroll({reusable:false})` 以使用组件级复用；卡片子树内持有资源的组件补齐复用生命周期：`CachedNetworkImage`、`AnimatedNetworkImage` 在 `aboutToRecycle` 释放、`aboutToReuse` 重新加载；`WeiboMediaTile`、`PostMediaContent` 恢复测量尺寸并重新登记图片变体；`AppVideoPlayer` 抽取激活/停用流程并在回收与复用时复位非装饰成员。
+- 滚动状态不再作为列表项 builder 或卡片参数透传：`AppVirtualPagedList` 通过 `ScrollActivityState` 上报滚动来源，卡片按需读取以控制背景模糊与阴影的滚动降级；`itemContent` 统一为单参数 `RepeatItem<string>`。
+- 本机验证（macOS、DevEco SDK）：`hvigorw --mode module -p module=entry@default -p product=default assembleHap` 构建通过；`node scripts/check-ui-spec.mjs`、`node scripts/check-integrity.mjs`、`node scripts/check-test-registration.mjs`、`node --test scripts/tests/*.test.mjs` 通过；`git diff --check` 通过。未执行真机/模拟器运行验收，复用后的图片复显、动图释放、视频播放与回收、编辑态与点赞状态重置、滚动光效切换均待真机复验。
+- 复验方法：在已连接且解锁的真机上以同一份测试数据与网络条件抓取首页滑动 10 秒 Profiler 记录，对比改动前后的掉帧率与最长帧耗时（`node scripts/performance-report.mjs before.json after.json`，字段口径见上文）；人工滚动检查图片、九图、GIF、视频帖滚出再滚回、跨帖子复用是否错图或空白，编辑框/旋转状态不残留，点赞与评论数随对应帖子显示；开启卡片光效后确认滚动期间关闭、停止后恢复。

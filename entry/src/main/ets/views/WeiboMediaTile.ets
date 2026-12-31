@@ -18,8 +18,21 @@ export struct WeiboMediaTile {
   @Event onOpen: (imageIndex: number) => void = (imageIndex: number): void => {};
   @Local sidePx: number = 0;
   @Local imageVisible: boolean = false;
+  private tileWidthPx: number = 0;
+  private tileHeightPx: number = 0;
 
   aboutToAppear(): void {
+    this.registerPictureVariants();
+  }
+
+  aboutToReuse(): void {
+    this.registerPictureVariants();
+    if (this.tileWidthPx > 0 && this.tileHeightPx > 0) {
+      this.sidePx = ImageQualityPolicy.tileSide(this.tileWidthPx, this.tileHeightPx);
+    }
+  }
+
+  private registerPictureVariants(): void {
     if (this.picture !== undefined) {
       imageFileCache.registerVariants([this.picture.originalUrl, this.picture.screenUrl, this.picture.thumbnailUrl], this.picture.id);
     }
@@ -77,7 +90,9 @@ export struct WeiboMediaTile {
     .onClick(() => this.openImage())
     .onAreaChange((_old: Area, area: Area): void => {
       const ui = this.getUIContext();
-      this.sidePx = ImageQualityPolicy.tileSide(ui.vp2px(Number(area.width)), ui.vp2px(Number(area.height)));
+      this.tileWidthPx = ui.vp2px(Number(area.width));
+      this.tileHeightPx = ui.vp2px(Number(area.height));
+      this.sidePx = ImageQualityPolicy.tileSide(this.tileWidthPx, this.tileHeightPx);
     })
     .onVisibleAreaChange([0.0, 0.25], (isVisible: boolean, currentRatio: number) => {
       this.imageVisible = isVisible && currentRatio >= 0.25;

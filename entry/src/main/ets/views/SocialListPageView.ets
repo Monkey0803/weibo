@@ -66,7 +66,7 @@ export struct SocialListPageView {
   }
 
   @LocalBuilder
-  private userItem(item: RepeatItem<string>, _scrolling: boolean) {
+  private userItem(item: RepeatItem<string>) {
     this.renderUser(ListItemKeys.userAtKey(this.viewModel.users, item.index, item.item))
   }
 

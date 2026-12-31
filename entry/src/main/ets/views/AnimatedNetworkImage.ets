@@ -39,6 +39,22 @@ export struct AnimatedNetworkImage {
   }
 
   aboutToAppear(): void {
+    this.startAnimation();
+  }
+
+  aboutToDisappear(): void {
+    this.stopAnimation();
+  }
+
+  aboutToRecycle(): void {
+    this.stopAnimation();
+  }
+
+  aboutToReuse(): void {
+    this.startAnimation();
+  }
+
+  private startAnimation(): void {
     this.disposed = false;
     if (!this.previewMode) {
       this.unregisterInlineStop = animatedImageService.registerInlineStop((): Promise<void> => this.suspend());
@@ -49,7 +65,7 @@ export struct AnimatedNetworkImage {
     this.loadAnimation();
   }
 
-  aboutToDisappear(): void {
+  private stopAnimation(): void {
     this.disposed = true;
     this.unregisterInlineStop?.(); this.unregisterInlineStop = undefined;
     this.suspend();

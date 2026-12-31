@@ -80,7 +80,7 @@ export struct CommentRepliesView {
   }
 
   @LocalBuilder
-  private replyItem(item: RepeatItem<string>, _scrolling: boolean) {
+  private replyItem(item: RepeatItem<string>) {
     Column() {
       CommentItemView({
         comment: this.model.items[item.index],

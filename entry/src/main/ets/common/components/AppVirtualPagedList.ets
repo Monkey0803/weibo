@@ -1,9 +1,11 @@
+import { scrollActivity } from '../../service/ScrollActivityState';
+
 @Builder
 function emptyVirtualListContent() {
 }
 
 @Builder
-function emptyVirtualListItem(_item: RepeatItem<string>, _scrolling: boolean) {
+function emptyVirtualListItem(_item: RepeatItem<string>) {
 }
 
 /**
@@ -24,7 +26,7 @@ export struct AppVirtualPagedList {
   @Param horizontalGutter: Length = $r('app.float.page_gutter');
   @Param springEdgeEffect: boolean = false;
   @BuilderParam leadingContent: () => void = emptyVirtualListContent;
-  @BuilderParam itemContent: (item: RepeatItem<string>, scrolling: boolean) => void = emptyVirtualListItem;
+  @BuilderParam itemContent: (item: RepeatItem<string>) => void = emptyVirtualListItem;
   @BuilderParam trailingContent: () => void = emptyVirtualListContent;
   @Event onFirstVisible: (index: number) => void = (_index: number): void => {};
   @Event onLoadMore: () => void = (): void => {};
@@ -33,7 +35,13 @@ export struct AppVirtualPagedList {
   @Event onViewportHeightChanged: (heightVp: number) => void = (_heightVp: number): void => {};
   @Event onViewportChanged: (widthVp: number, heightVp: number) => void =
     (_widthVp: number, _heightVp: number): void => {};
-  @Local scrolling: boolean = false;
+  private readonly scrollSourceId: number = scrollActivity.createSource();
+  private scrolling: boolean = false;
+
+  aboutToDisappear(): void {
+    this.scrolling = false;
+    scrollActivity.setSourceActive(this.scrollSourceId, false);
+  }
 
   private maybeLoadMore(index: number): void {
     if (!this.hasMore || this.loadingMore || this.loadMoreBlocked || this.itemKeys.length === 0) {
@@ -51,6 +59,7 @@ export struct AppVirtualPagedList {
       return;
     }
     this.scrolling = scrolling;
+    scrollActivity.setSourceActive(this.scrollSourceId, scrolling);
     this.onScrollingChanged(scrolling);
   }
 
@@ -62,7 +71,7 @@ export struct AppVirtualPagedList {
         .each((repeatItem: RepeatItem<string>) => {
           if (repeatItem.index >= 0 && repeatItem.index < this.itemKeys.length) {
             ListItem() {
-              this.itemContent(repeatItem, this.scrolling)
+              this.itemContent(repeatItem)
             }
             .onAppear(() => this.maybeLoadMore(repeatItem.index))
           }
