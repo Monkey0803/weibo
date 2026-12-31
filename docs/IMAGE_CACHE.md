@@ -53,7 +53,7 @@ HUAWEI PLR-AL00（API26，1316×2832）使用真实公开微博与CDN完成切�
 - 修复预览底部“适宽阅读/查看原图”按钮行与 HdsTabs 悬浮操作栏重叠：按钮行所在容器增加底部安全区避让（`safeArea.bottomInsetVp`），按钮行下方与操作栏之间保留 8vp 间距并让出操作栏高度，避免透明 TabBar 命中区覆盖按钮。真机复测按钮行位于 y=2390..2521、操作栏位于 y=2543..2734，间距约 8vp；点击按钮中心可进入适宽阅读，退出正常。
 - 修复预览左右滑动先黑屏再出图：相邻页（`|index - currentIndex| = 1`）常驻挂载静态 `ImagePreviewStill`，只显示缓存图片、不接管手势/控件/动图；`prefetchNeighbors` 在磁盘预取完成后按窗口尺寸计算的稳定边长预热 `PreviewImageCache`；当前页通过 `sideHintPx` 在首帧即按稳定边长发起加载，不再等待 `onAreaChange` 测量。真机复测 9 图帖 8/9→9/9 与 1/9→2/9，滑动中截图两侧图片均已渲染、无空白页，落定后立即显示并无 loading 转圈。
 - 补充验证：9 图帖以 150ms 滑动、约 120ms 间隔连续快速前进 5 页与后退 5 页，过程截图中相邻页始终有图、无空白页，最终落定页码正确；9/9 极长图进入“适宽阅读”后快速连续下滑 14 次到底部、再快速上滑 5 次，分块显示正常，无崩溃，应用日志无 JS 异常（仅有系统 RSNode 动画节点告警）。
-- 预览页标题栏移除材质蒙层：`previewTitleOptions` 改用 `MaterialController.noneParams()` 显式关闭 HDS 标题栏背板（应用级 `UIMaterial.state=enable` 下默认会绘制），标题、状态栏仍透明叠加在图片上方；预览底部“查看原图/适宽阅读/完整预览”按钮背景改用 `ThemeColorController.brand()` 跟随主题色。真机复测进入适宽阅读时顶部无橙色蒙层，当前橙色主题下“完整预览”按钮为橙色。
+- 预览页标题栏移除材质蒙层：`previewTitleOptions` 改用 `MaterialController.noneParams()` 显式关闭 HDS 标题栏背板（应用级 `UIMaterial.state=enable` 下默认会绘制），同时关闭 HDS 默认开启的滚动效果（`scrollEffectOpts.enableScrollEffect=false`），避免长图阅读滚动触发模糊蒙层；标题、状态栏仍透明叠加在图片上方。预览底部“查看原图/适宽阅读/完整预览”按钮背景改用 `ThemeColorController.brand()` 跟随主题色。真机复测进入适宽阅读与滚动长图时顶部均无蒙层，当前橙色主题下“完整预览”按钮为橙色。
 
 ## 2026-12-16 缓存观察
 

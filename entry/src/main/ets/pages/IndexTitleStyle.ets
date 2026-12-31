@@ -118,7 +118,9 @@ export function previewTitleOptions(stackBuilder: CustomBuilder): HdsNavigationT
   const transparentStyle: HdsNavigationTitleBarStyle = {
     backgroundStyle: { backgroundColor: Color.Transparent }
   };
+  const scrollEffectOpts: ScrollEffectOptions = { enableScrollEffect: false };
   const style: TitleBarStyleOptions = {
+    scrollEffectOpts: scrollEffectOpts,
     originalStyle: transparentStyle,
     scrollEffectStyle: transparentStyle,
     systemMaterialEffect: MaterialController.noneParams()
