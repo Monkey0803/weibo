@@ -16,6 +16,8 @@ export struct ImagePreviewItem {
   @Param picture: WeiboPicture = new WeiboPicture();
   @Param active: boolean = false;
   @Param controlsVisible: boolean = true;
+  /** 首轮布局前按窗口尺寸估算的稳定解码边长，避免等待 onAreaChange 造成首帧空白。 */
+  @Param sideHintPx: number = 0;
   @Event onTap: () => void = (): void => {};
   @Event onInteractionChange: (locked: boolean) => void = (_locked: boolean): void => {};
   @Local viewport: ImageViewport = new ImageViewport();
@@ -37,9 +39,11 @@ export struct ImagePreviewItem {
   }
   private sidePx(): number {
     const side: number = Math.max(this.viewport.viewportWidth, this.viewport.viewportHeight);
-    return ImageQualityPolicy.previewSide(side > 0 ? Math.ceil(this.getUIContext().vp2px(side)) : 0);
+    if (side > 0) { return ImageQualityPolicy.previewSide(Math.ceil(this.getUIContext().vp2px(side))); }
+    return ImageQualityPolicy.previewSide(this.sideHintPx);
   }
   private measured(): boolean { return this.viewport.viewportWidth > 0 && this.viewport.viewportHeight > 0; }
+  private ready(): boolean { return this.measured() || this.sideHintPx > 0; }
   private settle(): void {
     this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, (): void => this.viewport.clamp());
     this.regionReady = this.viewport.scale > 1;
@@ -92,7 +96,7 @@ export struct ImagePreviewItem {
   NormalImage() {
     Stack() {
       CachedNetworkImage({ imageUrl: this.selectedUrl, previewUrl: ImageQualityPolicy.list(this.picture),
-        small: true, fitMode: ImageFit.Contain, sidePx: this.sidePx(), active: this.active && this.measured(),
+        small: true, fitMode: ImageFit.Contain, sidePx: this.sidePx(), active: this.active && this.ready(),
         onImageInfo: (pixelWidth: number, pixelHeight: number, animated: boolean): void => {
           this.viewport.sourceWidth = pixelWidth; this.viewport.sourceHeight = pixelHeight; this.animated = animated;
         } })
@@ -196,5 +200,22 @@ export struct ImagePreviewItem {
       this.viewport.clamp();
       if (resized && this.reading) { this.longTileKeys = this.tiles(); }
     })
+  }
+}
+
+/** 相邻预览页的静态占位：滑动时就近显示缓存图片，不接管手势、控件和动图播放。 */
+@ComponentV2
+export struct ImagePreviewStill {
+  @Param picture: WeiboPicture = new WeiboPicture();
+  @Param sidePx: number = 720;
+
+  build() {
+    Stack() {
+      CachedNetworkImage({
+        imageUrl: ImageQualityPolicy.preview(this.picture, appSettings.imageQuality),
+        previewUrl: ImageQualityPolicy.list(this.picture),
+        small: true, fitMode: ImageFit.Contain, sidePx: this.sidePx, active: true
+      })
+    }.width('100%').height('100%')
   }
 }

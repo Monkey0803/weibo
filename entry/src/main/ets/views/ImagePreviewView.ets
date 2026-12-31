@@ -1,9 +1,11 @@
 import { AppIconName } from '../common/constants/AppIconName';
 import { AppIcon } from '../common/components/AppIcon';
 import { animatedImageService, AnimatedPreviewSession } from '../service/AnimatedImageService';
-import { ImagePreviewItem } from './ImagePreviewItem';
+import { ImagePreviewStill, ImagePreviewItem } from './ImagePreviewItem';
 import { ImageQualityPolicy } from '../service/ImageQualityPolicy';
 import { imageFileCache } from '../service/ImageResources';
+import { previewImageCache } from '../service/PreviewImageCache';
+import { deviceService } from '../service/DeviceService';
 import { MediaRequestCancellation } from '../service/MediaRequestCancellation';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
 import { ImagePreviewRouteParam } from '../model/WeiboModels';
@@ -169,13 +171,27 @@ export struct ImagePreviewView {
     this.prefetchToken.cancel(); this.prefetchToken = new MediaRequestCancellation();
     if (appSettings.imageQuality === 'economy') { return; }
     const token: MediaRequestCancellation = this.prefetchToken;
+    const side: number = this.previewSidePx();
     [this.currentIndex - 1, this.currentIndex + 1].forEach((index: number): void => {
       const url: string = this.routeParam.imageUrls[index] ?? '';
       if (url.length === 0) { return; }
       const picture = ImageQualityPolicy.picture(url, this.routeParam.pictures[index]);
-      imageFileCache.acquire(ImageQualityPolicy.preview(picture, appSettings.imageQuality), false, token, 1)
-        .then((lease): void => { lease?.release(); }).catch((): void => {});
+      const previewUrl: string = ImageQualityPolicy.preview(picture, appSettings.imageQuality);
+      imageFileCache.acquire(previewUrl, false, token, 1)
+        .then((lease): void => {
+          lease?.release();
+          if (token.cancelled || side <= 0) { return; }
+          previewImageCache.acquire(previewUrl, side, token, false)
+            .then((preview): void => { preview?.release(); }).catch((): void => {});
+        }).catch((): void => {});
     });
+  }
+
+  /** 按窗口尺寸估算的稳定预览解码边长；首帧即可与缓存键对齐。 */
+  private previewSidePx(): number {
+    if (deviceService.windowWidthVp <= 0 || deviceService.windowHeightVp <= 0) { return 0; }
+    const longest: number = Math.max(deviceService.windowWidthVp, deviceService.windowHeightVp);
+    return ImageQualityPolicy.previewSide(Math.ceil(this.getUIContext().vp2px(longest)));
   }
 
   private close(): void {
@@ -246,8 +262,14 @@ export struct ImagePreviewView {
                 picture: ImageQualityPolicy.picture(imageUrl, this.routeParam.pictures[imageIndex]),
                 active: true,
                 controlsVisible: this.controlsVisible,
+                sideHintPx: this.previewSidePx(),
                 onInteractionChange: (locked: boolean): void => { if (imageIndex === this.currentIndex) { this.interactionLocked = locked; } },
                 onTap: () => this.toggleControls()
+              })
+            } else if (this.previewActive && Math.abs(imageIndex - this.currentIndex) === 1) {
+              ImagePreviewStill({
+                picture: ImageQualityPolicy.picture(imageUrl, this.routeParam.pictures[imageIndex]),
+                sidePx: this.previewSidePx()
               })
             }
           }.width('100%').height('100%')
