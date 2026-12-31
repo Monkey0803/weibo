@@ -285,5 +285,30 @@ export default function weiboParserTest() {
         '"media_info":{"live_status":3}}}');
       expect(ended.media.liveState).assertEqual(WeiboLiveState.ENDED);
     });
+
+    it('parses_video_duration_and_ignores_invalid_values', 0, () => {
+      const numeric: WeiboPost = WeiboParser.parsePost('{"idstr":"video-d1","page_info":{"type":"video",' +
+        '"page_url":"https://weibo.com/tv/show/1",' +
+        '"media_info":{"mp4_hd_mp4":"https://example.com/v1.mp4","duration":83.7}}}');
+      expect(numeric.media.kind).assertEqual(WeiboMediaKind.VIDEO);
+      expect(numeric.media.videoDurationSeconds).assertEqual(83);
+
+      const text: WeiboPost = WeiboParser.parsePost('{"idstr":"video-d2","page_info":{"type":"video",' +
+        '"page_url":"https://weibo.com/tv/show/2","duration":"125",' +
+        '"media_info":{"mp4_hd_mp4":"https://example.com/v2.mp4"}}}');
+      expect(text.media.videoDurationSeconds).assertEqual(125);
+
+      const invalid: WeiboPost = WeiboParser.parsePost('{"idstr":"video-d3","page_info":{"type":"video",' +
+        '"page_url":"https://weibo.com/tv/show/3",' +
+        '"media_info":{"mp4_hd_mp4":"https://example.com/v3.mp4","duration":"unknown"}}}');
+      expect(invalid.media.kind).assertEqual(WeiboMediaKind.VIDEO);
+      expect(invalid.media.videoDurationSeconds).assertEqual(0);
+
+      const live: WeiboPost = WeiboParser.parsePost('{"idstr":"live-d4","page_info":{"type":"video",' +
+        '"page_url":"https://weibo.com/l/wblive/p/show/4",' +
+        '"media_info":{"stream_url_hd":"https://example.com/live.m3u8","is_living":true,"duration":3600}}}');
+      expect(live.media.kind).assertEqual(WeiboMediaKind.LIVE);
+      expect(live.media.videoDurationSeconds).assertEqual(0);
+    });
   });
 }

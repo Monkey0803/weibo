@@ -67,6 +67,7 @@ export struct PostMediaContent {
       videoId: this.post.media.videoId,
       videoPostId: this.post.media.videoPostId || this.post.id,
       posterUrl: this.post.media.videoPosterUrl,
+      initialDurationSeconds: this.post.media.videoDurationSeconds,
       playerHeight: this.adaptiveVideoHeight(),
       playerRadius: $r('app.float.radius_media'),
       coordinateInlinePlayback: true,

@@ -3,6 +3,7 @@ import {
   acceptsFullscreenSession,
   canActivateFullscreen,
   formatVideoPlaybackTime,
+  normalizeVideoDurationSeconds,
   shouldResumeInlineAfterFullscreen,
   VideoFullscreenPhase
 } from '../../../main/ets/service/VideoPlaybackPolicy';
@@ -19,6 +20,18 @@ export default function videoPlayerSupportTest() {
 
     it('normalizes_invalid_duration', 0, () => {
       expect(formatVideoPlaybackTime(-1)).assertEqual('0:00');
+    });
+
+    it('normalizes_api_duration_values', 0, () => {
+      expect(normalizeVideoDurationSeconds(83.7)).assertEqual(83);
+      expect(normalizeVideoDurationSeconds('125')).assertEqual(125);
+      expect(normalizeVideoDurationSeconds(' 60 ')).assertEqual(60);
+      expect(normalizeVideoDurationSeconds(0)).assertEqual(0);
+      expect(normalizeVideoDurationSeconds(-3)).assertEqual(0);
+      expect(normalizeVideoDurationSeconds('unknown')).assertEqual(0);
+      expect(normalizeVideoDurationSeconds('')).assertEqual(0);
+      expect(normalizeVideoDurationSeconds(undefined)).assertEqual(0);
+      expect(normalizeVideoDurationSeconds(Number.POSITIVE_INFINITY)).assertEqual(0);
     });
 
     it('activates_fullscreen_only_after_cover_and_video_are_ready', 0, () => {

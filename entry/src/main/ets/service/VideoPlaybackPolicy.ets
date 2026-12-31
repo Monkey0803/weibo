@@ -29,6 +29,13 @@ export function shouldResumeInlineAfterFullscreen(previousPhase: VideoFullscreen
   return previousPhase === VideoFullscreenPhase.ACTIVE && playbackActive;
 }
 
+/** 接口时长可能是数字或数字字符串；非法值返回 0 表示未知。 */
+export function normalizeVideoDurationSeconds(value: number | string | undefined): number {
+  const numeric: number = typeof value === 'number' ? value : typeof value === 'string' ? Number(value.trim()) : Number.NaN;
+  if (!Number.isFinite(numeric) || numeric <= 0) { return 0; }
+  return Math.floor(numeric);
+}
+
 /** 将秒数格式化为视频控制栏使用的 mm:ss / h:mm:ss。 */
 export function formatVideoPlaybackTime(seconds: number): string {
   const safeSeconds: number = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;

@@ -6,7 +6,7 @@ import { AppIcon } from './AppIcon';
 import { VideoFullscreenSession } from '../../service/VideoFullscreenSession';
 import { VideoProgressBinding, VideoProgressBindOutcome } from '../../service/VideoProgressBinding';
 import { acceptsFullscreenSession, acceptsVideoProgressChange,
-  videoProgressCommittedPosition, VideoFullscreenPhase } from '../../service/VideoPlaybackPolicy';
+  formatVideoPlaybackTime, normalizeVideoDurationSeconds, videoProgressCommittedPosition, VideoFullscreenPhase } from '../../service/VideoPlaybackPolicy';
 import { MediaUrlPolicy } from '../../service/MediaUrlPolicy';
 import { VideoProgressConstants } from '../constants/VideoProgressConstants';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -50,6 +50,7 @@ export struct AppVideoPlayer {
   @Param videoId: string = '';
   @Param videoPostId: string = '';
   @Param posterUrl: string = '';
+  @Param initialDurationSeconds: number = 0;
   @Param playerHeight: Length = '100%';
   @Param playerRadius: Length = 0;
   @Param coordinateInlinePlayback: boolean = false;
@@ -109,8 +110,20 @@ export struct AppVideoPlayer {
     this.inlineNativePosition = 0;
     this.fullscreenNativePosition = 0;
     this.playbackTimeSeconds = 0;
-    this.videoDurationSeconds = 0;
+    this.videoDurationSeconds = this.initialDurationValue();
     this.loadProgress();
+  }
+
+  @Monitor('initialDurationSeconds')
+  private initialDurationChanged(): void {
+    // 原生准备完成前先用接口时长占位；准备完成后以播放器实际时长为准。
+    if (!this.disposed && !this.inlinePrepared && !this.fullscreenVisible) {
+      this.videoDurationSeconds = this.initialDurationValue();
+    }
+  }
+
+  private initialDurationValue(): number {
+    return normalizeVideoDurationSeconds(this.initialDurationSeconds);
   }
 
   @Monitor('videoId', 'videoPostId')
@@ -230,6 +243,7 @@ export struct AppVideoPlayer {
     this.inlinePrepared = false;
     this.inlineNativePosition = 0;
     this.fullscreenNativePosition = 0;
+    this.videoDurationSeconds = this.initialDurationValue();
     this.loadProgress();
     this.fullscreenState.appear();
     if (this.coordinateInlinePlayback) {
@@ -508,7 +522,7 @@ export struct AppVideoPlayer {
     hilog.info(0, 'VideoProgress', 'prepared key=%{public}s owner=%{public}d dur=%{public}d saved=%{public}d',
       videoProgressKeyLabel(this.progressBinding.key), this.progressBinding.owner, info.duration, this.progressService.read(this.progressBinding.key).position);
     if (this.disposed) { return; }
-    this.videoDurationSeconds = info.duration;
+    if (info.duration > 0) { this.videoDurationSeconds = info.duration; }
     this.inlinePrepared = true;
     if (!this.progressService.owns(this.progressBinding.owner)) { this.restoreSharedPosition(); }
     this.resumeRetryAfterPrepared(false);
@@ -547,7 +561,7 @@ export struct AppVideoPlayer {
     if (!acceptsFullscreenSession(this.fullscreenState.session, session, this.fullscreenState.phase)) {
       return;
     }
-    this.videoDurationSeconds = info.duration;
+    if (info.duration > 0) { this.videoDurationSeconds = info.duration; }
     this.fullscreenNativePosition = 0;
     this.fullscreenState.videoPrepared = true;
     this.activateFullscreenIfReady(session);
@@ -1123,6 +1137,25 @@ export struct AppVideoPlayer {
     this.FullscreenContent(this.fullscreenState.viewSession)
   }
 
+  @Builder
+  DurationBadge() {
+    Row() {
+      Text(formatVideoPlaybackTime(this.videoDurationSeconds))
+        .attributeModifier(new AppTextStyle(AppTextRole.METADATA))
+        .fontColor($r('sys.color.white'))
+        .fontFeature('tnum')
+    }
+    .padding({
+      left: $r('app.float.space_6'),
+      right: $r('app.float.space_6'),
+      top: $r('app.float.space_2'),
+      bottom: $r('app.float.space_2')
+    })
+    .backgroundColor($r('app.color.hm_scrim'))
+    .borderRadius($r('app.float.radius_tag'))
+    .hitTestBehavior(HitTestMode.None)
+  }
+
   build() {
     Stack({ alignContent: Alignment.Center }) {
       Video({
@@ -1152,6 +1185,17 @@ export struct AppVideoPlayer {
       }
       if (this.controlsVisible && !this.picture.mounted) {
         this.ControlsOverlay(false)
+      }
+      if (this.videoDurationSeconds > 0 && !this.controlsVisible && !this.picture.mounted && !this.inlineFailed) {
+        Row() {
+          this.DurationBadge()
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.End)
+        .alignItems(VerticalAlign.Bottom)
+        .padding($r('app.float.space_8'))
+        .hitTestBehavior(HitTestMode.None)
       }
       if (this.inlineFailed) {
         this.PlaybackError()

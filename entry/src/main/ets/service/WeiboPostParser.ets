@@ -2,6 +2,7 @@ import { ApiUser, WeiboUserParser } from './WeiboUserParser';
 import { WeiboJson } from './WeiboJson';
 import { SocialTextParser } from './SocialTextParser';
 import { MediaUrlPolicy } from './MediaUrlPolicy';
+import { normalizeVideoDurationSeconds } from './VideoPlaybackPolicy';
 import { SocialTextContent, WeiboLiveState, WeiboMedia, WeiboMediaKind, WeiboPicture,
   WeiboPost, PostInteractionFields } from '../model/WeiboModels';
 
@@ -15,6 +16,7 @@ interface ApiUrls {
   live_status?: string | number;
   live_id?: string;
   h5_url?: string;
+  duration?: number | string;
 }
 
 interface ApiPageInfo {
@@ -27,6 +29,7 @@ interface ApiPageInfo {
   content1?: string;
   content2?: string;
   object_id?: string;
+  duration?: number | string;
 }
 
 interface ApiPicture {
@@ -172,6 +175,7 @@ export class WeiboPostParser {
       media.videoId = raw.page_info?.object_id ?? '';
       media.videoPostId = raw.idstr ?? raw.mid ?? '';
       media.pageUrl = WeiboPostParser.httpUrl(raw.page_info?.page_url ?? '');
+      media.videoDurationSeconds = normalizeVideoDurationSeconds(info?.duration ?? raw.page_info?.duration);
     } else if (media.imageUrls.length > 0) {
       media.kind = WeiboMediaKind.IMAGE;
     }

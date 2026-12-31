@@ -164,6 +164,7 @@ export class WeiboMedia {
   videoId: string = '';
   videoPostId: string = '';
   videoPosterUrl: string = '';
+  videoDurationSeconds: number = 0;
   pageUrl: string = '';
   pageTitle: string = '';
   liveState: WeiboLiveState = WeiboLiveState.UNKNOWN;
