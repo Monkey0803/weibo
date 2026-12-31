@@ -100,3 +100,22 @@ node scripts/sample-performance.mjs "${DEVICE:?}" 1800 30 > qa-local/pss.csv
 - 滚动状态不再作为列表项 builder 或卡片参数透传：`AppVirtualPagedList` 通过 `ScrollActivityState` 上报滚动来源，卡片按需读取以控制背景模糊与阴影的滚动降级；`itemContent` 统一为单参数 `RepeatItem<string>`。
 - 本机验证（macOS、DevEco SDK）：`hvigorw --mode module -p module=entry@default -p product=default assembleHap` 构建通过；`node scripts/check-ui-spec.mjs`、`node scripts/check-integrity.mjs`、`node scripts/check-test-registration.mjs`、`node --test scripts/tests/*.test.mjs` 通过；`git diff --check` 通过。未执行真机/模拟器运行验收，复用后的图片复显、动图释放、视频播放与回收、编辑态与点赞状态重置、滚动光效切换均待真机复验。
 - 复验方法：在已连接且解锁的真机上以同一份测试数据与网络条件抓取首页滑动 10 秒 Profiler 记录，对比改动前后的掉帧率与最长帧耗时（`node scripts/performance-report.mjs before.json after.json`，字段口径见上文）；人工滚动检查图片、九图、GIF、视频帖滚出再滚回、跨帖子复用是否错图或空白，编辑框/旋转状态不残留，点赞与评论数随对应帖子显示；开启卡片光效后确认滚动期间关闭、停止后恢复。
+
+### 真机 10 秒滚动 Profiler 对比（2026-12-31）
+
+- 设备与条件：PLR-AL00（7.0.0.130 SP6C130E130R7P3，120 Hz，vsync 8.39 ms）；关注流首页冷启动后等待 8 秒，以 `uinput -T -m 650 2000 650 800 250` 每 0.3 秒一次共 15 次连续上滑，同时 `hitrace -b 102400 -t 10 graphic ace` 采集，`trace_streamer -e` 解析后统计 `frame_slice` 中微博进程的 actual 帧。两版 HAP 均从干净提交构建：改动前 `c10893b`，改动后 `85e2fd2`，交替安装各测 3 轮。
+- 口径：掉帧按相邻 actual 帧起点间隔超过 1.5×vsync 记一次卡顿，`dropped = Σ max(0, round(gap/vsync)-1)`，掉帧率 `= dropped/(frames+dropped)`；`cost` 为 actual 帧耗时。
+- 三轮中位数：
+
+| 指标 | 改动前 | 改动后 | 变化 |
+| --- | --- | --- | --- |
+| actual 帧数 / 平均 FPS | 1149 / 119.0 | 1152 / 119.0 | 持平 |
+| 掉帧数 / 掉帧率 | 28 / 2.39% | 30 / 2.53% | 未改善（+5.9%） |
+| 触发卡顿的间隔次数 | 15 | 22 | 略增 |
+| 帧间隔 p95 / p99 / 最长（ms） | 9.95 / 15.48 / 75.35 | 10.61 / 14.46 / 71.25 | 基本持平 |
+| 帧耗时 均值 / p95（ms） | 1.76 / 3.22 | 2.29 / 3.99 | +30.1% / +23.9% |
+| 帧耗时 p99 / 最大（ms） | 10.69 / 24.36 | 5.45 / 13.79 | -49.0% / -43.4% |
+
+- 结论：该机型 120 Hz 下两版均稳定在约 119 FPS，P0 的组件复用与滚动状态解耦未带来掉帧率改善；改动后长尾帧耗时明显收敛（p99、最大帧耗时约下降一半），但平均帧耗时上升约 0.5 ms，判断为 `@ReusableV2` 复用重置与子树 `aboutToReuse` 重载带来的固定开销。每轮均出现的单次约 70 ms 停顿在改动前后同时存在，且停顿前一帧 actual 耗时仅约 1.4 ms，说明该停顿不来自卡片重建，本次未采集 `sched` 类别故未能归因。
+- 采样文件：`qa-local/scroll-p0-realdevice/summary.json` 与各轮 `beforeN.json`、`afterN.json`。该目录在工作区本地，不随提交入库。
+- 未验边界：单设备、每版 3 轮、真实关注流内容随发布时间变化；未采集线程调度与图片解码细分，未覆盖 GIF/视频帖连续滚动、卡顿归因与内存表现。后续应先以 `sched` + `graphic` + `ace` 记录核对长停顿来源，再评估是否保留 `@ReusableV2` 部分（平均耗时回退而掉帧无收益）。
