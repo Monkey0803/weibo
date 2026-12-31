@@ -13,15 +13,15 @@ class PreviewEntry {
 }
 
 export class PreviewImageLease {
-  readonly pixelMap: image.PixelMap;
+  readonly pixelMap: image.PixelMap | undefined;
   readonly animated: boolean;
   readonly pixelWidth: number;
   readonly pixelHeight: number;
   private releaseAction: (() => void) | undefined;
-  constructor(entry: PreviewEntry, release: () => void) {
-    this.pixelMap = entry.decoded.pixelMap; this.animated = entry.decoded.animated;
-    this.pixelWidth = entry.decoded.sourceWidth; this.pixelHeight = entry.decoded.sourceHeight;
-    this.releaseAction = release;
+  constructor(pixelMap: image.PixelMap | undefined, animated: boolean, pixelWidth: number, pixelHeight: number,
+    release: () => void) {
+    this.pixelMap = pixelMap; this.animated = animated;
+    this.pixelWidth = pixelWidth; this.pixelHeight = pixelHeight; this.releaseAction = release;
   }
   release(): void { const action = this.releaseAction; this.releaseAction = undefined; action?.(); }
 }
@@ -44,17 +44,20 @@ export class PreviewImageCache {
   private lease(key: string, entry: PreviewEntry): PreviewImageLease {
     entry.holds++; this.entries.delete(key); this.entries.set(key, entry);
     this.trim();
-    return new PreviewImageLease(entry, (): void => {
+    return new PreviewImageLease(entry.decoded.pixelMap, entry.decoded.animated,
+      entry.decoded.sourceWidth, entry.decoded.sourceHeight, (): void => {
       entry.holds = Math.max(0, entry.holds - 1);
       if (entry.expired && entry.holds === 0) { entry.decoded.release().catch((): void => {}); }
       this.trim();
     });
   }
 
-  peek(url: string): PreviewImageLease | undefined {
+  /** side 大于 0 时只命中解码边长不小于请求的条目，与 acquire 的复用条件一致。 */
+  peek(url: string, side: number = 0): PreviewImageLease | undefined {
     this.checkGeneration();
     const entry: PreviewEntry | undefined = this.entries.get(url);
-    return entry === undefined ? undefined : this.lease(url, entry);
+    if (entry === undefined || entry.side < side) { return undefined; }
+    return this.lease(url, entry);
   }
 
   private checkGeneration(): void {

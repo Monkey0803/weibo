@@ -2,6 +2,8 @@
 export class ImageCacheLimits {
   static readonly TILE_STEP_PX: number = 120;
   static readonly TILE_LIMIT_PX: number = 720;
+  static readonly PREVIEW_SIDE_STEP_PX: number = 240;
+  static readonly PREVIEW_SIDE_MIN_PX: number = 720;
   static readonly VALIDATION_SIDE_PX: number = 1;
   static readonly MAX_FILE_BYTES: number = 64 * 1024 * 1024;
   static readonly PREVIEW_BYTES: number = 24 * 1024 * 1024;

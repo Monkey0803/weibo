@@ -25,6 +25,7 @@ HUAWEI PLR-AL00（API26，1316×2832）使用真实公开微博与CDN完成切�
 - 密集表情网格复用 `PreviewImageCache`。等待队列达到32项后拒绝新增预取、可见请求可替换等待中的预取，不再丢弃可见请求；可见需求随虚拟化组件生命周期取消，实际执行仍为两个并发槽。回归证据见[表情显示修复](EMOTION_DISPLAY_VERIFICATION.md)。
 - 账号变更主动取消请求并使内存预览失效；退出/移除账号清理其文件。媒体传输关闭隐式HTTP缓存，避免绕过账号隔离/配额与清理。保存分享复用缓存字节，继续由原媒体操作服务管理相册、系统分享与临时动作文件。
 - 大图支持触点缩放、放大拖动、边界回弹和翻页协调。超大图放大后按可见区域细化；长图适宽阅读复用`AppVirtualPagedList`，只解码可见区域，离屏释放。公共列表新增`horizontalGutter`参数，默认保持原16vp资源，仅全屏长图传0。
+- 预览主图（`ImagePreviewItem`）使用`small`档读取`PreviewImageCache`解码内存缓存；命中（解码边长满足请求）时`ImageDisplayViewModel.load`直接显示，不置`loading`。预览解码边长由`ImageQualityPolicy.previewSide`按240px档位取整（下限720px），且视口测量完成后才开始加载，避免布局初值或视口小幅变化触发重复解码；`force`重试与列表大图仍走原路径。
 - 新增普通权限`ohos.permission.GET_NETWORK_INFO`用于确认离线状态；检测异常保留通用加载失败提示，不误报离线。未增加第三方依赖，未改变自动播放策略。
 
 ## 验证记录（2026-12-02）

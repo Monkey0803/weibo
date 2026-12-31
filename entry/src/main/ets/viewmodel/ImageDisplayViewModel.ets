@@ -7,7 +7,7 @@ import { WeiboSession } from '../service/WeiboSession';
 export interface ImageDisplayRepository {
   decode(url: string, side: number, token: MediaRequestCancellation, force: boolean): Promise<DecodedImageLease | undefined>;
   preview(url: string, side: number, token: MediaRequestCancellation, force: boolean): Promise<PreviewImageLease | undefined>;
-  peek(url: string): PreviewImageLease | undefined;
+  peek(url: string, side: number): PreviewImageLease | undefined;
   offline(): Promise<boolean>;
 }
 class DefaultImageDisplayRepository implements ImageDisplayRepository {
@@ -17,7 +17,7 @@ class DefaultImageDisplayRepository implements ImageDisplayRepository {
   preview(url: string, side: number, token: MediaRequestCancellation, force: boolean): Promise<PreviewImageLease | undefined> {
     return previewImageCache.acquire(url, side, token, force);
   }
-  peek(url: string): PreviewImageLease | undefined { return previewImageCache.peek(url); }
+  peek(url: string, side: number): PreviewImageLease | undefined { return previewImageCache.peek(url, side); }
   offline(): Promise<boolean> { return imageOffline(); }
 }
 
@@ -48,8 +48,12 @@ export class ImageDisplayViewModel {
     this.stop();
     const token = new MediaRequestCancellation(); this.token = token;
     const generation: number = WeiboSession.generation();
-    this.loading = true; this.failed = false; this.offline = false;
-    this.placeholder = this.repository.peek(previewUrl || url);
+    this.failed = false; this.offline = false;
+    // 解码内存缓存命中时直接显示，不进入 loading 状态。
+    const hit: PreviewImageLease | undefined = small && !force ? this.repository.peek(url, side) : undefined;
+    if (hit !== undefined) { this.show(hit); return; }
+    this.loading = true;
+    this.placeholder = this.repository.peek(previewUrl || url, 0);
     this.previewMap = this.placeholder?.pixelMap;
     if (previewUrl.length > 0 && previewUrl !== url && this.placeholder === undefined) {
       this.loadPlaceholder(previewUrl, token, generation);
@@ -59,17 +63,21 @@ export class ImageDisplayViewModel {
     if (token.cancelled || generation !== WeiboSession.generation()) { decoded?.release(); return; }
     this.loading = false;
     if (decoded !== undefined) {
-      this.displayed = decoded; this.pixelMap = decoded.pixelMap;
-      if (decoded instanceof DecodedImageLease) {
-        this.pixelWidth = decoded.sourceWidth; this.pixelHeight = decoded.sourceHeight;
-      } else { this.pixelWidth = decoded.pixelWidth; this.pixelHeight = decoded.pixelHeight; }
-      this.animated = decoded.animated;
-      this.previewMap = undefined; this.placeholder?.release(); this.placeholder = undefined;
+      this.show(decoded);
     } else {
       this.failed = true;
       const offline: boolean = await this.repository.offline();
       if (!token.cancelled && generation === WeiboSession.generation()) { this.offline = offline; }
     }
+  }
+
+  private show(decoded: DecodedImageLease | PreviewImageLease): void {
+    this.displayed = decoded; this.pixelMap = decoded.pixelMap;
+    if (decoded instanceof DecodedImageLease) {
+      this.pixelWidth = decoded.sourceWidth; this.pixelHeight = decoded.sourceHeight;
+    } else { this.pixelWidth = decoded.pixelWidth; this.pixelHeight = decoded.pixelHeight; }
+    this.animated = decoded.animated;
+    this.previewMap = undefined; this.placeholder?.release(); this.placeholder = undefined;
   }
 
   private async loadPlaceholder(url: string, token: MediaRequestCancellation, generation: number): Promise<void> {

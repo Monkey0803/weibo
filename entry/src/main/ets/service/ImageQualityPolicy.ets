@@ -9,6 +9,13 @@ export class ImageQualityPolicy {
     return Math.min(ImageCacheLimits.TILE_LIMIT_PX, Math.ceil(longest / step) * step);
   }
 
+  /** 预览大图解码边长按 240px 档位稳定化，避免视口小幅变化造成重复解码与缓存失效。 */
+  static previewSide(sidePx: number): number {
+    if (!Number.isFinite(sidePx) || sidePx <= 0) { return ImageCacheLimits.PREVIEW_SIDE_MIN_PX; }
+    const step: number = ImageCacheLimits.PREVIEW_SIDE_STEP_PX;
+    return Math.max(ImageCacheLimits.PREVIEW_SIDE_MIN_PX, Math.ceil(sidePx / step) * step);
+  }
+
   static normalize(value: string): string {
     return value === 'quality' || value === 'economy' ? value : 'balanced';
   }

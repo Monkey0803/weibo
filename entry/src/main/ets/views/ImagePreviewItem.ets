@@ -37,8 +37,9 @@ export struct ImagePreviewItem {
   }
   private sidePx(): number {
     const side: number = Math.max(this.viewport.viewportWidth, this.viewport.viewportHeight);
-    return side > 0 ? Math.max(1, Math.ceil(this.getUIContext().vp2px(side))) : 720;
+    return ImageQualityPolicy.previewSide(side > 0 ? Math.ceil(this.getUIContext().vp2px(side)) : 0);
   }
+  private measured(): boolean { return this.viewport.viewportWidth > 0 && this.viewport.viewportHeight > 0; }
   private settle(): void {
     this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, (): void => this.viewport.clamp());
     this.regionReady = this.viewport.scale > 1;
@@ -91,7 +92,7 @@ export struct ImagePreviewItem {
   NormalImage() {
     Stack() {
       CachedNetworkImage({ imageUrl: this.selectedUrl, previewUrl: ImageQualityPolicy.list(this.picture),
-        fitMode: ImageFit.Contain, sidePx: this.sidePx(), active: this.active,
+        small: true, fitMode: ImageFit.Contain, sidePx: this.sidePx(), active: this.active && this.measured(),
         onImageInfo: (pixelWidth: number, pixelHeight: number, animated: boolean): void => {
           this.viewport.sourceWidth = pixelWidth; this.viewport.sourceHeight = pixelHeight; this.animated = animated;
         } })

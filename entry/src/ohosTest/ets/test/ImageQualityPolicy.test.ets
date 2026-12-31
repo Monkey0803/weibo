@@ -12,6 +12,16 @@ export default function imageQualityPolicyTest(): void {
       expect(ImageQualityPolicy.tileSide(1200, 900)).assertEqual(720);
       expect(ImageQualityPolicy.tileSide(0, 0)).assertEqual(720);
     });
+    it('preview_decode_side_uses_stable_buckets', 0, (): void => {
+      expect(ImageQualityPolicy.previewSide(0)).assertEqual(720);
+      expect(ImageQualityPolicy.previewSide(-1)).assertEqual(720);
+      expect(ImageQualityPolicy.previewSide(480)).assertEqual(720);
+      expect(ImageQualityPolicy.previewSide(720)).assertEqual(720);
+      expect(ImageQualityPolicy.previewSide(721)).assertEqual(960);
+      expect(ImageQualityPolicy.previewSide(1316)).assertEqual(1440);
+      expect(ImageQualityPolicy.previewSide(1300)).assertEqual(ImageQualityPolicy.previewSide(1316));
+      expect(ImageQualityPolicy.previewSide(Number.NaN)).assertEqual(720);
+    });
     it('quality_modes_and_missing_variants_use_only_provided_urls', 0, (): void => {
       const picture = new WeiboPicture(); picture.thumbnailUrl = 'small'; picture.screenUrl = 'screen'; picture.originalUrl = 'original';
       expect(ImageQualityPolicy.preview(picture, 'balanced')).assertEqual('screen');

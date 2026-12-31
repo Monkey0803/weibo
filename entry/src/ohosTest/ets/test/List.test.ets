@@ -21,6 +21,7 @@ import listMergeTest from './ListMerge.test';
 import listMergeBehaviorTest from './ListMergeBehavior.test';
 import imageDiskStorageTest from './ImageDiskStorage.test';
 import imageQualityPolicyTest from './ImageQualityPolicy.test';
+import imageDisplayCacheTest from './ImageDisplayCache.test';
 import imageWorkQueueTest from './ImageWorkQueue.test';
 import imageFileCacheTest from './ImageFileCache.test';
 import postInteractionSyncTest from './PostInteractionSync.test';
@@ -98,6 +99,7 @@ export default function testsuite() {
   imageFileCacheTest();
   imageDiskStorageTest();
   imageQualityPolicyTest();
+  imageDisplayCacheTest();
   imageWorkQueueTest();
   postInteractionSyncTest();
   directMessageListViewModelTest();
