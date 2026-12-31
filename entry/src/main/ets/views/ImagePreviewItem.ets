@@ -10,6 +10,7 @@ import { CachedNetworkImage } from './CachedNetworkImage';
 import { AnimatedNetworkImage } from './AnimatedNetworkImage';
 import { ImageRegionTile } from './ImageRegionTile';
 import { AppTextStyle, AppTextRole } from '../common/styles/AppVisualStyles';
+import { ThemeColorController } from '../service/ThemeColorController';
 
 @ComponentV2
 export struct ImagePreviewItem {
@@ -178,12 +179,14 @@ export struct ImagePreviewItem {
           if (this.higher().length > 0) {
             Button(this.picture.originalUrl.length > 0 ? $r('app.string.image_view_original') : $r('app.string.image_view_hd'))
               .fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .backgroundColor(ThemeColorController.brand())
               .constraintSize({ minHeight: $r('app.float.control_min_height') })
               .onClick((): void => { this.selectedUrl = this.higher(); this.reading = false; this.viewport.reset(); this.regionReady = false; this.onInteractionChange(false); })
           }
           if (this.viewport.sourceWidth > 0 && this.viewport.sourceHeight / this.viewport.sourceWidth >= 3 && !this.animated) {
             Button(this.reading ? $r('app.string.image_read_exit') : $r('app.string.image_read_long'))
               .fontSize($r('app.float.type_body_size')).labelStyle({ maxLines: 2 })
+              .backgroundColor(ThemeColorController.brand())
               .constraintSize({ minHeight: $r('app.float.control_min_height') }).onClick((): void => this.readLong())
           }
         }.width('100%').justifyContent(FlexAlign.Center).margin({ bottom: $r('app.float.space_8') })

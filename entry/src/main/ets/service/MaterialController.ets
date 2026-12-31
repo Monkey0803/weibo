@@ -60,6 +60,15 @@ export class MaterialController {
     MaterialController.cachedSegmentMaterial = undefined;
   }
 
+  /** 显式不使用 HDS 材质：应用级开启材质时用于关闭单个标题栏背板。 */
+  static noneParams(): SystemMaterialParams {
+    const params: SystemMaterialParams = {
+      materialType: hdsMaterial.MaterialType.NONE,
+      materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+    };
+    return params;
+  }
+
   /** 设备支持的 HDS 材质类型；不支持时返回空数组（并缓存，避免反复探测）。 */
   static supportedTypes(): hdsMaterial.MaterialType[] {
     const cached: hdsMaterial.MaterialType[] | undefined = MaterialController.cachedTypes;

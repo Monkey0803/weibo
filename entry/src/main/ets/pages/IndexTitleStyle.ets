@@ -113,7 +113,7 @@ export function indexCustomTitleWithBottomOptions(stackBuilder: CustomBuilder, b
   return options;
 }
 
-/** 图片预览使用透明标题栏；材质由 HDS 绘制，不叠加固定底色或滚动模糊。 */
+/** 图片预览使用透明标题栏，不叠加材质、固定底色或滚动模糊，避免遮住图片内容。 */
 export function previewTitleOptions(stackBuilder: CustomBuilder): HdsNavigationTitleBarOptions {
   const transparentStyle: HdsNavigationTitleBarStyle = {
     backgroundStyle: { backgroundColor: Color.Transparent }
@@ -121,7 +121,7 @@ export function previewTitleOptions(stackBuilder: CustomBuilder): HdsNavigationT
   const style: TitleBarStyleOptions = {
     originalStyle: transparentStyle,
     scrollEffectStyle: transparentStyle,
-    systemMaterialEffect: indexMaterialParams()
+    systemMaterialEffect: MaterialController.noneParams()
   };
   const content: TitleBarContentOptions = { stackBuilder: stackBuilder };
   return {
