@@ -77,7 +77,21 @@ export class ImageDisplayViewModel {
       this.pixelWidth = decoded.sourceWidth; this.pixelHeight = decoded.sourceHeight;
     } else { this.pixelWidth = decoded.pixelWidth; this.pixelHeight = decoded.pixelHeight; }
     this.animated = decoded.animated;
-    this.previewMap = undefined; this.placeholder?.release(); this.placeholder = undefined;
+    // 占位与主图不是同一张时暂不释放，由视图在新图绘制完成后调用 releasePlaceholder，
+    // 避免小图切换到大图时出现空白帧。
+    if (this.previewMap === undefined || this.previewMap === decoded.pixelMap) { this.clearPlaceholder(); }
+  }
+
+  /** 视图确认新图已渲染后释放占位；主图尚未就绪时忽略，保持原占位显示。 */
+  releasePlaceholder(): void {
+    if (this.pixelMap === undefined) { return; }
+    this.clearPlaceholder();
+  }
+
+  private clearPlaceholder(): void {
+    const placeholder = this.placeholder;
+    this.placeholder = undefined; this.previewMap = undefined;
+    placeholder?.release();
   }
 
   private async loadPlaceholder(url: string, token: MediaRequestCancellation, generation: number): Promise<void> {

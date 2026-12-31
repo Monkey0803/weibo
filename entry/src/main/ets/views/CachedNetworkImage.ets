@@ -37,8 +37,13 @@ export struct CachedNetworkImage {
 
   build() {
     Stack({ alignContent: Alignment.Center }) {
+      // 占位小图垫底，直到主图完成渲染后才移除，避免切换瞬间露出空白或黑底。
+      if (this.vm.previewMap !== undefined && this.vm.previewMap !== this.vm.pixelMap) {
+        Image(this.vm.previewMap).width('100%').height('100%').objectFit(this.fitMode)
+      }
       if (this.vm.pixelMap !== undefined) {
         Image(this.vm.pixelMap).width('100%').height('100%').objectFit(this.fitMode)
+          .onComplete((): void => { this.vm.releasePlaceholder(); })
       } else if (this.vm.previewMap !== undefined) {
         Image(this.vm.previewMap).width('100%').height('100%').objectFit(this.fitMode)
       }

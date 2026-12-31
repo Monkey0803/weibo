@@ -54,6 +54,7 @@ HUAWEI PLR-AL00（API26，1316×2832）使用真实公开微博与CDN完成切�
 - 修复预览左右滑动先黑屏再出图：相邻页（`|index - currentIndex| = 1`）常驻挂载静态 `ImagePreviewStill`，只显示缓存图片、不接管手势/控件/动图；`prefetchNeighbors` 在磁盘预取完成后按窗口尺寸计算的稳定边长预热 `PreviewImageCache`；当前页通过 `sideHintPx` 在首帧即按稳定边长发起加载，不再等待 `onAreaChange` 测量。真机复测 9 图帖 8/9→9/9 与 1/9→2/9，滑动中截图两侧图片均已渲染、无空白页，落定后立即显示并无 loading 转圈。
 - 补充验证：9 图帖以 150ms 滑动、约 120ms 间隔连续快速前进 5 页与后退 5 页，过程截图中相邻页始终有图、无空白页，最终落定页码正确；9/9 极长图进入“适宽阅读”后快速连续下滑 14 次到底部、再快速上滑 5 次，分块显示正常，无崩溃，应用日志无 JS 异常（仅有系统 RSNode 动画节点告警）。
 - 预览页标题栏移除材质蒙层：`previewTitleOptions` 改用 `MaterialController.noneParams()` 显式关闭 HDS 标题栏背板（应用级 `UIMaterial.state=enable` 下默认会绘制），同时关闭 HDS 默认开启的滚动效果（`scrollEffectOpts.enableScrollEffect=false`），避免长图阅读滚动触发模糊蒙层；标题、状态栏仍透明叠加在图片上方。预览底部“查看原图/适宽阅读/完整预览”按钮背景改用 `ThemeColorController.brand()` 跟随主题色。真机复测进入适宽阅读与滚动长图时顶部均无蒙层，当前橙色主题下“完整预览”按钮为橙色。
+- 修复预览占位小图切换大图时的闪烁：`ImageDisplayViewModel.show()` 在占位与主图不是同一 `PixelMap` 时先保留占位，新增 `releasePlaceholder()` 由视图确认新图渲染后释放；`CachedNetworkImage` 改为占位小图垫底、主图在上层叠放，主图 `Image.onComplete` 触发后才移除占位，避免原先互斥分支切换时销毁重建 `Image` 且同帧清空并释放占位造成的一帧空白/黑底。真机临时诊断日志（验证后已移除）确认主图 `show(preview=true)` 后约 8ms 触发 `onComplete` 并释放占位；列表与预览图片显示正常；Hypium 685 项通过（新增占位保留、主图未就绪忽略释放、同图立即释放 3 项用例）。高速抓帧间隔约 0.42s，未能捕捉 16ms 级瞬态帧，瞬态观感需真机人工复核。
 
 ## 2026-12-16 缓存观察
 
